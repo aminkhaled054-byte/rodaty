@@ -28,9 +28,9 @@
   /* ---------- شلّ المدير: تاب بار بتاعها، مش تاب بار الأهل ---------- */
   var MGR_TABS = [
     { k: 'hw', t: 'الواجب', i: 'clip', h: '#/homework' },
-    { k: 'cls', t: 'القاعات', i: 'school', h: 'manager.html#/rooms' },
+    { k: 'cls', t: 'القاعات', i: 'school', h: '' },
     { k: 'ex', t: 'الامتحانات', i: 'chart', h: '#/revision' },
-    { k: 'set', t: 'الإعدادات', i: 'gear', h: 'manager.html#/settings' }
+    { k: 'set', t: 'الإعدادات', i: 'gear', h: '' }
   ];
   function mgrChrome(active) {
     if (!document.getElementById('mgr-css')) {
@@ -56,7 +56,8 @@
       b.innerHTML = '<b>' + (window.SVGI ? SVGI(t.i, 20) : '') + '</b>' + t.t;
       b.onclick = function () {
         if (!t.h) { if (App.toast) App.toast('الشاشة دي لسه مش جاهزة'); return; }
-        if (t.h.indexOf('manager.html') === 0) { location.href = t.h; return; }
+        /* ممنوع الخروج من تطبيق الطفل للوحة المديرة */
+        if (t.h.indexOf('manager.html') === 0) { if (App.toast) App.toast('الشاشة دي في لوحة المديرة'); return; }
         App.go(t.h);
       };
       bar.appendChild(b);
@@ -66,7 +67,7 @@
       window.__mgrHook = 1;
       window.addEventListener('hashchange', function () {
         var h = location.hash || '';
-        if (h.indexOf('#/homework') < 0 && h.indexOf('#/revision') < 0) {
+        if (h.indexOf('#/homework') < 0) {
           document.body.classList.remove('mgr-mode');
           var b2 = document.getElementById('mgr-tabs');
           if (b2) b2.remove();

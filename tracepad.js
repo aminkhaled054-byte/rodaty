@@ -471,6 +471,7 @@
         try { document.body.classList.add('tp-cheered'); } catch (e5) {}
       } catch (e6) {}
       try { if (window.App && App.awardDone && window.__lessonId) App.awardDone(window.__lessonId); } catch (e7) {}
+      try { if (typeof opts.onWin === 'function') opts.onWin(); } catch (eW2) {}
       if (opts.onDone) setTimeout(function () { opts.onDone(); }, 1100);
     }
 

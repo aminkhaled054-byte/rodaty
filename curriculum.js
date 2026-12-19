@@ -1701,7 +1701,9 @@ const CURRICULUM = [
     step2.appendChild(el('div', 'step-h', '٢) اكتب'));
     if (window.TracePad) {
       /* خطوة الكتابة هي التالتة في الترتيب الجديد — لازم تتقدّم للي بعدها (٤) */
-      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب بإيدك', note: 'امشي بإيدك على الخرز', onDone: function () { goStep(3); } }));
+      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب بإيدك', note: 'امشي بإيدك على الخرز',
+        onWin: function () { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (eW) {} },
+        onDone: function () { goStep(3); } }));
     }
 
     /* ---------- خطوة ٣: تدرّب + قول ---------- */
