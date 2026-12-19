@@ -452,6 +452,7 @@ function makeApp(store) {
     const n = await store.nursery(req.me.nursery);
     if (!n) return res.status(404).json({ error: 'not_found' });
     return res.json({ nursery: { id: n.id, name: n.name, code: n.code,
+      logo_url: n.logo_url || null,
       vacation_from: n.vacation_from || null, vacation_to: n.vacation_to || null,
       allow_higher_level: !!n.allow_higher_level, on_vacation: onVacation(n) } });
   });
@@ -468,8 +469,17 @@ function makeApp(store) {
       const other = await store.nurseryByCode(String(b.code).toUpperCase());
       if (other && other.id !== req.me.nursery) return res.status(409).json({ error: 'duplicate_code' });
     }
+    /* لوجو الحضانة: data URL لصورة شفافة، حد أقصى ٥١٢KB بعد فك الترميز */
+    if (b.logo_url != null && b.logo_url !== '') {
+      const u = String(b.logo_url);
+      const m = /^data:image\/(png|jpeg|webp|svg\+xml);base64,([A-Za-z0-9+/=]+)$/.exec(u);
+      if (!m) return res.status(400).json({ error: 'bad_logo' });
+      const bytes = Math.floor(m[2].length * 3 / 4);
+      if (bytes > 512 * 1024) return res.status(413).json({ error: 'logo_too_big', max: 524288, got: bytes });
+    }
     const n = await store.updateNursery(req.me.nursery, b);
     return res.json({ nursery: { id: n.id, name: n.name, code: n.code,
+      logo_url: n.logo_url || null,
       vacation_from: n.vacation_from || null, vacation_to: n.vacation_to || null,
       allow_higher_level: !!n.allow_higher_level, on_vacation: onVacation(n) } });
   });
@@ -840,7 +850,7 @@ function makeApp(store) {
       .map(a => ({ id: a.id, due_date: a.due_date, title: byId[a.lesson_id].title || '',
         book: byId[a.lesson_id].book, idx: byId[a.lesson_id].idx,
         activity: a.activity || 'read', video_url: byId[a.lesson_id].video_url || null }));
-    return res.json({ nursery: { name: nursery.name }, level: level, lessons: lessons, assignments: assignments,
+    return res.json({ nursery: { name: nursery.name, logo_url: nursery.logo_url || null }, level: level, lessons: lessons, assignments: assignments,
       vacation: { on: onVacation(nursery), from: nursery.vacation_from || null, to: nursery.vacation_to || null,
         allow_higher_level: !!nursery.allow_higher_level } });
   });

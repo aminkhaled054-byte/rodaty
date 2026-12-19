@@ -191,3 +191,6 @@ alter table if exists staff add column if not exists login_code text;
 alter table if exists staff add column if not exists fail_count int not null default 0;
 alter table if exists staff add column if not exists locked_until timestamptz;
 create unique index if not exists staff_login_code_idx on staff(nursery_id, lower(login_code));
+
+-- لوجو الحضانة (يظهر كعلامة مائية ورا الأطفال في بانر الرئيسية). data URL صغيرة، أو null
+alter table if exists nurseries add column if not exists logo_url text;

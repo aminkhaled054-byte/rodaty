@@ -1795,12 +1795,20 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
   justify-content:space-between;
   min-height:calc(var(--app-h, 100dvh) - var(--top-h, 56px) - 16px - var(--bottom-h, 71px)) !important }
 .b2-band{ position:relative; display:flex; flex-direction:column; align-items:center;
-  height:clamp(96px, calc(100dvh - 540px), 172px); margin:0; border-radius:24px;
+  height:clamp(120px, calc(100dvh - 507px), 188px); margin:0; border-radius:26px;
   background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 62%,#FFF8EC 100%);
   border:2px solid #F0E2CC; box-shadow:0 5px 0 #EADFC9; overflow:hidden }
 /* اللوجو ورا الأطفال — نفس هوية الهيدر، قابل للتبديل بلوجو الحضانة */
 .b2-logo{ position:absolute; left:0; right:0; top:8px; display:flex; flex-direction:column; align-items:center;
   gap:1px; color:#0F4D34; opacity:.26; pointer-events:none; user-select:none; text-align:center }
+/* لوجو الحضانة: علامة مائية كبيرة ومنخفضة التباين، متمركزة ورا الأطفال */
+.b2-logo.has-img{ top:0; bottom:0; display:block; opacity:1 }
+.b2-logo.has-img img{ position:absolute; left:50%; top:41%; transform:translate(-50%,-50%);
+  height:94%; width:auto; max-width:86%; object-fit:contain; opacity:.18; filter:saturate(.95);
+  -webkit-mask-image:radial-gradient(ellipse 50% 76% at 50% 50%, #000 62%, rgba(0,0,0,.35) 86%, transparent 100%);
+  mask-image:radial-gradient(ellipse 50% 76% at 50% 50%, #000 62%, rgba(0,0,0,.35) 86%, transparent 100%) }
+/* دمج multiply على الأطفال عشان اللوجو يبان من ورا خلفيتهم الفاتحة */
+.b2-kid img{ mix-blend-mode:multiply }
 .b2-logo-t{ font-size:clamp(18px,5.4vw,26px); font-weight:900; letter-spacing:-.5px; line-height:1.15 }
 .b2-logo-s{ font-size:clamp(10px,2.6vw,13px); font-weight:800 }
 .b2-banner{ margin:0 0 10px }
@@ -1812,7 +1820,7 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
   gap:6px; width:100%; min-height:0 }
 .b2-kid{ height:100%; display:flex; align-items:flex-end; opacity:.84;
   transition:opacity .3s ease, transform .3s ease }
-.b2-kid img{ height:76%; width:auto; display:block; border-radius:50%; border:3px solid #fff;
+.b2-kid img{ height:70%; width:auto; display:block; border-radius:50%; border:3px solid #fff;
   box-shadow:0 4px 10px rgba(60,40,20,.16); object-fit:cover; aspect-ratio:1/1 }
 .b2-kid.on{ opacity:1 }
 .b2-kid.on img{ border-color:#FFC300; box-shadow:0 5px 0 #D9A000, 0 4px 10px rgba(60,40,20,.16) }

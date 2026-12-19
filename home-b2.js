@@ -92,6 +92,45 @@
     return out;
   }
 
+  /* ---------- لوجو الحضانة (علامة مائية ورا الأطفال) ----------
+     مصدره سجل الحضانة: /api/content?code=<code>&level=<level> → nursery.logo_url.
+     متخزّن في localStorage عشان يظهر من أول فتحة، ولو مفيش لوجو حضانة بنعرض لوجو عالم حمزة. */
+  var LOGO_KEY = 'rodaty.srv.logo';
+  function nurseryCfg() {
+    try { return JSON.parse(localStorage.getItem('rodaty.srv.cfg') || 'null'); } catch (e) { return null; }
+  }
+  function cachedLogo() {
+    try { return localStorage.getItem(LOGO_KEY) || ''; } catch (e) { return ''; }
+  }
+  function fetchLogo() {
+    var c = nurseryCfg();
+    if (!c || !c.nursery || !c.level) return;
+    var base = window.HW_API_BASE || 'https://hamza.187-127-85-232.sslip.io';
+    fetch(base + '/api/content?code=' + encodeURIComponent(String(c.nursery).toUpperCase()) +
+          '&level=' + encodeURIComponent(c.level))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var u = (j && j.nursery && j.nursery.logo_url) || '';
+        try {
+          if (u) localStorage.setItem(LOGO_KEY, u);
+          else localStorage.removeItem(LOGO_KEY);
+        } catch (e) {}
+        if (u) paintLogo(u);
+      })
+      .catch(function () {});
+  }
+  function paintLogo(url) {
+    var box = document.querySelector('.b2-logo');
+    if (!box || !url) return;
+    box.innerHTML = '';
+    box.className = 'b2-logo has-img';
+    var im = document.createElement('img');
+    im.src = url;
+    im.alt = '';
+    im.setAttribute('aria-hidden', 'true');
+    box.appendChild(im);
+  }
+
   /* ---------- البانر: التلات أطفال واللوجو وراهم ---------- */
   function banner() {
     var kids = (window.KidProfile && KidProfile.CHARS) ? KidProfile.CHARS : [];
@@ -154,6 +193,12 @@
         mark(at);
       }, 3400);
     }
+    setTimeout(function () {
+      var cl = cachedLogo();
+      if (cl) paintLogo(cl);
+      fetchLogo();
+    }, 0);
+
     var wrap = el('div', 'b2-banner');
     wrap.appendChild(band);
     wrap.appendChild(bubble);
