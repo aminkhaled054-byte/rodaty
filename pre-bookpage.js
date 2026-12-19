@@ -176,7 +176,9 @@
     if (body.querySelector('[data-book-page="' + ls.id + '"]')) return;
     /* R8: هدف الدرس مكتوب قبل ما يبدأ */
     try {
-      if (ls.goal && !document.querySelector('[data-goal]')) {
+      /* دروس الحروف: كارت «هيتعلم إيه» بياخد ٦٠px من الشاشة وبيغطي زرار السماع،
+         فمش بنعرضه في شاشة الحرف (الهدف مكتوب في تقرير الأهل) */
+      if (ls.goal && !document.querySelector('[data-goal]') && !/^pre-letters/.test(String(ls.id || ''))) {
         var g = document.createElement('div');
         g.setAttribute('data-goal', ls.id);
         g.style.cssText = 'margin:8px 0 6px;padding:8px 12px;border-radius:14px;background:#FFFDF8;border:1.5px dashed #E4D8C3;font-size:13px;font-weight:800;color:#3B3226;text-align:right;line-height:1.5';

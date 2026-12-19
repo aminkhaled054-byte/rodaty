@@ -484,6 +484,18 @@
   App.Screens.test = function (lessonId) {
     var qs = byLesson(lessonId);
     if (!qs.length) return App.Screens.home();
+    /* ٥ أسئلة على الأقل في اختبار الدرس: لو البنك أقل، بنكرر الأسئلة بترتيب مختلف
+       (مش نفس السؤال ورا بعضه) لحد ٥ — الوظيفة مش بتكتب أسئلة جديدة */
+    var TARGET = 5;
+    if (qs.length < TARGET) {
+      var base = qs.slice(), out = qs.slice(), guard = 0;
+      while (out.length < TARGET && guard++ < 20) {
+        var add = shuffle(base);
+        if (out.length && add.length > 1 && String(add[0].prompt) === String(out[out.length - 1].prompt)) add.push(add.shift());
+        out = out.concat(add);
+      }
+      qs = out.slice(0, TARGET);
+    }
     var t = '';
     lessons().forEach(function (L) { if (L.lesson_id === lessonId) t = L.title || lessonId; });
     return run('اختبار: ' + t, qs, 'L:' + lessonId, '#/dars/' + (window.__lastBook || 'kg1-ar-letters') + '/' + (window.__lastIdx || 0));
