@@ -97,6 +97,35 @@
       return Math.max(24, base * k);
     }
 
+    /* «أ/إ/آ»: عمود + همزة منفصلة بفجوة واضحة (مش لازقة) */
+    function isAlefFamily(g) { return g === '\u0623' || g === '\u0625' || g === '\u0622'; }
+    function paintGlyph(c2, size, color, thick) {
+      var cx = W / 2;
+      if (isAlefFamily(opts.guide)) {
+        var base = (opts.guide === '\u0623') ? '\u0627' : (opts.guide === '\u0625' ? '\u0627' : '\u0627');
+        var mmA = glyphMetrics(base, size);
+        var colH = (H * 0.62);
+        var cyCol = H / 2 + colH / 2 - 6;
+        c2.textAlign = 'center'; c2.textBaseline = 'alphabetic';
+        c2.font = glyphFont(size); c2.fillStyle = color;
+        c2.fillText(base, cx, cyCol);
+        if (thick) { c2.strokeStyle = color; c2.lineWidth = thick; c2.lineJoin = 'round'; c2.strokeText(base, cx, cyCol); }
+        /* الهمزة فوق العمود بفجوة ٧px */
+        var hs = Math.round(size * 0.46);
+        c2.font = glyphFont(hs); c2.fillStyle = color;
+        var hy = cyCol - mmA.asc - 8;
+        c2.fillText('\u0621', cx, hy);
+        if (thick) { c2.lineWidth = Math.max(2, thick * 0.6); c2.strokeText('\u0621', cx, hy); }
+        return;
+      }
+      var mm = glyphMetrics(opts.guide, size);
+      c2.textAlign = 'center'; c2.textBaseline = 'alphabetic';
+      c2.font = glyphFont(size); c2.fillStyle = color;
+      var cy = H / 2 + (mm.asc - mm.desc) / 2;
+      c2.fillText(opts.guide, cx, cy);
+      if (thick) { c2.strokeStyle = color; c2.lineWidth = thick; c2.lineJoin = 'round'; c2.strokeText(opts.guide, cx, cy); }
+    }
+
     /* الحرف: نص حقيقي بلون التطبيق وشفافية ٢٠٪ — مفيش صورة ولا إطار ولا ظل */
     function drawGuide() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -107,19 +136,8 @@
       var g = opts.guide;
       if (!g) { ctx.restore(); return; }
       var size = glyphFit(g);
-      var mm = glyphMetrics(g, size);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'alphabetic';
-      ctx.font = glyphFont(size);
-      var cx = W / 2, cy = H / 2 + (mm.asc - mm.desc) / 2;
       ctx.globalAlpha = 0.32;
-      ctx.fillStyle = '#0d5b52';
-      ctx.fillText(g, cx, cy);
-      /* سماكة إضافية: عمود «أ» رفيع في الفونت — بنعرّضه بحرف مرسوم بنفس اللون */
-      ctx.strokeStyle = '#0d5b52';
-      ctx.lineWidth = 6;
-      ctx.lineJoin = 'round';
-      ctx.strokeText(g, cx, cy);
+      paintGlyph(ctx, size, '#0d5b52', 6);
       ctx.globalAlpha = 1;
       ctx.restore();
     }
@@ -136,11 +154,8 @@
         tx.setTransform(dpr, 0, 0, dpr, 0, 0);
         var gs = opts.guide;
         if (!gs) { ink = null; return; }
-        var ssize = glyphFit(gs), smm = glyphMetrics(gs, ssize);
-        tx.textAlign = 'center'; tx.textBaseline = 'alphabetic';
-        tx.font = glyphFont(ssize);
-        tx.fillStyle = '#000';
-        tx.fillText(gs, W / 2, H / 2 + (smm.asc - smm.desc) / 2);
+        var ssize = glyphFit(gs);
+        paintGlyph(tx, ssize, '#000', 0);
         ink = tx.getImageData(0, 0, tc.width, tc.height);
       } catch (e) { ink = null; return; }
       if (!ink) return;
@@ -158,6 +173,19 @@
         if (cy0 < minY) minY = cy0; if (cy0 > maxY) maxY = cy0;
       }
       if (minX > maxX) return;
+      /* «أ»: الهمزة جزء منفصل فوق العمود — المسار بيبدأ من أول العمود بعد الفجوة */
+      if (isAlefFamily(opts.guide)) {
+        var rowInk = function (ry) {
+          for (var rx = Math.round(minX * dpr); rx <= Math.round(maxX * dpr); rx += 2) if (isCh((ry * w + rx) * 4)) return true;
+          return false;
+        };
+        var gapRun = 0, colTopY = null;
+        for (var ry2 = Math.round(minY * dpr); ry2 <= Math.round(maxY * dpr); ry2 += 2) {
+          if (rowInk(ry2)) { if (gapRun >= Math.max(4, Math.round(dpr * 3))) { colTopY = ry2 / dpr; break; } gapRun = 0; }
+          else gapRun += 2;
+        }
+        if (colTopY != null && colTopY > minY) minY = colTopY;
+      }
       var vertical = (maxY - minY) >= (maxX - minX);
       var pts = [];
       var stepPx = Math.max(2, Math.round(dpr * 2));

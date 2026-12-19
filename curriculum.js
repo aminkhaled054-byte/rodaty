@@ -1729,10 +1729,33 @@ const CURRICULUM = [
        بنحط حرف HTML بنفس مكوّن الكارت (نفس الخط والوزن واللون، من غير حدود) فوق مكانه بالظبط. */
     var stamped = picId ? sayAlong.querySelector('.pre-ill.has-letter-img') : null;
     if (stamped) {
-      saTxt.style.display = 'none';
+      /* كارت الحرف: كارت مستقل جنب كارت الصورة (مش فوقها) */
+      saTxt.className = 'sa-letter-card';
       var over = el('div', 'sa-letter-over', String(ch));
       over.setAttribute('aria-hidden', 'true');
-      stamped.appendChild(over);
+      saTxt.insertBefore(over, saTxt.firstChild);
+      sayAlong.insertBefore(saTxt, stamped);
+      /* الحرف لازم يقعد جوه الكارت من غير ما يتقص: نقيس العرض الحقيقي ونصغّر لو محتاج */
+      var fitLetter = function () {
+        var inner = saTxt.clientWidth - 16;
+        if (!(inner > 0)) return;
+        over.style.fontSize = '';
+        var cs = getComputedStyle(over);
+        var fs = parseFloat(cs.fontSize) || 64;
+        var ink = 0;
+        try {
+          var cx = document.createElement('canvas').getContext('2d');
+          cx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+          var m = cx.measureText(String(ch));
+          ink = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0);
+        } catch (e) { ink = over.scrollWidth; }
+        if (!(ink > 0)) ink = over.scrollWidth;
+        var target = inner * 0.92;
+        if (ink > target) over.style.fontSize = Math.max(28, Math.floor(fs * target / ink)) + 'px';
+        over.setAttribute('data-fit', Math.round(over.getBoundingClientRect().width) + 'x' + Math.round(over.getBoundingClientRect().height) + ' in ' + Math.round(inner));
+      };
+      requestAnimationFrame(fitLetter);
+      setTimeout(fitLetter, 250);
     }
     sayAlong.appendChild(saTxt);
     step1.appendChild(sayAlong);

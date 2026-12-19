@@ -926,3 +926,52 @@ body.in-lesson .letter-page.listen-step .say-along .sa-pic{ height:min(52vw, 250
 /* الحرف المكرر: اللوحة اللي فوق الصورة كانت بترسم الحرف تاني — الصورة نفسها فيها الحرف */
 body.in-lesson .step-node .sa-letter-over,
 body.in-lesson .sa-letter-over{ display:none !important }
+/* ===== خطوة «اسمع»: كارت حرف مستقل + كارت صورة جنبه، فجوة ٨px ===== */
+body.in-lesson .letter-page.listen-step .say-along{
+  display:flex !important; flex-direction:row !important; align-items:stretch !important;
+  gap:8px !important; width:100% !important; max-width:340px !important; margin:0 auto 8px !important;
+}
+body.in-lesson .letter-page.listen-step .say-along .sa-letter-card{
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  flex:0 0 90px !important; width:90px !important; min-width:90px !important;
+  padding:8px !important; box-sizing:border-box !important;
+  background:#F9EDD3 !important; border:1.5px solid #E8D3AE !important; border-radius:16px !important;
+  position:relative !important; overflow:visible !important;
+}
+body.in-lesson .letter-page.listen-step .say-along .sa-letter-card .sa-h{ display:none !important }
+body.in-lesson .letter-page.listen-step .say-along .sa-letter-card .sa-ch{
+  display:none !important;
+}
+body.in-lesson .letter-page.listen-step .say-along .sa-letter-card .sa-letter-over{
+  position:static !important; inset:auto !important; transform:none !important;
+  width:auto !important; height:auto !important; background:transparent !important; border:0 !important;
+  box-shadow:none !important; padding:0 !important; margin:0 !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  color:#26534B !important; font-family:"Noto Naskh Arabic","Amiri",serif !important;
+  font-weight:900 !important; font-size:64px !important; line-height:1 !important;
+}
+body.in-lesson .letter-page.listen-step .say-along .sa-pic{
+  flex:1 1 auto !important; width:auto !important; min-width:0 !important; max-width:none !important;
+  height:auto !important; min-height:180px !important; margin:0 !important;
+  border-radius:16px !important; overflow:hidden !important; background:#F9EDD3 !important;
+}
+/* نقص شريط الحرف من صورة المشهد — الحرف له كارت لوحده */
+body.in-lesson .letter-page.listen-step .say-along .sa-pic img.letter-img{
+  width:100% !important; height:100% !important; max-height:none !important;
+  object-fit:cover !important; object-position:100% 50% !important; display:block !important;
+}
+/* صورة المشهد: نقص الشريط الشمال اللي فيه الحرف المرسوم — الحرف له كارت لوحده */
+body.in-lesson .letter-page.listen-step .say-along .sa-pic{ overflow:hidden !important }
+body.in-lesson .letter-page.listen-step .say-along .sa-pic img.letter-img{
+  width:150% !important; height:100% !important; max-width:none !important; max-height:none !important;
+  object-fit:cover !important; object-position:100% 50% !important;
+  margin-left:-50% !important; display:block !important;
+}
+/* آخر تعديل (v293): صورة المشهد — قص شريط الحرف المرسوم من الشمال + الكارت يملأ نفسه */
+body.in-lesson .letter-page.listen-step .say-along .sa-pic{ overflow:hidden !important; padding:0 !important; height:min(70vw,258px) !important; min-height:0 !important }
+body.in-lesson .letter-page.listen-step .say-along .sa-pic img.letter-img{
+  width:200% !important; min-width:200% !important; max-width:none !important;
+  height:100% !important; max-height:none !important; min-height:0 !important;
+  object-fit:cover !important; object-position:100% 50% !important;
+  margin-left:-100% !important; margin-right:0 !important; display:block !important;
+}
