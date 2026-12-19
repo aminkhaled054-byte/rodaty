@@ -1672,7 +1672,11 @@ html{ scroll-padding-bottom: 140px; }
 .goal-strip .gs-ok{ font-size:14px; font-weight:800; color:#2E9E6B }
 
 /* ===== الرئيسية v2 (فرع feat/home-v2) — مبنية على موك اب v2 المعتمد ===== */
-.home-v2 .hv2-hi{ margin:0 0 12px }
+.home-v2{ margin-top:0 !important; padding-top:0 !important }
+/* #app عنصر flex جوه body، وmargin:auto عليه بيلغي الـstretch فالعرض بيبقى fit-content.
+   النتيجة: شاشات محتواها ضيّق كانت بتطلع أضيق من الشاشة (٢٨٩px على ٣٦٠). العرض الكامل هو الصح. */
+#app{ width:100% !important; }
+.home-v2 .hv2-hi{ margin:0 0 12px; text-align:right }
 .home-v2 .hv2-hi h1{ margin:0; font-size:23px; font-weight:900; color:#25150A; letter-spacing:-.2px }
 .home-v2 .hv2-stars{ display:inline-flex; align-items:center; gap:6px; margin-top:8px;
   background:#FFF3DC; border:2px solid #F2DDB6; border-radius:999px; padding:7px 13px;

@@ -134,18 +134,24 @@
     }
     s.appendChild(card);
 
-    /* ٣) تقدّم المستوى */
+    /* ٣) تقدّم المستوى — من غير أي صفر: الطفل الجديد بيشوف «أول درس في المستوى» */
     if (lv && info.total > 0) {
       var prog = el('div', 'hv2-prog');
       var row = el('div', 'hv2-row');
       row.appendChild(el('span', 'hv2-pt', 'مستوى ' + (lv.short || lv.name || '')));
-      row.appendChild(el('span', 'hv2-pn', txt(info.done) + ' من ' + txt(info.total) + ' درس'));
+      if (info.done > 0) {
+        row.appendChild(el('span', 'hv2-pn', txt(info.done) + ' من ' + txt(info.total) + ' درس'));
+      } else {
+        row.appendChild(el('span', 'hv2-pn', 'أول درس في المستوى'));
+      }
       prog.appendChild(row);
-      var bar = el('div', 'hv2-bar');
-      var fill = el('i');
-      fill.style.width = Math.max(0, Math.min(100, Math.round((info.done / info.total) * 100))) + '%';
-      bar.appendChild(fill);
-      prog.appendChild(bar);
+      if (info.done > 0) {
+        var bar = el('div', 'hv2-bar');
+        var fill = el('i');
+        fill.style.width = Math.max(0, Math.min(100, Math.round((info.done / info.total) * 100))) + '%';
+        bar.appendChild(fill);
+        prog.appendChild(bar);
+      }
       s.appendChild(prog);
     }
 
