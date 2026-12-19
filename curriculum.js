@@ -849,6 +849,13 @@ const CURRICULUM = [
     /* التقدّم الأساسي بالإجابة الصح. المخرج ده بيظهر في حالة واحدة بس:
        الجهاز مفيهوش مايك أو المتصفح مش بيدعم السمع — عشان الدرس مايتقفلش خالص. */
     var b = el('button', 'btn ghost wide mic-skip', 'كمّل من غير مايك ←');
+    /* التخطي مش من أول مرة — بعد ٣ محاولات بس */
+    b.style.display = 'none';
+    window.__micTries = 0;
+    window.__micSkipShow = function () {
+      window.__micTries = (window.__micTries || 0) + 1;
+      if (window.__micTries >= 3) b.style.display = '';
+    };
     b.type = 'button';
     b.style.display = 'none';
     b.onclick = function (e) {
@@ -1014,7 +1021,8 @@ const CURRICULUM = [
           return;
         }
         tries++;
-        /* مفيش عدّاد محاولات ولا تقدّم من غير إجابة صح — الطفل يفضل يحاول */
+        /* مفيش تقدّم من غير إجابة صح — بس التخطي بيظهر بعد ٣ محاولات */
+        if (tries >= 3) { try { if (window.__micSkipShow) window.__micSkipShow(); } catch (e) {} }
         hint.textContent = 'قولها تاني يا بطل';
         setTimeout(function () { hint.textContent = base; }, 2400);
       });
@@ -1648,8 +1656,10 @@ const CURRICULUM = [
       if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
       doneBtn.click();
     });
-    /* مفيش مخرج من غير مايك — الزر مخفي دايمًا */
+    /* التخطي مخفي لحد ٣ محاولات مايك */
     skipWrapL.classList.add('mic-skip-sm');
+    skipWrapL.classList.add('is-locked');
+    window.__micSkipShow = function () { try { skipWrapL.classList.remove('is-locked'); skipWrapL.style.display = ''; } catch (e) {} };
     try { step3.insertBefore(skipWrapL, micWrapL.nextSibling); } catch (e) { step3.appendChild(skipWrapL); }
     var guideL = attachMicGuide(micWrapL, skipWrapL, ch, ls.id);
     /* المايك اتقفل أو مش موجود: الزرار يتفتح تلقائيًا بدل ما الطفل يقف مكانه */

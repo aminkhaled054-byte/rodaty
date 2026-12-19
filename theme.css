@@ -565,7 +565,8 @@ body.browse-mode #mascot-host{ display:none }
   background:linear-gradient(160deg,#FFE9CF,#FFF6E8); border-radius:26px; padding:12px 14px 10px;
   box-shadow:0 5px 0 var(--line); text-align:center;
 }
-.lhero .lhero-letter{ font-size:86px; font-weight:900; line-height:1; color:var(--coral-d) }
+.lhero .lhero-letter{ font-size:118px; font-weight:900; line-height:1.05; color:var(--coral-d);
+  font-family:"Amiri","Scheherazade New","Noto Naskh Arabic","Times New Roman",serif; letter-spacing:0 }
 .lhero .lhero-name{ font-size:17px; font-weight:900; color:#8A7461; margin-top:4px }
 
 .listen-big{
@@ -1943,3 +1944,11 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
 }
 .say-hint{ font-family:inherit; font-size:12.5px; font-weight:800; color:#8A7F6B; margin-top:7px; text-align:center }
 @media (prefers-reduced-motion: reduce){ .say-again.say-pulse{ animation:none } }
+
+/* صور الكلمات: نسبة الصورة الأصلية محفوظة — مفيش تمديد */
+.lhero img, .pre-ill img, .word-img img, .kw-img img, .lesson-img img{
+  object-fit:contain !important; width:auto; height:auto; max-width:100%; max-height:100%
+}
+
+/* التخطي من المايك: مقفول لحد ٣ محاولات */
+.mic-skip.is-locked{ display:none !important }
