@@ -37,6 +37,8 @@
       x.onclick = function () { hide(); };
       b.appendChild(x);
       b.style.display = 'flex';
+      /* مفيش بانر بيفضل على الشاشة: بيختفي لوحده بعد ٦ ثواني، وأي طلب ناجح بيشيله فورًا */
+      try { clearTimeout(show._t); show._t = setTimeout(function () { hide(); }, 6000); } catch (eT) {}
       if (window.Haptic) Haptic.err();
       try { console.error('api error: ' + text + ' @ ' + new Date().toISOString()); } catch (e) {}
     } catch (e) {}

@@ -62,7 +62,11 @@
     var h = { 'content-type': 'application/json' };
     if (opts.tok) h.authorization = 'Bearer ' + opts.tok;
     return fetch(BASE + path, { method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
-      .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }); });
+      .then(function (r) {
+        /* أي رد ناجح بيشيل بانر الخطأ القديم */
+        if (r.status < 400) { try { if (window.ApiError) ApiError.hide(); } catch (eH) {} }
+        return r.json().then(function (j) { return { status: r.status, json: j }; });
+      });
   }
 
   /* كود الطفل الغلط = خطأ دائم: مفيش إعادة محاولة ولا طلب تاني
@@ -302,8 +306,17 @@
       var text = bad ? 'كود الطفل مش موجود — اتأكد من الكود اللي وصلك، أو كلّم المعلمة.'
                      : 'مش قادر أجيب واجب النهاردة — اتأكد من النت وجرّب تاني';
       var again = function () { refreshWithWarning(true).then(function () { render(); }).catch(function () {}); };
-      if (window.Warn && Warn.show) Warn.show({ text: text, retry: again });
-      else if (window.ApiError) ApiError.show(text, again);
+      /* البانر يظهر بس لو الطلب فشل فعلًا (شبكة مقطوعة أو السيرفر رد ٥xx) —
+         رد ناقص أو ٤٠٤ من نقطة اختيارية مش سبب كفاية يقلق الطفل */
+      var hard = false;
+      try {
+        var msg = String((e && e.message) || '');
+        hard = (navigator.onLine === false) || /failed to fetch|networkerror|load failed|timeout/i.test(msg) || (e && +e.status >= 500);
+      } catch (eH2) { hard = false; }
+      if (hard) {
+        if (window.Warn && Warn.show) Warn.show({ text: text, retry: again });
+        else if (window.ApiError) ApiError.show(text, again);
+      }
       throw new Error('refresh_failed');
     });
   }
