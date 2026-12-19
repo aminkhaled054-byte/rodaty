@@ -341,9 +341,11 @@
 
   /* ---------- الإقلاع ---------- */
   function boot() {
+    var want = (location.hash || '').replace(/^#\/?/, '').split('/')[0];   /* N3: الـhash الأول */
     M.sessionRead();
     if (!M.session) { signIn(); return; }
     chrome();
+    if (want && M.state.tab !== want) M.state.tab = want;
     render();
     /* N3: تحميل بارد على #/rooms كان بيرسم البيت — نعيد الرسم بعد ما الحالة تجهز */
     setTimeout(function () {

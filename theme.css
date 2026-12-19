@@ -1659,3 +1659,9 @@ html{ scroll-padding-bottom: 140px; }
 #app{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
 /* D1: زرار «كمّل من غير مايك» فوق أي طبقة تانية */
 .mic-skip-sm, .mic-skip, .mic-wrap{ position: relative; z-index: 8; }
+
+/* #6/N1: هيكل التطبيق عمود بارتفاع الفيوبورت — الشريط شقيق ثابت، المحتوى بيتحرر */
+body{ height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+#app{ flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 8px !important; }
+#tabs{ position: static !important; flex: 0 0 auto !important; width: 100%; }
+body.in-lesson #app, body.dars-mode #app{ padding-bottom: 0 !important; }
