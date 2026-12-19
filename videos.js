@@ -239,6 +239,10 @@
       var seen = new Set();
       items = items.filter(function (item) {
         if (!valid(item) || seen.has(item.id)) return false;
+        /* لو الحلقة متعلّمة بصف، بتظهر لصاحب الصف ده وأعلى بس */
+        if (Array.isArray(item.levels) && item.levels.length && window.Unlock && Unlock.canSeeLevel) {
+          if (!item.levels.some(function (l) { return Unlock.canSeeLevel(l); })) return false;
+        }
         seen.add(item.id);
         return true;
       });
