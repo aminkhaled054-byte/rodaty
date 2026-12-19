@@ -91,7 +91,7 @@ h1.page-title,h2.section-title,.hero h2,.prompt .q{line-height:1.45}
 @keyframes wiggle{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 
 h1.page-title{font-size:26px;margin:6px 0 14px;font-weight:900}
-h2.section-title{font-size:19px;margin:22px 0 10px;font-weight:800;display:flex;align-items:center;gap:8px}
+h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;align-items:center;gap:8px}
 .sub{color:var(--ink-soft);font-size:15px;margin:-6px 0 16px}
 
 /* ---------- الهيرو ---------- */

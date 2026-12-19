@@ -82,7 +82,7 @@
       '.eye-break .eb-parent{display:block;margin:14px auto 0;border:0;background:none;font-family:inherit;font-size:13px;' +
       'font-weight:700;color:#B39A85;text-decoration:underline;padding:8px;cursor:pointer}' +
       '.goal-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF7E8;border:2px solid #F6E3C4;' +
-      'border-radius:20px;padding:12px 14px;margin:0 0 14px}' +
+      'border-radius:20px;padding:12px 14px;margin:0 0 16px}' +
       '.goal-strip .gs-t{font-size:15px;font-weight:800;color:#4A3427}' +
       '.goal-strip .gs-s{font-size:20px;letter-spacing:2px}' +
       '.goal-strip .gs-ok{font-size:14px;font-weight:800;color:#2E9E6B}' +

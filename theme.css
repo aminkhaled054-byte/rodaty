@@ -503,7 +503,7 @@ body.browse-mode #mascot-host{ display:none }
 .screen.home .hero h2{ font-size:18px }
 .screen.home .hero p{ font-size:12px }
 .screen.home .hero .mascot{ width:62px; height:62px }
-.screen.home .section-title{ font-size:15px; margin:10px 0 8px }
+.screen.home .section-title{ font-size:15px; margin:12px 0 16px }
 .screen.home .lv-tree{ gap:9px }
 .screen.home .lv-card{ padding:9px 12px; border-radius:20px; box-shadow:0 4px 0 var(--line) }
 .screen.home .lv-card .lvc-e{ width:42px; height:42px; font-size:24px; border-radius:14px }
@@ -630,7 +630,7 @@ body{ overflow-x:hidden }
 .dars-list{ gap:clamp(7px,1.2vw,10px) }
 .dars-card{ padding:clamp(7px,1.4vw,12px) 12px }
 .dars-card .dc-t{ font-size:clamp(14px,2vw,17px) }
-.game-grid{ gap:clamp(8px,1.6vw,14px) }
+.game-grid{ gap:clamp(12px,1.6vw,16px) }
 .game-card{ padding:clamp(9px,1.8vw,14px) }
 
 /* الأزرار: مساحة لمس مريحة */
@@ -1655,7 +1655,9 @@ button, [role=button], a[role=button]{ min-height: 44px; }
 html{ scroll-padding-bottom: 140px; }
 
 /* N1: زرار الويلكم مايتغطاش بالشريط */
-#app > .screen .btn.wide:last-of-type{ margin-bottom: 24px; }
+#app > .screen .btn.wide:last-of-type{ margin-bottom: 0; }
+/* V26: آخر عنصر في أي شاشة مابيسيبش هامش تحت — الحشوة بتحجز مساحة الشريط */
+#app > .screen > *:last-child{ margin-bottom: 0 !important; }
 
 /* الهوم زي باقي الشاشات */
 #app{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
