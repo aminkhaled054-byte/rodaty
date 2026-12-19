@@ -341,7 +341,8 @@
       cbWrap.appendChild(cb);
       cbWrap.appendChild(cbTxt);
       head.appendChild(cbWrap);
-      var title = h('div', 'm-lesson-t', l.title || '(من غير اسم)');
+      /* عنوان الدرس بيتظبط بنفس دالة التطبيق (تشيل التشكيل: «حرف أَلِف» → «حرف الألف») */
+      var title = h('div', 'm-lesson-t', (window.fixLessonTitle ? window.fixLessonTitle(l.title) : l.title) || '(من غير اسم)');
       if (l.local) {
         var bdg = h('span', 'm-badge-local', 'منهج محلي');
         bdg.setAttribute('data-source', 'curriculum');
