@@ -537,3 +537,29 @@ body.tp-cheered .tp-cheer-t{ font-size:13px }
   border-radius:999px; padding:5px 14px; display:inline-block; margin:8px 0 }
 .done-next{ margin-top:12px }
 .done-home{ margin-top:8px }
+/* ===== خطوة اكتب — الحرف المحفور: مفيش أي حاجة تحت الشاشة ===== */
+body.in-lesson .letter-page.writing-step .steps-next,
+body.in-lesson .letter-page.writing-step .steps-lock,
+body.in-lesson .letter-page.writing-step .steps-dots,
+body.in-lesson .letter-page.writing-step .tp-bar,
+body.in-lesson .letter-page.writing-step .tp-strip,
+body.in-lesson .letter-page.writing-step .tp-dots{ display:none !important }
+body.in-lesson #app > .screen.letter-page.writing-step{ height:calc(100dvh - 58px) !important; overflow:hidden !important }
+body.in-lesson .letter-page.writing-step .steps{ height:100% !important; display:flex !important; flex-direction:column !important }
+body.in-lesson .letter-page.writing-step .steps-body{ flex:1 1 auto !important; height:auto !important; min-height:0 !important; overflow:hidden !important; padding:0 !important }
+body.in-lesson .letter-page.writing-step .step-node:not([style*="display: none"]){ display:flex !important; flex-direction:column !important; height:100% !important; min-height:0 !important; padding:0 !important; margin:0 !important }
+body.in-lesson .letter-page.writing-step .tp-card{ display:flex !important; flex-direction:column !important; flex:1 1 auto !important; height:100% !important; min-height:0 !important; margin:0 !important; padding:6px 10px 10px !important; position:relative !important; background:transparent !important; border:0 !important; box-shadow:none !important }
+body.in-lesson .letter-page.writing-step .tp-head{ display:none !important }
+body.in-lesson .letter-page.writing-step .tp-card.tp-won .tp-head{ display:block !important; text-align:center !important; color:#0F4D34 !important; font-size:17px !important; font-weight:900 !important; margin:0 0 4px !important }
+body.in-lesson .letter-page.writing-step .tp-note{ display:block !important; text-align:center !important; margin:2px 0 6px !important; font-size:14px !important; color:#8A7F6B !important }
+body.in-lesson .letter-page.writing-step .tp-box{ flex:1 1 auto !important; height:auto !important; min-height:0 !important; width:100% !important; max-width:100% !important;
+  border-radius:22px !important; overflow:hidden !important; background:#F7EEDD !important; box-shadow:inset 0 3px 10px rgba(120,90,50,.14), 0 0 0 2px #EFE0C6 !important }
+/* شخصية واحدة بس في الركن، جوّه الكارت، مش فوق أي حاجة تتحرك */
+.tp-kid{ position:absolute; inset-inline-start:6px; bottom:6px; display:none; align-items:center; gap:6px; z-index:5 }
+.tp-kid img{ width:64px; height:64px; border-radius:50%; border:3px solid #E8D3AE; object-fit:cover; background:#FFF7EC }
+.tp-kid-t{ display:none; font-size:13px; font-weight:900; color:#B55531; background:#FFFDF8; border-radius:999px; padding:2px 8px }
+.tp-card.tp-won .tp-kid{ display:flex }
+.tp-card.tp-won .tp-kid-t{ display:inline-block }
+/* مفيش أي زرار تحت شاشة الكتابة — لا «اختبر نفسك» ولا غيره */
+body.in-lesson .letter-page.writing-step .dh-test,
+body.in-lesson .letter-page.writing-step .letter-test{ display:none !important }
