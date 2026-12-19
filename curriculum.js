@@ -1566,17 +1566,17 @@ const CURRICULUM = [
       /* القياس على البيلد الحقيقي: قواعد responsive القديمة كانت بتقصّر الصورة لـ١١٠px،
          فبنثبّت العرض ٢٣٢px والحرف الكبير inline بأولوية important — مفيش قاعدة تكسبها */
       try {
-        pic.style.setProperty('width', '150px', 'important');
-        pic.style.setProperty('min-width', '150px', 'important');
-        pic.style.setProperty('max-width', '150px', 'important');
-        pic.style.setProperty('height', '200px', 'important');
+        pic.style.setProperty('width', '168px', 'important');
+        pic.style.setProperty('min-width', '168px', 'important');
+        pic.style.setProperty('max-width', '168px', 'important');
+        pic.style.setProperty('height', '256px', 'important');
         pic.style.setProperty('flex', '0 0 auto', 'important');
         pic.style.setProperty('max-height', 'none', 'important');
         pic.style.setProperty('overflow', 'visible', 'important');
         var pimg = pic.querySelector('img');
         if (pimg) {
-          pimg.style.setProperty('width', '150px', 'important');
-          pimg.style.setProperty('height', '200px', 'important');
+          pimg.style.setProperty('width', '168px', 'important');
+          pimg.style.setProperty('height', '256px', 'important');
           pimg.style.setProperty('max-height', '34vh', 'important');
           pimg.style.setProperty('object-fit', 'contain', 'important');
         }
@@ -1586,7 +1586,7 @@ const CURRICULUM = [
     var saTxt = el('div', 'sa-txt');
     saTxt.appendChild(el('div', 'sa-h', 'قولها معايا'));
     var saChEl = el('div', 'sa-ch', ch);
-    if (isPreL) { try { saChEl.style.setProperty('font-size', '132px', 'important'); saChEl.style.setProperty('line-height', '1.15', 'important'); saChEl.style.setProperty('font-weight', '900', 'important'); saChEl.style.setProperty('overflow', 'visible', 'important'); saChEl.style.setProperty('min-width', '124px', 'important'); saChEl.style.setProperty('min-height', '140px', 'important'); } catch (e) {} }
+    if (isPreL) { try { saChEl.style.setProperty('font-size', '126px', 'important'); saChEl.style.setProperty('line-height', '1.3', 'important'); saChEl.style.setProperty('font-weight', '800', 'important'); saChEl.style.setProperty('overflow', 'visible', 'important'); saChEl.style.setProperty('min-width', '150px', 'important'); saChEl.style.setProperty('min-height', '190px', 'important'); } catch (e) {} }
     saTxt.appendChild(saChEl);
     sayAlong.appendChild(saTxt);
     step1.appendChild(sayAlong);

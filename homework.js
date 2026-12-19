@@ -278,7 +278,92 @@
       })
     };
   }
+  /* ---------- شاشة واجب الطفل من /api/kid/home ----------
+     الپايلود الحقيقي: assignments[] (فيه title/book/idx/done) + homework.items[] (ملاحظات المعلّمة).
+     الصفوف بتتبني من الپايلود — مفيش صفوف ثابتة ولا «مفيش درس مرتبط». */
+  var SUBJ_OF_BOOK = [
+    [/^pre-colors/, 'ألوان'], [/^pre-skills/, 'مهارات'], [/^pre-quran|^quran/, 'قرآن'],
+    [/^pre-numbers|numbers/, 'حساب'], [/^pre-letters|letters|^ar-/, 'عربي'],
+    [/^en-/, 'إنجليزي'], [/^manners|adab|deen/, 'دين']
+  ];
+  function subjOfBook(book) {
+    var b = String(book || '');
+    for (var i = 0; i < SUBJ_OF_BOOK.length; i++) if (SUBJ_OF_BOOK[i][0].test(b)) return SUBJ_OF_BOOK[i][1];
+    return '';
+  }
+  function subjKeyOfBook(book) {
+    var b = String(book || '');
+    if (/^pre-numbers|numbers/.test(b)) return 'ma';
+    if (/^en-/.test(b)) return 'en';
+    if (/^pre-quran|^quran/.test(b)) return 'qu';
+    if (/^manners|adab|deen/.test(b)) return 're';
+    if (/^pre-colors/.test(b)) return 'col';
+    if (/^pre-skills/.test(b)) return 'skl';
+    return 'ar';
+  }
+  function kidHomeworkScreen(list) {
+    var s = el('section', 'screen hw-screen');
+    var hwDay = null;
+    try { hwDay = (window.KidHW && KidHW.hw) ? KidHW.hw() : null; } catch (e) {}
+    var items = (hwDay && hwDay.items) || [];
+    var who = '';
+    try { who = localStorage.getItem('rodaty.hw.child') || ''; } catch (e) {}
+    if (!who && window.App && App.state && App.state.name) who = String(App.state.name).trim();
+    var head = el('div', 'hw-top');
+    head.appendChild(el('b', null, who ? who + ' · واجب النهاردة' : 'واجب النهاردة'));
+    head.appendChild(el('span', null, (hwDay && hwDay.day) ? HW.arDate(hwDay.day) : (HW.todayISO ? HW.arDate(HW.todayISO()) : '')));
+    s.appendChild(head);
+
+    if (!list.length) {
+      s.appendChild(el('div', 'hw-empty-ok', 'مفيش واجب النهاردة — يوم جميل 🌿'));
+      var b0 = el('button', 'btn primary wide', 'ارجع للبيت');
+      b0.onclick = function () { App.go('#/home'); };
+      s.appendChild(b0);
+      return s;
+    }
+    list.forEach(function (a) {
+      var card = el('button', 'hw-row');
+      card.type = 'button';
+      var row = HW.rowById(subjKeyOfBook(a.book));
+      card.appendChild(el('div', 'hw-ic', row && HW.rowIcon ? HW.rowIcon(row) : ''));
+      var tx = el('div', 'hw-tx');
+      var sn = subjOfBook(a.book);
+      if (sn) tx.appendChild(el('div', 'hw-sub', sn));
+      tx.appendChild(el('div', 'hw-ttl', a.title || 'درس'));
+      /* ملاحظة المعلّمة لنفس المادة */
+      var note = null;
+      for (var i = 0; i < items.length; i++) {
+        if (String(items[i].subject || '') === subjKeyOfBook(a.book)) { note = String(items[i].body || '').trim(); break; }
+      }
+      if (note) tx.appendChild(el('div', 'hw-note', note));
+      card.appendChild(tx);
+      card.appendChild(el('div', 'hw-go', a.done ? 'خلص ✓' : 'ابدأ الدرس ←'));
+      card.onclick = function () {
+        if (window.Sound && Sound.sfx && Sound.sfx.tap) { try { Sound.sfx.tap(); } catch (e) {} }
+        if (a.book && a.idx != null) App.go('#/dars/' + a.book + '/' + a.idx);
+      };
+      s.appendChild(card);
+    });
+    /* ملاحظات مالهاش درس مرتبط — تظهر كسطر لوحدها من غير أي بادج داخلي */
+    var used = {};
+    list.forEach(function (a) { used[subjKeyOfBook(a.book)] = 1; });
+    items.forEach(function (it) {
+      if (used[String(it.subject || '')]) return;
+      var t = String(it.body || '').trim();
+      if (!t) return;
+      var n = el('div', 'hw-note-only', t);
+      s.appendChild(n);
+    });
+    return s;
+  }
+
   App.Screens.homework = function (payload) {
+    /* الأولوية لبيانات الطفل الحقيقية من /api/kid/home */
+    try {
+      var _kid = (window.KidHW && KidHW.cached) ? KidHW.cached() : null;
+      if (_kid && _kid.length) return kidHomeworkScreen(_kid);
+      if (window.KidHW && KidHW.cfg && KidHW.cfg()) return kidHomeworkScreen(_kid || []);
+    } catch (e) {}
     var hw = payload ? HW.decode(payload) : null;
     if (!hw && payload) { try { hw = normHwDay(JSON.parse(b64d(payload))); } catch (e) { hw = null; } }
     var badLink = !!payload && !hw;      /* لينك موجود بس مش مفهوم = «مش موجود»، مش «مفيش محفوظ» */
@@ -331,7 +416,8 @@
       card.appendChild(el('div', 'hw-ic', (window.HW && HW.rowIcon) ? HW.rowIcon(row) : ''));
       var tx = el('div', 'hw-tx');
       tx.appendChild(el('div', 'hw-sub', row ? row.name : 'مادة'));
-      tx.appendChild(el('div', 'hw-ttl', ls ? ls.title : 'مفيش درس مرتبط'));
+      /* مفيش درس مرتبط؟ منكتبش «مفيش درس مرتبط» — الطفل/الأهل يشوفوا الملاحظة بس */
+      if (ls) tx.appendChild(el('div', 'hw-ttl', ls.title));
       if (it.n) {
         var nt = el('div', 'hw-note');
         nt.innerHTML = 'ملاحظة: ' + HW.iso(it.n);
@@ -343,7 +429,7 @@
         if (!first) first = { book: it.b, idx: it.x };
         card.onclick = function () { if (window.Sound) Sound.sfx.tap(); App.go('#/dars/' + it.b + '/' + it.x); };
       } else {
-        card.appendChild(el('div', 'hw-empty', 'نص بس'));
+        /* بادج أحمر «نص بس» اتشال — أحمر مش لون إيجابي، والنص الداخلي مش للأهل */
         card.onclick = function () { if (window.App && App.toast) App.toast('السطر ده ملاحظة من المدرسة، مفيش درس وراه'); };
       }
       s.appendChild(card);
