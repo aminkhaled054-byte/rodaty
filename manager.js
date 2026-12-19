@@ -145,7 +145,9 @@
       a.href = t.h;
       a.dataset.tab = t.k;
       a.innerHTML = '<b>' + t.e + '</b><span>' + t.t + '</span>';
-      if (M.session && M.session.role === 'teacher' && (t.k === 'plan' || t.k === 'settings')) a.classList.add('m-tab-off');
+      /* D7: الإعدادات مش للمعلمة — التاب نفسه مايظهرش */
+      if (M.session && M.session.role === 'teacher' && t.k === 'settings') { a.style.display = 'none'; return; }
+      if (M.session && M.session.role === 'teacher' && t.k === 'plan') a.classList.add('m-tab-off');
       nav.appendChild(a);
     });
     root.appendChild(nav);

@@ -344,24 +344,27 @@ window.noTashkeel = noTashkeel;
           var cl = classes.filter(function (x) { return x.id === k.class_id; })[0];
           var tdC = h('td', null, cl ? cl.name : ''); tdC.dataset.l = 'القاعة';
           var tdA = h('td', 'm-acts'); tdA.dataset.l = '';
-          var mv = M.select(classes.map(function (x) { return { id: x.id, name: clsLabel(x.name) }; }), k.class_id, { 'aria-label': 'نقل الطفل' });
-          mv.className = 'm-input m-input-sm m-move';
-          mv.onchange = function () {
-            db.updateChild(k.id, { class_id: mv.value }).then(function () { M.toast('اتنقل'); load(); }).catch(M.errBox);
-          };
-          tdA.appendChild(mv);
-          var ren = btn('✏️', 'm-icon', function () {
-            var n = window.prompt('اسم الطفل', k.name);
-            if (n == null) return;
-            db.updateChild(k.id, { name: n }).then(load).catch(M.errBox);
-          }, { title: 'تعديل الاسم', 'aria-label': 'تعديل الاسم' });
-          tdA.appendChild(ren);
-          var del = btn('🗑', 'm-icon danger', function () {
-            M.confirm('أحذف «' + k.name + '» من القاعة؟', function () {
-              db.deleteChild(k.id).then(function () { M.toast('اتحذف'); load(); }).catch(M.errBox);
-            });
-          }, { title: 'حذف', 'aria-label': 'حذف' });
-          tdA.appendChild(del);
+          /* D8: النقل والتعديل والحذف للمديرة بس */
+          if (isMgr) {
+            var mv = M.select(classes.map(function (x) { return { id: x.id, name: clsLabel(x.name) }; }), k.class_id, { 'aria-label': 'نقل الطفل' });
+            mv.className = 'm-input m-input-sm m-move';
+            mv.onchange = function () {
+              db.updateChild(k.id, { class_id: mv.value }).then(function () { M.toast('اتنقل'); load(); }).catch(M.errBox);
+            };
+            tdA.appendChild(mv);
+            var ren = btn('✏️', 'm-icon', function () {
+              var n = window.prompt('اسم الطفل', k.name);
+              if (n == null) return;
+              db.updateChild(k.id, { name: n }).then(load).catch(M.errBox);
+            }, { title: 'تعديل الاسم', 'aria-label': 'تعديل الاسم' });
+            tdA.appendChild(ren);
+            var del = btn('🗑', 'm-icon danger', function () {
+              M.confirm('أحذف «' + k.name + '» من القاعة؟', function () {
+                db.deleteChild(k.id).then(function () { M.toast('اتحذف'); load(); }).catch(M.errBox);
+              });
+            }, { title: 'حذف', 'aria-label': 'حذف' });
+            tdA.appendChild(del);
+          }
           tr.appendChild(tdN); tr.appendChild(tdB); tr.appendChild(tdL); tr.appendChild(tdC); tr.appendChild(tdA);
           tbody.appendChild(tr);
         });
