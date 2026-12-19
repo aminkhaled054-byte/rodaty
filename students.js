@@ -100,6 +100,13 @@
         }
       }
     } catch (e) {}
+    /* طفل داخل بكود أو متسجل على الجهاز: اسمه معروف — السؤال مرة واحدة بس */
+    try {
+      var st0 = (window.App && App.state) || {};
+      var kp0 = (window.KidProfile && KidProfile.get) ? (KidProfile.get() || {}) : {};
+      var nm0 = String(st0.name || kp0.name || '').trim();
+      if (nm0 && nm0 !== 'بَطَل') { set(NAME_KEY, nm0); set(ASKED_KEY, '1'); return; }
+    } catch (e) {}
     style();
     if (document.getElementById('stu-ov')) return;
     var ov = document.createElement('div');

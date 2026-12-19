@@ -34,6 +34,11 @@
     var body = el('div', 'steps-body');
     var next = el('button', 'btn sun wide steps-next', 'التالي ←');
     next.type = 'button';
+    /* شريط سفلي واحد: «التالي» + أي زرار تاني جنبه (زي «اسمع تاني») — مفيش تراكب */
+    var foot = el('div', 'steps-foot');
+    var extra = el('div', 'steps-extra');
+    foot.appendChild(extra);
+    foot.appendChild(next);
     var storeKey = opts.storeKey || null;
     var done = steps.map(function (st, i) { return !!(st.done || (opts.doneUpTo && opts.doneUpTo > i)); });
     var lock = el('div', 'steps-lock', '');
@@ -140,13 +145,15 @@
       wrap.appendChild(bar);
     }
     wrap.appendChild(body);
-    wrap.appendChild(next);
+    wrap.appendChild(foot);
     wrap.appendChild(lock);
     /* نرجع من أول خطوة لسه ما خلصتش — التقدّم المحفوظ ما يضيعش */
     var startAt = 0;
     for (var k = 0; k < done.length; k++) { if (!done[k]) { startAt = k; break; } startAt = k; }
     show(startAt);
     wrap.__show = show;
+    wrap.__extra = extra;
+    wrap.__foot = foot;
     wrap.__done = function (i) { return !!done[i]; };
     wrap.__count = function () { return steps.length; };
     /* إضافة خطوة جديدة بعد البناء (بتستخدمها خطوات التمهيدي: كلمة+صورة وصفحة الكتاب)

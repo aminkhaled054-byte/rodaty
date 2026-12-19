@@ -122,6 +122,13 @@
     if (!ch || !window.App || !App.state) return;
     var lv = ch.level || 'pre';
     var nm = ch.name ? String(ch.name) : '';
+    /* اسم الطفل من الكود بيتحفظ في بروفايل الطفل مرة واحدة — مفيش سؤال اسم في كل درس */
+    try {
+      if (nm) {
+        if (window.KidProfile && KidProfile.has && !KidProfile.has()) KidProfile.set('hamza', nm, null);
+        try { localStorage.setItem('hamza.student.name', nm); localStorage.setItem('hamza.student.asked', '1'); } catch (e2) {}
+      }
+    } catch (e) {}
     var same = (App.state.grade === lv && App.state.curLevel === lv && (!nm || App.state.name === nm));
     if (same) { try { localStorage.setItem(SYNCED, code + '|' + lv); } catch (e) {} return; }   /* مفيش تغيير = مفيش حفظ ولا رندر */
     App.state.grade = lv;

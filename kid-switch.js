@@ -29,6 +29,11 @@
     setCur(code);
     try { KidHW.save({ kid: code }); } catch (e) {}
     applyLevel(k.level);
+    /* الطفل اللي اتختار هو الطفل — بروفايل الطفل بيتكتب مرة واحدة ومبيتسألش تاني */
+    try {
+      if (k.name && window.KidProfile && KidProfile.has && !KidProfile.has()) KidProfile.set('hamza', k.name, null);
+      if (k.name) { try { localStorage.setItem('hamza.student.name', k.name); localStorage.setItem('hamza.student.asked', '1'); } catch (e2) {} }
+    } catch (e) {}
     if (window.App.toast) App.toast('أهلاً ' + k.name);
     try { App.go('#/home'); } catch (e) {}
     try { App.render(); } catch (e) {}

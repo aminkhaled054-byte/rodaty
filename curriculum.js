@@ -1798,6 +1798,23 @@ const CURRICULUM = [
         onDone: function () { goStep(3); } }));
     }
 
+    /* أي رسم حقيقي بإيد الطفل بيفتح «التالي» — مش لازم يخلّص الخرز كله */
+    try {
+      var _tpCv = step2.querySelector('.tp-canvas');
+      if (_tpCv) {
+        var _moved = 0, _lastP = null;
+        _tpCv.addEventListener('pointerdown', function (e0) { _moved = 0; _lastP = { x: e0.clientX, y: e0.clientY }; }, { passive: true });
+        _tpCv.addEventListener('pointermove', function (e0) {
+          if (!_lastP) return;
+          _moved += Math.abs(e0.clientX - _lastP.x) + Math.abs(e0.clientY - _lastP.y);
+          _lastP = { x: e0.clientX, y: e0.clientY };
+        }, { passive: true });
+        _tpCv.addEventListener('pointerup', function () {
+          if (_moved > 40) { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (e1) {} }
+        }, { passive: true });
+      }
+    } catch (eTp) {}
+
     /* ---------- خطوة ٣: تدرّب + قول ---------- */
     var step3 = el('div', 'step-card');
     step3.appendChild(el('div', 'step-h', '٣) العب واتكلم'));
@@ -1950,7 +1967,59 @@ const CURRICULUM = [
         var arN = function (n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); };
         /* الزرار القديم بتاع الاختبار مالوش لازمة والأسئلة بقت جوه الخطوة */
         try { var _old = document.querySelector('.dh-test'); if (_old) _old.style.display = 'none'; } catch (e9) {}
-        if (!qs.length) { testBox.appendChild(el('div', 'quiz-p', 'الأسئلة جاية في التاب')); return; }
+        if (!qs.length) {
+          /* مراجعة حقيقية: الحرف + كلمة + سؤال واحد + النجوم اللي كسبها */
+          var _rvCh = (typeof lessonLetter === 'function' ? lessonLetter(ls) : null) || ch;
+          var _rvName = { 'ا':'الألف','ب':'الباء','ت':'التاء','ث':'الثاء','ج':'الجيم','ح':'الحاء','خ':'الخاء','د':'الدال','ذ':'الذال',
+            'ر':'الراء','ز':'الزاي','س':'السين','ش':'الشين','ص':'الصاد','ض':'الضاد','ط':'الطاء','ظ':'الظاء','ع':'العين',
+            'غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء' }[_rvCh] || ('حرف ' + _rvCh);
+          var rv = el('div', 'review');
+          rv.appendChild(el('div', 'rv-letter', _rvCh));
+          var _rvW = (window.LETTER_WORDS || {})[_rvCh];
+          if (_rvW && _rvW.w) rv.appendChild(el('div', 'rv-word', (_rvW.e ? _rvW.e + ' ' : '') + _rvW.w));
+          rv.appendChild(el('div', 'rv-q', 'فين ' + _rvName + '؟'));
+          var _rvOpts = [_rvCh];
+          try {
+            var _bkl = (typeof bk !== 'undefined' && bk && bk.lessons) ? bk.lessons : [];
+            var _pool = _bkl.map(function (l2) { return (typeof lessonLetter === 'function' ? lessonLetter(l2) : null); })
+              .filter(function (x2) { return x2 && x2 !== _rvCh; });
+            for (var _oi = 0; _oi < _pool.length && _rvOpts.length < 3; _oi++) { if (_rvOpts.indexOf(_pool[_oi]) < 0) _rvOpts.push(_pool[_oi]); }
+          } catch (eRv) {}
+          while (_rvOpts.length < 3) { _rvOpts.push(['أ','ب','ت','م'][_rvOpts.length % 4]); }
+          _rvOpts = _rvOpts.filter(function (x3, i3, arr) { return arr.indexOf(x3) === i3; }).slice(0, 3);
+          _rvOpts.sort(function () { return Math.random() - 0.5; });
+          var rvRow = el('div', 'rv-opts');
+          var rvDone = false;
+          _rvOpts.forEach(function (o2) {
+            var ob = el('button', 'rv-opt', o2);
+            ob.type = 'button';
+            ob.onclick = function () {
+              if (rvDone) return;
+              if (o2 === _rvCh) {
+                rvDone = true;
+                ob.classList.add('is-ok');
+                [].slice.call(rvRow.children).forEach(function (c2) { c2.disabled = true; });
+                if (window.Sound) Sound.sfx.good();
+                if (window.Praise) Praise.show();
+                rv.appendChild(el('div', 'rv-ok', 'شاطر! الحرف ده هو ' + _rvName));
+                try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eC4) {}
+              } else {
+                ob.classList.add('is-try');
+                if (window.Sound) Sound.sfx.softWrong();
+                setTimeout(function () { ob.classList.remove('is-try'); }, 600);
+              }
+            };
+            rvRow.appendChild(ob);
+          });
+          rv.appendChild(rvRow);
+          var _stN = (window.App && App.state && App.state.stars) || 0;
+          var rvStars = el('div', 'rv-stars');
+          for (var _si = 0; _si < Math.max(1, Math.min(10, _stN)); _si++) rvStars.appendChild(el('span', 'rv-star', '★'));
+          rvStars.appendChild(el('span', 'rv-stars-n', 'نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stN) : _stN)));
+          rv.appendChild(rvStars);
+          testBox.appendChild(rv);
+          return;
+        }
 
         var host = el('div', 'quiz-host');
         testBox.appendChild(host);
@@ -2017,7 +2086,18 @@ const CURRICULUM = [
           host.appendChild(card);
         }
         startBtn.onclick = function (e) { e.preventDefault(); showQ(0); };
-        showStart();
+        /* المراجعة بتبدأ لوحدها: الحرف + كلمته + أول سؤال — مفيش زرار «ابدأ الاختبار» */
+        try {
+          var _rvC = (typeof lessonLetter === 'function' ? lessonLetter(ls) : null) || ch;
+          if (_rvC) {
+            var rvHead = el('div', 'review-head');
+            rvHead.appendChild(el('div', 'rv-letter', _rvC));
+            var _rvW2 = (window.LETTER_WORDS || {})[_rvC];
+            if (_rvW2 && _rvW2.w) rvHead.appendChild(el('div', 'rv-word', (_rvW2.e ? _rvW2.e + ' ' : '') + _rvW2.w));
+            testBox.appendChild(rvHead);
+          }
+        } catch (eRvH) {}
+        showQ(0);
       };
 
       var playBox = el('div', 'step-card');
@@ -2115,6 +2195,7 @@ const CURRICULUM = [
       playBox.__mount = function () {
         if (playBox.__seq) return;
         playBox.__seq = true;
+        window.__playSeq = true;   /* نتيجة اللعبة: زرار واحد بس في سلسلة الدرس */
         var prog = el('div', 'play-seq', '');
         var host = el('div', 'ge-host');
         var starRow = el('div', 'play-star', '');
@@ -2127,8 +2208,13 @@ const CURRICULUM = [
           if (idxG >= preSeq.length) {
             prog.textContent = '';
             host.innerHTML = '';
-            starRow.innerHTML = '⭐ <b>نجمة اللعب</b> — خلصت التلات ألعاب';
+            var _stars = (window.App && App.state && App.state.stars) || 0;
+            starRow.innerHTML = '<div class="play-star-big">⭐</div>' +
+              '<div class="play-star-t">خلصت التلات ألعاب</div>' +
+              '<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars) + ' ⭐</div>';
             starRow.style.display = '';
+            try { var _sw = playBox.closest ? playBox.closest('.steps') : null; if (_sw) _sw.classList.add('is-starred'); } catch (eSt) {}
+            window.__playSeq = false;
             if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
             return;
           }
@@ -2171,7 +2257,21 @@ const CURRICULUM = [
           };
           try {
             if (key === 'match') { matchGame(host, nextOne); watch(); return; }
-            if (key === 'find') { window.__lessonGame = { kind: 'find', data: (ls.game && ls.game.find) || null, back: null }; window.startGame('find', host, nextOne); watch(); return; }
+            if (key === 'find') {
+              /* جولات الصور: كلمة كل حرف + إيموجي — من نفس الكتاب */
+              var aw = [];
+              try {
+                var selfPair = prePairOf(ch);
+                if (selfPair && selfPair.w) aw.push({ ch: ch, w: selfPair.w, e: selfPair.e });
+                (typeof PRE_LETTERS !== 'undefined' ? PRE_LETTERS : []).forEach(function (PL) {
+                  if (aw.length >= 4 || PL[0] === ch) return;
+                  var wd = preWordOf(PL[1]);
+                  if (wd) aw.push({ ch: PL[0], w: wd, e: PL[2] });
+                });
+              } catch (eAW) {}
+              window.__lessonGame = { kind: 'find', data: (ls.game && ls.game.find) || null, altWords: aw, back: null };
+              window.startGame('find', host, nextOne); watch(); return;
+            }
             window.__lessonGame = { kind: 'build', data: (ls.game && ls.game.build) || null, back: null };
             window.startGame('build', host, nextOne); watch(); return;
           } catch (eG) { nextOne(); }
@@ -2188,7 +2288,7 @@ const CURRICULUM = [
             { node: step1, todo: 'اسمع الحرف' },
             { node: step3, todo: 'انطق الحرف بصوتك' },
             { node: step2, todo: 'اكتب الحرف بإيدك' },
-            { node: playBox },
+            { node: playBox, todo: 'العب التلات ألعاب' },
             { node: testBox, done: true }
           ]
         : [
@@ -2203,7 +2303,7 @@ const CURRICULUM = [
       if (isPre) {
         window.__preFiveSteps = true;
         /* ترقيم وعناوين الخطوات بالترتيب الجديد */
-        var _h3 = step3.querySelector('.step-h'); if (_h3) _h3.textContent = '٢) انطق';
+        var _h3 = step3.querySelector('.step-h'); if (_h3) _h3.textContent = '٢) انطق الحرف';
         var _h2 = step2.querySelector('.step-h'); if (_h2) _h2.textContent = '٣) اكتب';
         var _hp = playBox.querySelector('.step-h'); if (_hp) _hp.textContent = '٤) العب';
         var _ht = testBox.querySelector('.step-h'); if (_ht) _ht.textContent = '٥) مراجعة والنجوم';
@@ -2220,6 +2320,7 @@ const CURRICULUM = [
           window.__inTestStep = (i === 4);
           if (i === 4) { try { testBox.__mount(); } catch (e) {} }
           if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();
+          try { var _sw2 = stepsWrap && stepsWrap.querySelector ? stepsWrap : null; if (_sw2 && i !== 3) _sw2.classList.remove('is-starred'); } catch (eSw2) {}
           var _nd = stepList[i] && stepList[i].node;
           if (_nd && _nd.__mount) _nd.__mount();
           if (guideL) guideL.arm();
@@ -2231,6 +2332,16 @@ const CURRICULUM = [
             if (hostSection && hostSection.classList) {
               hostSection.classList.toggle('writing-step', i === 2);
               hostSection.classList.toggle('listen-step', i === 0);
+              /* «اسمع تاني» و«التالي» في شريط واحد تحت — مفيش تراكب */
+              try {
+                if (!window.__saRef) window.__saRef = step1.querySelector('.say-again');
+                var saB = window.__saRef;
+                var slotB = stepsWrap && stepsWrap.__extra;
+                if (saB && slotB) {
+                  if (i === 0) { if (saB.parentNode !== slotB) slotB.appendChild(saB); }
+                  else if (saB.parentNode !== step1) step1.appendChild(saB);
+                }
+              } catch (eSaB) {}
               hostSection.classList.toggle('mic-step', i === 1);
               hostSection.classList.toggle('play-step', i === 3);
               if (i === 1) setTimeout(function () { pinNext(hostSection, 5); }, 80);

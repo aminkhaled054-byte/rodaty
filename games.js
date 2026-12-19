@@ -38,7 +38,10 @@ var Game = (function () {
     var g = GAME_LIST.filter(function (x) { return x.key === key; })[0] || { name: '', emoji: '' };
     lockNext(round <= TOTAL);
     var top = el('div', 'play-top');
-    var left = el('div', 'round', g.emoji + ' ' + g.name + ' · ' + App.arNum(round) + '/' + App.arNum(TOTAL));
+    /* العدّاد لاتيني معزول بـbdi في كل التطبيق — الرقم العربي ٥ بيتقري ٠ في الخط ده */
+    var left = el('div', 'round', g.emoji + ' ' + g.name + ' · ');
+    left.appendChild(el('bdi', 'gd-n', round + ' / ' + TOTAL));
+    left.lastChild.setAttribute('dir', 'ltr');
     var dots = el('div', 'dots');
     for (var i = 0; i < TOTAL; i++) { var d = el('i'); if (i < ok) d.className = 'on'; dots.appendChild(d); }
     top.appendChild(left); top.appendChild(dots);
@@ -63,20 +66,24 @@ var Game = (function () {
       stars.appendChild(sp);
     }
     box.appendChild(stars);
-    var row = el('div');
-    row.style.display = 'flex'; row.style.gap = '10px'; row.style.justifyContent = 'center'; row.style.flexWrap = 'wrap';
-    var again = el('button', 'btn teal', '🔁 العب تاني');
-    again.type = 'button';
-    again.onclick = function () { Sound.sfx.tap(); if (onDone) onDone('again'); };
-    var back = el('button', 'btn ghost', '🎮 كل الألعاب');
-    back.type = 'button';
-    back.onclick = function () { Sound.sfx.tap(); if (onDone) onDone('back'); };
-    row.appendChild(again);
-    /* جوّه الدرس: مفيش «كل الألعاب» — زرارين بس */
-    var inLesson = false;
-    try { inLesson = document.body.classList.contains('in-lesson') || document.body.classList.contains('dars-mode'); } catch (e) {}
-    if (!inLesson) row.appendChild(back);
-    box.appendChild(row);
+    /* جوّه سلسلة ألعاب الدرس: زرار واحد بس («كمّل» اللي بتضيفه السلسلة) */
+    /* جوّه سلسلة ألعاب الدرس: زرار واحد بس («كمّل» اللي بتضيفه السلسلة) */
+    if (!window.__playSeq) {
+      var row = el('div');
+      row.style.display = 'flex'; row.style.gap = '10px'; row.style.justifyContent = 'center'; row.style.flexWrap = 'wrap';
+      var again = el('button', 'btn teal', '🔁 العب تاني');
+      again.type = 'button';
+      again.onclick = function () { Sound.sfx.tap(); if (onDone) onDone('again'); };
+      var back = el('button', 'btn ghost', '🎮 كل الألعاب');
+      back.type = 'button';
+      back.onclick = function () { Sound.sfx.tap(); if (onDone) onDone('back'); };
+      row.appendChild(again);
+      /* جوّه الدرس: مفيش «كل الألعاب» — زرارين بس */
+      var inLesson = false;
+      try { inLesson = document.body.classList.contains('in-lesson') || document.body.classList.contains('dars-mode'); } catch (e) {}
+      if (!inLesson) row.appendChild(back);
+        box.appendChild(row);
+    }
     host.appendChild(box);
     if (window.App) {
       App.addStars(ok);
@@ -130,14 +137,16 @@ var Game = (function () {
         if (!bk || !(bk.lessons || []).length) return null;
         var out = [];
         for (var i = 0; i <= Math.min(+last.idx, bk.lessons.length - 1); i++) {
-          var m = /حرف\s*(\S)/.exec((bk.lessons[i] || {}).title || '');
-          if (m && out.indexOf(m[1]) < 0) out.push(m[1]);
+          var lsI = bk.lessons[i] || {};
+          var m = lsI.letter ? [0, lsI.letter] : /حرف\s*(\S)/.exec(lsI.title || '');
+          if (m && m[1] && out.indexOf(m[1]) < 0) out.push(m[1]);
         }
         /* لو لسه حرف واحد بس (أول درس) نضيف اللي بعده في نفس الكتاب — مش حروف عشوائية */
         if (out.length < 3) {
           for (var j = +last.idx + 1; j < bk.lessons.length && out.length < 3; j++) {
-            var m2 = /حرف\s*(\S)/.exec((bk.lessons[j] || {}).title || '');
-            if (m2 && out.indexOf(m2[1]) < 0) out.push(m2[1]);
+            var lsJ = bk.lessons[j] || {};
+            var m2 = lsJ.letter ? [0, lsJ.letter] : /حرف\s*(\S)/.exec(lsJ.title || '');
+            if (m2 && m2[1] && out.indexOf(m2[1]) < 0) out.push(m2[1]);
           }
         }
         return out.length ? out : null;
@@ -182,7 +191,20 @@ var Game = (function () {
       }
       var p = el('div', 'prompt');
       var isNum = !!LGnum || /^\d+$/.test(String((LG && LG.data && LG.data.answer) || ''));
-      p.appendChild(el('div', 'q', isNum ? 'اسمع الرقم واضغط عليه' : 'اسمع الحرف واضغط عليه'));
+      /* جولة صور: الصوت بيسأل عن كلمة والاختيارات صور (مسموح) — عمرها ما تسأل عن كلمة والاختيارات حروف */
+      var AW = (LG && (LG.altWords || (LG.data && LG.data.altWords))) || [];
+      var picRound = !!(useLG && AW.length >= 3 && (st.i % 2 === 1));
+      var tgtWord = null;
+      if (picRound) {
+        var cands = AW.filter(function (w) { return baseLetter(w.ch) === baseLetter(target.ch); });
+        tgtWord = cands.length ? cands[0] : AW[0];
+      }
+      var ARNAME = { 'ا':'الألف','ب':'الباء','ت':'التاء','ث':'الثاء','ج':'الجيم','ح':'الحاء','خ':'الخاء','د':'الدال','ذ':'الذال',
+        'ر':'الراء','ز':'الزاي','س':'السين','ش':'الشين','ص':'الصاد','ض':'الضاد','ط':'الطاء','ظ':'الظاء','ع':'العين',
+        'غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء' };
+      var nmL = ARNAME[baseLetter(target.ch)] || ('حرف ' + target.ch);
+      p.appendChild(el('div', 'q', isNum ? 'اسمع الرقم واضغط عليه'
+        : (picRound ? ('فين صورة ' + tgtWord.w + '؟') : ('فين حرف ' + nmL + '؟'))));
       var W = (window.LETTER_WORDS || {})[target.ch];
       if (W) {
         var pic = el('div', 'prompt-pic');
@@ -192,13 +214,39 @@ var Game = (function () {
       var spk = el('button', 'btn sun', '🔊 اسمع تاني');
       spk.type = 'button';
       spk.onclick = function () {
-        if (useLG && LG.data.say_key && window.Voice) { Voice.play(LG.data.say_key); return; }
+        /* صوت الحرف بس — الصوت بتاع الكلمة كان بيسأل عن صورة مش موجودة */
         if (LGnum && window.Voice && Voice.play) { try { Voice.play('num-' + target.ch); return; } catch (e) {} }
         if (window.Voice && Voice.letterKey(target.ch)) { Voice.play(Voice.letterKey(target.ch)); }
       };
-      if (useLG && LG.data.say_key && window.Voice) { setTimeout(function () { Voice.play(LG.data.say_key); }, 260); }
+
       p.appendChild(spk);
       host.appendChild(p);
+      if (picRound) {
+        var picOpts = shuffle(AW.slice()).slice(0, 3);
+        if (!picOpts.some(function (w) { return baseLetter(w.ch) === baseLetter(target.ch); })) picOpts[0] = tgtWord;
+        var gridP = el('div', 'opts three');
+        picOpts.forEach(function (w) {
+          var b = el('button', 'opt opt-pic');
+          b.type = 'button';
+          b.innerHTML = '<span class="pic-e">' + (w.e || '') + '</span>';
+          b.onclick = function () {
+            if (b.disabled) return;
+            var okp = baseLetter(w.ch) === baseLetter(target.ch);
+            mark(b, okp, host);
+            if (okp) { st.ok++; host.__ok = (host.__ok || 0) + 1; }
+            Array.prototype.forEach.call(gridP.children, function (c) { c.disabled = true; });
+            st.i++;
+            setTimeout(round, okp ? 900 : 1500);
+          };
+          gridP.appendChild(b);
+        });
+        host.setAttribute('data-target', target.ch);
+        host.appendChild(gridP);
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          if (window.Voice && window.Voice.wordKey && tgtWord.w) { try { Voice.play(Voice.wordKey(tgtWord.w)); } catch (e) {} }
+        }); });
+        return;
+      }
       var grid = el('div', 'opts ' + (opts.length === 2 ? 'two' : opts.length === 3 ? 'three' : 'four'));
       opts.forEach(function (L) {
         var b = el('button', 'opt', L.ch);
