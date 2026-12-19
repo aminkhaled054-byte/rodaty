@@ -216,7 +216,13 @@
     main.innerHTML = '';
     main.className = 'm-main m-' + tab;
     var sc = M.screens[tab];
-    if (!sc) { main.appendChild(h('div', 'm-card', 'الشاشة دي لسه')); return; }
+    if (!sc) {
+      /* N3: على تحميل بارد السكربتات لسه بتحمّل — نستنى بدل ما نرسم شاشة غلط */
+      render.__t = (render.__t || 0) + 1;
+      if (render.__t <= 8) { setTimeout(function () { render.__t = 0; render(); }, 120); return; }
+      main.appendChild(h('div', 'm-card', 'الشاشة دي لسه'));
+      return;
+    }
     try {
       var view = sc(main);
       if (view) main.appendChild(view);

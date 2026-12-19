@@ -1645,3 +1645,12 @@ input:not([type=checkbox]):not([type=radio]), select, textarea, .hw-search{
 /* #6 / N1: آخر عنصر في الشاشة مايتغطاش بالشريط */
 .screen{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
 body.in-lesson #app > .screen{ padding-bottom: 0 !important; }
+
+/* #5: كل عنصر تفاعلي ≥ ٤٤px (ماعدا شريط التنقل) */
+button, [role=button], a[role=button]{ min-height: 44px; }
+#tabs button, #tabs a, .m-tab, .hw-row, .step-dot{ min-height: 0; }
+/* #6: أي حقل بيتفتح بيتوسّط الشاشة */
+html{ scroll-padding-bottom: 140px; }
+
+/* N1: زرار الويلكم مايتغطاش بالشريط */
+#app > .screen .btn.wide:last-of-type{ margin-bottom: 24px; }

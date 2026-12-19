@@ -378,6 +378,10 @@
             var rec = JSON.stringify({ t: o.j.token || '', exp: exp });
             localStorage.setItem('rodaty.mgr.token', rec);
             sessionStorage.setItem('rodaty.mgr.token', rec);
+            /* N2: جلسة اللوحة نفسها — manager-data.js بيقرا rodaty.mgr.session */
+            var sess = { role: o.j.role, name: o.j.name || '', nursery: o.j.nursery || null,
+                         class_id: o.j.class_id || null, staff_id: o.j.staff_id || null };
+            localStorage.setItem('rodaty.mgr.session', JSON.stringify(sess));
           } catch (e) {}
           App.render();
         }).catch(function () { go.disabled = false; msg.textContent = 'مش قادر أوصل للسيرفر — لازم نت'; });
