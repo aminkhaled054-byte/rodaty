@@ -772,7 +772,11 @@ const CURRICULUM = [
     '\u0633': 'pre-let-4',   /* س — سمكة */
     '\u0646': 'pre-let-5',   /* ن — نجم */
     '\u062F': 'pre-let-6',   /* د — دجاجة */
-    '\u0631': 'pre-let-7'    /* ر — رمّان */
+    '\u0631': 'pre-let-7',   /* ر — رمّان */
+    '\u062D': 'pre-let-8',   /* ح — حصان */
+    '\u062C': 'pre-let-9',   /* ج — جمل */
+    '\u062E': 'pre-let-10',  /* خ — خروف */
+    '\u0644': 'pre-let-11'   /* ل — ليمون */
   };
   function preIll(ls, picId) {
     var fig = el('figure', 'pre-ill');

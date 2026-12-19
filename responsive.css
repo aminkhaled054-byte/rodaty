@@ -363,3 +363,17 @@ body.in-lesson .step-node .say-along.sa-letteronly .sa-ch{
 body.in-lesson .step-node:has(.sa-letteronly){ background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important }
 /* في كادر الحرف بدون صورة الكادر أطول، فسطر التلميح بيتقطع تحت الزرار — بنشيله */
 body.in-lesson .step-node:has(.sa-letteronly) .step-note{ display:none !important }
+
+/* سطر «خطوة ١ من ٥» والنقط: مسافة فوق عشان ما يتراكبوش مع الهيدر */
+body.in-lesson .letter-page .steps-dots{ padding-top:12px !important; margin-top:0 !important; position:relative !important; z-index:1 !important }
+body.in-lesson .letter-page .steps-dots .step-dot{ flex:0 0 auto !important }
+
+/* كادر الحرف بدون صورة: يمالي المساحة المتاحة، والتلميح بيتشال (الزرار واضح) */
+body.in-lesson .step-node:has(.sa-letteronly) .say-hint{ display:none !important }
+body.in-lesson .step-node .say-along.sa-letteronly .sa-ch{ min-height:min(56vh, 360px) !important; font-size:clamp(160px, 30vh, 240px) !important }
+
+/* خطوة السماع: الصورة أعرض شوية عشان تاخد أكبر مساحة ممكنة بنسبتها */
+body.in-lesson .letter-page.listen-step .say-along .sa-pic{ width:min(344px, calc(100vw - 16px)) !important; max-width:344px !important; padding:0 !important }
+body.in-lesson .letter-page.listen-step .say-along .sa-pic img{ width:100% !important; height:auto !important; max-height:56vh !important }
+/* كادر خطوة السماع: هوامش أقل = الصورة أكبر بنسبتها */
+body.in-lesson .letter-page.listen-step .step-node{ padding:6px 6px 10px !important }
