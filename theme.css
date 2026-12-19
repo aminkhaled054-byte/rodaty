@@ -1720,7 +1720,9 @@ body{
 #tabs{ flex: 0 0 auto !important; position: static !important; bottom: auto !important; height: 56px; padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
 #app .hero-img img, #app .kid-hero img, #app .hero img{ width:100% !important; height:auto !important; max-height:none !important; object-fit: cover !important; object-position: center !important; }
 #app .hero-img, #app .kid-hero, #app .hero{ max-height: 32vh !important; overflow: hidden !important; }
-.m-nav, .mgr-tabs{ position: static !important; bottom: auto !important; }
+.m-nav{ position: fixed !important; left:0 !important; right:0 !important; bottom:0 !important; z-index:60 !important; }
+.m-main{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+.mgr-tabs{ position: fixed !important; left:0 !important; right:0 !important; bottom:0 !important; z-index:60 !important; }
 
 #kid-entry{ align-items: flex-end !important; }
 #kid-entry > div{ margin-bottom: 0 !important; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -1740,5 +1742,15 @@ body{
   height: auto !important;
   padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;
 }
-#app{ padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important; }
+#app{ padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important; }
 #kid-entry{ bottom: 0 !important; }
+
+/* مساحة محجوزة فوق وتحت */
+#app{
+  padding-top: calc(var(--top-h, 0px) + 4px) !important;
+  padding-bottom: calc(var(--bottom-h, 87px) + 12px) !important;
+  scroll-padding-top: var(--top-h, 64px) !important;
+  scroll-padding-bottom: calc(var(--bottom-h, 87px) + 12px) !important;
+}
+#app > .screen{ padding-bottom: 0 !important; }
+body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bottom: 0 !important; }
