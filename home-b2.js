@@ -131,6 +131,27 @@
     box.appendChild(im);
   }
 
+  /* ---------- صوت الضغطة: «يلا نلعب ونتعلم» ---------- */
+  var PAIR = [
+    { src: 'assets/props/prop-toy.webp',  h: 28 },
+    { src: 'assets/props/prop-book.webp', h: 28 }
+  ];
+  function yalla() {
+    try {
+      if (!window.__yalla) {
+        var a = new Audio('assets/audio/yalla_play.mp3');
+        a.preload = 'auto';
+        a.volume = 0.9;
+        window.__yalla = a;
+      }
+      var el2 = window.__yalla;
+      el2.pause();
+      el2.currentTime = 0;
+      var pr = el2.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+
   /* ---------- البانر: التلات أطفال واللوجو وراهم ---------- */
   function banner() {
     var kids = (window.KidProfile && KidProfile.CHARS) ? KidProfile.CHARS : [];
@@ -150,9 +171,9 @@
     /* التلات أطفال: كل واحد عنصر لوحده، والضغط عليه بيشغّل حركته هو */
     var row = el('div', 'b2-kids');
     var KIDS = [
-      { id: 'hamza',   sayIdx: 0, name: 'حمزة',   propH: 26, prop: 'assets/props/prop-ball.webp', img: 'assets/puppet/school/hamza-512.webp',       act: 'kick' },
-      { id: 'sajda',   sayIdx: 1, name: 'سجدة',   propH: 24, prop: 'assets/props/prop-toy.webp', img: 'assets/puppet/school/sajda-512.webp',  act: 'play' },
-      { id: 'tasneem', sayIdx: 2, name: 'تسنيم',  propH: 26, prop: 'assets/props/prop-book.webp', img: 'assets/puppet/school/tasneem-512.webp',     act: 'read' }
+      { id: 'hamza',   sayIdx: 0, name: 'حمزة',   dx: 16, img: 'assets/puppet/school/hamza-512.webp',       act: 'kick' },
+      { id: 'sajda',   sayIdx: 1, name: 'سجدة',   dx: 0, img: 'assets/puppet/school/sajda-512.webp',  act: 'play' },
+      { id: 'tasneem', sayIdx: 2, name: 'تسنيم',  dx: -16, img: 'assets/puppet/school/tasneem-512.webp',     act: 'read' }
     ];
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -166,27 +187,26 @@
       im.loading = 'lazy';
       im.width = 768; im.height = 1024;
       cell.appendChild(im);
-      if (k.prop) {
-        var prop = el('span', 'b2-prop');
-        prop.style.height = k.propH + 'px';
+      /* لعبة + كتاب مع بعض عند الضغط — أصول أمين، ظهور ٢٥٠ms من ٠.٨ لـ١ */
+      var prop = el('span', 'b2-prop');
+      prop.style.setProperty('--dx', (k.dx || 0) + 'px');
+      PAIR.forEach(function (p) {
+        var it = el('span', 'b2-pitem');
         var sh = document.createElement('img');
         sh.className = 'b2-pshadow';
         sh.src = 'assets/props/prop-shadow.webp' + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
-        sh.alt = '';
-        sh.width = 256; sh.height = 256;
+        sh.alt = ''; sh.width = 256; sh.height = 256;
         var art = document.createElement('img');
         art.className = 'b2-part';
-        art.src = k.prop + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
-        art.alt = '';
-        art.width = 256; art.height = 256;
-        art.style.height = k.propH + 'px';
-        art.style.width = 'auto';
-        prop.appendChild(sh);
-        prop.appendChild(art);
-        cell.appendChild(prop);
-      }
+        art.src = p.src + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
+        art.alt = ''; art.width = 256; art.height = 256;
+        art.style.height = p.h + 'px'; art.style.width = 'auto';
+        it.appendChild(sh); it.appendChild(art); prop.appendChild(it);
+      });
+      cell.appendChild(prop);
       cell.onclick = function () {
         try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e) {}
+        yalla();
         cell.classList.remove('act');
         void cell.offsetWidth;
         cell.classList.add('act');
