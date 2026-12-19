@@ -28,9 +28,9 @@
   /* ---------- شلّ المدير: تاب بار بتاعها، مش تاب بار الأهل ---------- */
   var MGR_TABS = [
     { k: 'hw', t: 'الواجب', i: 'clip', h: '#/homework' },
-    { k: 'cls', t: 'القاعات', i: 'school', h: null },
+    { k: 'cls', t: 'القاعات', i: 'school', h: 'manager.html#/rooms' },
     { k: 'ex', t: 'الامتحانات', i: 'chart', h: '#/revision' },
-    { k: 'set', t: 'الإعدادات', i: 'gear', h: null }
+    { k: 'set', t: 'الإعدادات', i: 'gear', h: 'manager.html#/settings' }
   ];
   function mgrChrome(active) {
     if (!document.getElementById('mgr-css')) {
@@ -55,7 +55,8 @@
       b.type = 'button';
       b.innerHTML = '<b>' + (window.SVGI ? SVGI(t.i, 20) : '') + '</b>' + t.t;
       b.onclick = function () {
-        if (!t.h) { if (App.toast) App.toast('هيفتح بعد ما الواجب يخلص'); return; }
+        if (!t.h) { if (App.toast) App.toast('الشاشة دي لسه مش جاهزة'); return; }
+        if (t.h.indexOf('manager.html') === 0) { location.href = t.h; return; }
         App.go(t.h);
       };
       bar.appendChild(b);
@@ -334,7 +335,54 @@
   }
   function saveDraft(d) { try { localStorage.setItem(DK, JSON.stringify(d)); } catch (e) {} }
 
+  /* D18: مفيش شاشة إدارة من غير تسجيل مديرة — والتحقق من السيرفر مش من الواجهة */
+  function mgrOK() {
+    try { return sessionStorage.getItem('rodaty.mgr.ok') === '1'; } catch (e) { return false; }
+  }
+  function mgrLogin() {
+    var s = el('section', 'screen hw-screen');
+    var head = el('div', 'hw-top');
+    head.appendChild(el('b', null, '🔒 لوحة الحضانة'));
+    head.appendChild(el('span', null, 'كود الحضانة ورمز المديرة — للأهل مفيش دخول هنا'));
+    s.appendChild(head);
+    var code = document.createElement('input');
+    code.className = 'hw-search'; code.setAttribute('placeholder', 'كود الحضانة');
+    code.setAttribute('dir', 'ltr');
+    var pin = document.createElement('input');
+    pin.className = 'hw-search'; pin.setAttribute('placeholder', 'رمز المديرة (٦ أرقام)');
+    pin.setAttribute('inputmode', 'numeric');
+    var msg = el('div', null, '');
+    msg.style.cssText = 'font-size:13px;font-weight:800;color:#B3261E;margin:6px 0';
+    var go = el('button', 'btn primary wide', 'دخول');
+    go.type = 'button';
+    go.onclick = function () {
+      var c = String(code.value || '').trim().toUpperCase();
+      var q = String(pin.value || '').trim();
+      if (!c || !q) { msg.textContent = 'اكتب كود الحضانة والرمز'; return; }
+      go.disabled = true;
+      var base = '';
+      try { base = (window.KidHW && typeof KidHW.base === 'string') ? KidHW.base : ''; } catch (e) { base = ''; }
+      fetch(base + '/api/staff/login', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ code: c, pin: q })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (o) {
+          go.disabled = false;
+          if (!o.ok) { msg.textContent = (o.j && o.j.error === 'locked') ? 'الحساب مقفول مؤقتًا — جرّب بعد شوية' : 'الكود أو الرمز غلط'; return; }
+          if (o.j.role !== 'manager') { msg.textContent = 'دي شاشة المديرة بس'; return; }
+          try { sessionStorage.setItem('rodaty.mgr.ok', '1'); sessionStorage.setItem('rodaty.mgr.tok', o.j.token || ''); } catch (e) {}
+          App.render();
+        }).catch(function () { go.disabled = false; msg.textContent = 'مش قادر أوصل للسيرفر — لازم نت'; });
+    };
+    s.appendChild(code); s.appendChild(pin); s.appendChild(go); s.appendChild(msg);
+    var back = el('button', 'btn wide', 'ارجع للبيت');
+    back.type = 'button'; back.onclick = function () { App.go('#/home'); };
+    s.appendChild(back);
+    return s;
+  }
+
   App.Screens.homeworkManager = function () {
+    if (!mgrOK()) return mgrLogin();
     if (window.HWmgrChrome) HWmgrChrome('hw');
     var st = HW.settings();
     var draft = loadDraft() || { c: st.classes[0] || 'أ', d: HW.todayISO(), i: HW.ROWS.map(function (r) { return { s: r.id, b: null, x: null, n: '' }; }) };

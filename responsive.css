@@ -215,3 +215,9 @@ body.in-lesson .step-node .blk-tip,
 body.in-lesson .step-node .step-note{ font-size: 12px !important; margin: 2px 0 !important }
 body.in-lesson .steps-dots{ margin: 0 0 4px !important }
 body.in-lesson .steps{ gap: 4px !important }
+
+/* D1/D2 على التابلت: clip بيكسر position:sticky — بنستخدم hidden على المستند */
+@media (min-width: 768px){
+  #app{ overflow-x: visible !important }
+  html, body{ overflow-x: hidden }
+}
