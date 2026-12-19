@@ -677,6 +677,11 @@ var App = (function () {
   function gameCards(group, keys, hero) {
     var g = el('div', 'game-grid');
     GAME_LIST.filter(function (x) {
+      /* فلترة الصف: اللعبة بتظهر لو الدرس اللي بيفتحها في صف الطفل أو أقل */
+      if (window.Unlock && Unlock.canSeeLevel) {
+        var u = Unlock.unlocker ? Unlock.unlocker(x.key) : null;
+        if (u && u.level && !Unlock.canSeeLevel(u.level)) return false;
+      }
       if (keys) return keys.indexOf(x.key) >= 0;
       return x.group === group && x.key !== 'add';
     }).forEach(function (gm, i) {
@@ -931,6 +936,20 @@ var App = (function () {
       case 'homework':
         view = Screens.homeworkManager ? Screens.homeworkManager() : Screens.home(); currentTab = 'home'; break;
       case 'dars':
+        /* درس فوق صف الطفل؟ توست ويرجع زي شاشة المستوى */
+        if (window.Unlock && Unlock.canSeeLevel && typeof CURRICULUM !== 'undefined') {
+          var bkLv = null, bkId = p[1] || '';
+          CURRICULUM.forEach(function (lv) {
+            (lv.subjects || []).forEach(function (su) {
+              (su.books || []).forEach(function (bk) { if (bk.id === bkId) bkLv = lv.id; });
+            });
+          });
+          if (bkLv && !Unlock.canSeeLevel(bkLv)) {
+            if (App.toast) App.toast('الدرس ده فوق صفك');
+            try { location.hash = '#/home'; } catch (e) {}
+            view = Screens.home(); currentTab = 'home'; break;
+          }
+        }
         view = Screens.dars ? Screens.dars(p[1], p[2]) : Screens.home(); currentTab = 'home';
         if (window.Usage && window.CURRICULUM) {
           try {
