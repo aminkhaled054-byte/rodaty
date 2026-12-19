@@ -483,3 +483,7 @@ body.in-lesson .letter-page.writing-step .tp-box{ height:calc(100dvh - 335px) !i
 body.in-lesson .letter-page.writing-step .steps-lock{ display:none !important }
 body.in-lesson .letter-page.writing-step .tp-box{ height:calc(100dvh - 336px) !important }
 body.in-lesson .letter-page.writing-step .tp-bar{ margin-top:2px !important }
+/* خطوة ٤: مسافة علوية كافية، مفيش تراكب مع سطر الخطوات */
+body.in-lesson .letter-page .step-node{ padding-top:10px !important }
+body.in-lesson .letter-page .step-node > .step-h:first-child{ margin-top:2px !important; position:relative !important; z-index:2 !important }
+body.in-lesson .letter-page .steps-body{ padding-top:4px !important; scroll-padding-top:8px }
