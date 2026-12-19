@@ -16,13 +16,24 @@ const spec = JSON.parse(readFileSync(listPath, 'utf8'));
 const wavDir = join(root, 'assets/sounds', 'wav');
 if (!existsSync(wavDir)) mkdirSync(wavDir, { recursive: true });
 
-const made = [], missing = [];
+/* حدود المدة: كلمة ٠.٤–١.٥ث · سؤال ١.٥–٤ث — أي كليب بره المدى بيترجع في BAD */
+const RANGE = { word: [0.4, 1.5], question: [1.5, 4.0] };
+function duration(file) {
+  try {
+    const out = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString().trim();
+    return parseFloat(out);
+  } catch (e) { return NaN; }
+}
+const made = [], missing = [], bad = [];
 for (const item of spec.items) {
   const wav = join(wavDir, item.id + '.wav');
   const mp3 = join(root, 'assets/sounds', item.id + '.mp3');
   if (!existsSync(wav)) { missing.push(item.id); continue; }
   try {
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wav, '-codec:a', 'libmp3lame', '-q:a', '4', mp3]);
+    const d = duration(mp3);
+    const r = RANGE[item.kind] || RANGE.word;
+    if (!isFinite(d) || d < r[0] || d > r[1]) bad.push(item.id + ' | ' + (isFinite(d) ? d.toFixed(2) + 's' : '?') + ' | ' + item.text);
     made.push(item.id);
   } catch (e) { missing.push(item.id + ' (ffmpeg)'); }
 }
@@ -31,5 +42,6 @@ for (const item of spec.items) {
 const files = readdirSync(join(root, 'assets/sounds')).filter((f) => f.endsWith('.mp3')).map((f) => f.replace(/\.mp3$/, ''));
 writeFileSync(join(root, 'assets/sounds/index.json'), JSON.stringify(files.sort()), 'utf8');
 
-console.log('اتولد: ' + made.length + ' | ناقص: ' + missing.length + ' | الفهرس: ' + files.length);
+console.log('اتولد: ' + made.length + ' | ناقص: ' + missing.length + ' | بره المدى: ' + bad.length + ' | الفهرس: ' + files.length);
+if (bad.length) { console.log('BAD (مدة غلط):\n' + bad.join('\n')); }
 if (missing.length) { console.log('MISSING:\n' + missing.join('\n')); process.exitCode = 2; }

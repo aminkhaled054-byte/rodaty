@@ -2,293 +2,9 @@
  "voice": "Achernar",
  "format": "wav",
  "scope": "pre",
- "count": 128,
+ "count": 149,
+ "id_scheme": "kind + \"-\" + sha1(text.strip())[:10]",
  "items": [
-  {
-   "id": "word-5326c0369e",
-   "text": "أ",
-   "kind": "word"
-  },
-  {
-   "id": "word-6abbdff4d0",
-   "text": "أَبْيَض",
-   "kind": "word"
-  },
-  {
-   "id": "word-1d282c70a0",
-   "text": "أَحْمَر",
-   "kind": "word"
-  },
-  {
-   "id": "word-a381212744",
-   "text": "أَخْضَر",
-   "kind": "word"
-  },
-  {
-   "id": "word-55b2ea3f78",
-   "text": "أَرْبَعَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-e556c1b7e9",
-   "text": "أَزْرَق",
-   "kind": "word"
-  },
-  {
-   "id": "word-956f523829",
-   "text": "أَسْوَد",
-   "kind": "word"
-  },
-  {
-   "id": "word-d1acc85005",
-   "text": "أَصْفَر",
-   "kind": "word"
-  },
-  {
-   "id": "word-fddf097a24",
-   "text": "أَلِف",
-   "kind": "word"
-  },
-  {
-   "id": "word-b7e7de7672",
-   "text": "اثْنَان",
-   "kind": "word"
-  },
-  {
-   "id": "word-26a392f377",
-   "text": "الجزمة",
-   "kind": "word"
-  },
-  {
-   "id": "word-88df4b307e",
-   "text": "الشرايط",
-   "kind": "word"
-  },
-  {
-   "id": "word-0ccf38a7f6",
-   "text": "الصمغ",
-   "kind": "word"
-  },
-  {
-   "id": "word-1cc8552dd9",
-   "text": "الصندوق",
-   "kind": "word"
-  },
-  {
-   "id": "word-66fcbb3364",
-   "text": "القلم",
-   "kind": "word"
-  },
-  {
-   "id": "word-3c248e872b",
-   "text": "الكورة",
-   "kind": "word"
-  },
-  {
-   "id": "word-2857be5a50",
-   "text": "المسطرة",
-   "kind": "word"
-  },
-  {
-   "id": "word-46acb1560a",
-   "text": "المقص",
-   "kind": "word"
-  },
-  {
-   "id": "word-8b5123a22c",
-   "text": "ب",
-   "kind": "word"
-  },
-  {
-   "id": "word-76c0ac485b",
-   "text": "بَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-ee60710e11",
-   "text": "ت",
-   "kind": "word"
-  },
-  {
-   "id": "word-c76a0eef92",
-   "text": "تَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-c4bf882b30",
-   "text": "تِسْعَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-60ede5a441",
-   "text": "ثَلَاثَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-5f8f93b48b",
-   "text": "ثَمَانِيَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-742a27ec52",
-   "text": "خَمْسَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-5cff1093c4",
-   "text": "د",
-   "kind": "word"
-  },
-  {
-   "id": "word-a679fba2a2",
-   "text": "دَال",
-   "kind": "word"
-  },
-  {
-   "id": "word-db9c2c7ab2",
-   "text": "دَايْرَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-7a59c9d309",
-   "text": "ر",
-   "kind": "word"
-  },
-  {
-   "id": "word-56c906c79b",
-   "text": "رَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-499cc95fd8",
-   "text": "س",
-   "kind": "word"
-  },
-  {
-   "id": "word-c8ca3d8904",
-   "text": "سَبْعَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-e9f59ac8fe",
-   "text": "سِتَّة",
-   "kind": "word"
-  },
-  {
-   "id": "word-bbeceabf84",
-   "text": "سِين",
-   "kind": "word"
-  },
-  {
-   "id": "word-5b652db799",
-   "text": "عَشَرَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-d8fe6f076d",
-   "text": "م",
-   "kind": "word"
-  },
-  {
-   "id": "word-8e2d9782ea",
-   "text": "مُثَلَّث",
-   "kind": "word"
-  },
-  {
-   "id": "word-ff9a99547a",
-   "text": "مُرَبَّع",
-   "kind": "word"
-  },
-  {
-   "id": "word-a3ebb01c21",
-   "text": "مِيم",
-   "kind": "word"
-  },
-  {
-   "id": "word-178a13dd63",
-   "text": "ن",
-   "kind": "word"
-  },
-  {
-   "id": "word-a4647fa3ab",
-   "text": "نُون",
-   "kind": "word"
-  },
-  {
-   "id": "word-2107a69194",
-   "text": "وَاحِد",
-   "kind": "word"
-  },
-  {
-   "id": "word-00e98dbe45",
-   "text": "١",
-   "kind": "word"
-  },
-  {
-   "id": "word-d070ad26c3",
-   "text": "١٠",
-   "kind": "word"
-  },
-  {
-   "id": "word-61d815708f",
-   "text": "٢",
-   "kind": "word"
-  },
-  {
-   "id": "word-ef67cd3541",
-   "text": "٣",
-   "kind": "word"
-  },
-  {
-   "id": "word-9734595dab",
-   "text": "٤",
-   "kind": "word"
-  },
-  {
-   "id": "word-6b6dafa278",
-   "text": "٥",
-   "kind": "word"
-  },
-  {
-   "id": "word-9bed47fe7b",
-   "text": "٦",
-   "kind": "word"
-  },
-  {
-   "id": "word-0521b032db",
-   "text": "٧",
-   "kind": "word"
-  },
-  {
-   "id": "word-f7187c142b",
-   "text": "٨",
-   "kind": "word"
-  },
-  {
-   "id": "word-845bbfe5ec",
-   "text": "٩",
-   "kind": "word"
-  },
-  {
-   "id": "word-301066b7af",
-   "text": "🌳 شجرة",
-   "kind": "word"
-  },
-  {
-   "id": "word-e78b3490df",
-   "text": "🍅 طماطم",
-   "kind": "word"
-  },
-  {
-   "id": "word-2f30532ba4",
-   "text": "🐈‍⬛ قطة سودا",
-   "kind": "word"
-  },
-  {
-   "id": "word-e0748d3f40",
-   "text": "🥛 لبن",
-   "kind": "word"
-  },
   {
    "id": "question-e48528bf8b",
    "text": "إزاي نمسك القلم؟",
@@ -315,8 +31,43 @@
    "kind": "question"
   },
   {
+   "id": "question-4089db190c",
+   "text": "إيه اسم الحرف ده: «أ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c2fcd98af8",
+   "text": "إيه اسم الحرف ده: «ب»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-8801700e03",
+   "text": "إيه اسم الحرف ده: «ت»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-3c1d9a2187",
+   "text": "إيه اسم الحرف ده: «د»؟",
+   "kind": "question"
+  },
+  {
    "id": "question-c058d8ed5f",
    "text": "إيه اسم الحرف ده: «ر»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-23bcb4e83b",
+   "text": "إيه اسم الحرف ده: «س»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-760914a51f",
+   "text": "إيه اسم الحرف ده: «م»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c685e59223",
+   "text": "إيه اسم الحرف ده: «ن»؟",
    "kind": "question"
   },
   {
@@ -580,8 +331,43 @@
    "kind": "question"
   },
   {
+   "id": "question-2f15a91632",
+   "text": "الكلمة اللي فيها حرف «أ» إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-8d10dfc7d4",
+   "text": "الكلمة اللي فيها حرف «ب» إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-207d01035e",
+   "text": "الكلمة اللي فيها حرف «ت» إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-72bcbbec1c",
+   "text": "الكلمة اللي فيها حرف «د» إيه؟",
+   "kind": "question"
+  },
+  {
    "id": "question-ba8f419bd0",
    "text": "الكلمة اللي فيها حرف «ر» إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-03081ce64e",
+   "text": "الكلمة اللي فيها حرف «س» إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9feaf52897",
+   "text": "الكلمة اللي فيها حرف «م» إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-a035718ba5",
+   "text": "الكلمة اللي فيها حرف «ن» إيه؟",
    "kind": "question"
   },
   {
@@ -630,8 +416,43 @@
    "kind": "question"
   },
   {
+   "id": "question-a23ec29c08",
+   "text": "فين حرف «أ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-ce9003fd82",
+   "text": "فين حرف «ب»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-a2cb63c888",
+   "text": "فين حرف «ت»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-228cb7a2eb",
+   "text": "فين حرف «د»؟",
+   "kind": "question"
+  },
+  {
    "id": "question-1b25431ca2",
    "text": "فين حرف «ر»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-0b41e2921e",
+   "text": "فين حرف «س»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-b9c4735ad5",
+   "text": "فين حرف «م»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-d5ca12c276",
+   "text": "فين حرف «ن»؟",
    "kind": "question"
   },
   {
@@ -643,7 +464,291 @@
    "id": "question-3d684647a7",
    "text": "لما نلوّن نعمل إيه؟",
    "kind": "question"
+  },
+  {
+   "id": "word-301066b7af",
+   "text": "🌳 شجرة",
+   "kind": "word"
+  },
+  {
+   "id": "word-e78b3490df",
+   "text": "🍅 طماطم",
+   "kind": "word"
+  },
+  {
+   "id": "word-2f30532ba4",
+   "text": "🐈‍⬛ قطة سودا",
+   "kind": "word"
+  },
+  {
+   "id": "word-e0748d3f40",
+   "text": "🥛 لبن",
+   "kind": "word"
+  },
+  {
+   "id": "word-00e98dbe45",
+   "text": "١",
+   "kind": "word"
+  },
+  {
+   "id": "word-d070ad26c3",
+   "text": "١٠",
+   "kind": "word"
+  },
+  {
+   "id": "word-61d815708f",
+   "text": "٢",
+   "kind": "word"
+  },
+  {
+   "id": "word-ef67cd3541",
+   "text": "٣",
+   "kind": "word"
+  },
+  {
+   "id": "word-9734595dab",
+   "text": "٤",
+   "kind": "word"
+  },
+  {
+   "id": "word-6b6dafa278",
+   "text": "٥",
+   "kind": "word"
+  },
+  {
+   "id": "word-9bed47fe7b",
+   "text": "٦",
+   "kind": "word"
+  },
+  {
+   "id": "word-0521b032db",
+   "text": "٧",
+   "kind": "word"
+  },
+  {
+   "id": "word-f7187c142b",
+   "text": "٨",
+   "kind": "word"
+  },
+  {
+   "id": "word-845bbfe5ec",
+   "text": "٩",
+   "kind": "word"
+  },
+  {
+   "id": "word-5326c0369e",
+   "text": "أ",
+   "kind": "word"
+  },
+  {
+   "id": "word-6abbdff4d0",
+   "text": "أَبْيَض",
+   "kind": "word"
+  },
+  {
+   "id": "word-1d282c70a0",
+   "text": "أَحْمَر",
+   "kind": "word"
+  },
+  {
+   "id": "word-a381212744",
+   "text": "أَخْضَر",
+   "kind": "word"
+  },
+  {
+   "id": "word-55b2ea3f78",
+   "text": "أَرْبَعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-e556c1b7e9",
+   "text": "أَزْرَق",
+   "kind": "word"
+  },
+  {
+   "id": "word-956f523829",
+   "text": "أَسْوَد",
+   "kind": "word"
+  },
+  {
+   "id": "word-d1acc85005",
+   "text": "أَصْفَر",
+   "kind": "word"
+  },
+  {
+   "id": "word-fddf097a24",
+   "text": "أَلِف",
+   "kind": "word"
+  },
+  {
+   "id": "word-b7e7de7672",
+   "text": "اثْنَان",
+   "kind": "word"
+  },
+  {
+   "id": "word-26a392f377",
+   "text": "الجزمة",
+   "kind": "word"
+  },
+  {
+   "id": "word-88df4b307e",
+   "text": "الشرايط",
+   "kind": "word"
+  },
+  {
+   "id": "word-0ccf38a7f6",
+   "text": "الصمغ",
+   "kind": "word"
+  },
+  {
+   "id": "word-1cc8552dd9",
+   "text": "الصندوق",
+   "kind": "word"
+  },
+  {
+   "id": "word-66fcbb3364",
+   "text": "القلم",
+   "kind": "word"
+  },
+  {
+   "id": "word-3c248e872b",
+   "text": "الكورة",
+   "kind": "word"
+  },
+  {
+   "id": "word-2857be5a50",
+   "text": "المسطرة",
+   "kind": "word"
+  },
+  {
+   "id": "word-46acb1560a",
+   "text": "المقص",
+   "kind": "word"
+  },
+  {
+   "id": "word-8b5123a22c",
+   "text": "ب",
+   "kind": "word"
+  },
+  {
+   "id": "word-76c0ac485b",
+   "text": "بَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-ee60710e11",
+   "text": "ت",
+   "kind": "word"
+  },
+  {
+   "id": "word-c76a0eef92",
+   "text": "تَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-c4bf882b30",
+   "text": "تِسْعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-60ede5a441",
+   "text": "ثَلَاثَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-5f8f93b48b",
+   "text": "ثَمَانِيَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-742a27ec52",
+   "text": "خَمْسَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-5cff1093c4",
+   "text": "د",
+   "kind": "word"
+  },
+  {
+   "id": "word-a679fba2a2",
+   "text": "دَال",
+   "kind": "word"
+  },
+  {
+   "id": "word-db9c2c7ab2",
+   "text": "دَايْرَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-7a59c9d309",
+   "text": "ر",
+   "kind": "word"
+  },
+  {
+   "id": "word-56c906c79b",
+   "text": "رَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-499cc95fd8",
+   "text": "س",
+   "kind": "word"
+  },
+  {
+   "id": "word-c8ca3d8904",
+   "text": "سَبْعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-e9f59ac8fe",
+   "text": "سِتَّة",
+   "kind": "word"
+  },
+  {
+   "id": "word-bbeceabf84",
+   "text": "سِين",
+   "kind": "word"
+  },
+  {
+   "id": "word-5b652db799",
+   "text": "عَشَرَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-d8fe6f076d",
+   "text": "م",
+   "kind": "word"
+  },
+  {
+   "id": "word-8e2d9782ea",
+   "text": "مُثَلَّث",
+   "kind": "word"
+  },
+  {
+   "id": "word-ff9a99547a",
+   "text": "مُرَبَّع",
+   "kind": "word"
+  },
+  {
+   "id": "word-a3ebb01c21",
+   "text": "مِيم",
+   "kind": "word"
+  },
+  {
+   "id": "word-178a13dd63",
+   "text": "ن",
+   "kind": "word"
+  },
+  {
+   "id": "word-a4647fa3ab",
+   "text": "نُون",
+   "kind": "word"
+  },
+  {
+   "id": "word-2107a69194",
+   "text": "وَاحِد",
+   "kind": "word"
   }
- ],
- "id_scheme": "kind + \"-\" + sha1(text.strip())[:10]"
+ ]
 }

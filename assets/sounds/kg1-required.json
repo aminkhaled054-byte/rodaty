@@ -2,3147 +2,3943 @@
  "voice": "Achernar",
  "format": "wav",
  "scope": "kg1",
- "count": 628,
+ "count": 787,
+ "id_scheme": "kind + \"-\" + sha1(text.strip())[:10]",
  "items": [
   {
-   "id": "word-1",
-   "text": "1",
-   "kind": "word"
-  },
-  {
-   "id": "word-10",
-   "text": "10",
-   "kind": "word"
-  },
-  {
-   "id": "word-2",
-   "text": "2",
-   "kind": "word"
-  },
-  {
-   "id": "word-3",
-   "text": "3",
-   "kind": "word"
-  },
-  {
-   "id": "word-4",
-   "text": "4",
-   "kind": "word"
-  },
-  {
-   "id": "word-5",
-   "text": "5",
-   "kind": "word"
-  },
-  {
-   "id": "word-6",
-   "text": "6",
-   "kind": "word"
-  },
-  {
-   "id": "word-7",
-   "text": "7",
-   "kind": "word"
-  },
-  {
-   "id": "word-8",
-   "text": "8",
-   "kind": "word"
-  },
-  {
-   "id": "word-9",
-   "text": "9",
-   "kind": "word"
-  },
-  {
-   "id": "word-A",
-   "text": "A",
-   "kind": "word"
-  },
-  {
-   "id": "word-B",
-   "text": "B",
-   "kind": "word"
-  },
-  {
-   "id": "word-C",
-   "text": "C",
-   "kind": "word"
-  },
-  {
-   "id": "word-D",
-   "text": "D",
-   "kind": "word"
-  },
-  {
-   "id": "word-E",
-   "text": "E",
-   "kind": "word"
-  },
-  {
-   "id": "word-F",
-   "text": "F",
-   "kind": "word"
-  },
-  {
-   "id": "word-G",
-   "text": "G",
-   "kind": "word"
-  },
-  {
-   "id": "word-H",
-   "text": "H",
-   "kind": "word"
-  },
-  {
-   "id": "word-I",
-   "text": "I",
-   "kind": "word"
-  },
-  {
-   "id": "word-J",
-   "text": "J",
-   "kind": "word"
-  },
-  {
-   "id": "word-K",
-   "text": "K",
-   "kind": "word"
-  },
-  {
-   "id": "word-L",
-   "text": "L",
-   "kind": "word"
-  },
-  {
-   "id": "word-M",
-   "text": "M",
-   "kind": "word"
-  },
-  {
-   "id": "word-N",
-   "text": "N",
-   "kind": "word"
-  },
-  {
-   "id": "word-O",
-   "text": "O",
-   "kind": "word"
-  },
-  {
-   "id": "word-P",
-   "text": "P",
-   "kind": "word"
-  },
-  {
-   "id": "word-Q",
-   "text": "Q",
-   "kind": "word"
-  },
-  {
-   "id": "word-R",
-   "text": "R",
-   "kind": "word"
-  },
-  {
-   "id": "word-S",
-   "text": "S",
-   "kind": "word"
-  },
-  {
-   "id": "word-T",
-   "text": "T",
-   "kind": "word"
-  },
-  {
-   "id": "word-U",
-   "text": "U",
-   "kind": "word"
-  },
-  {
-   "id": "word-V",
-   "text": "V",
-   "kind": "word"
-  },
-  {
-   "id": "word-W",
-   "text": "W",
-   "kind": "word"
-  },
-  {
-   "id": "word-X",
-   "text": "X",
-   "kind": "word"
-  },
-  {
-   "id": "word-Y",
-   "text": "Y",
-   "kind": "word"
-  },
-  {
-   "id": "word-Z",
-   "text": "Z",
-   "kind": "word"
-  },
-  {
-   "id": "word-apple",
-   "text": "apple",
-   "kind": "word"
-  },
-  {
-   "id": "word-ball",
-   "text": "ball",
-   "kind": "word"
-  },
-  {
-   "id": "word-cat",
-   "text": "cat",
-   "kind": "word"
-  },
-  {
-   "id": "word-dog",
-   "text": "dog",
-   "kind": "word"
-  },
-  {
-   "id": "word-egg",
-   "text": "egg",
-   "kind": "word"
-  },
-  {
-   "id": "word-fish",
-   "text": "fish",
-   "kind": "word"
-  },
-  {
-   "id": "word-goat",
-   "text": "goat",
-   "kind": "word"
-  },
-  {
-   "id": "word-hat",
-   "text": "hat",
-   "kind": "word"
-  },
-  {
-   "id": "word-insect",
-   "text": "insect",
-   "kind": "word"
-  },
-  {
-   "id": "word-jam",
-   "text": "jam",
-   "kind": "word"
-  },
-  {
-   "id": "word-kite",
-   "text": "kite",
-   "kind": "word"
-  },
-  {
-   "id": "word-lion",
-   "text": "lion",
-   "kind": "word"
-  },
-  {
-   "id": "word-moon",
-   "text": "moon",
-   "kind": "word"
-  },
-  {
-   "id": "word-nose",
-   "text": "nose",
-   "kind": "word"
-  },
-  {
-   "id": "word-orange",
-   "text": "orange",
-   "kind": "word"
-  },
-  {
-   "id": "word-pencil",
-   "text": "pencil",
-   "kind": "word"
-  },
-  {
-   "id": "word-queen",
-   "text": "queen",
-   "kind": "word"
-  },
-  {
-   "id": "word-rabbit",
-   "text": "rabbit",
-   "kind": "word"
-  },
-  {
-   "id": "word-sun",
-   "text": "sun",
-   "kind": "word"
-  },
-  {
-   "id": "word-train",
-   "text": "train",
-   "kind": "word"
-  },
-  {
-   "id": "word-umbrella",
-   "text": "umbrella",
-   "kind": "word"
-  },
-  {
-   "id": "word-van",
-   "text": "van",
-   "kind": "word"
-  },
-  {
-   "id": "word-watch",
-   "text": "watch",
-   "kind": "word"
-  },
-  {
-   "id": "word-xylophone",
-   "text": "xylophone",
-   "kind": "word"
-  },
-  {
-   "id": "word-yo-yo",
-   "text": "yo-yo",
-   "kind": "word"
-  },
-  {
-   "id": "word-zebra",
-   "text": "zebra",
-   "kind": "word"
-  },
-  {
-   "id": "word-آكل",
-   "text": "آكل",
-   "kind": "word"
-  },
-  {
-   "id": "word-آية الكرسي",
-   "text": "آية الكرسي",
-   "kind": "word"
-  },
-  {
-   "id": "word-أتكلم",
-   "text": "أتكلم",
-   "kind": "word"
-  },
-  {
-   "id": "word-أتكلم مع صاحبي",
-   "text": "أتكلم مع صاحبي",
-   "kind": "word"
-  },
-  {
-   "id": "word-أتوضى",
-   "text": "أتوضّى",
-   "kind": "word"
-  },
-  {
-   "id": "word-أحدۢ",
-   "text": "أَحَدٌۢ",
-   "kind": "word"
-  },
-  {
-   "id": "word-أحكم الحاكمين",
-   "text": "أحكم الحاكمين",
-   "kind": "word"
-  },
-  {
-   "id": "word-أحلى الفواكه",
-   "text": "أحلى الفواكه",
-   "kind": "word"
-  },
-  {
-   "id": "word-أخ",
-   "text": "أخ",
-   "kind": "word"
-  },
-  {
-   "id": "word-أخبي الأذى",
-   "text": "أخبّي الأذى",
-   "kind": "word"
-  },
-  {
-   "id": "word-أخبي نفسي",
-   "text": "أخبّي نفسي",
-   "kind": "word"
-  },
-  {
-   "id": "word-أخرج بسرعة",
-   "text": "أخرج بسرعة",
-   "kind": "word"
-  },
-  {
-   "id": "word-أدخل على طول",
-   "text": "أدخل على طول",
-   "kind": "word"
-  },
-  {
-   "id": "word-أربعة",
-   "text": "أَرْبَعَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-أرحب بيه",
-   "text": "أرحّب بيه",
-   "kind": "word"
-  },
-  {
-   "id": "word-أرمي الأذى",
-   "text": "أرمي الأذى",
-   "kind": "word"
-  },
-  {
-   "id": "word-أروح ألعب",
-   "text": "أروح ألعب",
-   "kind": "word"
-  },
-  {
-   "id": "word-أروح على طول",
-   "text": "أروح على طول",
-   "kind": "word"
-  },
-  {
-   "id": "word-أساعده وأسلم",
-   "text": "أساعده وأسلّم",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسبقه",
-   "text": "أسبقه",
-   "kind": "word"
-  },
-  {
-   "id": "word-أستنى شوية",
-   "text": "أستنى شوية",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسرع الطيور",
-   "text": "أسرع الطيور",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسقطه",
-   "text": "أسقطه",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسقيها",
-   "text": "أسقيها",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسكت",
-   "text": "أسكت",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسمع",
-   "text": "أسمع",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسمع كلامك",
-   "text": "أسمع كلامك",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسمع كلامهم",
-   "text": "أسمع كلامهم",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسمعها",
-   "text": "أسمعها",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسيب",
-   "text": "أسيب",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسيب الباب",
-   "text": "أسيب الباب",
-   "kind": "word"
-  },
-  {
-   "id": "word-أسيبه",
-   "text": "أسيبه",
-   "kind": "word"
-  },
-  {
-   "id": "word-أشيل الأذى",
-   "text": "أشيل الأذى",
-   "kind": "word"
-  },
-  {
-   "id": "word-أشيله",
-   "text": "أشيله",
-   "kind": "word"
-  },
-  {
-   "id": "word-أصحابه",
-   "text": "أصحابه",
-   "kind": "word"
-  },
-  {
-   "id": "word-أصلي",
-   "text": "أصلي",
-   "kind": "word"
-  },
-  {
-   "id": "word-أضحك",
-   "text": "أضحك",
-   "kind": "word"
-  },
-  {
-   "id": "word-أضعف",
-   "text": "أضعف",
-   "kind": "word"
-  },
-  {
-   "id": "word-أطبطب عليه",
-   "text": "أطبطب عليه",
-   "kind": "word"
-  },
-  {
-   "id": "word-أطردها",
-   "text": "أطردها",
-   "kind": "word"
-  },
-  {
-   "id": "word-أطول الجبال",
-   "text": "أطول الجبال",
-   "kind": "word"
-  },
-  {
-   "id": "word-أعوذ بالله",
-   "text": "أعوذ بالله",
-   "kind": "word"
-  },
-  {
-   "id": "word-أغسل إيدي",
-   "text": "أغسل إيديّ",
-   "kind": "word"
-  },
-  {
-   "id": "word-أفتش الأوضة",
-   "text": "أفتّش الأوضة",
-   "kind": "word"
-  },
-  {
-   "id": "word-أقطع كلامه",
-   "text": "أقطع كلامه",
-   "kind": "word"
-  },
-  {
-   "id": "word-أقفل الباب",
-   "text": "أقفل الباب",
-   "kind": "word"
-  },
-  {
-   "id": "word-أقوى",
-   "text": "أقوى",
-   "kind": "word"
-  },
-  {
-   "id": "word-أكل من إيدنا",
-   "text": "أكل من إيدنا",
-   "kind": "word"
-  },
-  {
-   "id": "word-ألعب بيه",
-   "text": "ألعب بيه",
-   "kind": "word"
-  },
-  {
-   "id": "word-ألف",
-   "text": "أَلِف",
-   "kind": "word"
-  },
-  {
-   "id": "word-أمشي",
-   "text": "أمشي",
-   "kind": "word"
-  },
-  {
-   "id": "word-أنا حر",
-   "text": "أنا حر",
-   "kind": "word"
-  },
-  {
-   "id": "word-أنا كسرتها",
-   "text": "أنا كسرتها",
-   "kind": "word"
-  },
-  {
-   "id": "word-أنام",
-   "text": "أنام",
-   "kind": "word"
-  },
-  {
-   "id": "word-أهملهم",
-   "text": "أهملهم",
-   "kind": "word"
-  },
-  {
-   "id": "word-إنآ",
-   "text": "إِنَّآ",
-   "kind": "word"
-  },
-  {
-   "id": "word-إنت مين",
-   "text": "إنت مين",
-   "kind": "word"
-  },
-  {
-   "id": "word-إيديك",
-   "text": "إيديك",
-   "kind": "word"
-  },
-  {
-   "id": "word-إيه الحكاية",
-   "text": "إيه الحكاية",
-   "kind": "word"
-  },
-  {
-   "id": "word-إيه ده",
-   "text": "إيه ده",
-   "kind": "word"
-  },
-  {
-   "id": "word-ابتسامة",
-   "text": "ابتسامة",
-   "kind": "word"
-  },
-  {
-   "id": "word-اثنان",
-   "text": "اثْنَان",
-   "kind": "word"
-  },
-  {
-   "id": "word-استنى شوية",
-   "text": "استنى شوية",
-   "kind": "word"
-  },
-  {
-   "id": "word-الأذى",
-   "text": "الأذى",
-   "kind": "word"
-  },
-  {
-   "id": "word-الأرض",
-   "text": "الأرض",
-   "kind": "word"
-  },
-  {
-   "id": "word-الأكل",
-   "text": "الأكل",
-   "kind": "word"
-  },
-  {
-   "id": "word-الأكل بس",
-   "text": "الأكل بس",
-   "kind": "word"
-  },
-  {
-   "id": "word-الإنسان",
-   "text": "الإنسان",
-   "kind": "word"
-  },
-  {
-   "id": "word-الإيمان بالرسل",
-   "text": "الإيمان بالرسل",
-   "kind": "word"
-  },
-  {
-   "id": "word-الإيمان بالكتب",
-   "text": "الإيمان بالكتب",
-   "kind": "word"
-  },
-  {
-   "id": "word-الإيمان بالله",
-   "text": "الإيمان بالله",
-   "kind": "word"
-  },
-  {
-   "id": "word-الإيمان بالملائكة",
-   "text": "الإيمان بالملائكة",
-   "kind": "word"
-  },
-  {
-   "id": "word-الباب",
-   "text": "الباب",
-   "kind": "word"
-  },
-  {
-   "id": "word-البيت",
-   "text": "البيت",
-   "kind": "word"
-  },
-  {
-   "id": "word-التلفزيون",
-   "text": "التلفزيون",
-   "kind": "word"
-  },
-  {
-   "id": "word-التليفون",
-   "text": "التليفون",
-   "kind": "word"
-  },
-  {
-   "id": "word-التمر واللبن",
-   "text": "التمر واللبن",
-   "kind": "word"
-  },
-  {
-   "id": "word-التين والزيتون",
-   "text": "التين والزيتون",
-   "kind": "word"
-  },
-  {
-   "id": "word-الجنة",
-   "text": "الجنة",
-   "kind": "word"
-  },
-  {
-   "id": "word-الحجر",
-   "text": "الحجر",
-   "kind": "word"
-  },
-  {
-   "id": "word-الحديد",
-   "text": "الحديد",
-   "kind": "word"
-  },
-  {
-   "id": "word-الحمام بس",
-   "text": "الحمام بس",
-   "kind": "word"
-  },
-  {
-   "id": "word-الحمام والقطط",
-   "text": "الحمام والقطط",
-   "kind": "word"
-  },
-  {
-   "id": "word-الخناق",
-   "text": "الخناق",
-   "kind": "word"
-  },
-  {
-   "id": "word-الخوف",
-   "text": "الخوف",
-   "kind": "word"
-  },
-  {
-   "id": "word-الرياح",
-   "text": "الرياح",
-   "kind": "word"
-  },
-  {
-   "id": "word-الزبالة",
-   "text": "الزبالة",
-   "kind": "word"
-  },
-  {
-   "id": "word-الزجاج",
-   "text": "الزجاج",
-   "kind": "word"
-  },
-  {
-   "id": "word-الزرع",
-   "text": "الزرع",
-   "kind": "word"
-  },
-  {
-   "id": "word-الزعل",
-   "text": "الزعل",
-   "kind": "word"
-  },
-  {
-   "id": "word-الزعيق",
-   "text": "الزعيق",
-   "kind": "word"
-  },
-  {
-   "id": "word-الشمس",
-   "text": "الشمس",
-   "kind": "word"
-  },
-  {
-   "id": "word-الصبر",
-   "text": "الصبر",
-   "kind": "word"
-  },
-  {
-   "id": "word-الصدفة",
-   "text": "الصدفة",
-   "kind": "word"
-  },
-  {
-   "id": "word-الصلاة",
-   "text": "الصلاة",
-   "kind": "word"
-  },
-  {
-   "id": "word-العجلة",
-   "text": "العجلة",
-   "kind": "word"
-  },
-  {
-   "id": "word-العربية",
-   "text": "العربية",
-   "kind": "word"
-  },
-  {
-   "id": "word-العنب والرمان",
-   "text": "العنب والرمان",
-   "kind": "word"
-  },
-  {
-   "id": "word-الفستان",
-   "text": "الفستان",
-   "kind": "word"
-  },
-  {
-   "id": "word-القبلة",
-   "text": "القبلة",
-   "kind": "word"
-  },
-  {
-   "id": "word-القطة",
-   "text": "القطة",
-   "kind": "word"
-  },
-  {
-   "id": "word-القطة كسرتها",
-   "text": "القطة كسرتها",
-   "kind": "word"
-  },
-  {
-   "id": "word-الكدب",
-   "text": "الكدب",
-   "kind": "word"
-  },
-  {
-   "id": "word-الكسر",
-   "text": "الكسر",
-   "kind": "word"
-  },
-  {
-   "id": "word-اللعب",
-   "text": "اللعب",
-   "kind": "word"
-  },
-  {
-   "id": "word-الله أكبر",
-   "text": "الله أكبر",
-   "kind": "word"
-  },
-  {
-   "id": "word-اللي في البيت",
-   "text": "اللي في البيت",
-   "kind": "word"
-  },
-  {
-   "id": "word-المدرسة",
-   "text": "المدرسة",
-   "kind": "word"
-  },
-  {
-   "id": "word-المعوذتين",
-   "text": "المعوذتين",
-   "kind": "word"
-  },
-  {
-   "id": "word-الموز والتفاح",
-   "text": "الموز والتفاح",
-   "kind": "word"
-  },
-  {
-   "id": "word-النار",
-   "text": "النار",
-   "kind": "word"
-  },
-  {
-   "id": "word-الناس الكبار بس",
-   "text": "الناس الكبار بس",
-   "kind": "word"
-  },
-  {
-   "id": "word-النسيم",
-   "text": "النسيم",
-   "kind": "word"
-  },
-  {
-   "id": "word-النعم",
-   "text": "النِّعم",
-   "kind": "word"
-  },
-  {
-   "id": "word-بأدوات",
-   "text": "بأدوات",
-   "kind": "word"
-  },
-  {
-   "id": "word-باء",
-   "text": "بَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-بتخبيها",
-   "text": "بتخبيها",
-   "kind": "word"
-  },
-  {
-   "id": "word-بتعدها",
-   "text": "بتعدّها",
-   "kind": "word"
-  },
-  {
-   "id": "word-بتكتبها",
-   "text": "بتكتبها",
-   "kind": "word"
-  },
-  {
-   "id": "word-بتنسى",
-   "text": "بتنسى",
-   "kind": "word"
-  },
-  {
-   "id": "word-بخوف",
-   "text": "بخوف",
-   "kind": "word"
-  },
-  {
-   "id": "word-برحمة",
-   "text": "برحمة",
-   "kind": "word"
-  },
-  {
-   "id": "word-بصوت عالي",
-   "text": "بصوت عالي",
-   "kind": "word"
-  },
-  {
-   "id": "word-بقك",
-   "text": "بقك",
-   "kind": "word"
-  },
-  {
-   "id": "word-بلاها",
-   "text": "بلاها",
-   "kind": "word"
-  },
-  {
-   "id": "word-بمساعدة حد",
-   "text": "بمساعدة حد",
-   "kind": "word"
-  },
-  {
-   "id": "word-بياخد أكل",
-   "text": "بياخد أكل",
-   "kind": "word"
-  },
-  {
-   "id": "word-بيت",
-   "text": "بَيْت",
-   "kind": "word"
-  },
-  {
-   "id": "word-بيصلي",
-   "text": "بيصلي",
-   "kind": "word"
-  },
-  {
-   "id": "word-بيقرأ",
-   "text": "بيقرأ",
-   "kind": "word"
-  },
-  {
-   "id": "word-بينام",
-   "text": "بينام",
-   "kind": "word"
-  },
-  {
-   "id": "word-بٱلصبر",
-   "text": "بِٱلصَّبْرِ",
-   "kind": "word"
-  },
-  {
-   "id": "word-تاء",
-   "text": "تَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-تراب",
-   "text": "تراب",
-   "kind": "word"
-  },
-  {
-   "id": "word-تسعة",
-   "text": "تِسْعَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-تعبانة",
-   "text": "تعبانة",
-   "kind": "word"
-  },
-  {
-   "id": "word-تقويم",
-   "text": "تقويم",
-   "kind": "word"
-  },
-  {
-   "id": "word-تلاتة",
-   "text": "تلاتة",
-   "kind": "word"
-  },
-  {
-   "id": "word-توابۢا",
-   "text": "تَوَّابًۢا",
-   "kind": "word"
-  },
-  {
-   "id": "word-ثاء",
-   "text": "ثَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-ثلاثة",
-   "text": "ثَلَاثَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-ثمانية",
-   "text": "ثَمَانِيَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-جار",
-   "text": "جار",
-   "kind": "word"
-  },
-  {
-   "id": "word-جاره",
-   "text": "جاره",
-   "kind": "word"
-  },
-  {
-   "id": "word-جبل",
-   "text": "جَبَل",
-   "kind": "word"
-  },
-  {
-   "id": "word-جري",
-   "text": "جري",
-   "kind": "word"
-  },
-  {
-   "id": "word-جزر",
-   "text": "جَزَر",
-   "kind": "word"
-  },
-  {
-   "id": "word-جوافة وتين",
-   "text": "جوافة وتين",
-   "kind": "word"
-  },
-  {
-   "id": "word-جيم",
-   "text": "جِيم",
-   "kind": "word"
-  },
-  {
-   "id": "word-حاء",
-   "text": "حَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-حاجة حلوة",
-   "text": "حاجة حلوة",
-   "kind": "word"
-  },
-  {
-   "id": "word-حاجة عادية",
-   "text": "حاجة عادية",
-   "kind": "word"
-  },
-  {
-   "id": "word-حاميةۢ",
-   "text": "حَامِيَةٌۢ",
-   "kind": "word"
-  },
-  {
-   "id": "word-حجر",
-   "text": "حجر",
-   "kind": "word"
-  },
-  {
-   "id": "word-حديد",
-   "text": "حديد",
-   "kind": "word"
-  },
-  {
-   "id": "word-حقيبة",
-   "text": "حَقِيبَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-خاء",
-   "text": "خَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-خايفين",
-   "text": "خايفين",
-   "kind": "word"
-  },
-  {
-   "id": "word-خبز",
-   "text": "خُبْز",
-   "kind": "word"
-  },
-  {
-   "id": "word-خشب",
-   "text": "خشب",
-   "kind": "word"
-  },
-  {
-   "id": "word-خمسة",
-   "text": "خمسة",
-   "kind": "word"
-  },
-  {
-   "id": "word-خوفۭ",
-   "text": "خَوْفٍۭ",
-   "kind": "word"
-  },
-  {
-   "id": "word-دار",
-   "text": "دَار",
-   "kind": "word"
-  },
-  {
-   "id": "word-دال",
-   "text": "دَال",
-   "kind": "word"
-  },
-  {
-   "id": "word-دمعة",
-   "text": "دمعة",
-   "kind": "word"
-  },
-  {
-   "id": "word-ديك",
-   "text": "دِيك",
-   "kind": "word"
-  },
-  {
-   "id": "word-ذال",
-   "text": "ذَال",
-   "kind": "word"
-  },
-  {
-   "id": "word-ذرة",
-   "text": "ذُرَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-راء",
-   "text": "رَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-رجلك",
-   "text": "رجلك",
-   "kind": "word"
-  },
-  {
-   "id": "word-رجليك",
-   "text": "رجليك",
-   "kind": "word"
-  },
-  {
-   "id": "word-زاي",
-   "text": "زَاي",
-   "kind": "word"
-  },
-  {
-   "id": "word-زبالة على بابه",
-   "text": "زبالة على بابه",
-   "kind": "word"
-  },
-  {
-   "id": "word-زعلانين",
-   "text": "زعلانين",
-   "kind": "word"
-  },
-  {
-   "id": "word-زهرة",
-   "text": "زَهْرَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-ساعة",
-   "text": "سَاعَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-ساكت وأسمع",
-   "text": "ساكت وأسمع",
-   "kind": "word"
-  },
-  {
-   "id": "word-سبحان الله",
-   "text": "سبحان الله",
-   "kind": "word"
-  },
-  {
-   "id": "word-سبعة",
-   "text": "سبعة",
-   "kind": "word"
-  },
-  {
-   "id": "word-ستة",
-   "text": "ستة",
-   "kind": "word"
-  },
-  {
-   "id": "word-سرير",
-   "text": "سَرِير",
-   "kind": "word"
-  },
-  {
-   "id": "word-سكر",
-   "text": "سُكَّر",
-   "kind": "word"
-  },
-  {
-   "id": "word-سمك",
-   "text": "سَمَك",
-   "kind": "word"
-  },
-  {
-   "id": "word-سيبني",
-   "text": "سيبني",
-   "kind": "word"
-  },
-  {
-   "id": "word-سين",
-   "text": "سِين",
-   "kind": "word"
-  },
-  {
-   "id": "word-شعرك",
-   "text": "شعرك",
-   "kind": "word"
-  },
-  {
-   "id": "word-شنطتك",
-   "text": "شنطتك",
-   "kind": "word"
-  },
-  {
-   "id": "word-شوكة",
-   "text": "شوكة",
-   "kind": "word"
-  },
-  {
-   "id": "word-شين",
-   "text": "شِين",
-   "kind": "word"
-  },
-  {
-   "id": "word-صاحب",
-   "text": "صاحب",
-   "kind": "word"
-  },
-  {
-   "id": "word-صاد",
-   "text": "صَاد",
-   "kind": "word"
-  },
-  {
-   "id": "word-صخر",
-   "text": "صَخْر",
-   "kind": "word"
-  },
-  {
-   "id": "word-صدق",
-   "text": "صدق",
-   "kind": "word"
-  },
-  {
-   "id": "word-صوت",
-   "text": "صوت",
-   "kind": "word"
-  },
-  {
-   "id": "word-صوت عالي",
-   "text": "صوت عالي",
-   "kind": "word"
-  },
-  {
-   "id": "word-ضاد",
-   "text": "ضَاد",
-   "kind": "word"
-  },
-  {
-   "id": "word-طاء",
-   "text": "طَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-طائرة",
-   "text": "طَائِرَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-طاووس",
-   "text": "طَاوُوس",
-   "kind": "word"
-  },
-  {
-   "id": "word-طفل",
-   "text": "طفل",
-   "kind": "word"
-  },
-  {
-   "id": "word-ظاء",
-   "text": "ظَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-عادة",
-   "text": "عادة",
-   "kind": "word"
-  },
-  {
-   "id": "word-عبادة",
-   "text": "عبادة",
-   "kind": "word"
-  },
-  {
-   "id": "word-عدو",
-   "text": "عدو",
-   "kind": "word"
-  },
-  {
-   "id": "word-عسل",
-   "text": "عَسَل",
-   "kind": "word"
-  },
-  {
-   "id": "word-عشرة",
-   "text": "عَشَرَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-عصفور",
-   "text": "عُصْفُور",
-   "kind": "word"
-  },
-  {
-   "id": "word-علم الله وتقديره",
-   "text": "علم الله وتقديره",
-   "kind": "word"
-  },
-  {
-   "id": "word-عنب",
-   "text": "عِنَب",
-   "kind": "word"
-  },
-  {
-   "id": "word-عنب وزيتون ورمان",
-   "text": "عنب وزيتون ورمان",
-   "kind": "word"
-  },
-  {
-   "id": "word-غيم",
-   "text": "غَيْم",
-   "kind": "word"
-  },
-  {
-   "id": "word-غين",
-   "text": "غَيْن",
-   "kind": "word"
-  },
-  {
-   "id": "word-فاء",
-   "text": "فَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-فراشة",
-   "text": "فَرَاشَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-فراولة وليمون",
-   "text": "فراولة وليمون",
-   "kind": "word"
-  },
-  {
-   "id": "word-فرشاة",
-   "text": "فرشاة",
-   "kind": "word"
-  },
-  {
-   "id": "word-في أمان",
-   "text": "في أمان",
-   "kind": "word"
-  },
-  {
-   "id": "word-في خطر",
-   "text": "في خطر",
-   "kind": "word"
-  },
-  {
-   "id": "word-قاف",
-   "text": "قَاف",
-   "kind": "word"
-  },
-  {
-   "id": "word-قط",
-   "text": "قِطّ",
-   "kind": "word"
-  },
-  {
-   "id": "word-قطار",
-   "text": "قِطَار",
-   "kind": "word"
-  },
-  {
-   "id": "word-قلم",
-   "text": "قَلَم",
-   "kind": "word"
-  },
-  {
-   "id": "word-كاف",
-   "text": "كَاف",
-   "kind": "word"
-  },
-  {
-   "id": "word-كرسي",
-   "text": "كُرْسِيّ",
-   "kind": "word"
-  },
-  {
-   "id": "word-كل الناس",
-   "text": "كل الناس",
-   "kind": "word"
-  },
-  {
-   "id": "word-كلام الناس",
-   "text": "كلام الناس",
-   "kind": "word"
-  },
-  {
-   "id": "word-كوب",
-   "text": "كوب",
-   "kind": "word"
-  },
-  {
-   "id": "word-لام",
-   "text": "لَام",
-   "kind": "word"
-  },
-  {
-   "id": "word-لخبيرۢ",
-   "text": "لَّخَبِيرٌۢ",
-   "kind": "word"
-  },
-  {
-   "id": "word-لعب",
-   "text": "لعب",
-   "kind": "word"
-  },
-  {
-   "id": "word-لوحدها",
-   "text": "لوحدها",
-   "kind": "word"
-  },
-  {
-   "id": "word-لون",
-   "text": "لون",
-   "kind": "word"
-  },
-  {
-   "id": "word-مأكولۭ",
-   "text": "مَّأْكُولٍۭ",
-   "kind": "word"
-  },
-  {
-   "id": "word-ماء",
-   "text": "مَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-ماما وبابا",
-   "text": "ماما وبابا",
-   "kind": "word"
-  },
-  {
-   "id": "word-مبتسم",
-   "text": "مبتسم",
-   "kind": "word"
-  },
-  {
-   "id": "word-مبسوطين",
-   "text": "مبسوطين",
-   "kind": "word"
-  },
-  {
-   "id": "word-متضايق",
-   "text": "متضايق",
-   "kind": "word"
-  },
-  {
-   "id": "word-محدش",
-   "text": "محدش",
-   "kind": "word"
-  },
-  {
-   "id": "word-مركب",
-   "text": "مَرْكَب",
-   "kind": "word"
-  },
-  {
-   "id": "word-مزاح",
-   "text": "مزاح",
-   "kind": "word"
-  },
-  {
-   "id": "word-مسدۭ",
-   "text": "مَّسَدٍۭ",
-   "kind": "word"
-  },
-  {
-   "id": "word-مش أنا",
-   "text": "مش أنا",
-   "kind": "word"
-  },
-  {
-   "id": "word-مش بتاعتي",
-   "text": "مش بتاعتي",
-   "kind": "word"
-  },
-  {
-   "id": "word-مش برد",
-   "text": "مش برد",
-   "kind": "word"
-  },
-  {
-   "id": "word-مش شايفك",
-   "text": "مش شايفك",
-   "kind": "word"
-  },
-  {
-   "id": "word-مش عارف",
-   "text": "مش عارف",
-   "kind": "word"
-  },
-  {
-   "id": "word-مش فاضي",
-   "text": "مش فاضي",
-   "kind": "word"
-  },
-  {
-   "id": "word-مصباح",
-   "text": "مِصْبَاح",
-   "kind": "word"
-  },
-  {
-   "id": "word-مع السلامة",
-   "text": "مع السلامة",
-   "kind": "word"
-  },
-  {
-   "id": "word-معلش",
-   "text": "معلش",
-   "kind": "word"
-  },
-  {
-   "id": "word-مفيش",
-   "text": "مفيش",
-   "kind": "word"
-  },
-  {
-   "id": "word-مفيش رد",
-   "text": "مفيش رد",
-   "kind": "word"
-  },
-  {
-   "id": "word-مفيش كلام",
-   "text": "مفيش كلام",
-   "kind": "word"
-  },
-  {
-   "id": "word-مكان",
-   "text": "مكان",
-   "kind": "word"
-  },
-  {
-   "id": "word-مكشر",
-   "text": "مكشّر",
-   "kind": "word"
-  },
-  {
-   "id": "word-ملعقة",
-   "text": "ملعقة",
-   "kind": "word"
-  },
-  {
-   "id": "word-ملك",
-   "text": "مَلِك",
-   "kind": "word"
-  },
-  {
-   "id": "word-ممددةۭ",
-   "text": "مُّمَدَّدَةٍۭ",
-   "kind": "word"
-  },
-  {
-   "id": "word-ممكن ألعب؟",
-   "text": "ممكن ألعب؟",
-   "kind": "word"
-  },
-  {
-   "id": "word-من أمها",
-   "text": "من أمها",
-   "kind": "word"
-  },
-  {
-   "id": "word-موز ومانجا",
-   "text": "موز ومانجا",
-   "kind": "word"
-  },
-  {
-   "id": "word-مية",
-   "text": "مية",
-   "kind": "word"
-  },
-  {
-   "id": "word-ميم",
-   "text": "مِيم",
-   "kind": "word"
-  },
-  {
-   "id": "word-نأكل",
-   "text": "نأكل",
-   "kind": "word"
-  },
-  {
-   "id": "word-نايم",
-   "text": "نايم",
-   "kind": "word"
-  },
-  {
-   "id": "word-نتخانق",
-   "text": "نتخانق",
-   "kind": "word"
-  },
-  {
-   "id": "word-نتعاون",
-   "text": "نتعاون",
-   "kind": "word"
-  },
-  {
-   "id": "word-نتعلم القراية بس",
-   "text": "نتعلم القراية بس",
-   "kind": "word"
-  },
-  {
-   "id": "word-نتفرق",
-   "text": "نتفرّق",
-   "kind": "word"
-  },
-  {
-   "id": "word-نخبي",
-   "text": "نخبّي",
-   "kind": "word"
-  },
-  {
-   "id": "word-نزعق",
-   "text": "نزعّق",
-   "kind": "word"
-  },
-  {
-   "id": "word-نطفة",
-   "text": "نطفة",
-   "kind": "word"
-  },
-  {
-   "id": "word-نعبده وحده",
-   "text": "نعبده وحده",
-   "kind": "word"
-  },
-  {
-   "id": "word-نعجة",
-   "text": "نَعْجَة",
-   "kind": "word"
-  },
-  {
-   "id": "word-نكسر",
-   "text": "نكسر",
-   "kind": "word"
-  },
-  {
-   "id": "word-نلعب",
-   "text": "نلعب",
-   "kind": "word"
-  },
-  {
-   "id": "word-ننام",
-   "text": "ننام",
-   "kind": "word"
-  },
-  {
-   "id": "word-نور",
-   "text": "نور",
-   "kind": "word"
-  },
-  {
-   "id": "word-نون",
-   "text": "نُون",
-   "kind": "word"
-  },
-  {
-   "id": "word-هاء",
-   "text": "هَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-هاتها",
-   "text": "هاتها",
-   "kind": "word"
-  },
-  {
-   "id": "word-هدوء وأدب",
-   "text": "هدوء وأدب",
-   "kind": "word"
-  },
-  {
-   "id": "word-هوا",
-   "text": "هوا",
-   "kind": "word"
-  },
-  {
-   "id": "word-واحد",
-   "text": "وَاحِد",
-   "kind": "word"
-  },
-  {
-   "id": "word-واو",
-   "text": "وَاو",
-   "kind": "word"
-  },
-  {
-   "id": "word-ودنك",
-   "text": "ودنك",
-   "kind": "word"
-  },
-  {
-   "id": "word-ولد",
-   "text": "وَلَد",
-   "kind": "word"
-  },
-  {
-   "id": "word-وٱلعديت",
-   "text": "وَٱلْعَٰدِيَٰتِ",
-   "kind": "word"
-  },
-  {
-   "id": "word-وٱلعصر",
-   "text": "وَٱلْعَصْرِ",
-   "kind": "word"
-  },
-  {
-   "id": "word-ياء",
-   "text": "يَاء",
-   "kind": "word"
-  },
-  {
-   "id": "word-١",
-   "text": "١",
-   "kind": "word"
-  },
-  {
-   "id": "word-١٠",
-   "text": "١٠",
-   "kind": "word"
-  },
-  {
-   "id": "word-١١",
-   "text": "١١",
-   "kind": "word"
-  },
-  {
-   "id": "word-٢",
-   "text": "٢",
-   "kind": "word"
-  },
-  {
-   "id": "word-٣",
-   "text": "٣",
-   "kind": "word"
-  },
-  {
-   "id": "word-٤",
-   "text": "٤",
-   "kind": "word"
-  },
-  {
-   "id": "word-٥",
-   "text": "٥",
-   "kind": "word"
-  },
-  {
-   "id": "word-٦",
-   "text": "٦",
-   "kind": "word"
-  },
-  {
-   "id": "word-٧",
-   "text": "٧",
-   "kind": "word"
-  },
-  {
-   "id": "word-٨",
-   "text": "٨",
-   "kind": "word"
-  },
-  {
-   "id": "word-٩",
-   "text": "٩",
-   "kind": "word"
-  },
-  {
-   "id": "word-ٱلأبتر",
-   "text": "ٱلْأَبْتَرُ",
-   "kind": "word"
-  },
-  {
-   "id": "word-ٱلضآلين",
-   "text": "ٱلضَّآلِّينَ",
-   "kind": "word"
-  },
-  {
-   "id": "word-ٱلقارعة",
-   "text": "ٱلْقَارِعَةُ",
-   "kind": "word"
-  },
-  {
-   "id": "word-ٱلماعون",
-   "text": "ٱلْمَاعُونَ",
-   "kind": "word"
-  },
-  {
-   "id": "word-ٱلنعيم",
-   "text": "ٱلنَّعِيمِ",
-   "kind": "word"
-  },
-  {
-   "id": "q-أخوك-الصغير-بيعيط،-تعمل-إيه؟",
+   "id": "question-8306eb07da",
    "text": "أخوك الصغير بيعيط، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-أركان-الإيمان-كام؟",
+   "id": "question-683ae2bd0b",
    "text": "أركان الإيمان كام؟",
    "kind": "question"
   },
   {
-   "id": "q-أعظم-آية-في-القرآن-اسمها-إيه؟",
+   "id": "question-9e5f528b97",
    "text": "أعظم آية في القرآن اسمها إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-أول-ركن-من-أركان-الإيمان-إيه؟",
+   "id": "question-2958d0ddd5",
    "text": "أول ركن من أركان الإيمان إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-أول-ما-أبدأ-الصلاة-أقول-إيه؟",
+   "id": "question-3523ff1daf",
    "text": "أول ما أبدأ الصلاة أقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-1-بالإنجليزي؟",
+   "id": "question-f62a5ad791",
    "text": "إزاي بنكتب الرقم 1 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-10-بالإنجليزي؟",
+   "id": "question-6551236d55",
    "text": "إزاي بنكتب الرقم 10 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-2-بالإنجليزي؟",
+   "id": "question-430239085d",
    "text": "إزاي بنكتب الرقم 2 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-3-بالإنجليزي؟",
+   "id": "question-3120a52bd8",
    "text": "إزاي بنكتب الرقم 3 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-4-بالإنجليزي؟",
+   "id": "question-aff0d560a5",
    "text": "إزاي بنكتب الرقم 4 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-5-بالإنجليزي؟",
+   "id": "question-bcfa0c244f",
    "text": "إزاي بنكتب الرقم 5 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-6-بالإنجليزي؟",
+   "id": "question-9b051d3b23",
    "text": "إزاي بنكتب الرقم 6 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-7-بالإنجليزي؟",
+   "id": "question-f553173905",
    "text": "إزاي بنكتب الرقم 7 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-8-بالإنجليزي؟",
+   "id": "question-9d4f4f92ce",
    "text": "إزاي بنكتب الرقم 8 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إزاي-بنكتب-الرقم-9-بالإنجليزي؟",
+   "id": "question-f7d62dd00b",
    "text": "إزاي بنكتب الرقم 9 بالإنجليزي؟",
    "kind": "question"
   },
   {
-   "id": "q-إماطة-الأذى-معناها-إيه؟",
+   "id": "question-9fa377aea5",
    "text": "إماطة الأذى معناها إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-رقم-في-العشرة؟",
+   "id": "question-38e1c133c7",
    "text": "إيه آخر رقم في العشرة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الإخلاص؟",
+   "id": "question-f76cf1d843",
    "text": "إيه آخر كلمة في سورة الإخلاص؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-التكاثر؟",
+   "id": "question-100100f058",
    "text": "إيه آخر كلمة في سورة التكاثر؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الزلزلة؟",
+   "id": "question-1847ad6000",
    "text": "إيه آخر كلمة في سورة الزلزلة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-العاديات؟",
+   "id": "question-77afdd81fe",
    "text": "إيه آخر كلمة في سورة العاديات؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-العصر؟",
+   "id": "question-a432ae2583",
    "text": "إيه آخر كلمة في سورة العصر؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الفاتحة؟",
+   "id": "question-bc7c50aa76",
    "text": "إيه آخر كلمة في سورة الفاتحة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الفلق؟",
+   "id": "question-9a68240f94",
    "text": "إيه آخر كلمة في سورة الفلق؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الفيل؟",
+   "id": "question-bb89606c1a",
    "text": "إيه آخر كلمة في سورة الفيل؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-القارعة؟",
+   "id": "question-2c98a25948",
    "text": "إيه آخر كلمة في سورة القارعة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الكافرون؟",
+   "id": "question-6849e84690",
    "text": "إيه آخر كلمة في سورة الكافرون؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الكوثر؟",
+   "id": "question-61787c454f",
    "text": "إيه آخر كلمة في سورة الكوثر؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الماعون؟",
+   "id": "question-be10165992",
    "text": "إيه آخر كلمة في سورة الماعون؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-المسد؟",
+   "id": "question-6523f1e521",
    "text": "إيه آخر كلمة في سورة المسد؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الناس؟",
+   "id": "question-cd368c8a90",
    "text": "إيه آخر كلمة في سورة الناس؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-النصر؟",
+   "id": "question-81d1f78ff6",
    "text": "إيه آخر كلمة في سورة النصر؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-الهمزة؟",
+   "id": "question-cbd061258c",
    "text": "إيه آخر كلمة في سورة الهمزة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-آخر-كلمة-في-سورة-قريش؟",
+   "id": "question-593dc576df",
    "text": "إيه آخر كلمة في سورة قريش؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أكبر-رقم-في-العشرة؟",
+   "id": "question-3af6f585d1",
    "text": "إيه أكبر رقم في العشرة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-رقم-في-العشرة؟",
+   "id": "question-eb79404176",
    "text": "إيه أول رقم في العشرة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-فرض-من-فروض-الوضوء-بعد-النية؟",
+   "id": "question-0cdadaf932",
    "text": "إيه أول فرض من فروض الوضوء بعد النية؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الإخلاص؟",
+   "id": "question-65726a5117",
    "text": "إيه أول كلمة في سورة الإخلاص؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-التكاثر؟",
+   "id": "question-b9dfcaf4f0",
    "text": "إيه أول كلمة في سورة التكاثر؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الزلزلة؟",
+   "id": "question-699a9cf416",
    "text": "إيه أول كلمة في سورة الزلزلة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-العاديات؟",
+   "id": "question-daa8440dea",
    "text": "إيه أول كلمة في سورة العاديات؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-العصر؟",
+   "id": "question-c0db24fd50",
    "text": "إيه أول كلمة في سورة العصر؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الفاتحة؟",
+   "id": "question-d52b752019",
    "text": "إيه أول كلمة في سورة الفاتحة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الفلق؟",
+   "id": "question-61bd6a63ff",
    "text": "إيه أول كلمة في سورة الفلق؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الفيل؟",
+   "id": "question-75695df592",
    "text": "إيه أول كلمة في سورة الفيل؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-القارعة؟",
+   "id": "question-4d4dc6889b",
    "text": "إيه أول كلمة في سورة القارعة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الكافرون؟",
+   "id": "question-361ca7250f",
    "text": "إيه أول كلمة في سورة الكافرون؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الكوثر؟",
+   "id": "question-b819fda1b7",
    "text": "إيه أول كلمة في سورة الكوثر؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الماعون؟",
+   "id": "question-de6812b900",
    "text": "إيه أول كلمة في سورة الماعون؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-المسد؟",
+   "id": "question-3a2a359243",
    "text": "إيه أول كلمة في سورة المسد؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الناس؟",
+   "id": "question-3f5368654b",
    "text": "إيه أول كلمة في سورة الناس؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-النصر؟",
+   "id": "question-8b5e846125",
    "text": "إيه أول كلمة في سورة النصر؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-الهمزة؟",
+   "id": "question-01cad2b22e",
    "text": "إيه أول كلمة في سورة الهمزة؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-أول-كلمة-في-سورة-قريش؟",
+   "id": "question-a349ff9cd2",
    "text": "إيه أول كلمة في سورة قريش؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-اسم-الحرف-ده-؟",
+   "id": "question-4089db190c",
+   "text": "إيه اسم الحرف ده: «أ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c2fcd98af8",
+   "text": "إيه اسم الحرف ده: «ب»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-8801700e03",
+   "text": "إيه اسم الحرف ده: «ت»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-cf05ae0f36",
+   "text": "إيه اسم الحرف ده: «ث»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-d48485ccfd",
+   "text": "إيه اسم الحرف ده: «ج»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9e928b6417",
+   "text": "إيه اسم الحرف ده: «ح»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-7e8094a8c4",
+   "text": "إيه اسم الحرف ده: «خ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-3c1d9a2187",
+   "text": "إيه اسم الحرف ده: «د»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-efc2868777",
+   "text": "إيه اسم الحرف ده: «ذ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c058d8ed5f",
+   "text": "إيه اسم الحرف ده: «ر»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-3e860f421f",
+   "text": "إيه اسم الحرف ده: «ز»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-23bcb4e83b",
+   "text": "إيه اسم الحرف ده: «س»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c771d7cdae",
+   "text": "إيه اسم الحرف ده: «ش»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-288deb76f1",
+   "text": "إيه اسم الحرف ده: «ص»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-5563d5c9ec",
+   "text": "إيه اسم الحرف ده: «ض»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-f6a75cdd8f",
+   "text": "إيه اسم الحرف ده: «ط»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-74ca838633",
+   "text": "إيه اسم الحرف ده: «ظ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9aae9b66c9",
+   "text": "إيه اسم الحرف ده: «ع»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-b4eab90675",
+   "text": "إيه اسم الحرف ده: «غ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-fdbb19327d",
+   "text": "إيه اسم الحرف ده: «ف»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-bea9d9cc98",
+   "text": "إيه اسم الحرف ده: «ق»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-3e56a1e1ac",
+   "text": "إيه اسم الحرف ده: «ك»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-1615f2831b",
+   "text": "إيه اسم الحرف ده: «ل»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-760914a51f",
+   "text": "إيه اسم الحرف ده: «م»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c685e59223",
+   "text": "إيه اسم الحرف ده: «ن»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-7e47abfac0",
+   "text": "إيه اسم الحرف ده: «ه»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-48608a812e",
+   "text": "إيه اسم الحرف ده: «و»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-78a0a0f25d",
    "text": "إيه اسم الحرف ده: «ي»؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-A-a؟",
+   "id": "question-1fc90ff1e2",
    "text": "إيه الحرف الكبير اللي شكله A a؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-B-b؟",
+   "id": "question-a4b4a9ed8e",
    "text": "إيه الحرف الكبير اللي شكله B b؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-C-c؟",
+   "id": "question-caaae05308",
    "text": "إيه الحرف الكبير اللي شكله C c؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-D-d؟",
+   "id": "question-63d42f61a6",
    "text": "إيه الحرف الكبير اللي شكله D d؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-E-e؟",
+   "id": "question-36c0654e01",
    "text": "إيه الحرف الكبير اللي شكله E e؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-F-f؟",
+   "id": "question-c7fa4797fe",
    "text": "إيه الحرف الكبير اللي شكله F f؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-G-g؟",
+   "id": "question-dd78d7554b",
    "text": "إيه الحرف الكبير اللي شكله G g؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-H-h؟",
+   "id": "question-1d88f4aa21",
    "text": "إيه الحرف الكبير اللي شكله H h؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-I-i؟",
+   "id": "question-0d6984e381",
    "text": "إيه الحرف الكبير اللي شكله I i؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-J-j؟",
+   "id": "question-823f4d3714",
    "text": "إيه الحرف الكبير اللي شكله J j؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-K-k؟",
+   "id": "question-93aacd542b",
    "text": "إيه الحرف الكبير اللي شكله K k؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-L-l؟",
+   "id": "question-4c64056fa4",
    "text": "إيه الحرف الكبير اللي شكله L l؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-M-m؟",
+   "id": "question-16aba57be8",
    "text": "إيه الحرف الكبير اللي شكله M m؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-N-n؟",
+   "id": "question-16044ce58b",
    "text": "إيه الحرف الكبير اللي شكله N n؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-O-o؟",
+   "id": "question-8dac696f58",
    "text": "إيه الحرف الكبير اللي شكله O o؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-P-p؟",
+   "id": "question-9ffe741ea2",
    "text": "إيه الحرف الكبير اللي شكله P p؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-Q-q؟",
+   "id": "question-2ea650d008",
    "text": "إيه الحرف الكبير اللي شكله Q q؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-R-r؟",
+   "id": "question-2e1a4ac62e",
    "text": "إيه الحرف الكبير اللي شكله R r؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-S-s؟",
+   "id": "question-77ced34c93",
    "text": "إيه الحرف الكبير اللي شكله S s؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-T-t؟",
+   "id": "question-636a04332a",
    "text": "إيه الحرف الكبير اللي شكله T t؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-U-u؟",
+   "id": "question-ab4310c3a5",
    "text": "إيه الحرف الكبير اللي شكله U u؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-V-v؟",
+   "id": "question-72822e14c8",
    "text": "إيه الحرف الكبير اللي شكله V v؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-W-w؟",
+   "id": "question-c5ca4af518",
    "text": "إيه الحرف الكبير اللي شكله W w؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-X-x؟",
+   "id": "question-b539bc1d8b",
    "text": "إيه الحرف الكبير اللي شكله X x؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-Y-y؟",
+   "id": "question-00840d9859",
    "text": "إيه الحرف الكبير اللي شكله Y y؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الحرف-الكبير-اللي-شكله-Z-z؟",
+   "id": "question-c1ea185814",
    "text": "إيه الحرف الكبير اللي شكله Z z؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-eight؟",
+   "id": "question-b4063ad0d2",
    "text": "إيه الرقم اللي اسمه بالإنجليزي eight؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-five؟",
+   "id": "question-e42d7a899d",
    "text": "إيه الرقم اللي اسمه بالإنجليزي five؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-four؟",
+   "id": "question-a323902835",
    "text": "إيه الرقم اللي اسمه بالإنجليزي four؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-nine؟",
+   "id": "question-2e3df04d14",
    "text": "إيه الرقم اللي اسمه بالإنجليزي nine؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-one؟",
+   "id": "question-737380fc03",
    "text": "إيه الرقم اللي اسمه بالإنجليزي one؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-seven؟",
+   "id": "question-89a5d51f8a",
    "text": "إيه الرقم اللي اسمه بالإنجليزي seven؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-six؟",
+   "id": "question-0d0c22c391",
    "text": "إيه الرقم اللي اسمه بالإنجليزي six؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-ten؟",
+   "id": "question-5e59928e95",
    "text": "إيه الرقم اللي اسمه بالإنجليزي ten؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-three؟",
+   "id": "question-8475d46962",
    "text": "إيه الرقم اللي اسمه بالإنجليزي three؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-اسمه-بالإنجليزي-two؟",
+   "id": "question-2ce4bc3a9a",
    "text": "إيه الرقم اللي اسمه بالإنجليزي two؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-بعد-؟",
+   "id": "question-fbbda80f52",
+   "text": "إيه الرقم اللي بعد «١»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-f1fabeb747",
+   "text": "إيه الرقم اللي بعد «٢»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-245558e14c",
+   "text": "إيه الرقم اللي بعد «٣»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-91fa741ee4",
+   "text": "إيه الرقم اللي بعد «٤»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-ab8f9b7ed9",
+   "text": "إيه الرقم اللي بعد «٥»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-713fadad16",
+   "text": "إيه الرقم اللي بعد «٦»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-01044609de",
+   "text": "إيه الرقم اللي بعد «٧»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-69b5f3f542",
+   "text": "إيه الرقم اللي بعد «٨»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9aaac5c84d",
    "text": "إيه الرقم اللي بعد «٩»؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-بين-و؟",
+   "id": "question-62c713b920",
+   "text": "إيه الرقم اللي بين «١» و«٣»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-6d9aae14ec",
+   "text": "إيه الرقم اللي بين «٢» و«٤»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-1c6b0e8a08",
+   "text": "إيه الرقم اللي بين «٣» و«٥»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-924529bb10",
+   "text": "إيه الرقم اللي بين «٤» و«٦»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-6bec9391d2",
+   "text": "إيه الرقم اللي بين «٥» و«٧»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9f4fe3eef9",
+   "text": "إيه الرقم اللي بين «٦» و«٨»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-1f134bc183",
+   "text": "إيه الرقم اللي بين «٧» و«٩»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-7d254c148b",
    "text": "إيه الرقم اللي بين «٨» و«١٠»؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الرقم-اللي-قبل-؟",
+   "id": "question-f167a54097",
    "text": "إيه الرقم اللي قبل «١٠»؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الكلمة-اللي-حرف-في-وسطها؟",
+   "id": "question-8a27167242",
+   "text": "إيه الرقم اللي قبل «٢»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-25ca57d130",
+   "text": "إيه الرقم اللي قبل «٣»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c2c5edc7cd",
+   "text": "إيه الرقم اللي قبل «٤»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-a566edd770",
+   "text": "إيه الرقم اللي قبل «٥»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-4aabbdeede",
+   "text": "إيه الرقم اللي قبل «٦»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-85f2cdeed2",
+   "text": "إيه الرقم اللي قبل «٧»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-038a6d22e5",
+   "text": "إيه الرقم اللي قبل «٨»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-ff2f2c7bef",
+   "text": "إيه الرقم اللي قبل «٩»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-ddbc752432",
+   "text": "إيه الكلمة اللي حرف «ب» في وسطها؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-bab540e6eb",
+   "text": "إيه الكلمة اللي حرف «ت» في وسطها؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-5406df1af4",
+   "text": "إيه الكلمة اللي حرف «ر» في وسطها؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-1673b63404",
+   "text": "إيه الكلمة اللي حرف «س» في وسطها؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-fb18cec0ce",
+   "text": "إيه الكلمة اللي حرف «ع» في وسطها؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-03a8c5835f",
+   "text": "إيه الكلمة اللي حرف «ف» في وسطها؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-ec2702c10e",
    "text": "إيه الكلمة اللي حرف «ك» في وسطها؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-الكلمة-اللي-فيها-حرف-؟",
+   "id": "question-b80d67d7ca",
+   "text": "إيه الكلمة اللي حرف «ل» في وسطها؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-ac1681ab74",
+   "text": "إيه الكلمة اللي حرف «م» في وسطها؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-81072b9a4c",
+   "text": "إيه الكلمة اللي حرف «ن» في وسطها؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-79ef417c3e",
+   "text": "إيه الكلمة اللي فيها حرف «أ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-20065e99b5",
+   "text": "إيه الكلمة اللي فيها حرف «ب»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c6f6d42803",
+   "text": "إيه الكلمة اللي فيها حرف «ت»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-2b92adc12e",
+   "text": "إيه الكلمة اللي فيها حرف «ث»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-341c60178d",
+   "text": "إيه الكلمة اللي فيها حرف «ج»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-f683bac169",
+   "text": "إيه الكلمة اللي فيها حرف «ح»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-3f4c0231d5",
+   "text": "إيه الكلمة اللي فيها حرف «خ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-8a53648e72",
+   "text": "إيه الكلمة اللي فيها حرف «د»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-99eacd70ba",
+   "text": "إيه الكلمة اللي فيها حرف «ذ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9f05999729",
+   "text": "إيه الكلمة اللي فيها حرف «ر»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-92949559e5",
+   "text": "إيه الكلمة اللي فيها حرف «ز»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9b8c4952ba",
+   "text": "إيه الكلمة اللي فيها حرف «س»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-5a0c401af7",
+   "text": "إيه الكلمة اللي فيها حرف «ش»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-2d19ec999b",
+   "text": "إيه الكلمة اللي فيها حرف «ص»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-d3c9a11da0",
+   "text": "إيه الكلمة اللي فيها حرف «ض»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-a762b3b5e5",
+   "text": "إيه الكلمة اللي فيها حرف «ط»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-f004fbda9f",
+   "text": "إيه الكلمة اللي فيها حرف «ظ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-38e59e878a",
+   "text": "إيه الكلمة اللي فيها حرف «ع»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-23c4357885",
+   "text": "إيه الكلمة اللي فيها حرف «غ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c0210480cd",
+   "text": "إيه الكلمة اللي فيها حرف «ف»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-37fa1898fa",
+   "text": "إيه الكلمة اللي فيها حرف «ق»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-264ab7c9be",
+   "text": "إيه الكلمة اللي فيها حرف «ك»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-fd3203bae0",
+   "text": "إيه الكلمة اللي فيها حرف «ل»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9352459dad",
+   "text": "إيه الكلمة اللي فيها حرف «م»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-a8068158f4",
+   "text": "إيه الكلمة اللي فيها حرف «ن»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-174f2df458",
+   "text": "إيه الكلمة اللي فيها حرف «ه»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-54dcfefcbc",
+   "text": "إيه الكلمة اللي فيها حرف «و»؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9f7a9857ff",
    "text": "إيه الكلمة اللي فيها حرف «ي»؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-اللي-بنضف-بيه-سنانك؟",
+   "id": "question-bec5d28030",
    "text": "إيه اللي بنضّف بيه سنانك؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-اللي-بيكسبه-الصدق؟",
+   "id": "question-e1cc224263",
    "text": "إيه اللي بيكسبه الصدق؟",
    "kind": "question"
   },
   {
-   "id": "q-إيه-اللي-يفرح-الجار؟",
+   "id": "question-7e38b5fc3a",
    "text": "إيه اللي يفرّح الجار؟",
    "kind": "question"
   },
   {
-   "id": "q-اتنين-بيشدوا-الحبل-مع-بعض،-النتيجة-إيه؟",
+   "id": "question-25526e5964",
    "text": "اتنين بيشدّوا الحبل مع بعض، النتيجة إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الأكل-الزيادة-بتاعك-تديه-لمين؟",
+   "id": "question-10d30a64c1",
    "text": "الأكل الزيادة بتاعك تديه لمين؟",
    "kind": "question"
   },
   {
-   "id": "q-الاتحاد-معناه-إيه؟",
+   "id": "question-04c0237462",
    "text": "الاتحاد معناه إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الحاجة-الوسخة-ترميها-فين؟",
+   "id": "question-33a52559b5",
    "text": "الحاجة الوسخة ترميها فين؟",
    "kind": "question"
   },
   {
-   "id": "q-الحمامة-بتعمل-عشها-إزاي؟",
+   "id": "question-c98805a980",
    "text": "الحمامة بتعمل عشّها إزاي؟",
    "kind": "question"
   },
   {
-   "id": "q-الرقم-اسمه-إيه؟",
+   "id": "question-0e773d849d",
+   "text": "الرقم «١» اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-f4c1907020",
    "text": "الرقم «١٠» اسمه إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-السلام-بينشر-إيه-بين-الناس؟",
+   "id": "question-971df4d7ed",
+   "text": "الرقم «٢» اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-74f98f035c",
+   "text": "الرقم «٣» اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9bc084cae8",
+   "text": "الرقم «٤» اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-3cf99ca1ab",
+   "text": "الرقم «٥» اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-15b092d896",
+   "text": "الرقم «٦» اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-26143c4fa2",
+   "text": "الرقم «٧» اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-2e14f24d40",
+   "text": "الرقم «٨» اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-b165e64457",
+   "text": "الرقم «٩» اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-6bd094e745",
    "text": "السلام بينشر إيه بين الناس؟",
    "kind": "question"
   },
   {
-   "id": "q-السورة-بتخلص-بسؤال-أليس-الله-بـ-؟",
+   "id": "question-ae113b462a",
    "text": "السورة بتخلص بسؤال: أليس الله بـ…؟",
    "kind": "question"
   },
   {
-   "id": "q-الشيطان-بالنسبة-لنا-إيه؟",
+   "id": "question-793690c47c",
    "text": "الشيطان بالنسبة لنا إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الصدق-بيريح-إيه؟",
+   "id": "question-2eca568fb5",
    "text": "الصدق بيريّح إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الصلاة-في-الإسلام-منزلة-إيه؟",
+   "id": "question-7db35972e1",
    "text": "الصلاة في الإسلام منزلة إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-القرآن-بتقراه-إزاي؟",
+   "id": "question-0eb8c2a564",
    "text": "القرآن بتقراه إزاي؟",
    "kind": "question"
   },
   {
-   "id": "q-الكبير-بيتكلم،-تعمل-إيه؟",
+   "id": "question-9539ef5abf",
    "text": "الكبير بيتكلم، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-الطيبة-زي-إيه؟",
+   "id": "question-9fb4013e88",
    "text": "الكلمة الطيبة زي إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-A-إيه؟",
+   "id": "question-495b89fba8",
    "text": "الكلمة اللي بتبدأ بحرف A إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-B-إيه؟",
+   "id": "question-d86bb16189",
    "text": "الكلمة اللي بتبدأ بحرف B إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-C-إيه؟",
+   "id": "question-21be235fe1",
    "text": "الكلمة اللي بتبدأ بحرف C إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-D-إيه؟",
+   "id": "question-0118934d46",
    "text": "الكلمة اللي بتبدأ بحرف D إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-E-إيه؟",
+   "id": "question-fc8db9e842",
    "text": "الكلمة اللي بتبدأ بحرف E إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-F-إيه؟",
+   "id": "question-079f70c0c9",
    "text": "الكلمة اللي بتبدأ بحرف F إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-G-إيه؟",
+   "id": "question-63d8fee251",
    "text": "الكلمة اللي بتبدأ بحرف G إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-H-إيه؟",
+   "id": "question-57d591681c",
    "text": "الكلمة اللي بتبدأ بحرف H إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-I-إيه؟",
+   "id": "question-33c37a7f44",
    "text": "الكلمة اللي بتبدأ بحرف I إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-J-إيه؟",
+   "id": "question-3030ff0984",
    "text": "الكلمة اللي بتبدأ بحرف J إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-K-إيه؟",
+   "id": "question-cf2b42188a",
    "text": "الكلمة اللي بتبدأ بحرف K إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-L-إيه؟",
+   "id": "question-499e3d1d34",
    "text": "الكلمة اللي بتبدأ بحرف L إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-M-إيه؟",
+   "id": "question-fba5337526",
    "text": "الكلمة اللي بتبدأ بحرف M إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-N-إيه؟",
+   "id": "question-f177b8acb6",
    "text": "الكلمة اللي بتبدأ بحرف N إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-O-إيه؟",
+   "id": "question-b5cf709f76",
    "text": "الكلمة اللي بتبدأ بحرف O إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-P-إيه؟",
+   "id": "question-0d28788678",
    "text": "الكلمة اللي بتبدأ بحرف P إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-Q-إيه؟",
+   "id": "question-635155cd82",
    "text": "الكلمة اللي بتبدأ بحرف Q إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-R-إيه؟",
+   "id": "question-dbe582d5bf",
    "text": "الكلمة اللي بتبدأ بحرف R إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-S-إيه؟",
+   "id": "question-72d0842851",
    "text": "الكلمة اللي بتبدأ بحرف S إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-T-إيه؟",
+   "id": "question-3881114411",
    "text": "الكلمة اللي بتبدأ بحرف T إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-U-إيه؟",
+   "id": "question-ce53789396",
    "text": "الكلمة اللي بتبدأ بحرف U إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-V-إيه؟",
+   "id": "question-76cff97738",
    "text": "الكلمة اللي بتبدأ بحرف V إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-W-إيه؟",
+   "id": "question-aa5cc6bc03",
    "text": "الكلمة اللي بتبدأ بحرف W إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-X-إيه؟",
+   "id": "question-5d54dfea6a",
    "text": "الكلمة اللي بتبدأ بحرف X إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-Y-إيه؟",
+   "id": "question-2b24975e22",
    "text": "الكلمة اللي بتبدأ بحرف Y إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الكلمة-اللي-بتبدأ-بحرف-Z-إيه؟",
+   "id": "question-63dcdbf8a8",
    "text": "الكلمة اللي بتبدأ بحرف Z إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الله-أرسل-الرسل-ليه؟",
+   "id": "question-b987fd696a",
    "text": "الله أرسل الرسل ليه؟",
    "kind": "question"
   },
   {
-   "id": "q-الله-ربنا-ورب-مين-كمان؟",
+   "id": "question-cdecce48bc",
    "text": "الله ربّنا وربّ مين كمان؟",
    "kind": "question"
   },
   {
-   "id": "q-اللي-بيشكر-الناس،-الناس-بتحبه؟",
+   "id": "question-457ca4422c",
    "text": "اللي بيشكر الناس، الناس بتحبه؟",
    "kind": "question"
   },
   {
-   "id": "q-اللي-جه-بالليل-كان-بيعمل-إيه؟",
+   "id": "question-9b7f852cff",
    "text": "اللي جه بالليل كان بيعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-اللي-عمل-خير-ربنا-بيدخله-إيه؟",
+   "id": "question-40a3a4b363",
    "text": "اللي عمل خير ربنا بيدخله إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-المشاركة-بتخلي-اللعب-إيه؟",
+   "id": "question-8c10de2b1c",
    "text": "المشاركة بتخلي اللعب إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-الملائكة-بتعمل-إيه-مع-أعمالنا؟",
+   "id": "question-057f0ee4a4",
    "text": "الملائكة بتعمل إيه مع أعمالنا؟",
    "kind": "question"
   },
   {
-   "id": "q-الوش-البشوش-بيرسم-إيه-على-الوش-التاني؟",
+   "id": "question-f21ccee903",
    "text": "الوش البشوش بيرسم إيه على الوش التاني؟",
    "kind": "question"
   },
   {
-   "id": "q-الوضوء-بنعمله-قبل-إيه؟",
+   "id": "question-e36f8549a2",
    "text": "الوضوء بنعمله قبل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بابا-بيلم-اللعب،-تعمل-إيه؟",
+   "id": "question-5f563708eb",
    "text": "بابا بيلمّ اللعب، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بالمطر-بيطلع-إيه؟",
+   "id": "question-305cb0a039",
    "text": "بالمطر بيطلع إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بتاكل-بإيدك-إيه؟",
+   "id": "question-f12eecfb73",
    "text": "بتاكل بإيدك إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بتغسل-سنانك-إمتى؟",
+   "id": "question-89336a9be1",
    "text": "بتغسل سنانك إمتى؟",
    "kind": "question"
   },
   {
-   "id": "q-بتقدم-للضيف-إيه؟",
+   "id": "question-7c594cbea5",
    "text": "بتقدّم للضيف إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بدل-الغلط-نعمل-إيه؟",
+   "id": "question-b2e3cec672",
    "text": "بدل الغلط نعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بر-الوالدين-معناه-إيه؟",
+   "id": "question-68a8f3420b",
    "text": "بر الوالدين معناه إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بسمع-القرآن-بإيه؟",
+   "id": "question-b164b462ce",
    "text": "بسمع القرآن بإيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بعد-الأكل-تقول-إيه؟",
+   "id": "question-0190cae50c",
    "text": "بعد الأكل تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بعد-التراب-ربنا-قال-خلقناكم-من-إيه؟",
+   "id": "question-fdc05ac6dc",
    "text": "بعد التراب ربنا قال خلقناكم من إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بعد-ما-تلعب-في-الشارع-تعمل-إيه؟",
+   "id": "question-dd4949db14",
    "text": "بعد ما تلعب في الشارع تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-بنقول-إيه-في-كل-لحظة؟",
+   "id": "question-a400facda8",
    "text": "بنقول إيه في كل لحظة؟",
    "kind": "question"
   },
   {
-   "id": "q-تدخل-على-ماما-الصبح،-وشك-يبقى-إيه؟",
+   "id": "question-cf808c683e",
    "text": "تدخل على ماما الصبح، وشك يبقى إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-تقابل-صاحبك-الصبح،-تقول-إيه؟",
+   "id": "question-de5187a931",
    "text": "تقابل صاحبك الصبح، تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-جارك-عايز-حاجة-من-البيت-تعمل-إيه؟",
+   "id": "question-7da91a4740",
    "text": "جارك عايز حاجة من البيت. تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-جدك-داخل،-تعمل-إيه؟",
+   "id": "question-fef852c6bc",
    "text": "جدّك داخل، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-حاجة-تقدر-تعملها-لوحدك؟",
+   "id": "question-4e95a39698",
    "text": "حاجة تقدر تعملها لوحدك؟",
    "kind": "question"
   },
   {
-   "id": "q-حرف-بييجي-في-أول-كلمة-إيه؟",
+   "id": "question-4d1a01ad8f",
+   "text": "حرف «أ» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-65bcf323e0",
+   "text": "حرف «ب» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-4c8af6442d",
+   "text": "حرف «ت» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-b81c3215bb",
+   "text": "حرف «ث» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-b9db4414d8",
+   "text": "حرف «ج» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-e503026399",
+   "text": "حرف «ح» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-004eb7841c",
+   "text": "حرف «خ» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-f8e69079d7",
+   "text": "حرف «د» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-99b37ec8a7",
+   "text": "حرف «ذ» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-0add612a21",
+   "text": "حرف «ر» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-70804928b7",
+   "text": "حرف «ز» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-272489081b",
+   "text": "حرف «س» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c40d158c52",
+   "text": "حرف «ش» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-1efba198d4",
+   "text": "حرف «ص» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-428363b8f9",
+   "text": "حرف «ض» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-0ee37da25f",
+   "text": "حرف «ط» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-2458b5dd76",
+   "text": "حرف «ظ» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-7f218ef5b7",
+   "text": "حرف «ع» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-5cc82ba050",
+   "text": "حرف «غ» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-fb828e7369",
+   "text": "حرف «ف» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-df15fe2e93",
+   "text": "حرف «ق» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-d0a8fcb424",
+   "text": "حرف «ك» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-faa8baa62a",
+   "text": "حرف «ل» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-12980025da",
+   "text": "حرف «م» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-d3524b9375",
+   "text": "حرف «ن» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-e1867791d2",
+   "text": "حرف «ه» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9ea436e290",
+   "text": "حرف «و» بييجي في أول كلمة إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-b38e42a74c",
    "text": "حرف «ي» بييجي في أول كلمة إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-رايح-تزور-حد،-تعمل-إيه-الأول؟",
+   "id": "question-489ad5eef0",
    "text": "رايح تزور حد، تعمل إيه الأول؟",
    "kind": "question"
   },
   {
-   "id": "q-ربنا-بيخرجنا-من-بطن-ماما-إيه؟",
+   "id": "question-baad1d0420",
    "text": "ربنا بيخرجنا من بطن ماما إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-ربنا-بيقسم-بإيه-في-أول-السورة؟",
+   "id": "question-0d3241f504",
    "text": "ربنا بيقسم بإيه في أول السورة؟",
    "kind": "question"
   },
   {
-   "id": "q-ربنا-خلق-الإنسان-في-أحسن-إيه؟",
+   "id": "question-0e978a7540",
    "text": "ربنا خلق الإنسان في أحسن إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-ربنا-خلق-الملائكة-من-إيه؟",
+   "id": "question-505c24b7a6",
    "text": "ربنا خلق الملائكة من إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-ربنا-خلقنا-ليه؟",
+   "id": "question-45020d4920",
    "text": "ربنا خلقنا ليه؟",
    "kind": "question"
   },
   {
-   "id": "q-ربنا-خلقنا-من-إيه-في-الأول؟",
+   "id": "question-39b2f90039",
    "text": "ربنا خلقنا من إيه في الأول؟",
    "kind": "question"
   },
   {
-   "id": "q-ربنا-خلقنا-وخلق-إيه-كمان؟",
+   "id": "question-7b460caafe",
    "text": "ربنا خلقنا وخلق إيه كمان؟",
    "kind": "question"
   },
   {
-   "id": "q-ربنا-وصف-الابن-بإيه؟",
+   "id": "question-b66c0d5d3f",
    "text": "ربنا وصف الابن بإيه؟",
    "kind": "question"
   },
   {
-   "id": "q-شبل-الإيمان-بيحب-إيه؟",
+   "id": "question-958d4fdc57",
    "text": "شبل الإيمان بيحب إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-شبل-الإيمان-بيطيع-مين؟",
+   "id": "question-b9b2daa86b",
    "text": "شبل الإيمان بيطيع مين؟",
    "kind": "question"
   },
   {
-   "id": "q-شبل-الإيمان-بيكره-إيه؟",
+   "id": "question-66f6d41dc4",
    "text": "شبل الإيمان بيكره إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-صاحبك-سألك-عن-حاجة-حصلت،-تقول-إيه؟",
+   "id": "question-745bd17945",
    "text": "صاحبك سألك عن حاجة حصلت، تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-صاحبك-عايز-يلعب-بالكورة-معاك،-تعمل-إيه؟",
+   "id": "question-ea5a80c9e7",
    "text": "صاحبك عايز يلعب بالكورة معاك، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-صاحبك-عملك-حاجة-حلوة،-تقول-إيه؟",
+   "id": "question-eb7268f2ef",
    "text": "صاحبك عملك حاجة حلوة، تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-صاحبك-مش-قادر-يشيل-الكرسي،-تعمل-إيه؟",
+   "id": "question-59a2701a41",
    "text": "صاحبك مش قادر يشيل الكرسي، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-ضيف-جالك-البيت،-تعمل-إيه؟",
+   "id": "question-ec6b406bab",
    "text": "ضيف جالك البيت، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-عايز-تدخل-أوضة-ماما-وهي-مقفولة،-تعمل-إيه",
+   "id": "question-ba2de39bde",
    "text": "عايز تدخل أوضة ماما وهي مقفولة، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-عايز-تلعب-بلعبة-صاحبك،-تقول-إيه؟",
+   "id": "question-ca1115a956",
    "text": "عايز تلعب بلعبة صاحبك، تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-عايز-حاجة-من-الكبير-تقول-إيه؟",
+   "id": "question-182ce5e3ed",
    "text": "عايز حاجة من الكبير تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-عايز-لعبة-صاحبك-تقول-إيه؟",
+   "id": "question-367cb86186",
    "text": "عايز لعبة صاحبك تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-في-النشيد-بنشكر-ربنا-على-إيه؟",
+   "id": "question-e382a834f2",
    "text": "في النشيد بنشكر ربنا على إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-في-كلمة-حرف-جه-فين؟",
+   "id": "question-585b78d9cd",
+   "text": "في كلمة «بَحْر» حرف «ر» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-ad4dc9bead",
+   "text": "في كلمة «بَيْت» حرف «ب» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-02d61ed2b0",
+   "text": "في كلمة «بَيْت» حرف «ت» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-bba6b85273",
+   "text": "في كلمة «تُفَّاح» حرف «ت» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-e70692ce1f",
+   "text": "في كلمة «تُفَّاح» حرف «ف» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-bb415393eb",
+   "text": "في كلمة «جَمَل» حرف «ل» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-e2fae37c99",
+   "text": "في كلمة «خَرُوف» حرف «ف» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-bec5e9082f",
+   "text": "في كلمة «رُمَّان» حرف «ر» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-207b745115",
+   "text": "في كلمة «سُكَّر» حرف «ك» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-90fb915a3a",
+   "text": "في كلمة «سَمَك» حرف «س» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-6e3fb22659",
    "text": "في كلمة «سَمَك» حرف «ك» جه فين؟",
    "kind": "question"
   },
   {
-   "id": "q-قبل-الأكل-وبعده-تغسل-إيه؟",
+   "id": "question-339080fdc3",
+   "text": "في كلمة «شَمْس» حرف «س» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-1dec080165",
+   "text": "في كلمة «شَمْع» حرف «ع» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-e95c9cfa57",
+   "text": "في كلمة «عَسَل» حرف «س» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-615ec9dce4",
+   "text": "في كلمة «عَسَل» حرف «ع» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-75f25ae753",
+   "text": "في كلمة «عِنَب» حرف «ن» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-63be72b5cf",
+   "text": "في كلمة «فِيل» حرف «ف» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-0e513b4060",
+   "text": "في كلمة «قَلْب» حرف «ب» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-656e77257b",
+   "text": "في كلمة «قَلَم» حرف «ل» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-d6f2d842c9",
+   "text": "في كلمة «قَلَم» حرف «م» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-ada11cfb8b",
+   "text": "في كلمة «قَمَر» حرف «م» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-09b7b9890b",
+   "text": "في كلمة «كَبِير» حرف «ب» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-80d7a21b30",
+   "text": "في كلمة «كِتَاب» حرف «ت» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-8ab4f52b29",
+   "text": "في كلمة «كِتَاب» حرف «ك» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-9a440c3563",
+   "text": "في كلمة «لَبَن» حرف «ل» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-c6ca75e694",
+   "text": "في كلمة «لَبَن» حرف «ن» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-53b227db29",
+   "text": "في كلمة «مَرْكَب» حرف «ر» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-bc011d7c6c",
+   "text": "في كلمة «مَلِك» حرف «م» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-a44b0cea89",
+   "text": "في كلمة «نَجْم» حرف «ن» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-10d41682f3",
+   "text": "في كلمة «نَعْجَة» حرف «ع» جه فين؟",
+   "kind": "question"
+  },
+  {
+   "id": "question-3d1d2785cc",
    "text": "قبل الأكل وبعده تغسل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-قبل-ما-آكل-بقول-إيه؟",
+   "id": "question-b318fc2e40",
    "text": "قبل ما آكل بقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-قبل-ما-أصلي-أقف-ناحية-إيه؟",
+   "id": "question-b79f3cd66b",
    "text": "قبل ما أصلي أقف ناحية إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-قبل-ما-أقرأ-القرآن-أعمل-إيه؟",
+   "id": "question-3bfd0ca412",
    "text": "قبل ما أقرأ القرآن أعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-قبل-ما-تاكل-تغسل-إيه؟",
+   "id": "question-c2ddd7d1d3",
    "text": "قبل ما تاكل تغسل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-قبل-ما-تخرج-من-البيت-تعمل-إيه؟",
+   "id": "question-b4e142cc69",
    "text": "قبل ما تخرج من البيت تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-قبل-ما-تخرج-من-عند-حد-تقول-إيه؟",
+   "id": "question-22fcce7355",
    "text": "قبل ما تخرج من عند حد تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-قبل-ما-تدخل-البيت-تسلم-على-مين؟",
+   "id": "question-5151aaafad",
    "text": "قبل ما تدخل البيت تسلّم على مين؟",
    "kind": "question"
   },
   {
-   "id": "q-قطة-عطشانة،-تعمل-إيه؟",
+   "id": "question-26297863ed",
    "text": "قطّة عطشانة، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الإخلاص؟",
+   "id": "question-bd5abadf05",
    "text": "كام آية في سورة الإخلاص؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-التكاثر؟",
+   "id": "question-aaa74ce1d2",
    "text": "كام آية في سورة التكاثر؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الزلزلة؟",
+   "id": "question-5bc4387113",
    "text": "كام آية في سورة الزلزلة؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-العاديات؟",
+   "id": "question-d371035e9f",
    "text": "كام آية في سورة العاديات؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-العصر؟",
+   "id": "question-92d335a65d",
    "text": "كام آية في سورة العصر؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الفاتحة؟",
+   "id": "question-ae987d46af",
    "text": "كام آية في سورة الفاتحة؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الفلق؟",
+   "id": "question-6f8f00b6bd",
    "text": "كام آية في سورة الفلق؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الفيل؟",
+   "id": "question-61dc83f428",
    "text": "كام آية في سورة الفيل؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-القارعة؟",
+   "id": "question-2459860010",
    "text": "كام آية في سورة القارعة؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الكافرون؟",
+   "id": "question-122b7ebc10",
    "text": "كام آية في سورة الكافرون؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الكوثر؟",
+   "id": "question-f4359306a5",
    "text": "كام آية في سورة الكوثر؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الماعون؟",
+   "id": "question-64ac1287b4",
    "text": "كام آية في سورة الماعون؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-المسد؟",
+   "id": "question-ac725a0bfe",
    "text": "كام آية في سورة المسد؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الناس؟",
+   "id": "question-767db91fa2",
    "text": "كام آية في سورة الناس؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-النصر؟",
+   "id": "question-19160551ab",
    "text": "كام آية في سورة النصر؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-الهمزة؟",
+   "id": "question-f4b55b1858",
    "text": "كام آية في سورة الهمزة؟",
    "kind": "question"
   },
   {
-   "id": "q-كام-آية-في-سورة-قريش؟",
+   "id": "question-0e7f212041",
    "text": "كام آية في سورة قريش؟",
    "kind": "question"
   },
   {
-   "id": "q-كسرت-كوباية-بالغلط-تقول-إيه؟",
+   "id": "question-94049345e6",
    "text": "كسرت كوباية بالغلط. تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-كل-اللي-بيحصل-في-الكون-بيحصل-بإيه؟",
+   "id": "question-44e16a0fbb",
    "text": "كل اللي بيحصل في الكون بيحصل بإيه؟",
    "kind": "question"
   },
   {
-   "id": "q-كلمتك-الحلوة-بتخلي-اللي-حواليك-إيه؟",
+   "id": "question-6d63fe5647",
    "text": "كلمتك الحلوة بتخلّي اللي حواليك إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لقيت-زجاج-مكسور-في-الطريق،-تعمل-إيه؟",
+   "id": "question-2384399303",
    "text": "لقيت زجاج مكسور في الطريق، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-أعمل-حاجة-حلوة-بتبقى-إيه؟",
+   "id": "question-b8a5c102aa",
    "text": "لما أعمل حاجة حلوة بتبقى إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-الجار-يسلم-عليك-تقول-إيه؟",
+   "id": "question-83efeffd84",
    "text": "لما الجار يسلّم عليك تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-الضيف-يمشي-تقول-إيه؟",
+   "id": "question-d8e6100a3c",
    "text": "لما الضيف يمشي تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-الكبير-يديك-حاجة-تقول-إيه؟",
+   "id": "question-662e80d851",
    "text": "لما الكبير يديك حاجة تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-المعلمة-تتكلم-تعمل-إيه؟",
+   "id": "question-74d45d242b",
    "text": "لما المعلمة تتكلم تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-بابا-يتعب،-تعمل-إيه؟",
+   "id": "question-208098ce78",
    "text": "لما بابا يتعب، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-باباه-كلمه،-الابن-رد-بإيه؟",
+   "id": "question-8fadebafe5",
    "text": "لما باباه كلّمه، الابن ردّ بإيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تبدأ-تاكل-تقول-إيه؟",
+   "id": "question-4f7329eaca",
    "text": "لما تبدأ تاكل تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تخلص-أكل-تقول-إيه؟",
+   "id": "question-6637e844b9",
    "text": "لما تخلص أكل تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تدخل-البيت-أول-حاجة-تقولها-إيه؟",
+   "id": "question-26c34b89d6",
    "text": "لما تدخل البيت أول حاجة تقولها إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تدخل-بيت-حد،-تسلم-على-مين؟",
+   "id": "question-e1a94e16fb",
    "text": "لما تدخل بيت حد، تسلّم على مين؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تدخل-وعندك-جدك-وجدتك-تعمل-إيه؟",
+   "id": "question-55168760fc",
    "text": "لما تدخل وعندك جدّك وجدّتك تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تستأذن-قبل-ما-تاخد-حاجة،-الناس-بتحس-",
+   "id": "question-de0435a2f7",
    "text": "لما تستأذن قبل ما تاخد حاجة، الناس بتحس بإيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تشارك-صاحبك-بتحس-بإيه؟",
+   "id": "question-c97432252f",
    "text": "لما تشارك صاحبك بتحس بإيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تعطس-تغطي-إيه؟",
+   "id": "question-f7d5299792",
    "text": "لما تعطس تغطي إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تقابل-حد-بوش-بشوش،-بتحس-بإيه؟",
+   "id": "question-a8e8b284ef",
    "text": "لما تقابل حد بوش بشوش، بتحس بإيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تقابل-صاحبك-في-الروضة-تعمل-إيه؟",
+   "id": "question-3e0951b903",
    "text": "لما تقابل صاحبك في الروضة تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-تقول-الحقيقة-كاملة،-ده-اسمه-إيه؟",
+   "id": "question-b2885b9b90",
    "text": "لما تقول الحقيقة كاملة، ده اسمه إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-حد-يساعدك-تقول-إيه؟",
+   "id": "question-abfc12ae80",
    "text": "لما حد يساعدك تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-حد-يسلم-عليك،-ترد-بإيه؟",
+   "id": "question-48c3e51141",
    "text": "لما حد يسلّم عليك، تردّ بإيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لما-حد-يقولك-ترد-إيه؟",
+   "id": "question-fd4991a427",
    "text": "لما حد يقولك «السلام عليكم» تردّ إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لو-حاجة-حصلت-ومش-عاجبانا-نقول-إيه؟",
+   "id": "question-ca530abb2b",
    "text": "لو حاجة حصلت ومش عاجبانا نقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لو-حسيت-إني-عايز-أعمل-غلط-أقول-إيه؟",
+   "id": "question-20bf87e255",
    "text": "لو حسيت إني عايز أعمل غلط أقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لو-شلت-الأذى-عن-الطريق،-الناس-تبقى-إيه؟",
+   "id": "question-992714f366",
    "text": "لو شلت الأذى عن الطريق، الناس تبقى إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لو-صاحبك-وقع-تعمل-إيه؟",
+   "id": "question-44270c5d20",
    "text": "لو صاحبك وقع تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-لو-كسرت-حاجة-بالغلط،-تعمل-إيه؟",
+   "id": "question-2becee2bd9",
    "text": "لو كسرت حاجة بالغلط، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-ماما-بتجهز-الأكل،-تساعدها-بإيه؟",
+   "id": "question-184fc06b7b",
    "text": "ماما بتجهز الأكل، تساعدها بإيه؟",
    "kind": "question"
   },
   {
-   "id": "q-ماما-بتنادي-عليك،-تعمل-إيه؟",
+   "id": "question-b2f75fa325",
    "text": "ماما بتنادي عليك، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-ماما-جابت-لك-حاجة،-تقول-إيه؟",
+   "id": "question-1952608fbe",
    "text": "ماما جابت لك حاجة، تقول إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-مساعدة-الأهل-بتخلي-البيت-إيه؟",
+   "id": "question-9b53b3a8e7",
    "text": "مساعدة الأهل بتخلي البيت إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-معاك-بسكوتة-واحدة-وأخوك-عايز،-تعمل-إيه؟",
+   "id": "question-08c13e52c7",
    "text": "معاك بسكوتة واحدة وأخوك عايز، تعمل إيه؟",
    "kind": "question"
   },
   {
-   "id": "q-من-أسماء-الله-الحسنى-في-الدرس-",
+   "id": "question-14a6864497",
    "text": "من أسماء الله الحسنى في الدرس:",
    "kind": "question"
   },
   {
-   "id": "q-من-الفواكه-اللي-في-الآية-",
+   "id": "question-a757f6bc66",
    "text": "من الفواكه اللي في الآية:",
    "kind": "question"
   },
   {
-   "id": "q-من-صور-العبادة-اللي-في-الدرس-",
+   "id": "question-1c22052e60",
    "text": "من صور العبادة اللي في الدرس:",
    "kind": "question"
   },
   {
-   "id": "q-مين-أنزل-المطر؟",
+   "id": "question-552ff062ef",
    "text": "مين أنزل المطر؟",
    "kind": "question"
   },
   {
-   "id": "q-مين-الابن-المطيع-في-القصة؟",
+   "id": "question-a7ee36b22b",
    "text": "مين الابن المطيع في القصة؟",
    "kind": "question"
   },
   {
-   "id": "q-مين-اللي-علم-الحمامة-تبني-عشها؟",
+   "id": "question-c70030c282",
    "text": "مين اللي علّم الحمامة تبني عشّها؟",
    "kind": "question"
   },
   {
-   "id": "q-مين-اللي-كان-بيحرس-زكاة-رمضان-في-القصة؟",
+   "id": "question-ec0d7f2559",
    "text": "مين اللي كان بيحرس زكاة رمضان في القصة؟",
    "kind": "question"
   },
   {
-   "id": "q-نتعامل-مع-الحيوان-إزاي؟",
+   "id": "question-cc7fc6aa8a",
    "text": "نتعامل مع الحيوان إزاي؟",
    "kind": "question"
   },
   {
-   "id": "q-وفي-الوضوء-بنمسح-إيه؟",
+   "id": "question-acb7b4f064",
    "text": "وفي الوضوء بنمسح إيه؟",
    "kind": "question"
+  },
+  {
+   "id": "word-356a192b79",
+   "text": "1",
+   "kind": "word"
+  },
+  {
+   "id": "word-00e98dbe45",
+   "text": "١",
+   "kind": "word"
+  },
+  {
+   "id": "word-b1d5781111",
+   "text": "10",
+   "kind": "word"
+  },
+  {
+   "id": "word-d070ad26c3",
+   "text": "١٠",
+   "kind": "word"
+  },
+  {
+   "id": "word-860da3c748",
+   "text": "١١",
+   "kind": "word"
+  },
+  {
+   "id": "word-da4b9237ba",
+   "text": "2",
+   "kind": "word"
+  },
+  {
+   "id": "word-61d815708f",
+   "text": "٢",
+   "kind": "word"
+  },
+  {
+   "id": "word-77de68daec",
+   "text": "3",
+   "kind": "word"
+  },
+  {
+   "id": "word-ef67cd3541",
+   "text": "٣",
+   "kind": "word"
+  },
+  {
+   "id": "word-1b64538924",
+   "text": "4",
+   "kind": "word"
+  },
+  {
+   "id": "word-9734595dab",
+   "text": "٤",
+   "kind": "word"
+  },
+  {
+   "id": "word-ac3478d69a",
+   "text": "5",
+   "kind": "word"
+  },
+  {
+   "id": "word-6b6dafa278",
+   "text": "٥",
+   "kind": "word"
+  },
+  {
+   "id": "word-c1dfd96eea",
+   "text": "6",
+   "kind": "word"
+  },
+  {
+   "id": "word-9bed47fe7b",
+   "text": "٦",
+   "kind": "word"
+  },
+  {
+   "id": "word-902ba3cda1",
+   "text": "7",
+   "kind": "word"
+  },
+  {
+   "id": "word-0521b032db",
+   "text": "٧",
+   "kind": "word"
+  },
+  {
+   "id": "word-fe5dbbcea5",
+   "text": "8",
+   "kind": "word"
+  },
+  {
+   "id": "word-f7187c142b",
+   "text": "٨",
+   "kind": "word"
+  },
+  {
+   "id": "word-0ade7c2cf9",
+   "text": "9",
+   "kind": "word"
+  },
+  {
+   "id": "word-845bbfe5ec",
+   "text": "٩",
+   "kind": "word"
+  },
+  {
+   "id": "word-6dcd4ce23d",
+   "text": "A",
+   "kind": "word"
+  },
+  {
+   "id": "word-d0be2dc421",
+   "text": "apple",
+   "kind": "word"
+  },
+  {
+   "id": "word-ae4f281df5",
+   "text": "B",
+   "kind": "word"
+  },
+  {
+   "id": "word-8bec040649",
+   "text": "ball",
+   "kind": "word"
+  },
+  {
+   "id": "word-32096c2e0e",
+   "text": "C",
+   "kind": "word"
+  },
+  {
+   "id": "word-9d989e8d27",
+   "text": "cat",
+   "kind": "word"
+  },
+  {
+   "id": "word-50c9e8d5fc",
+   "text": "D",
+   "kind": "word"
+  },
+  {
+   "id": "word-e49512524f",
+   "text": "dog",
+   "kind": "word"
+  },
+  {
+   "id": "word-e0184adedf",
+   "text": "E",
+   "kind": "word"
+  },
+  {
+   "id": "word-4fa6024f12",
+   "text": "egg",
+   "kind": "word"
+  },
+  {
+   "id": "word-e69f20e9f6",
+   "text": "F",
+   "kind": "word"
+  },
+  {
+   "id": "word-64875fccca",
+   "text": "fish",
+   "kind": "word"
+  },
+  {
+   "id": "word-a36a6718f5",
+   "text": "G",
+   "kind": "word"
+  },
+  {
+   "id": "word-162d15a0c6",
+   "text": "goat",
+   "kind": "word"
+  },
+  {
+   "id": "word-7cf184f4c6",
+   "text": "H",
+   "kind": "word"
+  },
+  {
+   "id": "word-10e5866050",
+   "text": "hat",
+   "kind": "word"
+  },
+  {
+   "id": "word-ca73ab6556",
+   "text": "I",
+   "kind": "word"
+  },
+  {
+   "id": "word-1a4e4a7cc4",
+   "text": "insect",
+   "kind": "word"
+  },
+  {
+   "id": "word-58668e7669",
+   "text": "J",
+   "kind": "word"
+  },
+  {
+   "id": "word-da3dd5c265",
+   "text": "jam",
+   "kind": "word"
+  },
+  {
+   "id": "word-a7ee38bb7b",
+   "text": "K",
+   "kind": "word"
+  },
+  {
+   "id": "word-34e1c7876d",
+   "text": "kite",
+   "kind": "word"
+  },
+  {
+   "id": "word-d160e0986a",
+   "text": "L",
+   "kind": "word"
+  },
+  {
+   "id": "word-eaf14a01af",
+   "text": "lion",
+   "kind": "word"
+  },
+  {
+   "id": "word-c63ae6dd4f",
+   "text": "M",
+   "kind": "word"
+  },
+  {
+   "id": "word-46dcd4dd65",
+   "text": "moon",
+   "kind": "word"
+  },
+  {
+   "id": "word-b51a60734d",
+   "text": "N",
+   "kind": "word"
+  },
+  {
+   "id": "word-1a1f58c9ad",
+   "text": "nose",
+   "kind": "word"
+  },
+  {
+   "id": "word-08a914cde0",
+   "text": "O",
+   "kind": "word"
+  },
+  {
+   "id": "word-ef0ebbb772",
+   "text": "orange",
+   "kind": "word"
+  },
+  {
+   "id": "word-511993d3c9",
+   "text": "P",
+   "kind": "word"
+  },
+  {
+   "id": "word-d2fc512490",
+   "text": "pencil",
+   "kind": "word"
+  },
+  {
+   "id": "word-c3156e00d3",
+   "text": "Q",
+   "kind": "word"
+  },
+  {
+   "id": "word-4101141092",
+   "text": "queen",
+   "kind": "word"
+  },
+  {
+   "id": "word-06576556d1",
+   "text": "R",
+   "kind": "word"
+  },
+  {
+   "id": "word-6d0ebbbdce",
+   "text": "rabbit",
+   "kind": "word"
+  },
+  {
+   "id": "word-02aa629c8b",
+   "text": "S",
+   "kind": "word"
+  },
+  {
+   "id": "word-22fa6121da",
+   "text": "sun",
+   "kind": "word"
+  },
+  {
+   "id": "word-c2c53d6694",
+   "text": "T",
+   "kind": "word"
+  },
+  {
+   "id": "word-94efdd6f62",
+   "text": "train",
+   "kind": "word"
+  },
+  {
+   "id": "word-b2c7c0caa1",
+   "text": "U",
+   "kind": "word"
+  },
+  {
+   "id": "word-3ff95ac9e6",
+   "text": "umbrella",
+   "kind": "word"
+  },
+  {
+   "id": "word-c9ee5681d3",
+   "text": "V",
+   "kind": "word"
+  },
+  {
+   "id": "word-efa44987b6",
+   "text": "van",
+   "kind": "word"
+  },
+  {
+   "id": "word-e2415cb7f6",
+   "text": "W",
+   "kind": "word"
+  },
+  {
+   "id": "word-292b090199",
+   "text": "watch",
+   "kind": "word"
+  },
+  {
+   "id": "word-c032adc1ff",
+   "text": "X",
+   "kind": "word"
+  },
+  {
+   "id": "word-7cbf80c154",
+   "text": "xylophone",
+   "kind": "word"
+  },
+  {
+   "id": "word-23eb4d3f41",
+   "text": "Y",
+   "kind": "word"
+  },
+  {
+   "id": "word-a52546235c",
+   "text": "yo-yo",
+   "kind": "word"
+  },
+  {
+   "id": "word-909f99a779",
+   "text": "Z",
+   "kind": "word"
+  },
+  {
+   "id": "word-38aa53de31",
+   "text": "zebra",
+   "kind": "word"
+  },
+  {
+   "id": "word-11eb46cc7e",
+   "text": "آكل",
+   "kind": "word"
+  },
+  {
+   "id": "word-787c3ed036",
+   "text": "آية الكرسي",
+   "kind": "word"
+  },
+  {
+   "id": "word-5699d2c171",
+   "text": "أتكلم",
+   "kind": "word"
+  },
+  {
+   "id": "word-a4e10f8ef4",
+   "text": "أتكلم مع صاحبي",
+   "kind": "word"
+  },
+  {
+   "id": "word-bb3b23954e",
+   "text": "أتوضّى",
+   "kind": "word"
+  },
+  {
+   "id": "word-006a98b110",
+   "text": "أَحَدٌۢ",
+   "kind": "word"
+  },
+  {
+   "id": "word-6fe164909e",
+   "text": "أحكم الحاكمين",
+   "kind": "word"
+  },
+  {
+   "id": "word-cb77758579",
+   "text": "أحلى الفواكه",
+   "kind": "word"
+  },
+  {
+   "id": "word-453a321e03",
+   "text": "أخ",
+   "kind": "word"
+  },
+  {
+   "id": "word-ae8d5401ef",
+   "text": "أخبّي الأذى",
+   "kind": "word"
+  },
+  {
+   "id": "word-767cffdc5c",
+   "text": "أخبّي نفسي",
+   "kind": "word"
+  },
+  {
+   "id": "word-9276cb2ecd",
+   "text": "أخرج بسرعة",
+   "kind": "word"
+  },
+  {
+   "id": "word-5d023eac2f",
+   "text": "أدخل على طول",
+   "kind": "word"
+  },
+  {
+   "id": "word-55b2ea3f78",
+   "text": "أَرْبَعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-2925df6c67",
+   "text": "أرحّب بيه",
+   "kind": "word"
+  },
+  {
+   "id": "word-b7aab8c81f",
+   "text": "أرمي الأذى",
+   "kind": "word"
+  },
+  {
+   "id": "word-f02ea5acc2",
+   "text": "أروح ألعب",
+   "kind": "word"
+  },
+  {
+   "id": "word-69e7deacd6",
+   "text": "أروح على طول",
+   "kind": "word"
+  },
+  {
+   "id": "word-da4d5c713d",
+   "text": "أساعده وأسلّم",
+   "kind": "word"
+  },
+  {
+   "id": "word-040d9d75b9",
+   "text": "أسبقه",
+   "kind": "word"
+  },
+  {
+   "id": "word-2885861d68",
+   "text": "أستنى شوية",
+   "kind": "word"
+  },
+  {
+   "id": "word-271e674b1b",
+   "text": "أسرع الطيور",
+   "kind": "word"
+  },
+  {
+   "id": "word-e1592bb741",
+   "text": "أسقطه",
+   "kind": "word"
+  },
+  {
+   "id": "word-a7c69c002d",
+   "text": "أسقيها",
+   "kind": "word"
+  },
+  {
+   "id": "word-6f74e4e131",
+   "text": "أسكت",
+   "kind": "word"
+  },
+  {
+   "id": "word-154a428d86",
+   "text": "أسمع",
+   "kind": "word"
+  },
+  {
+   "id": "word-056e821b4f",
+   "text": "أسمع كلامك",
+   "kind": "word"
+  },
+  {
+   "id": "word-6557822b8b",
+   "text": "أسمع كلامهم",
+   "kind": "word"
+  },
+  {
+   "id": "word-3d0e21f3c6",
+   "text": "أسمعها",
+   "kind": "word"
+  },
+  {
+   "id": "word-3cb59e2ed2",
+   "text": "أسيب",
+   "kind": "word"
+  },
+  {
+   "id": "word-21ffcfe71e",
+   "text": "أسيب الباب",
+   "kind": "word"
+  },
+  {
+   "id": "word-07fdc7d0c6",
+   "text": "أسيبه",
+   "kind": "word"
+  },
+  {
+   "id": "word-87a0e4517b",
+   "text": "أشيل الأذى",
+   "kind": "word"
+  },
+  {
+   "id": "word-28c62d821c",
+   "text": "أشيله",
+   "kind": "word"
+  },
+  {
+   "id": "word-c0e38fa80e",
+   "text": "أصحابه",
+   "kind": "word"
+  },
+  {
+   "id": "word-d638a5d817",
+   "text": "أصلي",
+   "kind": "word"
+  },
+  {
+   "id": "word-c64c003781",
+   "text": "أضحك",
+   "kind": "word"
+  },
+  {
+   "id": "word-8fbd0cfc63",
+   "text": "أضعف",
+   "kind": "word"
+  },
+  {
+   "id": "word-3084b7d778",
+   "text": "أطبطب عليه",
+   "kind": "word"
+  },
+  {
+   "id": "word-432c0d877e",
+   "text": "أطردها",
+   "kind": "word"
+  },
+  {
+   "id": "word-4dc9bb615f",
+   "text": "أطول الجبال",
+   "kind": "word"
+  },
+  {
+   "id": "word-5edb929039",
+   "text": "أعوذ بالله",
+   "kind": "word"
+  },
+  {
+   "id": "word-4656bb4ba7",
+   "text": "أغسل إيديّ",
+   "kind": "word"
+  },
+  {
+   "id": "word-39e3514ba4",
+   "text": "أفتّش الأوضة",
+   "kind": "word"
+  },
+  {
+   "id": "word-77237fa178",
+   "text": "أقطع كلامه",
+   "kind": "word"
+  },
+  {
+   "id": "word-99e7b13c08",
+   "text": "أقفل الباب",
+   "kind": "word"
+  },
+  {
+   "id": "word-b24e090d1e",
+   "text": "أقوى",
+   "kind": "word"
+  },
+  {
+   "id": "word-1aae5fabfe",
+   "text": "أكل من إيدنا",
+   "kind": "word"
+  },
+  {
+   "id": "word-5928e95104",
+   "text": "ألعب بيه",
+   "kind": "word"
+  },
+  {
+   "id": "word-fddf097a24",
+   "text": "أَلِف",
+   "kind": "word"
+  },
+  {
+   "id": "word-dd85974ae2",
+   "text": "أمشي",
+   "kind": "word"
+  },
+  {
+   "id": "word-e7e7f70aaa",
+   "text": "أنا حر",
+   "kind": "word"
+  },
+  {
+   "id": "word-3af1b0cc5b",
+   "text": "أنا كسرتها",
+   "kind": "word"
+  },
+  {
+   "id": "word-7dc76e99ea",
+   "text": "أنام",
+   "kind": "word"
+  },
+  {
+   "id": "word-ab035ab782",
+   "text": "أهملهم",
+   "kind": "word"
+  },
+  {
+   "id": "word-25248d4f6e",
+   "text": "ٱلْأَبْتَرُ",
+   "kind": "word"
+  },
+  {
+   "id": "word-5ab5c28985",
+   "text": "ٱلضَّآلِّينَ",
+   "kind": "word"
+  },
+  {
+   "id": "word-d57dfdc212",
+   "text": "ٱلْقَارِعَةُ",
+   "kind": "word"
+  },
+  {
+   "id": "word-b6f2d76553",
+   "text": "ٱلْمَاعُونَ",
+   "kind": "word"
+  },
+  {
+   "id": "word-2d6c2194a9",
+   "text": "ٱلنَّعِيمِ",
+   "kind": "word"
+  },
+  {
+   "id": "word-e123569215",
+   "text": "إِنَّآ",
+   "kind": "word"
+  },
+  {
+   "id": "word-c8e705770b",
+   "text": "إنت مين",
+   "kind": "word"
+  },
+  {
+   "id": "word-85020dac97",
+   "text": "إيديك",
+   "kind": "word"
+  },
+  {
+   "id": "word-60fea8fb94",
+   "text": "إيه الحكاية",
+   "kind": "word"
+  },
+  {
+   "id": "word-8e80eef71c",
+   "text": "إيه ده",
+   "kind": "word"
+  },
+  {
+   "id": "word-19ca8cdbc3",
+   "text": "ابتسامة",
+   "kind": "word"
+  },
+  {
+   "id": "word-b7e7de7672",
+   "text": "اثْنَان",
+   "kind": "word"
+  },
+  {
+   "id": "word-7043714a1d",
+   "text": "استنى شوية",
+   "kind": "word"
+  },
+  {
+   "id": "word-14aaea2660",
+   "text": "الأذى",
+   "kind": "word"
+  },
+  {
+   "id": "word-1c7c601573",
+   "text": "الأرض",
+   "kind": "word"
+  },
+  {
+   "id": "word-40457e43f1",
+   "text": "الأكل",
+   "kind": "word"
+  },
+  {
+   "id": "word-7cd7a33b0c",
+   "text": "الأكل بس",
+   "kind": "word"
+  },
+  {
+   "id": "word-049457d8c3",
+   "text": "الإنسان",
+   "kind": "word"
+  },
+  {
+   "id": "word-85a243a4e1",
+   "text": "الإيمان بالرسل",
+   "kind": "word"
+  },
+  {
+   "id": "word-16bb9a4cbe",
+   "text": "الإيمان بالكتب",
+   "kind": "word"
+  },
+  {
+   "id": "word-e16ea26146",
+   "text": "الإيمان بالله",
+   "kind": "word"
+  },
+  {
+   "id": "word-08a50392b1",
+   "text": "الإيمان بالملائكة",
+   "kind": "word"
+  },
+  {
+   "id": "word-c5a70e6594",
+   "text": "الباب",
+   "kind": "word"
+  },
+  {
+   "id": "word-00ca75370f",
+   "text": "البيت",
+   "kind": "word"
+  },
+  {
+   "id": "word-bdab2c5fda",
+   "text": "التلفزيون",
+   "kind": "word"
+  },
+  {
+   "id": "word-defed03754",
+   "text": "التليفون",
+   "kind": "word"
+  },
+  {
+   "id": "word-d82850d63e",
+   "text": "التمر واللبن",
+   "kind": "word"
+  },
+  {
+   "id": "word-108bb44142",
+   "text": "التين والزيتون",
+   "kind": "word"
+  },
+  {
+   "id": "word-9ed92dea3e",
+   "text": "الجنة",
+   "kind": "word"
+  },
+  {
+   "id": "word-3385c364af",
+   "text": "الحجر",
+   "kind": "word"
+  },
+  {
+   "id": "word-4a1f7f045b",
+   "text": "الحديد",
+   "kind": "word"
+  },
+  {
+   "id": "word-db7148e0ab",
+   "text": "الحمام بس",
+   "kind": "word"
+  },
+  {
+   "id": "word-39f228d188",
+   "text": "الحمام والقطط",
+   "kind": "word"
+  },
+  {
+   "id": "word-53e4772c89",
+   "text": "الخناق",
+   "kind": "word"
+  },
+  {
+   "id": "word-b4cbc50de7",
+   "text": "الخوف",
+   "kind": "word"
+  },
+  {
+   "id": "word-2466e2d156",
+   "text": "الرياح",
+   "kind": "word"
+  },
+  {
+   "id": "word-b1869a5adb",
+   "text": "الزبالة",
+   "kind": "word"
+  },
+  {
+   "id": "word-82753edaa0",
+   "text": "الزجاج",
+   "kind": "word"
+  },
+  {
+   "id": "word-4d6698d170",
+   "text": "الزرع",
+   "kind": "word"
+  },
+  {
+   "id": "word-740416f1f4",
+   "text": "الزعل",
+   "kind": "word"
+  },
+  {
+   "id": "word-f66f288090",
+   "text": "الزعيق",
+   "kind": "word"
+  },
+  {
+   "id": "word-63902b83b5",
+   "text": "الشمس",
+   "kind": "word"
+  },
+  {
+   "id": "word-7edd18901d",
+   "text": "الصبر",
+   "kind": "word"
+  },
+  {
+   "id": "word-e6b07b3672",
+   "text": "الصدفة",
+   "kind": "word"
+  },
+  {
+   "id": "word-587310d3d1",
+   "text": "الصلاة",
+   "kind": "word"
+  },
+  {
+   "id": "word-142cac38f4",
+   "text": "العجلة",
+   "kind": "word"
+  },
+  {
+   "id": "word-9970632f55",
+   "text": "العربية",
+   "kind": "word"
+  },
+  {
+   "id": "word-bca351c2ca",
+   "text": "العنب والرمان",
+   "kind": "word"
+  },
+  {
+   "id": "word-bf0087b162",
+   "text": "الفستان",
+   "kind": "word"
+  },
+  {
+   "id": "word-d6d23d098d",
+   "text": "القبلة",
+   "kind": "word"
+  },
+  {
+   "id": "word-efcb00959d",
+   "text": "القطة",
+   "kind": "word"
+  },
+  {
+   "id": "word-8a8c065334",
+   "text": "القطة كسرتها",
+   "kind": "word"
+  },
+  {
+   "id": "word-610d57976d",
+   "text": "الكدب",
+   "kind": "word"
+  },
+  {
+   "id": "word-03a6537519",
+   "text": "الكسر",
+   "kind": "word"
+  },
+  {
+   "id": "word-dea423371f",
+   "text": "اللعب",
+   "kind": "word"
+  },
+  {
+   "id": "word-c09b41cf44",
+   "text": "الله أكبر",
+   "kind": "word"
+  },
+  {
+   "id": "word-744c43c32f",
+   "text": "اللي في البيت",
+   "kind": "word"
+  },
+  {
+   "id": "word-b95fd10982",
+   "text": "المدرسة",
+   "kind": "word"
+  },
+  {
+   "id": "word-de6d93c1fe",
+   "text": "المعوذتين",
+   "kind": "word"
+  },
+  {
+   "id": "word-775f482ff0",
+   "text": "الموز والتفاح",
+   "kind": "word"
+  },
+  {
+   "id": "word-82fe0a4171",
+   "text": "النار",
+   "kind": "word"
+  },
+  {
+   "id": "word-293f5e4d70",
+   "text": "الناس الكبار بس",
+   "kind": "word"
+  },
+  {
+   "id": "word-3143244ff9",
+   "text": "النسيم",
+   "kind": "word"
+  },
+  {
+   "id": "word-fcc86832cd",
+   "text": "النِّعم",
+   "kind": "word"
+  },
+  {
+   "id": "word-15e4280571",
+   "text": "بأدوات",
+   "kind": "word"
+  },
+  {
+   "id": "word-dc9cd35964",
+   "text": "بِٱلصَّبْرِ",
+   "kind": "word"
+  },
+  {
+   "id": "word-76c0ac485b",
+   "text": "بَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-df0c1178dd",
+   "text": "بتخبيها",
+   "kind": "word"
+  },
+  {
+   "id": "word-ac5a92f18f",
+   "text": "بتعدّها",
+   "kind": "word"
+  },
+  {
+   "id": "word-5be0c5e07a",
+   "text": "بتكتبها",
+   "kind": "word"
+  },
+  {
+   "id": "word-ef4d115dae",
+   "text": "بتنسى",
+   "kind": "word"
+  },
+  {
+   "id": "word-30783b0db9",
+   "text": "بخوف",
+   "kind": "word"
+  },
+  {
+   "id": "word-d9c162dd99",
+   "text": "برحمة",
+   "kind": "word"
+  },
+  {
+   "id": "word-4d862f1afc",
+   "text": "بصوت عالي",
+   "kind": "word"
+  },
+  {
+   "id": "word-4538dec44d",
+   "text": "بقك",
+   "kind": "word"
+  },
+  {
+   "id": "word-a97f13a7cd",
+   "text": "بلاها",
+   "kind": "word"
+  },
+  {
+   "id": "word-5b00086fbc",
+   "text": "بمساعدة حد",
+   "kind": "word"
+  },
+  {
+   "id": "word-7c64ef2190",
+   "text": "بياخد أكل",
+   "kind": "word"
+  },
+  {
+   "id": "word-b4766f858f",
+   "text": "بَيْت",
+   "kind": "word"
+  },
+  {
+   "id": "word-5b39cf2cf9",
+   "text": "بيصلي",
+   "kind": "word"
+  },
+  {
+   "id": "word-480fea280e",
+   "text": "بيقرأ",
+   "kind": "word"
+  },
+  {
+   "id": "word-62b0f77d8c",
+   "text": "بينام",
+   "kind": "word"
+  },
+  {
+   "id": "word-c76a0eef92",
+   "text": "تَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-5b3eeef199",
+   "text": "تراب",
+   "kind": "word"
+  },
+  {
+   "id": "word-c4bf882b30",
+   "text": "تِسْعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-1d09d641cd",
+   "text": "تعبانة",
+   "kind": "word"
+  },
+  {
+   "id": "word-8bdbfd43c0",
+   "text": "تقويم",
+   "kind": "word"
+  },
+  {
+   "id": "word-2d1560d33c",
+   "text": "تلاتة",
+   "kind": "word"
+  },
+  {
+   "id": "word-2edf877456",
+   "text": "تَوَّابًۢا",
+   "kind": "word"
+  },
+  {
+   "id": "word-ca90c917da",
+   "text": "ثَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-60ede5a441",
+   "text": "ثَلَاثَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-5f8f93b48b",
+   "text": "ثَمَانِيَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-a62af5cefa",
+   "text": "جار",
+   "kind": "word"
+  },
+  {
+   "id": "word-b24a288e96",
+   "text": "جاره",
+   "kind": "word"
+  },
+  {
+   "id": "word-71a7e1f1e9",
+   "text": "جَبَل",
+   "kind": "word"
+  },
+  {
+   "id": "word-feb0ab6db8",
+   "text": "جري",
+   "kind": "word"
+  },
+  {
+   "id": "word-94958a1d5d",
+   "text": "جَزَر",
+   "kind": "word"
+  },
+  {
+   "id": "word-fc68573767",
+   "text": "جوافة وتين",
+   "kind": "word"
+  },
+  {
+   "id": "word-13c9ccc946",
+   "text": "جِيم",
+   "kind": "word"
+  },
+  {
+   "id": "word-5c366638fe",
+   "text": "حَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-164cfb811a",
+   "text": "حاجة حلوة",
+   "kind": "word"
+  },
+  {
+   "id": "word-1014d0e402",
+   "text": "حاجة عادية",
+   "kind": "word"
+  },
+  {
+   "id": "word-7b4ab0f866",
+   "text": "حَامِيَةٌۢ",
+   "kind": "word"
+  },
+  {
+   "id": "word-b40dd208a5",
+   "text": "حجر",
+   "kind": "word"
+  },
+  {
+   "id": "word-737289239f",
+   "text": "حَجَر",
+   "kind": "word"
+  },
+  {
+   "id": "word-73b249d702",
+   "text": "حديد",
+   "kind": "word"
+  },
+  {
+   "id": "word-86d736f3cc",
+   "text": "حَقِيبَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-42caf8411d",
+   "text": "خَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-123ff95ccd",
+   "text": "خايفين",
+   "kind": "word"
+  },
+  {
+   "id": "word-50dfd99a39",
+   "text": "خُبْز",
+   "kind": "word"
+  },
+  {
+   "id": "word-7c07c7cb99",
+   "text": "خشب",
+   "kind": "word"
+  },
+  {
+   "id": "word-9e2e223b9d",
+   "text": "خمسة",
+   "kind": "word"
+  },
+  {
+   "id": "word-742a27ec52",
+   "text": "خَمْسَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-18aa99e34c",
+   "text": "خَوْفٍۭ",
+   "kind": "word"
+  },
+  {
+   "id": "word-64b14691ae",
+   "text": "دَار",
+   "kind": "word"
+  },
+  {
+   "id": "word-a679fba2a2",
+   "text": "دَال",
+   "kind": "word"
+  },
+  {
+   "id": "word-bec708c110",
+   "text": "دمعة",
+   "kind": "word"
+  },
+  {
+   "id": "word-735877b310",
+   "text": "دِيك",
+   "kind": "word"
+  },
+  {
+   "id": "word-61f1315ed9",
+   "text": "ذَال",
+   "kind": "word"
+  },
+  {
+   "id": "word-271bdfdec8",
+   "text": "ذُرَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-56c906c79b",
+   "text": "رَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-ad8ea5a45a",
+   "text": "رجلك",
+   "kind": "word"
+  },
+  {
+   "id": "word-cc87a8d2e4",
+   "text": "رجليك",
+   "kind": "word"
+  },
+  {
+   "id": "word-5463e58c2d",
+   "text": "زَاي",
+   "kind": "word"
+  },
+  {
+   "id": "word-0f19cf5d4d",
+   "text": "زبالة على بابه",
+   "kind": "word"
+  },
+  {
+   "id": "word-7bf8ee1ba3",
+   "text": "زعلانين",
+   "kind": "word"
+  },
+  {
+   "id": "word-8d9ba6a962",
+   "text": "زَهْرَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-acf2ba4e92",
+   "text": "سَاعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-9c416968e2",
+   "text": "ساكت وأسمع",
+   "kind": "word"
+  },
+  {
+   "id": "word-d691d33c6c",
+   "text": "سبحان الله",
+   "kind": "word"
+  },
+  {
+   "id": "word-2aa605ccfe",
+   "text": "سبعة",
+   "kind": "word"
+  },
+  {
+   "id": "word-c8ca3d8904",
+   "text": "سَبْعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-8e900d23cc",
+   "text": "ستة",
+   "kind": "word"
+  },
+  {
+   "id": "word-e9f59ac8fe",
+   "text": "سِتَّة",
+   "kind": "word"
+  },
+  {
+   "id": "word-9db67ec5c3",
+   "text": "سَرِير",
+   "kind": "word"
+  },
+  {
+   "id": "word-2c426b54c1",
+   "text": "سُكَّر",
+   "kind": "word"
+  },
+  {
+   "id": "word-e952b04fe1",
+   "text": "سَمَك",
+   "kind": "word"
+  },
+  {
+   "id": "word-7a8ab22b20",
+   "text": "سيبني",
+   "kind": "word"
+  },
+  {
+   "id": "word-bbeceabf84",
+   "text": "سِين",
+   "kind": "word"
+  },
+  {
+   "id": "word-e9ed8d278d",
+   "text": "شعرك",
+   "kind": "word"
+  },
+  {
+   "id": "word-c7e587a7d3",
+   "text": "شنطتك",
+   "kind": "word"
+  },
+  {
+   "id": "word-277db35c34",
+   "text": "شوكة",
+   "kind": "word"
+  },
+  {
+   "id": "word-81a5af387a",
+   "text": "شِين",
+   "kind": "word"
+  },
+  {
+   "id": "word-9d4a22dd2d",
+   "text": "صاحب",
+   "kind": "word"
+  },
+  {
+   "id": "word-6c6589e03a",
+   "text": "صَاد",
+   "kind": "word"
+  },
+  {
+   "id": "word-8aa84a34b7",
+   "text": "صَخْر",
+   "kind": "word"
+  },
+  {
+   "id": "word-fbd63e0993",
+   "text": "صدق",
+   "kind": "word"
+  },
+  {
+   "id": "word-06d9927a57",
+   "text": "صوت",
+   "kind": "word"
+  },
+  {
+   "id": "word-b0a470563e",
+   "text": "صوت عالي",
+   "kind": "word"
+  },
+  {
+   "id": "word-ffddaefa2b",
+   "text": "ضَاد",
+   "kind": "word"
+  },
+  {
+   "id": "word-83a4591e00",
+   "text": "طَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-a9ce5a6f88",
+   "text": "طَائِرَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-2564fbc86e",
+   "text": "طَاوُوس",
+   "kind": "word"
+  },
+  {
+   "id": "word-519f3c6c41",
+   "text": "طفل",
+   "kind": "word"
+  },
+  {
+   "id": "word-5e7a79914c",
+   "text": "ظَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-4c295b9996",
+   "text": "عادة",
+   "kind": "word"
+  },
+  {
+   "id": "word-5d5258a3c3",
+   "text": "عبادة",
+   "kind": "word"
+  },
+  {
+   "id": "word-7e695e2959",
+   "text": "عدو",
+   "kind": "word"
+  },
+  {
+   "id": "word-cff3004b3e",
+   "text": "عَسَل",
+   "kind": "word"
+  },
+  {
+   "id": "word-5b652db799",
+   "text": "عَشَرَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-fae3b13459",
+   "text": "عصفور",
+   "kind": "word"
+  },
+  {
+   "id": "word-d171342bf7",
+   "text": "عُصْفُور",
+   "kind": "word"
+  },
+  {
+   "id": "word-ee2e5f1650",
+   "text": "علم الله وتقديره",
+   "kind": "word"
+  },
+  {
+   "id": "word-76e0e16580",
+   "text": "عِنَب",
+   "kind": "word"
+  },
+  {
+   "id": "word-1befe42849",
+   "text": "عنب وزيتون ورمان",
+   "kind": "word"
+  },
+  {
+   "id": "word-d22677b260",
+   "text": "غَيْم",
+   "kind": "word"
+  },
+  {
+   "id": "word-ab126af943",
+   "text": "غَيْن",
+   "kind": "word"
+  },
+  {
+   "id": "word-9cb389b475",
+   "text": "فَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-7eaa06a70d",
+   "text": "فَرَاشَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-272ee1912b",
+   "text": "فراولة وليمون",
+   "kind": "word"
+  },
+  {
+   "id": "word-e058269b67",
+   "text": "فرشاة",
+   "kind": "word"
+  },
+  {
+   "id": "word-2e3ee5fba8",
+   "text": "في أمان",
+   "kind": "word"
+  },
+  {
+   "id": "word-cfed5526d9",
+   "text": "في خطر",
+   "kind": "word"
+  },
+  {
+   "id": "word-ada551165c",
+   "text": "قَاف",
+   "kind": "word"
+  },
+  {
+   "id": "word-d5d6f8d620",
+   "text": "قِطّ",
+   "kind": "word"
+  },
+  {
+   "id": "word-e9bcaa11e0",
+   "text": "قِطَار",
+   "kind": "word"
+  },
+  {
+   "id": "word-d339e2317b",
+   "text": "قَلَم",
+   "kind": "word"
+  },
+  {
+   "id": "word-9df474331a",
+   "text": "كَاف",
+   "kind": "word"
+  },
+  {
+   "id": "word-cc3d7f4f2a",
+   "text": "كُرْسِيّ",
+   "kind": "word"
+  },
+  {
+   "id": "word-57d4824796",
+   "text": "كل الناس",
+   "kind": "word"
+  },
+  {
+   "id": "word-354a4854d8",
+   "text": "كلام الناس",
+   "kind": "word"
+  },
+  {
+   "id": "word-5bc33edcce",
+   "text": "كوب",
+   "kind": "word"
+  },
+  {
+   "id": "word-bb6437d47c",
+   "text": "كُوب",
+   "kind": "word"
+  },
+  {
+   "id": "word-2d379987d4",
+   "text": "لَام",
+   "kind": "word"
+  },
+  {
+   "id": "word-f9e6404ef8",
+   "text": "لَّخَبِيرٌۢ",
+   "kind": "word"
+  },
+  {
+   "id": "word-63e0d6850c",
+   "text": "لعب",
+   "kind": "word"
+  },
+  {
+   "id": "word-6f071f498b",
+   "text": "لوحدها",
+   "kind": "word"
+  },
+  {
+   "id": "word-bdcd892ed9",
+   "text": "لون",
+   "kind": "word"
+  },
+  {
+   "id": "word-aa11d7c24e",
+   "text": "مَّأْكُولٍۭ",
+   "kind": "word"
+  },
+  {
+   "id": "word-a9381776c5",
+   "text": "مَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-c73866c04b",
+   "text": "ماما وبابا",
+   "kind": "word"
+  },
+  {
+   "id": "word-bb39c64583",
+   "text": "مبتسم",
+   "kind": "word"
+  },
+  {
+   "id": "word-bdd9d61b8f",
+   "text": "مبسوطين",
+   "kind": "word"
+  },
+  {
+   "id": "word-d1fdc008d3",
+   "text": "متضايق",
+   "kind": "word"
+  },
+  {
+   "id": "word-7b5a8ef694",
+   "text": "محدش",
+   "kind": "word"
+  },
+  {
+   "id": "word-f2cc81412f",
+   "text": "مَرْكَب",
+   "kind": "word"
+  },
+  {
+   "id": "word-bd0c5ce1de",
+   "text": "مزاح",
+   "kind": "word"
+  },
+  {
+   "id": "word-3745856176",
+   "text": "مَّسَدٍۭ",
+   "kind": "word"
+  },
+  {
+   "id": "word-cb0d84171b",
+   "text": "مش أنا",
+   "kind": "word"
+  },
+  {
+   "id": "word-d8b86fd3eb",
+   "text": "مش بتاعتي",
+   "kind": "word"
+  },
+  {
+   "id": "word-b74b246af0",
+   "text": "مش برد",
+   "kind": "word"
+  },
+  {
+   "id": "word-257d00cf91",
+   "text": "مش شايفك",
+   "kind": "word"
+  },
+  {
+   "id": "word-9aad5711e6",
+   "text": "مش عارف",
+   "kind": "word"
+  },
+  {
+   "id": "word-57811c3a5c",
+   "text": "مش فاضي",
+   "kind": "word"
+  },
+  {
+   "id": "word-dc7b481052",
+   "text": "مِصْبَاح",
+   "kind": "word"
+  },
+  {
+   "id": "word-8097bbe1d0",
+   "text": "مع السلامة",
+   "kind": "word"
+  },
+  {
+   "id": "word-48a615bb37",
+   "text": "معلش",
+   "kind": "word"
+  },
+  {
+   "id": "word-c1a95d4401",
+   "text": "مفيش",
+   "kind": "word"
+  },
+  {
+   "id": "word-5b856a36b1",
+   "text": "مفيش رد",
+   "kind": "word"
+  },
+  {
+   "id": "word-dbf403bda6",
+   "text": "مفيش كلام",
+   "kind": "word"
+  },
+  {
+   "id": "word-ecf8f134c7",
+   "text": "مكان",
+   "kind": "word"
+  },
+  {
+   "id": "word-8a742c9eac",
+   "text": "مكشّر",
+   "kind": "word"
+  },
+  {
+   "id": "word-a5ff9c9d1f",
+   "text": "ملعقة",
+   "kind": "word"
+  },
+  {
+   "id": "word-7498dc8583",
+   "text": "مِلْعَقَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-bc80f69006",
+   "text": "مَلِك",
+   "kind": "word"
+  },
+  {
+   "id": "word-69896b8844",
+   "text": "مُّمَدَّدَةٍۭ",
+   "kind": "word"
+  },
+  {
+   "id": "word-aa68a1ce56",
+   "text": "ممكن ألعب؟",
+   "kind": "word"
+  },
+  {
+   "id": "word-239e84b4ec",
+   "text": "من أمها",
+   "kind": "word"
+  },
+  {
+   "id": "word-4102171e83",
+   "text": "موز ومانجا",
+   "kind": "word"
+  },
+  {
+   "id": "word-5d76f6510a",
+   "text": "مية",
+   "kind": "word"
+  },
+  {
+   "id": "word-a3ebb01c21",
+   "text": "مِيم",
+   "kind": "word"
+  },
+  {
+   "id": "word-aa42bae0d3",
+   "text": "نأكل",
+   "kind": "word"
+  },
+  {
+   "id": "word-5c3062809c",
+   "text": "نايم",
+   "kind": "word"
+  },
+  {
+   "id": "word-5fdcb411aa",
+   "text": "نتخانق",
+   "kind": "word"
+  },
+  {
+   "id": "word-dc755f6e7b",
+   "text": "نتعاون",
+   "kind": "word"
+  },
+  {
+   "id": "word-7f05ee629e",
+   "text": "نتعلم القراية بس",
+   "kind": "word"
+  },
+  {
+   "id": "word-59175cc83e",
+   "text": "نتفرّق",
+   "kind": "word"
+  },
+  {
+   "id": "word-1b246dc4a6",
+   "text": "نخبّي",
+   "kind": "word"
+  },
+  {
+   "id": "word-2e0dd7410b",
+   "text": "نزعّق",
+   "kind": "word"
+  },
+  {
+   "id": "word-638985a0d3",
+   "text": "نطفة",
+   "kind": "word"
+  },
+  {
+   "id": "word-f9c35f7b59",
+   "text": "نعبده وحده",
+   "kind": "word"
+  },
+  {
+   "id": "word-5dd5a09001",
+   "text": "نَعْجَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-10dcf95631",
+   "text": "نكسر",
+   "kind": "word"
+  },
+  {
+   "id": "word-97cb4f387c",
+   "text": "نلعب",
+   "kind": "word"
+  },
+  {
+   "id": "word-43db7d61ac",
+   "text": "ننام",
+   "kind": "word"
+  },
+  {
+   "id": "word-3d5fe2d1f0",
+   "text": "نور",
+   "kind": "word"
+  },
+  {
+   "id": "word-9a1a4a349f",
+   "text": "نُور",
+   "kind": "word"
+  },
+  {
+   "id": "word-a4647fa3ab",
+   "text": "نُون",
+   "kind": "word"
+  },
+  {
+   "id": "word-35a49a7d90",
+   "text": "هَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-c7620fde34",
+   "text": "هاتها",
+   "kind": "word"
+  },
+  {
+   "id": "word-01ad858452",
+   "text": "هدوء وأدب",
+   "kind": "word"
+  },
+  {
+   "id": "word-3378fe9463",
+   "text": "هوا",
+   "kind": "word"
+  },
+  {
+   "id": "word-f71db298b9",
+   "text": "وَٱلْعَٰدِيَٰتِ",
+   "kind": "word"
+  },
+  {
+   "id": "word-64af40670b",
+   "text": "وَٱلْعَصْرِ",
+   "kind": "word"
+  },
+  {
+   "id": "word-2107a69194",
+   "text": "وَاحِد",
+   "kind": "word"
+  },
+  {
+   "id": "word-41a7badb05",
+   "text": "وَاو",
+   "kind": "word"
+  },
+  {
+   "id": "word-5b1c737486",
+   "text": "ودنك",
+   "kind": "word"
+  },
+  {
+   "id": "word-52e03dce73",
+   "text": "وَلَد",
+   "kind": "word"
+  },
+  {
+   "id": "word-b371622b08",
+   "text": "يَاء",
+   "kind": "word"
   }
  ]
 }
