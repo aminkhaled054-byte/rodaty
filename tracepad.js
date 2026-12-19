@@ -84,7 +84,7 @@
     var ink = null;
 
     function glyphFont(size) {
-      return '700 ' + size + 'px "Noto Naskh Arabic","Amiri","Tajawal","Cairo",serif';
+      return '900 ' + size + 'px "Noto Naskh Arabic","Amiri","Tajawal","Cairo",serif';
     }
     function glyphMetrics(g, size) {
       ctx.font = glyphFont(size);
@@ -93,7 +93,7 @@
     }
     function glyphFit(g) {
       var base = 100, mm = glyphMetrics(g, base);
-      var k = Math.min((W * 0.86) / mm.w, (H * 0.58) / (mm.asc + mm.desc));
+      var k = Math.min((W * 0.88) / mm.w, (H * 0.65) / (mm.asc + mm.desc));
       return Math.max(24, base * k);
     }
 
@@ -112,9 +112,14 @@
       ctx.textBaseline = 'alphabetic';
       ctx.font = glyphFont(size);
       var cx = W / 2, cy = H / 2 + (mm.asc - mm.desc) / 2;
-      ctx.globalAlpha = 0.20;
+      ctx.globalAlpha = 0.32;
       ctx.fillStyle = '#0d5b52';
       ctx.fillText(g, cx, cy);
+      /* سماكة إضافية: عمود «أ» رفيع في الفونت — بنعرّضه بحرف مرسوم بنفس اللون */
+      ctx.strokeStyle = '#0d5b52';
+      ctx.lineWidth = 6;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(g, cx, cy);
       ctx.globalAlpha = 1;
       ctx.restore();
     }

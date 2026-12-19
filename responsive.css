@@ -917,3 +917,12 @@ body.in-lesson .letter-page.listen-step .say-along .sa-pic img{
   width:100% !important; height:auto !important; max-height:46vh !important;
   object-fit:contain !important; object-position:50% 50% !important;
 }
+/* كارت الحرف: نقص شريط صورة المشهد اللي فيه الحرف المرسوم — مفيش حرف مكرر */
+body.in-lesson .letter-page.listen-step .say-along .sa-pic img.letter-img{
+  object-fit:cover !important; object-position:100% 50% !important;
+  width:100% !important; height:100% !important; max-height:46vh !important;
+}
+body.in-lesson .letter-page.listen-step .say-along .sa-pic{ height:min(52vw, 250px) !important }
+/* الحرف المكرر: اللوحة اللي فوق الصورة كانت بترسم الحرف تاني — الصورة نفسها فيها الحرف */
+body.in-lesson .step-node .sa-letter-over,
+body.in-lesson .sa-letter-over{ display:none !important }
