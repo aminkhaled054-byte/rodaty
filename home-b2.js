@@ -132,6 +132,24 @@
   }
 
   /* ---------- صوت الضغطة: «يلا نلعب ونتعلم» ---------- */
+  var TAP_AUDIO = {
+    hamza: 'assets/audio/hamza_tap.mp3',
+    sajda: 'assets/audio/sajda_tap.mp3',
+    tasneem: 'assets/audio/tasneem_tap.mp3'
+  };
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+  function tapSound(id) {
+    try {
+      var src = TAP_AUDIO[id];
+      if (!src) return;
+      window.__tapA = window.__tapA || {};
+      var a = window.__tapA[id];
+      if (!a) { a = new Audio(src); a.preload = 'auto'; a.volume = 0.95; window.__tapA[id] = a; }
+      a.pause(); a.currentTime = 0;
+      var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+
   var PAIR = [
     { src: 'assets/props/prop-toy.webp',  h: 28 },
     { src: 'assets/props/prop-book.webp', h: 28 }
@@ -190,7 +208,8 @@
       /* لعبة + كتاب مع بعض عند الضغط — أصول أمين، ظهور ٢٥٠ms من ٠.٨ لـ١ */
       var prop = el('span', 'b2-prop');
       prop.style.setProperty('--dx', (k.dx || 0) + 'px');
-      PAIR.forEach(function (p) {
+      var pair = (k.id === 'hamza') ? [PAIR[1], PAIR[0]] : PAIR;
+      pair.forEach(function (p) {
         var it = el('span', 'b2-pitem');
         var sh = document.createElement('img');
         sh.className = 'b2-pshadow';
@@ -204,9 +223,16 @@
         it.appendChild(sh); it.appendChild(art); prop.appendChild(it);
       });
       cell.appendChild(prop);
+      cell.addEventListener('pointerdown', function () {
+        clearTimeout(cell.__lp);
+        cell.__lp = setTimeout(function () { buzz([10, 40, 10]); }, 550);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+        cell.addEventListener(ev, function () { clearTimeout(cell.__lp); });
+      });
       cell.onclick = function () {
-        try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e) {}
-        yalla();
+        tapSound(k.id);
+        buzz(20);
         cell.classList.remove('act');
         void cell.offsetWidth;
         cell.classList.add('act');
@@ -345,8 +371,8 @@
     [
       { href: '#/ar', cls: 'c-green', t: 'حروفي', svg: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M20 18.5H6.5A2.5 2.5 0 0 0 4 21"/>' },
       { href: '#/num', cls: 'c-blue', t: 'أرقامي', svg: '<path d="M9 3 7.5 21M16.5 3 15 21M4 9h17M3 15h17"/>' },
-      { href: '#/games', cls: 'c-purple', t: 'ألعابي', svg: '<rect x="2.5" y="7" width="19" height="10" rx="4"/><path d="M7 10v4M5 12h4M16 11h.01M18.5 13.5h.01"/>' },
-      { href: '#/videos', cls: 'c-gold', t: 'فيديوهاتي', svg: '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.5 9.5l5 2.5-5 2.5z"/>' }
+      { href: '#/revision/quran', cls: 'c-teal', t: 'قرآن', svg: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M8 7.5h8M8 11h8M8 14.5h5"/>' },
+      { href: '#/hikayat', cls: 'c-gold', t: 'أنشطة', svg: '<rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M7.5 9.5h3M9 8v3M14.5 9.5h3M7.5 15h3M14.5 15h3"/>' }
     ].forEach(function (c) {
       var a = el('a', 'b2-cell ' + c.cls);
       a.href = c.href;
