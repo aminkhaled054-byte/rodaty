@@ -391,7 +391,16 @@
     }
 
     var idBox = el('div', 'b2-id');
-    idBox.appendChild(el('h1', null, nm || 'بطل'));
+    var nameRow = el('div', 'b2-namerow');
+    nameRow.appendChild(el('h1', null, nm || 'بطل'));
+    var swBtn = document.createElement('button');
+    swBtn.className = 'b2-switch'; swBtn.type = 'button'; swBtn.textContent = 'تبديل الطفل';
+    swBtn.onclick = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      try { if (window.KidSwitch && KidSwitch.open) KidSwitch.open(); } catch (err) {}
+    };
+    nameRow.appendChild(swBtn);
+    idBox.appendChild(nameRow);
     var sub = [];
     var gradeLv = levelById(GRADE_ID);            /* الصف اللي بيتكتب في الكارت = صف الطفل نفسه */
     if (stageName(gradeLv)) sub.push(stageName(gradeLv));

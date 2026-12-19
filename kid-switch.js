@@ -60,7 +60,7 @@
 
   /* ---------- شيت القايمة ---------- */
   var CSS = '.ks-wrap{position:fixed;inset:0;background:rgba(20,30,28,.45);z-index:9000;display:flex;align-items:flex-end}' +
-    '.ks-card{width:100%;background:#FFFDF8;border-radius:22px 22px 0 0;padding:14px 14px 20px;font-family:inherit;max-height:86vh;overflow:auto}' +
+    '.ks-logout{width:100%;margin-top:10px;min-height:52px;border-radius:16px;border:1.5px solid #E4D8C3;background:#FFF6F4;color:#8A4B3A;font-family:inherit;font-size:17px;font-weight:900}' + '.ks-hint{margin-top:8px;text-align:center;font-size:12.5px;font-weight:800;color:#8A7F6B}' + '.ks-card{width:100%;background:#FFFDF8;border-radius:22px 22px 0 0;padding:14px 14px 20px;font-family:inherit;max-height:86vh;overflow:auto}' +
     '.ks-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}' +
     '.ks-t{font-size:18px;font-weight:900;color:#3B3226}' +
     '.ks-x{background:none;border:0;font-size:20px;color:#8A7F6B;padding:4px 8px}' +
@@ -131,6 +131,17 @@
       var plus = document.createElement('button'); plus.className = 'ks-plus'; plus.type = 'button'; plus.textContent = '+ ضيف طفل بكود';
       plus.onclick = function () { wrap.remove(); sheet('add'); };
       card.appendChild(plus);
+      /* زرار خروج واضح — قبل كده كان مستخبي ورا السحب */
+      var out = document.createElement('button');
+      out.className = 'ks-logout'; out.type = 'button'; out.textContent = 'خروج من حساب الطفل';
+      out.onclick = function () {
+        try { if (window.confirm && !confirm('تخرج من حساب الطفل؟')) return; } catch (e) {}
+        wrap.remove(); logout();
+      };
+      card.appendChild(out);
+      var hint = document.createElement('div'); hint.className = 'ks-hint';
+      hint.textContent = 'اسحب أي طفل لليسار عشان تشيله من الجهاز';
+      card.appendChild(hint);
     }
     wrap.appendChild(card);
     wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };

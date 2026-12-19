@@ -346,3 +346,7 @@ body.in-lesson .step-node:has(.sa-pic){ padding:10px !important; border-radius:2
 /* الصورة في خطوة السماع: مفيش سقف ارتفاع من القواعد القديمة (كانت بتقصّرها ٨٤px) */
 body.in-lesson .step-node .say-along .sa-pic{ max-height:none !important; overflow:visible !important }
 body.in-lesson .step-node .say-along .sa-pic img{ max-height:52vh !important; height:auto !important; width:100% !important }
+
+/* زرار تبديل الطفل جانب الاسم */
+.b2-namerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.b2-switch{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #E4D8C3;background:#FFFDF8;color:#6B5B3E;font-family:inherit;font-size:12.5px;font-weight:900}
