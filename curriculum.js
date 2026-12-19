@@ -1838,6 +1838,7 @@ const CURRICULUM = [
       try {
         if (window.Tests && Tests.has(ls.id)) {
           var lpTest = el('button', 'btn teal dh-test letter-test', (window.SVGI ? SVGI('test', 17) : '') + 'اختبر نفسك');
+          lpTest.style.display = 'none';   /* بيظهر بعد ما يخلّص خطوات الدرس */
           lpTest.type = 'button';
           lpTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
           lpTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
@@ -1889,6 +1890,7 @@ const CURRICULUM = [
       function tools() { if (!dhTools) { dhTools = el('div', 'dh-tools'); head.appendChild(dhTools); } return dhTools; }
       if (window.Tests && Tests.has(ls.id)) {
         var dhTest = el('button', 'btn teal dh-test', (window.SVGI ? SVGI('test', 17) : '') + 'اختبر نفسك');
+        dhTest.style.display = 'none';   /* بيظهر بعد ما يخلّص خطوات الدرس */
         dhTest.type = 'button';
         dhTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
         dhTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };

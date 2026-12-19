@@ -40,6 +40,9 @@
     lock.setAttribute('role', 'status');
     lock.setAttribute('aria-live', 'polite');
 
+    var lbl = el('span', 'steps-lbl', '');
+    bar.appendChild(lbl);
+    function arNum(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
     var dots = [];
     /* خانات نقط محجوزة للخطوات اللي بتتضاف بعدين — المؤشر يبان كامل من أول فريم */
     var ghosts = Math.max(0, (+opts.extraDots || 0));
@@ -60,6 +63,13 @@
       next.disabled = !ok;
       next.classList.toggle('is-locked', !ok);
       next.setAttribute('aria-disabled', ok ? 'false' : 'true');
+      lbl.textContent = 'خطوة ' + arNum(cur + 1) + ' من ' + arNum(steps.length);
+      /* «اختبر نفسك» ميظهرش قبل ما الطفل يخلّص كل خطوات الدرس */
+      var allDone = done.length > 0 && done.every(function (x) { return !!x; });
+      if (allDone) {
+        var tests = document.querySelectorAll('.dh-test');
+        for (var ti = 0; ti < tests.length; ti++) tests[ti].style.display = '';
+      }
       var todo = (steps[cur] && steps[cur].todo) || 'خلّص اللي في إيدك الأول';
       lock.textContent = ok ? '' : ('فاضل: ' + todo);
       lock.style.display = (ok || window.__lessonDone) ? 'none' : '';

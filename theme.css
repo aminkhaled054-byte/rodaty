@@ -742,7 +742,7 @@ body.game-mode #app{ min-height:calc(100vh - 78px) }
 /* ---- خطوات الدرس ---- */
 .steps-dots{ display:flex; gap:8px; justify-content:center; margin:6px 0 10px }
 .step-dot{ width:14px; height:14px; border-radius:50%; background:#E7D8C2 }
-.step-dot.is-on{ background:#FF6B5A; transform:scale(1.25) }
+.step-dot.is-on{ background:#0F4D34; transform:scale(1.25) }
 .step-dot.is-done{ background:#2AA198 }
 .step-card{ margin:0 0 6px }
 .step-card .say-again{ min-height:38px; padding:6px 14px; font-size:14px }
@@ -1923,3 +1923,8 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
 .b2-hw-b{ display:none }
 .b2-hw-go{ flex:0 0 auto; background:#FFE9A8; color:#0F4D34; font-size:12.5px; font-weight:900;
   border-radius:10px; padding:6px 11px; text-decoration:none; white-space:nowrap }
+
+/* زرار «التالي» أخضر زي «اختبر نفسك»، والتعطيل رمادي */
+.steps-next:not(:disabled){ background:#0F4D34 !important; color:#fff !important; border-color:#0F4D34 !important }
+.steps-next:disabled, .steps-next.is-locked{ background:#E7E1D5 !important; color:#9A8F7C !important; border-color:#E7E1D5 !important }
+.steps-lbl{ font-family:inherit; font-size:11.5px; font-weight:800; color:#8A7F6B; margin-inline-start:8px }
