@@ -765,18 +765,34 @@ const CURRICULUM = [
   /* صور الحروف الموجودة فعلاً في img/pre — درس KG1 بياخد صورة الحرف نفسه لو موجودة */
   /* صورة الحرف — مربوطة بالحرف نفسه، فتشتغل في التمهيدي وكيجي١ وكيجي٢ */
   var LETTER_PIC_BY_CH = {
-    '\u0623': 'pre-let-0',   /* أ — أسد */
-    '\u0628': 'pre-let-1',   /* ب — بطة */
-    '\u0645': 'pre-let-2',   /* م — موز */
-    '\u062A': 'pre-let-3',   /* ت — تفاح */
-    '\u0633': 'pre-let-4',   /* س — سمكة */
-    '\u0646': 'pre-let-5',   /* ن — نجم */
-    '\u062F': 'pre-let-6',   /* د — دجاجة */
-    '\u0631': 'pre-let-7',   /* ر — رمّان */
-    '\u062D': 'pre-let-8',   /* ح — حصان */
-    '\u062C': 'pre-let-9',   /* ج — جمل */
-    '\u062E': 'pre-let-10',  /* خ — خروف */
-    '\u0644': 'pre-let-11'   /* ل — ليمون */
+    '\u0623': 'pre-let-0', '\u0627': 'pre-let-0',            /* أ / ا — أسد */
+    '\u0628': 'pre-let-1',                                   /* ب — بطة */
+    '\u0645': 'pre-let-2',                                   /* م — موز */
+    '\u062A': 'pre-let-3',                                   /* ت — تفاح */
+    '\u0633': 'pre-let-4',                                   /* س — سمكة */
+    '\u0646': 'pre-let-5',                                   /* ن — نجم */
+    '\u062F': 'pre-let-6',                                   /* د — دجاجة */
+    '\u0631': 'pre-let-7',                                   /* ر — رمّان */
+    '\u062D': 'pre-let-8',                                   /* ح — حصان */
+    '\u062C': 'pre-let-9',                                   /* ج — جمل */
+    '\u062E': 'pre-let-10',                                  /* خ — خروف */
+    '\u0644': 'pre-let-11',                                  /* ل — ليمون */
+    '\u062B': 'pre-let-thaa',                                /* ث — ثعلب */
+    '\u0630': 'pre-let-dhaal',                               /* ذ — ذرة */
+    '\u0632': 'pre-let-zay',                                 /* ز — زرافة */
+    '\u0634': 'pre-let-sheen',                               /* ش — شمس */
+    '\u0635': 'pre-let-saad',                                /* ص — صقر */
+    '\u0636': 'pre-let-daad',                                /* ض — ضفدع */
+    '\u0637': 'pre-let-taa',                                 /* ط — طاووس */
+    '\u0638': 'pre-let-zaa',                                 /* ظ — ظرف */
+    '\u0639': 'pre-let-ain',                                 /* ع — عنب */
+    '\u063A': 'pre-let-ghain',                               /* غ — غزال */
+    '\u0641': 'pre-let-fa',                                  /* ف — فيل */
+    '\u0642': 'pre-let-qaf',                                 /* ق — قمر */
+    '\u0643': 'pre-let-kaf',                                 /* ك — كتاب */
+    '\u0647': 'pre-let-heh', '\u0647\u0640': 'pre-let-heh',  /* ه / هـ — هلال */
+    '\u0648': 'pre-let-waw',                                 /* و — وردة */
+    '\u064A': 'pre-let-yaa', '\u0649': 'pre-let-yaa'         /* ي / ى — يد */
   };
   function preIll(ls, picId) {
     var fig = el('figure', 'pre-ill');
@@ -1094,7 +1110,7 @@ const CURRICULUM = [
     /* النجمة طلعت خلاص: الزرار مش محتاج يفضل واخد مساحة */
     if (btn) { btn.style.display = 'none'; }
     /* المايك مقفول؟ مفيش انتقال تلقائي — «التالي» بس */
-    if (!window.__micBlocked && host && bookId != null) { try { autoNext(host, levelId, bookId, +idx); } catch (e) {} }
+    if (!window.__micBlocked && !window.__letterGoHome && host && bookId != null) { try { autoNext(host, levelId, bookId, +idx); } catch (e) {} }
     if (App.checkLevelUp) { try { App.checkLevelUp(levelId); } catch (e) {} }
     /* أكتر من طفل؟ نسلّم الدور بالاسم */
     if (window.Turn && App.profiles && App.profiles().length > 1) {
@@ -1868,10 +1884,14 @@ const CURRICULUM = [
           } catch (e) {}
         },
         onLast: function () {
+          /* آخر خطوة: الدرس يتعلّم كمكتمل، وبعدها نرجع للرئيسية (مش للدرس اللي بعده) */
+          window.__letterGoHome = true;
           doneBtn.click();
-          /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
-          var nx0 = nextInLevel('pre', bookId, +idx);
-          if (nx0 && window.__micBlocked) setTimeout(function () { App.go('#/dars/' + nx0.book + '/' + nx0.idx); }, 700);
+          setTimeout(function () {
+            window.__letterGoHome = false;
+            try { App.go('#/home'); } catch (e) {}
+            try { App.render(); } catch (e) {}
+          }, 800);
         } });
       s.appendChild(stepsWrap);
       s.__stepsWrap = stepsWrap;   /* عشان نلاقي مكان الزرار من برّه */
