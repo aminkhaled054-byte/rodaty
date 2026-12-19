@@ -1724,3 +1724,10 @@ body{
 
 #kid-entry{ align-items: flex-end !important; }
 #kid-entry > div{ margin-bottom: 0 !important; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* الشيت يقف فوق الشريط بالظبط — مش يغطّيه ومش يسيب فراغ */
+#kid-entry{
+  position: fixed !important;
+  top: 0 !important; left: 0 !important; right: 0 !important;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+}
