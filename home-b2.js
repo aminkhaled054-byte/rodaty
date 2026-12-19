@@ -170,6 +170,61 @@
     } catch (e) {}
   }
 
+  /* ---------- نقطة الإيد المرفوعة: أعلى بكسل ظاهر في نص الصورة الناحية الإيد ---------- */
+  function handPoint(img, side) {
+    try {
+      var W = img.naturalWidth, H = img.naturalHeight;
+      if (!W || !H) return null;
+      var c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      var d = g.getImageData(0, 0, W, H).data;
+      var best = null;
+      for (var y = Math.floor(H * 0.15); y < Math.floor(H * 0.75); y++) {
+        var rowX = -1;
+        if (side === 'right') {
+          for (var x = W - 1; x >= 0; x--) {
+            if (d[(y * W + x) * 4 + 3] > 60) { rowX = x; break; }
+          }
+          if (rowX >= 0 && (!best || rowX > best.x)) best = { x: rowX, y: y };
+        } else {
+          for (var x2 = 0; x2 < W; x2++) {
+            if (d[(y * W + x2) * 4 + 3] > 60) { rowX = x2; break; }
+          }
+          if (rowX >= 0 && (!best || rowX < best.x)) best = { x: rowX, y: y };
+        }
+      }
+      if (best) return { x: best.x / W, y: best.y / H };
+    } catch (e) {}
+    return null;
+  }
+  function place(prop, img, side) {
+    function run() {
+      var hp = handPoint(img, side);
+      if (!hp) return;
+      var ir = img.getBoundingClientRect(), cr = prop.parentNode.getBoundingClientRect();
+      if (!ir.width) return;
+      var hx = ir.left - cr.left + hp.x * ir.width;
+      var hy = ir.top - cr.top + hp.y * ir.height;
+      var pw = prop.offsetWidth || 44;
+      hx += (side === 'right' ? 1 : -1) * (pw / 2 - 1);
+      /* الزوج كله جوه الشريط: لولا كده بيتقص عند حرف البانر */
+      var band = prop.closest ? prop.closest('.b2-band') : null;
+      if (band) {
+        var br = band.getBoundingClientRect();
+        var minX = br.left - cr.left + pw / 2 + 2;
+        var maxX = br.right - cr.left - pw / 2 - 2;
+        if (hx < minX) hx = minX;
+        if (hx > maxX) hx = maxX;
+      }
+      prop.style.left = hx + 'px';
+      prop.style.top = hy + 'px';
+    }
+    if (img.complete && img.naturalWidth) run();
+    else img.addEventListener('load', run);
+  }
+
   /* ---------- البانر: التلات أطفال واللوجو وراهم ---------- */
   function banner() {
     var kids = (window.KidProfile && KidProfile.CHARS) ? KidProfile.CHARS : [];
@@ -222,6 +277,7 @@
         it.appendChild(sh); it.appendChild(art); prop.appendChild(it);
       });
       cell.appendChild(prop);
+      place(prop, im, k.id === 'hamza' ? 'right' : 'left');
       cell.addEventListener('pointerdown', function () {
         clearTimeout(cell.__lp);
         cell.__lp = setTimeout(function () { buzz([10, 40, 10]); }, 550);
