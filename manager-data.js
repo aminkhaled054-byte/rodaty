@@ -99,8 +99,29 @@
   /* ---------- الجلسة ---------- */
   var SS = 'rodaty.mgr.session';
   M.session = null;
+  /* N2: لو مفيش جلسة محفوظة بس فيه توكن صالح، نبني الجلسة منه (الدخول من شاشة الواجب) */
+  function sessionFromToken() {
+    try {
+      var raw = localStorage.getItem('rodaty.mgr.token');
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.t) return null;
+      if (o.exp && o.exp <= Date.now()) return null;
+      var parts = String(o.t).split('.');
+      if (parts.length < 2) return null;
+      var b = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      var payload = JSON.parse(decodeURIComponent(escape(atob(b))));
+      if (!payload || !payload.role) return null;
+      return { role: payload.role, name: payload.name || '', nursery: payload.nursery || null,
+               class_id: payload.class || null, staff_id: payload.staff || null, from_token: true };
+    } catch (e) { return null; }
+  }
   M.sessionRead = function () {
     try { M.session = JSON.parse(localStorage.getItem(SS) || 'null'); } catch (e) { M.session = null; }
+    if (!M.session) {
+      var s2 = sessionFromToken();
+      if (s2) { M.session = s2; try { localStorage.setItem(SS, JSON.stringify(s2)); } catch (e2) {} }
+    }
     return M.session;
   };
   M.sessionWrite = function (s) {
