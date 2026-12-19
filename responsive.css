@@ -234,3 +234,48 @@ body.in-lesson .steps{ gap: 4px !important }
     z-index: 60 !important;
   }
 }
+
+/* ===== بنية الشاشة: عمود بارتفاع الفيوبورت، المحتوى بيتحرر، الزرار شقيق ثابت ===== */
+body.in-lesson #app,
+body.dars-mode #app{
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+body.in-lesson #app > .screen,
+body.dars-mode #app > .screen{
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+body.in-lesson .steps,
+body.dars-mode .steps{
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+body.in-lesson .steps-body,
+body.dars-mode .steps-body{
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+body.in-lesson .steps-next,
+body.dars-mode .steps-next{
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  margin: 6px 0 calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.in-lesson .steps-lock,
+body.dars-mode .steps-lock{ position: static !important; flex: 0 0 auto !important }
