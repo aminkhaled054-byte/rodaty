@@ -329,3 +329,11 @@ body.in-lesson .step-node:first-child .sa-pic{ border-radius:22px !important; ov
 /* أي خطوة فيها صورة الدرس: الكارت شفاف والصورة هي الكادر */
 body.in-lesson .step-node:has(.sa-pic){ background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important }
 body.in-lesson .step-node:has(.sa-pic) .say-along{ background:transparent !important }
+
+/* بادج «حروفي الأولى» الأسود اللي بيطلع فوق الهيدر في الدرس — يتشال في أي شاشة درس */
+.screen.lesson .crumbs, .screen.lesson .crumb, .screen.lesson .crumb.is-current,
+.lesson-page .crumbs, .lesson-page .crumb,
+.step-card .crumbs, .step-card .crumb, .step-card .crumb.is-current{ display:none !important }
+/* صف أزرار خطوة الكتابة: ٣ أزرار في كادر ٣٦٠ — لازم يدخلوا كلهم */
+.step-card .write-row, .step-card .trace-actions{ display:flex !important; flex-wrap:nowrap !important; gap:6px !important }
+.step-card .write-row > *, .step-card .trace-actions > *{ flex:1 1 0 !important; min-width:0 !important; font-size:15px !important; padding:8px 6px !important }
