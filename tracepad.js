@@ -93,28 +93,17 @@
     }
     function glyphFit(g) {
       var base = 100, mm = glyphMetrics(g, base);
-      var k = Math.min((W * 0.80) / mm.w, (H * 0.66) / (mm.asc + mm.desc));
+      var k = Math.min((W * 0.86) / mm.w, (H * 0.58) / (mm.asc + mm.desc));
       return Math.max(24, base * k);
     }
 
-    /* الحرف المحفور: سطح كريمي + حافة بارزة + قناة غاطسة */
+    /* الحرف: نص حقيقي بلون التطبيق وشفافية ٢٠٪ — مفيش صورة ولا إطار ولا ظل */
     function drawGuide() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.save();
       ctx.fillStyle = SURFACE;
       ctx.fillRect(0, 0, W, H);
-
-      /* الحرف المعتمد (نفس صورة الدرس) مقصوص على الحرف ومسطّح على اللوحة */
-      if (gimg && gimg.complete && gimg.naturalWidth && gbox) {
-        var sc = Math.min((W * 0.72) / gbox.w, (H * 0.80) / gbox.h);
-        var dw = gbox.w * sc, dh = gbox.h * sc;
-        ctx.globalAlpha = 0.95;
-        ctx.drawImage(gimg, gbox.x, gbox.y, gbox.w, gbox.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
-        ctx.globalAlpha = 1;
-        ctx.restore();
-        return;
-      }
       var g = opts.guide;
       if (!g) { ctx.restore(); return; }
       var size = glyphFit(g);
@@ -123,31 +112,10 @@
       ctx.textBaseline = 'alphabetic';
       ctx.font = glyphFont(size);
       var cx = W / 2, cy = H / 2 + (mm.asc - mm.desc) / 2;
-      var unit = Math.min(W, H);
-
-      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      var chW = Math.max(20, Math.min(40, unit * 0.085));   /* عرض القناة نفسه */
-      /* ١) الحافة البارزة: نفس المسار بعرض أكبر شوية بلون فاتح */
-      ctx.strokeStyle = 'rgba(120,90,50,.16)';
-      ctx.lineWidth = chW + 14;
-      ctx.strokeText(g, cx, cy + 2);
-      ctx.strokeStyle = RIM;
-      ctx.lineWidth = chW + 6;
-      ctx.strokeText(g, cx, cy);
-      /* ٢) القناة: حرف مليان — مش حد رفيع — عشان الطفل يشوف «أ» بجد */
-      ctx.globalAlpha = 0.82;
-      ctx.fillStyle = CH;
+      ctx.globalAlpha = 0.20;
+      ctx.fillStyle = '#0d5b52';
       ctx.fillText(g, cx, cy);
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = CH;
-      ctx.lineWidth = Math.max(6, chW * 0.45);
-      ctx.strokeText(g, cx, cy);
-      /* حدّ خارجي غامق شوية يوضّح شكل الحرف (والهمزة تبان) */
-      ctx.save();
-      ctx.strokeStyle = 'rgba(70,45,20,.55)';
-      ctx.lineWidth = 2.5;
-      ctx.strokeText(g, cx, cy);
-      ctx.restore();
       ctx.restore();
     }
 
@@ -155,14 +123,26 @@
        فالمسار بيطلع خط وسط نضيف — مش حواف القناة. الترتيب من أول الحرف لآخره. */
     function buildPath() {
       path = []; beads = []; nextIdx = 0; handle.x = null; handle.y = null;
-      try { ink = ctx.getImageData(0, 0, cv.width, cv.height); } catch (e) { ink = null; return; }
+      /* المسار من رندر كامل (١٠٠٪) على كانفس مؤقت — الحرف الظاهر شفافيته ٢٠٪ */
+      try {
+        var tc = document.createElement('canvas');
+        tc.width = cv.width; tc.height = cv.height;
+        var tx = tc.getContext('2d');
+        tx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var gs = opts.guide;
+        if (!gs) { ink = null; return; }
+        var ssize = glyphFit(gs), smm = glyphMetrics(gs, ssize);
+        tx.textAlign = 'center'; tx.textBaseline = 'alphabetic';
+        tx.font = glyphFont(ssize);
+        tx.fillStyle = '#000';
+        tx.fillText(gs, W / 2, H / 2 + (smm.asc - smm.desc) / 2);
+        ink = tx.getImageData(0, 0, tc.width, tc.height);
+      } catch (e) { ink = null; return; }
       if (!ink) return;
       var w = ink.width, h = ink.height, d = ink.data;
       var isCh = function (i) {
-        var r = d[i], g2 = d[i + 1], b2 = d[i + 2];
-        if (r > 70 && r < 200 && g2 > 40 && g2 < 150 && b2 < 120 && (r - b2) > 35) return true;
-        /* تيل هوية التطبيق #26534B */
-        return (r < 90 && g2 > 50 && g2 < 130 && b2 > 45 && b2 < 120 && g2 >= b2);
+        var r = d[i], g2 = d[i + 1], b2 = d[i + 2], al = d[i + 3];
+        return (al > 60 && r < 60 && g2 < 60 && b2 < 60);
       };
       /* حدود القناة */
       var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
