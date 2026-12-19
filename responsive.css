@@ -453,6 +453,7 @@ body.in-lesson .letter-page.writing-step .steps{ padding-bottom:84px !important 
 body.in-lesson .letter-page.writing-step .steps-body{ height:auto !important; max-height:none !important; overflow:visible !important }
 body.in-lesson .letter-page.writing-step .step-node{ height:auto !important; max-height:none !important }
 body.in-lesson .letter-page.writing-step .tp-head{ display:none !important }
+body.in-lesson .letter-page.writing-step .tp-card.tp-won .tp-head{ display:block !important; text-align:center !important; color:#0F4D34 !important; font-size:17px !important; font-weight:900 !important; margin:0 0 4px !important }
 body.in-lesson .letter-page.writing-step .tp-box{ height:calc(100dvh - 312px) !important; min-height:220px !important }
 body.in-lesson .letter-page.writing-step .tp-note{ font-size:12px !important; margin:0 0 2px !important }
 /* ترتيب رأسي صريح لخطوة اكتب: اللوحة → الأزرار → التالي (مفيش تراكب) */
@@ -487,3 +488,32 @@ body.in-lesson .letter-page.writing-step .tp-bar{ margin-top:2px !important }
 body.in-lesson .letter-page .step-node{ padding-top:10px !important }
 body.in-lesson .letter-page .step-node > .step-h:first-child{ margin-top:2px !important; position:relative !important; z-index:2 !important }
 body.in-lesson .letter-page .steps-body{ padding-top:4px !important; scroll-padding-top:8px }
+
+/* ===== خطوة «٣) اكتب»: تخطيط واحد كامل (بياخد الشاشة كلها) ===== */
+.tp-strip{ height:60px; width:100%; margin:2px 0 4px }
+.tp-beadstrip{ display:block; width:100%; height:100% }
+
+body.in-lesson #app > .screen.letter-page.writing-step{ height:calc(100dvh - 58px) !important; min-height:0 !important; overflow:hidden !important }
+body.in-lesson .letter-page.writing-step .steps{ height:100% !important; display:flex !important; flex-direction:column !important; overflow:visible !important }
+body.in-lesson .letter-page.writing-step .steps-body{ flex:1 1 auto !important; height:auto !important; min-height:0 !important; overflow:hidden !important; padding-top:0 !important }
+body.in-lesson .letter-page.writing-step .step-node{ height:100% !important; padding-top:0 !important; margin:0 !important }
+body.in-lesson .letter-page.writing-step .step-node:not([style*="display: none"]){ display:flex !important; flex-direction:column !important; min-height:0 !important }
+body.in-lesson .letter-page.writing-step .tp-card{ display:flex !important; flex-direction:column !important; height:100% !important; min-height:0 !important; margin:0 !important }
+body.in-lesson .letter-page.writing-step .tp-head{ flex:0 0 auto !important; font-size:15px !important; margin:0 0 2px !important }
+body.in-lesson .letter-page.writing-step .tp-note{ flex:0 0 auto !important; display:block !important; text-align:center !important; margin:0 0 4px !important }
+body.in-lesson .letter-page.writing-step .tp-box{ flex:0 0 auto !important; height:calc(100dvh - 310px) !important; min-height:260px !important; width:100% !important; max-width:100% !important }
+body.in-lesson .letter-page.writing-step .tp-strip{ flex:0 0 auto !important; height:52px !important }
+body.in-lesson .letter-page.writing-step .tp-bar{ flex:0 0 auto !important; margin:0 !important }
+body.in-lesson .letter-page.writing-step .tp-dots{ display:none !important }
+body.in-lesson .letter-page.writing-step .tp-bar .btn, body.in-lesson .letter-page.writing-step .tp-bar .tp-later{ min-height:40px !important; font-size:13px !important }
+body.in-lesson .letter-page.writing-step .steps-next{ position:static !important; left:auto !important; right:auto !important; bottom:auto !important; flex:0 0 auto !important; margin:4px 0 0 !important; width:100% !important; height:56px !important; min-height:56px !important }
+/* الأفاتار بيفضل في الركن بعد الإكمال */
+body.tp-cheered .tp-cheer{ position:fixed; inset-inline-start:10px; bottom:92px; z-index:80; background:#FFFDF8;
+  border:2px solid #E8D3AE; border-radius:999px; padding:6px 12px; box-shadow:0 6px 18px rgba(90,70,40,.16) }
+/* في خطوة الكتابة الخرز هو مؤشر التقدم — شريط نقط الخطوات فوق بياخد مساحة على الفاضي */
+body.in-lesson .letter-page.writing-step .steps-dots{ display:none !important }
+body.in-lesson .letter-page.writing-step .step-h{ margin:0 0 2px !important; font-size:15px !important; line-height:1.3 !important }
+body.in-lesson .letter-page.writing-step .tp-head{ display:none !important }
+body.in-lesson .letter-page.writing-step .tp-card.tp-won .tp-head{ display:block !important; text-align:center !important; color:#0F4D34 !important; font-size:17px !important; font-weight:900 !important; margin:0 0 4px !important }
+body.tp-cheered .tp-cheer img{ width:44px; height:44px }
+body.tp-cheered .tp-cheer-t{ font-size:13px }
