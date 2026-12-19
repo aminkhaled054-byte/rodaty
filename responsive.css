@@ -279,3 +279,5 @@ body.dars-mode .steps-next{
 }
 body.in-lesson .steps-lock,
 body.dars-mode .steps-lock{ position: static !important; flex: 0 0 auto !important }
+
+/* D21: أي بانر تحذير/خطأ بيتشال أول ما تسيب الشاشة اللي طلع فيها */

@@ -1633,3 +1633,7 @@ body.dars-mode .has-verse > .steps,
   max-width: 100% !important;
   box-sizing: border-box;
 }
+
+/* D25: زرار الدخول مايتداخلش مع الشريط السفلي */
+#kid-entry, .kid-entry, .entry-screen{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+#kid-entry .btn, .kid-entry .btn{ margin-bottom: 12px; }
