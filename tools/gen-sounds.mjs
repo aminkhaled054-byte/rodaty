@@ -16,8 +16,8 @@ const spec = JSON.parse(readFileSync(listPath, 'utf8'));
 const wavDir = join(root, 'assets/sounds', 'wav');
 if (!existsSync(wavDir)) mkdirSync(wavDir, { recursive: true });
 
-/* حدود المدة: كلمة ٠.٤–١.٥ث · سؤال ١.٥–٤ث — أي كليب بره المدى بيترجع في BAD */
-const RANGE = { word: [0.4, 1.5], question: [1.5, 4.0] };
+/* حدود المدة: كلمة ٠.٣–٢.٢ث · سؤال ٠.٨–٥.٠ث — بتكشف الكليب المقطوع/الفاضي أو اللي فيه كلام زيادة، مش طول الكلمة */
+const RANGE = { word: [0.3, 2.2], question: [0.8, 5.0] };
 function duration(file) {
   try {
     const out = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString().trim();
