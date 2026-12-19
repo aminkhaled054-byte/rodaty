@@ -596,3 +596,9 @@ body.in-lesson .letter-page.writing-step .letter-test{ display:none !important }
 .opt:active{ box-shadow:0 2px 0 #EFE6D6 !important }
 .opt.correct{ background:#DCF3EA !important; border-color:#0F766E !important; box-shadow:0 5px 0 #0F766E !important; color:#0F4D34 !important }
 .opt.wrong{ background:#F7EEDD !important; border-color:#B55531 !important; box-shadow:0 5px 0 #B55531 !important; color:#B55531 !important }
+/* زرار «خلّص الدرس» ميتشافش إلا بعد ما الجولة تخلص، وحجمه عادي مش ضخم */
+body.game-locked .steps-next{ display:none !important }
+body.in-lesson .steps-next{ height:48px !important; min-height:48px !important; font-size:15px !important; width:auto !important; max-width:260px !important; margin:8px auto 0 !important; padding:0 18px !important }
+.play-fb{ margin:8px auto 0; text-align:center; font-size:15px; font-weight:900; color:#B55531; background:#F7EEDD;
+  border:1.5px solid #E3C89C; border-radius:999px; padding:6px 14px; width:fit-content }
+.play-fb.ok{ color:#0F4D34; background:#DCF3EA; border-color:#0F766E }

@@ -22,8 +22,12 @@ var Game = (function () {
     return e;
   }
 
+  function lockNext(on) {
+    try { document.body.classList.toggle('game-locked', !!on); } catch (e) {}
+  }
   function head(host, key, round, ok) {
     var g = GAME_LIST.filter(function (x) { return x.key === key; })[0] || { name: '', emoji: '' };
+    lockNext(round <= TOTAL);
     var top = el('div', 'play-top');
     var left = el('div', 'round', g.emoji + ' ' + g.name + ' · ' + App.arNum(round) + '/' + App.arNum(TOTAL));
     var dots = el('div', 'dots');
@@ -33,6 +37,7 @@ var Game = (function () {
   }
 
   function result(host, key, ok, onDone) {
+    lockNext(false);
     host.innerHTML = '';
     var box = el('div', 'result');
     var win = ok >= 3;
@@ -68,9 +73,27 @@ var Game = (function () {
     if (win) { Sound.sfx.win(); if (window.App) App.confetti(28); } else { Sound.sfx.pop(); }
   }
 
-  function mark(btn, ok) {
+  function flash(host, text, ok) {
+    try {
+      var old = host.querySelector('.play-fb');
+      if (old) old.remove();
+      var f = el('div', 'play-fb' + (ok ? ' ok' : ''), text);
+      host.appendChild(f);
+      setTimeout(function () { if (f.parentNode) f.remove(); }, 1600);
+    } catch (e) {}
+  }
+  function mark(btn, ok, host) {
     btn.classList.add(ok ? 'correct' : 'wrong');
-    if (ok) { Sound.sfx.good(); if (window.Praise) Praise.show(); } else { Sound.sfx.bad(); }
+    if (ok) {
+      Sound.sfx.good();
+      flash(host, '⭐ برافو!', true);
+      if (window.Praise) Praise.show();
+    } else {
+      Sound.sfx.bad();
+      flash(host, 'حاول تاني', false);
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+      try { if (btn.animate) btn.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 }); } catch (e2) {}
+    }
   }
 
   /* ---------- 1) اسمع واختار ---------- */
@@ -106,7 +129,9 @@ var Game = (function () {
     }
     var lessonPool = lessonLetters();
     var covered = (window.Unlock && Unlock.letterPool) ? Unlock.letterPool().all.map(function (x) { return x.ch; }) : null;
-    var pool = (lessonPool && lessonPool.length ? lessonPool : (covered && covered.length ? covered : AR_ALPHABET)).map(function (ch) { return { ch: ch }; });
+    /* ممنوع أي حرف من بره الكتاب: لو مفيش قايمة دروس، نستخدم الحروف المغطّاة بس */
+    var pool = (lessonPool && lessonPool.length ? lessonPool : (covered && covered.length ? covered : [])).map(function (ch) { return { ch: ch }; });
+    if (!pool.length) pool = [{ ch: 'أ' }, { ch: 'ب' }, { ch: 'ت' }];
     function round() {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'find', st.ok, onDone);
@@ -124,7 +149,12 @@ var Game = (function () {
       var n = optCount();
       var others, opts;
       if (useLG) {
-        others = (LG.data.choices || []).filter(function (c) { return c !== target.ch; }).slice(0, Math.max(1, n - 1)).map(function (c) { return { ch: c }; });
+        var allowed = pool.map(function (x) { return x.ch; });
+        others = (LG.data.choices || []).filter(function (c) { return c !== target.ch && allowed.indexOf(c) >= 0; }).slice(0, Math.max(1, n - 1)).map(function (c) { return { ch: c }; });
+        /* لو خيارات الدرس مش من الكتاب، نكمّل من حروف الكتاب نفسه */
+        if (others.length < n - 1) {
+          pickN(pool.filter(function (x) { return x.ch !== target.ch && !others.some(function (o) { return o.ch === x.ch; }); }), n - 1 - others.length).forEach(function (x) { others.push({ ch: x.ch }); });
+        }
         opts = shuffle(others.concat([target]));
       } else if (LGnum) {
         others = pickN(LGnum.filter(function (c) { return c !== target.ch; }).map(function (c) { return { ch: c }; }), Math.min(3, LGnum.length - 1));
@@ -159,7 +189,7 @@ var Game = (function () {
         b.onclick = function () {
           if (b.disabled) return;
           var ok = L.ch === target.ch;
-          mark(b, ok);
+          mark(b, ok, host);
           if (ok) { st.ok++; Sound.sfx.good(); if (window.Voice) Voice.play(Voice.letterKey(target.ch)); }
           else { Sound.sfx.softWrong(); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
@@ -168,6 +198,7 @@ var Game = (function () {
         };
         grid.appendChild(b);
       });
+      host.setAttribute('data-target', target.ch);
       host.appendChild(grid);
       /* نفس لحظة ظهور الاختيارات: بعد الـpaint بمجرد ما المتصفح يرسمها */
       requestAnimationFrame(function () { requestAnimationFrame(function () {
