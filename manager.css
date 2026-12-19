@@ -402,3 +402,16 @@ select.m-input{ padding-inline-end:8px; }
 
 /* D16: بادج المصدر المحلي */
 .m-badge-local{ font-size:12px; font-weight:800; color:#8A5A00; background:#FFF7E6; border:1.5px solid #E8C15A; border-radius:999px; padding:2px 8px; margin-inline-start:6px }
+
+/* .m-check: مساحة لمس ٤٤×٤٤ والمربع المرئي زي ما هو */
+.m-check, input.m-check{
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  margin: 0 4px 0 0;
+  padding: 11px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.m-check-wrap{ min-height: 44px; min-width: 44px; }
