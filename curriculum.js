@@ -763,14 +763,16 @@ const CURRICULUM = [
 
   /* صورة الدرس التمهيدي — صورة واحدة لكل درس، باسم الدرس نفسه (pre-let-0 … pre-sur-5) */
   /* صور الحروف الموجودة فعلاً في img/pre — درس KG1 بياخد صورة الحرف نفسه لو موجودة */
-  var KG1_LETTER_PIC = {
-    'kg1-ar-let-01': 'pre-let-0',   /* أ — أسد */
-    'kg1-ar-let-02': 'pre-let-1',   /* ب — بطة */
-    'kg1-ar-let-03': 'pre-let-2',   /* م — موز */
-    'kg1-ar-let-06': 'pre-let-6',   /* د — دجاجة */
-    'kg1-ar-let-08': 'pre-let-3',   /* ت — تفاح */
-    'kg1-ar-let-10': 'pre-let-4',   /* س — سمكة */
-    'kg1-ar-let-11': 'pre-let-5'    /* ن — نجم */
+  /* صورة الحرف — مربوطة بالحرف نفسه، فتشتغل في التمهيدي وكيجي١ وكيجي٢ */
+  var LETTER_PIC_BY_CH = {
+    '\u0623': 'pre-let-0',   /* أ — أسد */
+    '\u0628': 'pre-let-1',   /* ب — بطة */
+    '\u0645': 'pre-let-2',   /* م — موز */
+    '\u062A': 'pre-let-3',   /* ت — تفاح */
+    '\u0633': 'pre-let-4',   /* س — سمكة */
+    '\u0646': 'pre-let-5',   /* ن — نجم */
+    '\u062F': 'pre-let-6',   /* د — دجاجة */
+    '\u0631': 'pre-let-7'    /* ر — رمّان */
   };
   function preIll(ls, picId) {
     var fig = el('figure', 'pre-ill');
@@ -1566,13 +1568,16 @@ const CURRICULUM = [
     step1.appendChild(el('div', 'step-h', '١) اسمع'));
     var nm = (ls.title || '').replace(/^حرف\s+/, '').replace(/^Letter\s+([A-Za-z]).*/, '$1');
     var sayAlong = el('div', 'say-along');
-    var isPreL = /^pre-/.test(String(ls.id || '')) || !!KG1_LETTER_PIC[ls.id];
-    if (isPreL) {
-      /* صورة الدرس مرة واحدة، كبيرة (٦٢٪ من العرض) جنب الحرف */
-      var pic = preIll(ls, KG1_LETTER_PIC[ls.id]);
+    /* صورة الدرس: التمهيدي بياخد صورته، وكيجي١/٢ بياخدوا صورة الحرف لو موجودة.
+       الحرف اللي مالوش صورة بيعرض الحرف نفسه كبير في نفس الكادر (مفيش فراغ). */
+    var picId = /^pre-/.test(String(ls.id || '')) ? String(ls.id) : LETTER_PIC_BY_CH[String(ch).trim()];
+    if (picId) {
+      var pic = preIll(ls, picId);
       pic.classList.add('sa-pic');
       /* العرض والارتفاع بيتحكموا من responsive.css — مفيش inline */
       sayAlong.appendChild(pic);
+    } else {
+      sayAlong.classList.add('sa-letteronly');
     }
     var saTxt = el('div', 'sa-txt');
     saTxt.appendChild(el('div', 'sa-h', 'قولها معايا'));
@@ -1739,7 +1744,7 @@ const CURRICULUM = [
     var stepGame = null;
     var _withGame = /^kg[12]-ar-let-\d\d$/.test(String(ls.id || ''));
     /* دروس الحروف في التمهيدي: لعبتين من المحرك المسجّل (اسمع واختار + أول حرف) */
-    var _preLet = /^pre-let-\d+$/.test(String(ls.id || '')) || /^en-l[12]-/.test(String(ls.id || '')) || /^kg1-ar-let-\d\d$/.test(String(ls.id || ''));
+    var _preLet = /^pre-let-\d+$/.test(String(ls.id || '')) || /^en-l[12]-/.test(String(ls.id || '')) || /^kg[12]-ar-let-\d\d$/.test(String(ls.id || ''));
     if (_withGame && window.GameEngine && window.GameEngine.listenTarget) {
       stepGame = el('div', 'step-card');
       stepGame.appendChild(el('div', 'step-h', '٤) العب'));
@@ -1763,7 +1768,7 @@ const CURRICULUM = [
 
     var preLetGames = [];
     if (_preLet && window.startGame) {
-      (/^kg1-ar-let-\d\d$/.test(String(ls.id || '')) ? ['find'] : (/^en-l[12]-/.test(String(ls.id || '')) ? ['read', 'build'] : ['find', 'first'])).forEach(function (k) {
+      (/^kg[12]-ar-let-\d\d$/.test(String(ls.id || '')) ? ['find'] : (/^en-l[12]-/.test(String(ls.id || '')) ? ['read', 'build'] : ['find', 'first'])).forEach(function (k) {
         var box = el('div', 'step-card');
         box.appendChild(el('div', 'step-h', (preLetGames.length ? '٥' : '٤') + ') العب'));
         var h = el('div', 'ge-host');
@@ -1783,7 +1788,7 @@ const CURRICULUM = [
     }
     if (window.LessonSteps) {
       /* الترتيب المعتمد للتمهيدي: ١ اسمع · ٢ انطق · ٣ اكتب · ٤ اختبر نفسك · ٥ العب */
-      var isPre = /^pre-/.test(String(ls.id || '')) || /^kg1-ar-let-\d\d$/.test(String(ls.id || ''));
+      var isPre = /^pre-/.test(String(ls.id || '')) || /^kg[12]-ar-let-\d\d$/.test(String(ls.id || ''));
       var testBox = el('div', 'step-card');
       testBox.appendChild(el('div', 'step-h', '٤) اختبر نفسك'));
       testBox.__mount = function () {

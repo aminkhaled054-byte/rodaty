@@ -350,3 +350,14 @@ body.in-lesson .step-node .say-along .sa-pic img{ max-height:52vh !important; he
 /* زرار تبديل الطفل جانب الاسم */
 .b2-namerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .b2-switch{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #E4D8C3;background:#FFFDF8;color:#6B5B3E;font-family:inherit;font-size:12.5px;font-weight:900}
+
+/* حرف مالوش صورة بعد: الحرف نفسه كبير في نفس كادر الصورة (مفيش فراغ ولا كادر مكسور) */
+body.in-lesson .step-node .say-along.sa-letteronly{ flex-direction:column !important; gap:10px !important; max-height:none !important }
+body.in-lesson .step-node .say-along.sa-letteronly .sa-txt{ display:flex !important; width:100% !important; flex-direction:column !important; align-items:center !important }
+body.in-lesson .step-node .say-along.sa-letteronly .sa-ch{
+  width:min(330px, calc(100vw - 28px)) !important; min-width:0 !important; box-sizing:border-box !important;
+  min-height:min(52vh, 300px) !important; display:flex !important; align-items:center !important; justify-content:center !important;
+  font-size:clamp(120px, 20vh, 180px) !important; line-height:1 !important;
+  background:#FFFDF6 !important; border:3px solid #E8D3AE !important; border-radius:22px !important;
+  box-shadow:0 8px 20px rgba(90,64,30,.14) !important; padding:0 !important }
+body.in-lesson .step-node:has(.sa-letteronly){ background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important }
