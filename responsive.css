@@ -316,3 +316,16 @@ body.in-lesson .step-node .say-along .sa-pic{ width:min(330px, calc(100vw - 28px
 body.in-lesson .step-node .say-along .sa-pic img{ width:100% !important; height:auto !important; max-height:42vh !important; object-fit:contain !important; border-radius:18px !important }
 body.in-lesson .step-node .say-again{ background:#0F4D34 !important; color:#fff !important; border:0 !important; border-radius:18px !important; min-height:64px !important; font-size:21px !important; font-weight:900 !important; box-shadow:0 5px 0 #0a3524 !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:10px !important }
 body.in-lesson .step-node .say-again .sa-ar{ font-size:24px !important; font-weight:900 !important; display:inline-block !important; transform:scaleX(-1) !important }
+
+/* الصورة هي الكادر: مفيش مستطيل أبيض حوالين الرسمة */
+body.in-lesson .step-node .say-along .sa-pic{ background:transparent !important; border:0 !important; box-shadow:0 8px 20px rgba(90,64,30,.14) !important }
+body.in-lesson .step-node .say-along .sa-pic img{ background:transparent !important }
+body.in-lesson .step-node .pre-ill{ background:transparent !important; border:0 !important }
+
+/* كارت الخطوة نفسها شفاف في خطوة السماع — الصورة هي الكادر */
+body.in-lesson .step-node:first-child{ background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important }
+body.in-lesson .step-node:first-child .sa-pic{ border-radius:22px !important; overflow:hidden !important }
+
+/* أي خطوة فيها صورة الدرس: الكارت شفاف والصورة هي الكادر */
+body.in-lesson .step-node:has(.sa-pic){ background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important }
+body.in-lesson .step-node:has(.sa-pic) .say-along{ background:transparent !important }
