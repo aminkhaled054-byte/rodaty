@@ -1827,9 +1827,9 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
   display:flex; align-items:flex-end; justify-content:center; -webkit-tap-highlight-color:transparent }
 .b2-kid img{ height:100%; width:auto; display:block; transition:transform .18s ease }
 .b2-kid.act img{ filter:drop-shadow(0 0 4px rgba(255,195,0,.9)) }
-  .b2-prop{ position:absolute; bottom:8%; right:8px; width:32px; height:32px; z-index:5; opacity:0; transform:scale(.7);
+  .b2-prop{ position:absolute; bottom:8%; right:8px; width:auto; height:40px; z-index:5; opacity:0; transform:scale(.7);
   transition:opacity .18s ease, transform .18s ease; will-change:transform }
-.b2-prop svg{ width:32px; height:32px; display:block }
+.b2-prop img{ height:40px; width:auto; display:block }
 .b2-kid.act .b2-prop{ opacity:1; transform:scale(1) }
 /* الكورة: بتبدأ عند كعب رجله الشمال وبتطير في المساحة الفاضية بعيد عنه — مش بتعدّي على جسمه */
 .b2-hamza .b2-prop{ left:6px; right:auto; bottom:4% }

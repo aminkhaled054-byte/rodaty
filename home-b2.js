@@ -168,8 +168,7 @@
       im.loading = 'lazy';
       im.width = 768; im.height = 1024;
       cell.appendChild(im);
-      var prop = el('span', 'b2-prop', k.prop);
-      cell.appendChild(prop);
+      /* البروبس اتشالت لحد ما أصول أمين النهائية توصل — مفيش أي أصل مرسوم هنا */
       cell.onclick = function () {
         try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e) {}
         cell.classList.remove('act');
