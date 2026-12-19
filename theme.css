@@ -1659,6 +1659,18 @@ html{ scroll-padding-bottom: 140px; }
 /* V26: آخر عنصر في أي شاشة مابيسيبش هامش تحت — الحشوة بتحجز مساحة الشريط */
 #app > .screen > *:last-child{ margin-bottom: 0 !important; }
 
+/* V28: كارت «هدف النهارده» — قواعده كانت بتتحقن مع شاشة البريّك بس (breakcycle.js
+   بيبني الـ<style> وقت الحاجة)، فالكارت كان بيطلع نص خام بلا صندوق وبلا مسافة.
+   القواعد هنا في ملف بيتحمّل دايماً. */
+.goal-strip{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  background:#FFF7E8; border:2px solid #F6E3C4; border-radius:20px;
+  padding:12px 14px; margin:0 0 16px !important;
+}
+.goal-strip .gs-t{ font-size:15px; font-weight:800; color:#4A3427 }
+.goal-strip .gs-s{ font-size:20px; letter-spacing:2px }
+.goal-strip .gs-ok{ font-size:14px; font-weight:800; color:#2E9E6B }
+
 /* الهوم زي باقي الشاشات */
 #app{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
 /* D1: زرار «كمّل من غير مايك» فوق أي طبقة تانية */
