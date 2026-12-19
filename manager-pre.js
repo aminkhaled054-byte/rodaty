@@ -51,6 +51,26 @@
       });
   }
 
+  /* كارت العميلة: جملة واحدة، صفر لغة داخلية */
+  function simpleCard() {
+    var box = document.createElement('section');
+    box.className = 'm-card';
+    box.id = 'pre-check';
+    box.innerHTML = '<h2 class="m-h2">🍼 التمهيدي — دروس جاهزة</h2><div class="m-empty sm" id="pre-check-body">بحسب…</div>';
+    measure().then(function (d) {
+      var body = box.querySelector('#pre-check-body');
+      var txt = d.full >= d.total
+        ? (ar(d.full) + ' درس جاهز')
+        : (ar(d.full) + ' من ' + ar(d.total) + ' درس جاهز');
+      body.innerHTML = '<div style="font-size:24px;font-weight:900;color:#0F766E">' + txt + '</div>';
+    }).catch(function () {
+      var b2 = box.querySelector('#pre-check-body');
+      if (b2) b2.parentNode.removeChild(b2);
+    });
+    return box;
+  }
+
+  /* الكارت التفصيلي: أداة داخلية — بس مع ?internal=1 */
   function card() {
     var box = document.createElement('section');
     box.className = 'm-card';
@@ -81,12 +101,28 @@
     if (document.getElementById('pre-check')) return;
     /* J3: مفيش پانل مراجعة على شاشة الدخول */
     if (document.querySelector('.m-auth') || !document.querySelector('.m-main')) return;
-    var host = document.querySelector('.m-grid') || document.querySelector('main') || document.body;
-    var firstCard = host.querySelector('.m-card');
-    var c = card();
-    if (firstCard && firstCard.parentNode) firstCard.parentNode.insertBefore(c, firstCard.nextSibling);
-    else host.appendChild(c);
+    var internal = /[?&]internal=1/.test(location.search);
+    var M = window.Mgr;
+    if (!M || !M.db || !M.db.classes) return;
+    /* J3: حضانة جديدة (٠ قاعات) = مفيش پانل خالص */
+    M.db.classes().then(function (cs) {
+      if (!cs || !cs.length) return;
+      if (document.getElementById('pre-check')) return;
+      var host = document.querySelector('.m-grid') || document.querySelector('main') || document.body;
+      var firstCard = host.querySelector('.m-card');
+      var c = internal ? card() : simpleCard();
+      if (firstCard && firstCard.parentNode) firstCard.parentNode.insertBefore(c, firstCard.nextSibling);
+      else host.appendChild(c);
+    }).catch(function () {});
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(place, 1200); });
-  else setTimeout(place, 1200);
+  /* بندور كل ٨٠٠ms لحد ١٢ مرة — عشان الكارت يظهر بعد الدخول كمان، مش بس بعد reload */
+  var tries = 0;
+  function tick() {
+    if (document.getElementById('pre-check')) return;
+    if (++tries > 12) return;
+    place();
+    setTimeout(tick, 800);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 1200); });
+  else setTimeout(tick, 1200);
 })();
