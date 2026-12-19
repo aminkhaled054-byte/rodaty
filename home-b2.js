@@ -1,0 +1,298 @@
+/* الرئيسية B2 — نظام التصميم المعتمد من أمين.
+   كل رقم/اسم/مرحلة من الحالة الحقيقية: state.name · state.curLevel · state.learned · CURRICULUM · state.stars.
+   مفيش أي رقم أو نص ثابت من الموك. */
+(function () {
+  if (!window.App || !App.Screens || !App.Screens.home) return;
+
+  var el = App.el;
+  var state = App.state || {};
+  var arNum = App.arNum || function (n) { return String(n); };
+  function txt(n) { return arNum(n); }
+
+  /* ---------- الحالة ---------- */
+  function levelList() {
+    return (typeof CURRICULUM !== 'undefined' && CURRICULUM) ? CURRICULUM : [];
+  }
+  function levelById(id) {
+    var L = levelList();
+    for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i];
+    return L[0] || null;
+  }
+  function stageName(lv) {
+    if (!lv) return '';
+    var byId = { pre: 'تمهيدي', kg1: 'كيجي ١', kg2: 'كيجي ٢' };
+    return byId[lv.id] || lv.short || lv.name || '';
+  }
+  /* عنوان الدرس للطفل: من غير «— المستوى الأول» والشرطة */
+  function lessonTitleOf(ls) {
+    var t = (ls && (ls.title || ls.name)) || 'الدرس';
+    return String(t).split(/[—–-]/)[0].trim() || 'الدرس';
+  }
+  function lessonsOf(lv) {
+    var out = [];
+    if (!lv) return out;
+    (lv.subjects || []).forEach(function (su) {
+      (su.books || []).forEach(function (bk) {
+        (bk.lessons || []).forEach(function (ls, i) {
+          out.push({ book: bk.id, idx: i, lesson: ls, subject: su.name || '' });
+        });
+      });
+    });
+    return out;
+  }
+  function isDone(ls) { return !!(ls && state.learned && state.learned['dars_' + ls.id]); }
+  function nextLessonIn(lv) {
+    var all = lessonsOf(lv), next = null, done = 0;
+    all.forEach(function (x) { if (isDone(x.lesson)) done++; else if (!next) next = x; });
+    var last = state.lastLesson || null;
+    if (last && last.book != null && last.idx != null) {
+      var hit = null;
+      all.forEach(function (x) { if (x.book === last.book && x.idx === +last.idx) hit = x; });
+      if (hit && !isDone(hit.lesson)) next = hit;
+    }
+    return { all: all, total: all.length, done: done, next: next };
+  }
+  function childName() {
+    var n = String(state.name || '').replace(/\s+/g, ' ').trim();
+    if (n) return n;
+    try {
+      var k = (window.KidProfile && KidProfile.get) ? KidProfile.get() : null;
+      if (k) return String(k.name || k.charName || '').trim();
+    } catch (e) {}
+    return '';
+  }
+  /* بروفايل حقيقي بالاسم — عشان مرحلة كل طفل تيجي من بياناته هو، مش من الموك */
+  function profileByName(nm) {
+    try {
+      if (!App.fullProfiles) return null;
+      var all = App.fullProfiles() || [];
+      for (var i = 0; i < all.length; i++) {
+        if (String(all[i].name || '').replace(/\s+/g, ' ').trim() === nm) return all[i];
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  /* ---------- الإنجازات: مشتقة من الحالة الحقيقية، مفيش أرقام ثابتة ---------- */
+  function achievements() {
+    var learned = state.learned || {};
+    var doneCount = 0;
+    Object.keys(learned).forEach(function (k) { if (k.indexOf('dars_') === 0 && learned[k]) doneCount++; });
+    var stars = Number(state.stars || 0);
+    var fullLevel = false;
+    levelList().forEach(function (lv) {
+      var inf = nextLessonIn(lv);
+      if (inf.total > 0 && inf.done === inf.total) fullLevel = true;
+    });
+    var out = [];
+    if (doneCount >= 1) out.push('أول درس');
+    if (doneCount >= 10) out.push('١٠ دروس');
+    if (stars >= 50) out.push('٥٠ نجمة');
+    if (fullLevel) out.push('مستوى كامل');
+    return out;
+  }
+
+  /* ---------- البانر: التلات أطفال واللوجو وراهم ---------- */
+  function banner() {
+    var kids = (window.KidProfile && KidProfile.CHARS) ? KidProfile.CHARS : [];
+    if (!kids.length) return null;
+    var cur = null;
+    try { cur = (KidProfile.get && KidProfile.get()) ? KidProfile.get().who : null; } catch (e) {}
+
+    var band = el('div', 'b2-band');
+    var bubble = el('div', 'b2-bubble');
+    /* اللوجو كخلفية — نفس هوية الهيدر (نص + نجمة)، مش أصل جديد */
+    var logo = el('div', 'b2-logo');
+    logo.setAttribute('aria-hidden', 'true');
+    logo.innerHTML = '<span class="b2-logo-t">عالم حمزة</span><span class="b2-logo-s">تعلّم والعب</span>';
+    band.appendChild(logo);
+
+    var row = el('div', 'b2-kids');
+    var items = [];
+    kids.forEach(function (c) {
+      var isCur = (cur === c.id);
+      var nm = isCur ? (childName() || c.name) : c.name;
+      var prof = profileByName(c.name);
+      var lv = prof ? levelById(prof.curLevel) : (isCur ? levelById(state.curLevel) : null);
+      var st = stageName(lv);
+      var say = 'أنا ' + (nm || c.name) + (st ? (' وأنا ' + st) : '');
+
+      var cell = el('div', 'b2-kid' + (isCur ? ' on' : ''));
+      var im = document.createElement('img');
+      im.src = c.img + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
+      im.alt = nm || c.name || '';
+      im.loading = 'lazy';
+      im.width = 96; im.height = 96;
+      cell.appendChild(im);
+      row.appendChild(cell);
+      items.push({ node: cell, say: say, name: nm || c.name });
+    });
+    band.appendChild(row);
+
+    /* حركة وكلام: طفل واحد في المرة. مع prefers-reduced-motion: مفيش دوران ولا حركة،
+       والجملة بتفضل ثابتة على الطفل النشط. مفيش صوت تلقائي. */
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    /* on = الطفل النشط (ثابت، إطار دهبي) · speak = اللي بيتكلم دلوقتي (حركة خفيفة بس) */
+    var activeIdx = 0;
+    for (var a = 0; a < items.length; a++) { if (kids[a].id === cur) { activeIdx = a; break; } }
+    function mark(i) {
+      items.forEach(function (it, k) {
+        it.node.className = 'b2-kid' + (k === activeIdx ? ' on' : '') + (k === i ? ' speak' : '');
+      });
+      bubble.textContent = items[i] ? items[i].say : '';
+    }
+    var start = 0;
+    for (var i = 0; i < items.length; i++) { if (kids[i].id === cur) { start = i; break; } }
+    mark(start);
+    if (window.__b2timer) { clearInterval(window.__b2timer); window.__b2timer = null; }
+    if (!reduce && items.length > 1) {
+      var at = start;
+      window.__b2timer = setInterval(function () {
+        if (!document.body.contains(band)) { clearInterval(window.__b2timer); window.__b2timer = null; return; }
+        at = (at + 1) % items.length;
+        mark(at);
+      }, 3400);
+    }
+    var wrap = el('div', 'b2-banner');
+    wrap.appendChild(band);
+    wrap.appendChild(bubble);
+    return wrap;
+  }
+
+  /* ---------- الشاشة ---------- */
+  function build() {
+    var s = el('section', 'screen home b2');
+
+    var band = banner();
+    if (band) s.appendChild(band);
+
+    /* المستوى والدرس الجاي */
+    var lv = levelById(state.curLevel);
+    var info = lv ? nextLessonIn(lv) : { total: 0, done: 0, next: null };
+    var target = info.next;
+    if (!target) {
+      var L = levelList(), at = L.indexOf(lv);
+      for (var i = at + 1; i < L.length && !target; i++) {
+        var nx = nextLessonIn(L[i]);
+        if (nx.next) { target = nx.next; lv = L[i]; info = nx; }
+      }
+    }
+    if (!target && levelList().length) {
+      var f = nextLessonIn(levelList()[0]);
+      if (f.all.length) { target = f.all[0]; lv = levelList()[0]; }
+    }
+
+    var nm = childName();
+    var stars = Number(state.stars || 0);
+
+    /* كارت الطفل النشط */
+    var card = el('div', 'b2-card');
+    var top = el('div', 'b2-top');
+
+    var av = null;
+    try { av = (window.KidProfile && KidProfile.get) ? KidProfile.get() : null; } catch (e) {}
+    if (av && av.img) {
+      var img = document.createElement('img');
+      img.className = 'b2-av';
+      img.src = av.img + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
+      img.alt = nm || '';
+      img.width = 56; img.height = 56;
+      top.appendChild(img);
+    }
+
+    var idBox = el('div', 'b2-id');
+    idBox.appendChild(el('h1', null, nm || 'بطل'));
+    var sub = [];
+    if (stageName(lv)) sub.push(stageName(lv));
+    sub.push('مستواك الدراسي');
+    idBox.appendChild(el('div', 'b2-sub', sub.join(' · ')));
+    top.appendChild(idBox);
+
+    if (stars > 0) top.appendChild(el('div', 'b2-stars', '★ ' + txt(stars)));
+    card.appendChild(top);
+
+    /* التقدّم — مفيش أي صفر للطفل */
+    var rowp = el('div', 'b2-prow');
+    rowp.appendChild(el('span', 'b2-pt', 'تقدّمك في التعلم'));
+    if (info.total > 0 && info.done > 0) {
+      var pct = Math.round((info.done / info.total) * 100);
+      rowp.appendChild(el('span', 'b2-pn', '٪' + txt(pct)));
+    } else {
+      rowp.appendChild(el('span', 'b2-pn', 'أول درس في المستوى'));
+    }
+    card.appendChild(rowp);
+
+    if (info.total > 0 && info.done > 0) {
+      var bar = el('div', 'b2-bar');
+      var fill = el('i');
+      fill.style.width = Math.max(0, Math.min(100, Math.round((info.done / info.total) * 100))) + '%';
+      bar.appendChild(fill);
+      card.appendChild(bar);
+    }
+
+    /* الإجراء الأساسي الوحيد — أخضر، عرض كامل */
+    if (target) {
+      var lessonTitle = lessonTitleOf(target.lesson);
+      var started = info.done > 0;
+      var cta = el('a', 'b2-cta', '<span class="b2-play">▶</span> ' +
+        (started ? ('كمّل درسك · ' + lessonTitle) : 'ابدأ أول درس · ' + lessonTitle));
+      cta.href = '#/dars/' + target.book + '/' + target.idx;
+      card.appendChild(cta);
+    }
+    s.appendChild(card);
+
+    /* ٤ خانات تعلّم */
+    var cells = el('div', 'b2-cells');
+    [
+      { href: '#/ar', cls: 'c-green', t: 'حروفي', svg: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M20 18.5H6.5A2.5 2.5 0 0 0 4 21"/>' },
+      { href: '#/num', cls: 'c-blue', t: 'أرقامي', svg: '<path d="M9 3 7.5 21M16.5 3 15 21M4 9h17M3 15h17"/>' },
+      { href: '#/games', cls: 'c-purple', t: 'ألعابي', svg: '<rect x="2.5" y="7" width="19" height="10" rx="4"/><path d="M7 10v4M5 12h4M16 11h.01M18.5 13.5h.01"/>' },
+      { href: '#/videos', cls: 'c-gold', t: 'فيديوهاتي', svg: '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.5 9.5l5 2.5-5 2.5z"/>' }
+    ].forEach(function (c) {
+      var a = el('a', 'b2-cell ' + c.cls);
+      a.href = c.href;
+      a.innerHTML = '<span class="b2-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" ' +
+        'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + c.svg + '</svg></span>' +
+        '<span class="b2-cl">' + c.t + '</span>';
+      cells.appendChild(a);
+    });
+    s.appendChild(cells);
+
+    /* شريطين: النجوم والإنجازات — أي خانة صفر بتختفي */
+    var strips = el('div', 'b2-strips');
+    if (stars > 0) {
+      var s1 = el('div', 'b2-strip');
+      s1.innerHTML = '<span class="b2-sn">★</span><span class="b2-sv">' + txt(stars) + '</span><span class="b2-sl">نجومك</span>';
+      strips.appendChild(s1);
+    }
+    var ach = achievements();
+    if (ach.length) {
+      var s2 = el('div', 'b2-strip');
+      s2.innerHTML = '<span class="b2-sn">🎖</span><span class="b2-sv">' + txt(ach.length) + '</span><span class="b2-sl">إنجازاتك</span>';
+      s2.title = ach.join(' · ');
+      strips.appendChild(s2);
+    }
+    if (strips.children.length) s.appendChild(strips);
+
+    return s;
+  }
+
+  var prev = App.Screens.home;
+  App.Screens.home = function () {
+    var keep = [];
+    try {
+      var old = prev.apply(App.Screens, arguments);
+      [].slice.call(old.children || []).forEach(function (k) {
+        var c = ' ' + (k.className || '') + ' ';
+        /* اللي بيتشال: الهيرو ٣دي · «يلا نلعب» · «هدف النهارده» · كروت الواجب القديمة */
+        if (/ hero | home-play | goal-strip | hw-none | hw-bad | hw-today /.test(c)) return;
+        /* اللي بيفضل: أي كارت جاي من موديول ببيانات حقيقية (مراجعة · تحدي) */
+        if (/ rv-home | duel | db- | banner /.test(c)) keep.push(k);
+      });
+    } catch (e) {}
+    var s = build();
+    keep.forEach(function (k) { s.appendChild(k); });
+    return s;
+  };
+})();
