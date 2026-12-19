@@ -1715,6 +1715,14 @@ const CURRICULUM = [
     if (picId) {
       var pic = preIll(ls, picId);
       pic.classList.add('sa-pic');
+      /* لو فيه مشهد نضيف من غير حرف، هو اللي يظهر — والحرف في كارته */
+      try {
+        var _sc = window.sceneImg ? window.sceneImg(ch) : null;
+        if (_sc) {
+          var _si = pic.querySelector('img');
+          if (_si) { _si.src = _sc; _si.className = 'scene-img'; }
+        }
+      } catch (eSC2) {}
       /* العرض والارتفاع بيتحكموا من responsive.css — مفيش inline */
       sayAlong.appendChild(pic);
     } else {

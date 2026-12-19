@@ -1051,3 +1051,11 @@ button.hw-primary{
 .stage-line{ position:sticky; top:0; z-index:6; margin:0 0 8px; padding:10px 12px;
   background:#F9EDD3; color:#0F4D34; border:1.5px solid #E8D3AE; border-radius:14px;
   font-weight:900; font-size:15px; text-align:center }
+
+/* ===== مشاهد نضيفة بدون حرف: الصورة كاملة، مفيش قص ===== */
+body.in-lesson .letter-page.listen-step .say-along .sa-pic img.scene-img{
+  width:100% !important; min-width:0 !important; max-width:none !important;
+  height:100% !important; max-height:none !important; min-height:0 !important;
+  object-fit:cover !important; object-position:50% 50% !important;
+  margin-left:0 !important; margin-right:0 !important; display:block !important;
+}

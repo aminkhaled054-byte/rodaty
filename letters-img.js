@@ -30,6 +30,26 @@
     'و': 'assets/letters/let-waw-1200.webp',
     'ي': 'assets/letters/let-yaa-1200.webp',
   };
+
+  /* مشاهد نضيفة بدون حرف مدفون (٨ مشاهد التمهيدي) — الحرف بيظهر في كارت لوحده */
+  var SCENE = {
+    'أ': 'assets/scenes/scene-alef-1200.webp',
+    'ب': 'assets/scenes/scene-baa-1200.webp',
+    'ت': 'assets/scenes/scene-taa-1200.webp',
+    'د': 'assets/scenes/scene-dal-1200.webp',
+    'ر': 'assets/scenes/scene-raa-1200.webp',
+    'س': 'assets/scenes/scene-seen-1200.webp',
+    'م': 'assets/scenes/scene-meem-1200.webp',
+    'ن': 'assets/scenes/scene-noon-1200.webp',
+  };
+  window.LETTER_SCENE = SCENE;
+  window.sceneImg = function (ch) {
+    if (!ch) return null;
+    var c = String(ch).replace(/[\u064B-\u0652\u0670\u0640]/g, '').trim();
+    if (SCENE[c]) return SCENE[c];
+    var k = c.replace(/^ال/, '').charAt(0);
+    return SCENE[k] || null;
+  };
   window.LETTER_IMG = MAP;
   window.letterImg = function (ch) {
     if (!ch) return null;
