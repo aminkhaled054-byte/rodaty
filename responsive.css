@@ -192,3 +192,26 @@ body.dars-mode .steps-lock{
 }
 body.in-lesson #app > .screen:first-child,
 body.dars-mode #app{ scroll-margin-top: 64px; }
+
+/* ===== D1: خطوة اللعب لازم تخلص فوق الزرار الثابت ===== */
+body.in-lesson .steps-body{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important }
+body.in-lesson .step-card{ padding: 8px 10px !important }
+body.in-lesson .step-h{ margin: 2px 0 6px !important; font-size: 15px !important }
+body.in-lesson .step-node .opt,
+body.in-lesson .step-node .tile,
+body.in-lesson .step-node .cell{ min-height: 56px !important; height: 56px !important; font-size: 22px !important; padding: 4px 8px !important }
+body.in-lesson .step-node img,
+body.in-lesson .step-node .tr-pic{ max-height: 110px !important; object-fit: contain !important }
+body.in-lesson .step-node .say-along{ min-height: 0 !important; max-height: 110px !important; padding: 6px !important }
+body.in-lesson .step-node .say-along .sa-ch{ font-size: clamp(52px, 8vh, 70px) !important; line-height: 1.1 !important }
+body.in-lesson .step-node .blk,
+body.in-lesson .step-node .train-card{ margin: 4px 0 !important; padding: 6px 8px !important }
+
+/* D1 (تكملة): تقليم محتوى الدرس فوق أزرار اللعب */
+body.in-lesson .letter-page .pre-ill,
+body.in-lesson .step-node .pre-ill,
+body.in-lesson .letter-page .dh-img{ max-height: 84px !important; overflow: hidden !important }
+body.in-lesson .step-node .blk-tip,
+body.in-lesson .step-node .step-note{ font-size: 12px !important; margin: 2px 0 !important }
+body.in-lesson .steps-dots{ margin: 0 0 4px !important }
+body.in-lesson .steps{ gap: 4px !important }

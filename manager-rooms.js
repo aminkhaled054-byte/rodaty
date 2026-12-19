@@ -365,7 +365,12 @@ window.noTashkeel = noTashkeel;
             tdA.appendChild(ren);
             var del = btn('🗑', 'm-icon danger', function () {
               M.confirm('أحذف «' + k.name + '» من القاعة؟', function () {
-                db.deleteChild(k.id).then(function () { M.toast('اتحذف'); load(); }).catch(M.errBox);
+                db.deleteChild(k.id).then(function () {
+                  /* D17: الصف يختفي فورًا — مش بعد ريفريش */
+                  try { if (tr && tr.parentNode) tr.parentNode.removeChild(tr); } catch (e) {}
+                  M.toast('اتحذف');
+                  load();
+                }).catch(M.errBox);
               });
             }, { title: 'حذف', 'aria-label': 'حذف' });
             tdA.appendChild(del);
