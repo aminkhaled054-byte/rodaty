@@ -30,10 +30,12 @@
     if (key.length <= 3 && NAMES[single]) return 'حرف ' + NAMES[single];
     return null;
   }
-  function fixLessonTitle(ls) {
-    if (!ls) return false;
-    var t = titleOf(ls.title);
-    if (t && t !== ls.title) { ls.title = t; return true; }
+  /* بتقبل شكلين: نص → بترجّع النص المظبوط، أو كائن درس → بتظبطه وبترجّع true/false */
+  function fixLessonTitle(x) {
+    if (x == null) return (typeof x === 'string') ? '' : false;
+    if (typeof x === 'string') { var t0 = titleOf(x); return t0 || x; }
+    var t = titleOf(x.title);
+    if (t && t !== x.title) { x.title = t; return true; }
     return false;
   }
   function fix() {
