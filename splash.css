@@ -1,0 +1,19 @@
+/* شاشة البداية: صورة كاملة، الشخصيات تطلع من تحت، نجوم تلمع، شمس بنبض */
+#hz-splash{ position:fixed; inset:0; z-index:9999; background:#F7EEDD; overflow:hidden;
+  transition:opacity .4s ease; opacity:1 }
+#hz-splash.is-out{ opacity:0 }
+#hz-splash .hz-sp-img{ position:absolute; inset:0; width:100%; height:100%;
+  background:url('splash-1.png') center/cover no-repeat;
+  transform:translateY(28px); opacity:0; animation:hzRise .4s ease-out forwards }
+@media (min-aspect-ratio: 9/17.5){
+  #hz-splash .hz-sp-img{ background-image:url('splash-1-1080x2340.png') }
+}
+@keyframes hzRise{ to{ transform:translateY(0); opacity:1 } }
+#hz-splash .hz-sp-sun{ position:absolute; top:8%; right:10%; width:22vmin; height:22vmin; border-radius:50%;
+  background:radial-gradient(circle, rgba(242,112,79,.55), rgba(242,112,79,0) 70%);
+  animation:hzSun 2.4s ease-in-out infinite }
+@keyframes hzSun{ 0%,100%{ transform:scale(.85); opacity:.5 } 50%{ transform:scale(1.15); opacity:.9 } }
+#hz-splash .hz-sp-star{ position:absolute; width:10px; height:10px; background:#F5C518;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  opacity:.2; animation:hzTwinkle 1.8s ease-in-out infinite }
+@keyframes hzTwinkle{ 0%,100%{ opacity:.15; transform:scale(.8) } 50%{ opacity:1; transform:scale(1.15) } }
