@@ -347,12 +347,15 @@
     if (band) s.appendChild(band);
 
     /* المستوى والدرس الجاي */
-    var lv = levelById(state.curLevel);
+    /* المستوى من صف الطفل لو مسجّل، وإلا curLevel زي الأول */
+    var gIdx = (window.Unlock && Unlock.gradeIndex) ? Unlock.gradeIndex() : -1;
+    var lv = levelById(gIdx >= 0 ? state.grade : state.curLevel);
     var info = lv ? nextLessonIn(lv) : { total: 0, done: 0, next: null };
     var target = info.next;
     if (!target) {
       var L = levelList(), at = L.indexOf(lv);
       for (var i = at + 1; i < L.length && !target; i++) {
+        if (gIdx >= 0 && window.Unlock && !Unlock.canSeeLevel(L[i].id)) continue;   /* مش بنطلع لصف أعلى */
         var nx = nextLessonIn(L[i]);
         if (nx.next) { target = nx.next; lv = L[i]; info = nx; }
       }
