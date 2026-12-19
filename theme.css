@@ -1747,7 +1747,7 @@ body{
 
 /* مساحة محجوزة فوق وتحت — مرة واحدة بس، بارتفاع الشريط المقيس (V24) */
 #app{
-  padding-top: 0 !important;
+  padding-top: 16px !important;
   padding-bottom: var(--bottom-h, 71px) !important;
   scroll-padding-top: var(--top-h, 56px) !important;
   scroll-padding-bottom: var(--bottom-h, 71px) !important;
