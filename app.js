@@ -961,6 +961,10 @@ var App = (function () {
     var app = document.getElementById('app');
     app.innerHTML = '';
     app.appendChild(view);
+    /* #app هو اللي بيسكرول، مش النافذة: من غير السطر ده الشاشة الجديدة بتفتح على سكرول اللي قبلها.
+       النتيجة كانت: تاب «الدروس» بيفتح مزحلق ٩٧px، ففلتر المراحل بيقعد تحت الهيدر واللمسة بتروح للهيدر. */
+    var routeKey = name + '|' + p.slice(1).join('/');
+    if (render.__route !== routeKey) { render.__route = routeKey; app.scrollTop = 0; }
     /* كروت الألعاب المقفولة: بتقول اسم الدرس اللي بيفتحها وبتوّدي عليه */
     if (window.Unlock && Unlock.decorate) { try { Unlock.decorate(app); } catch (e) {} }
     /* ترحيب حمزة وتسنيم: يبدأ من الأول كل مرة ترجع للرئيسية */
