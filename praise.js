@@ -110,8 +110,13 @@ const Praise = (function () {
     var text = praiseSet()[i].replace('{name}', name || 'بَطَل');
     /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
     var key = clipKey(i, name);
-    /* شخصية المستوى بتظهر مع المدح (الفرعين: التوست والإنلاين) */
-    try { if (window.LevelKid) LevelKid.show({ n: i + 1, text: text }); } catch (e) {}
+    /* جوّه الدرس مفيش شخصية مساعدة تانية: شخصية واحدة بس (اللي جوّه كارت الرسم)
+       — LevelKid بتظهر في الألعاب/الرئيسية بس */
+    try {
+      var inLesson = document.body.classList.contains('in-lesson');
+      if (window.LevelKid && !inLesson) LevelKid.show({ n: i + 1, text: text });
+      else if (window.LevelKid && inLesson) LevelKid.hide();
+    } catch (e) {}
     /* الكليب بيتشغّل من هنا، والانتقال بيستنى نهايته الحقيقية */
     return waitForPraise(key, text, i);
   }
