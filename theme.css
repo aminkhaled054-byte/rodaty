@@ -1698,3 +1698,6 @@ body{ display: flex !important; flex-direction: column !important; height: 100% 
 @media (max-width: 480px){
   #app .hero-img, #app .kid-hero, #app .hero{ max-height: 26vh !important; overflow: hidden !important; }
 }
+
+/* شريحة «مين بيلعب»: فوق ومش في آخر الصفحة */
+#app > .screen > .who{ order: -1; margin: 4px 0 10px; }

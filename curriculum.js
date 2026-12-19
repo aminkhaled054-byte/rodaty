@@ -2293,7 +2293,14 @@ const CURRICULUM = [
     });
     s.appendChild(quick);
 
-    s.appendChild(whoChip());
+    /* شريحة «مين بيلعب» فوق خالص — قبل واجب النهاردة، ونسخة واحدة بس */
+    try {
+      var dup = document.querySelectorAll('.who');
+      for (var di = 0; di < dup.length; di++) if (dup[di].parentNode) dup[di].parentNode.removeChild(dup[di]);
+    } catch (e) {}
+    var whoEl = whoChip();
+    if (s.firstChild && s.firstChild.nextSibling) s.insertBefore(whoEl, s.firstChild.nextSibling);
+    else s.appendChild(whoEl);
 
     /* المستويات اتشالت من الرئيسية: الرئيسية = التلاتة + الدرس + البلاطات بس.
        المراحل ليها صفحة من «الأقسام → المراحل». */
