@@ -2926,3 +2926,53 @@ const CURRICULUM = [
     document.addEventListener('DOMContentLoaded', function () { watchStars(); maybePickProfile(); });
   } else { watchStars(); maybePickProfile(); }
 })();
+
+/* ---------- النطق التلقائي في خطوة «اسمع»: الحرف بيتنطق لوحده، والزرار بينبض ---------- */
+(function () {
+  if (!window.App || !App.render) return;
+  var lastKey = '';
+  function pick() {
+    var a = document.querySelector('.listen-step .say-again') || document.querySelector('.say-again');
+    if (a) return a;
+    var all = document.querySelectorAll('#app button, #app .btn');
+    for (var i = 0; i < all.length; i++) {
+      var t = (all[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (/اسمع (الحرف|الدرس|الرقم)/.test(t)) return all[i];
+    }
+    return null;
+  }
+  function once() {
+    var host = pick();
+    if (!host) return;
+    var key = (location.hash || '') + '|' + (host.textContent || '').trim();
+    if (key === lastKey) return;
+    lastKey = key;
+    if (!host.dataset.pulsed) {
+      host.dataset.pulsed = '1';
+      host.classList.add('say-pulse');
+      var hint = document.createElement('div');
+      hint.className = 'say-hint';
+      hint.textContent = 'دوس تاني عشان تسمع 👆';
+      if (host.parentNode) host.parentNode.insertBefore(hint, host.nextSibling);
+    }
+    setTimeout(function () {
+      try { host.click(); } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+      try { host.dataset.autoSaid = '1'; document.body.dataset.autoSay = '1'; } catch (e) {}
+    }, 400);
+  }
+  var orig = App.render;
+  App.render = function () {
+    var r = orig.apply(App, arguments);
+    try { once(); } catch (e) {}
+    return r;
+  };
+  /* كل تنقّل: hashchange + مراقبة الشاشة، لأن الراوتر بيرسم من غير App.render */
+  try { window.addEventListener('hashchange', function () { setTimeout(once, 120); }); } catch (e) {}
+  try {
+    var mo = new MutationObserver(function () { setTimeout(once, 80); });
+    var host0 = document.getElementById('app');
+    if (host0) mo.observe(host0, { childList: true, subtree: false });
+  } catch (e) {}
+  try { setTimeout(once, 900); } catch (e) {}
+})();
