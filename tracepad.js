@@ -252,8 +252,8 @@
       var cov = coverage();
       if (cov < 0.55) { head.textContent = 'قرّب إيدك من المسار المتقطّع ومشي عليه (' + Math.round(cov * 100) + '٪ على المسار)'; return; }
       if (window.Sound) Sound.sfx.pop();
-      if (window.App && App.addStars) App.addStars(1);
-      if (window.Praise) Praise.show();
+      /* النجمة من نقطة الإنجاز الواحدة، مش من هنا */
+      try { if (window.App && App.awardDone && window.__lessonId) App.awardDone(window.__lessonId); } catch (e0) {}
       head.textContent = '✅ برافو! كتبتها بإيدك';
       if (opts.onDone) setTimeout(function () { opts.onDone(); }, 900);
     };

@@ -779,6 +779,17 @@ function makeApp(store) {
   });
 
   /* الرئيسية عند الطفل: واجبات النهاردة بعناوينها + اللي خلص — بتوكن كود الطفل */
+  /* إنجاز درس: مرة واحدة لكل (طفل، درس). مفيش تغيير في أي endpoint موجود. */
+  app.post('/api/kid/lesson-done', auth, requireRole('parent'), async (req, res) => {
+    const lessonId = String((req.body || {}).lesson_id || '').trim();
+    if (!lessonId) return res.status(400).json({ error: 'bad_lesson' });
+    const childId = req.me.child;
+    if (!childId) return res.status(400).json({ error: 'no_child' });
+    const out = await store.markLessonDone(childId, lessonId);
+    const all = await store.lessonsDone(childId);
+    return res.json({ done: true, already: !!out.already, stars: all.length });
+  });
+
   app.get('/api/kid/home', auth, requireRole('parent'), async (req, res) => {
     const ch = await store.child(req.me.child);
     if (!ch) return res.status(404).json({ error: 'not_found' });

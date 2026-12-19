@@ -1057,8 +1057,8 @@ const CURRICULUM = [
         if (res.ok) {
           mic.classList.add('is-ok');
           hint.textContent = 'برافو! سمعتك';
-          App.addStars(1);
-          var _pp = window.Praise ? Praise.show() : null;
+          /* النجمة مش من هنا — الإنجاز بيتحسب مرة واحدة في awardDone وقت «خلصت» */
+          var _pp = null;
           /* الانتقال يستنى الصوت يخلص (مدة الملف الحقيقية) + ٣٠٠ms، أو لمسة تخطّي */
           if (onCorrect) { if (_pp && _pp.then) _pp.then(function () { onCorrect(); }); else setTimeout(function () { onCorrect(); }, 1500); }
           setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
@@ -1121,14 +1121,15 @@ const CURRICULUM = [
     }
     if (btn && btn.__done) return;      /* مرة واحدة بس لكل فتحة درس */
     if (btn) btn.__done = true;
-    var key = 'dars_' + ls.id;
-    if (!state.learned[key]) {
-      App.markLearned(key);
-      App.addStars(1);
-      if (window.Praise) Praise.show();
+    /* الإنجاز كله من نقطة واحدة — مفيش نجمة تانية لو الدرس متعلّم */
+    if (App.awardDone) App.awardDone(ls.id);
+    /* الزرار يتحوّل لحالة «خلصت ✓» مقفولة بدل ما يختفي */
+    if (btn) {
+      btn.textContent = 'خلصت ✓';
+      btn.disabled = true;
+      btn.classList.add('is-done');
+      btn.style.display = '';
     }
-    /* النجمة طلعت خلاص: الزرار مش محتاج يفضل واخد مساحة */
-    if (btn) { btn.style.display = 'none'; }
     /* المايك مقفول؟ مفيش انتقال تلقائي — «التالي» بس */
     if (!window.__micBlocked && !window.__letterGoHome && host && bookId != null) { try { autoNext(host, levelId, bookId, +idx); } catch (e) {} }
     if (App.checkLevelUp) { try { App.checkLevelUp(levelId); } catch (e) {} }
@@ -1599,6 +1600,7 @@ const CURRICULUM = [
     var LW = window.LETTER_WORDS || {};
     var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')] || null;
     var stepsWrap = null;
+    try { window.__lessonId = ls.id; } catch (e0) {}
     function goStep(i) { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1); if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
 
     /* ---------- خطوة ١: اسمع ----------
@@ -1917,11 +1919,16 @@ const CURRICULUM = [
           /* آخر خطوة: الدرس يتعلّم كمكتمل، وبعدها نرجع للرئيسية (مش للدرس اللي بعده) */
           window.__letterGoHome = true;
           doneBtn.click();
+          /* حالة «خلصت ✓» ظاهرة قبل الرجوع للرئيسية */
+          try {
+            var nb = stepsWrap && stepsWrap.querySelector ? stepsWrap.querySelector('.steps-next') : null;
+            if (nb) { nb.textContent = 'خلصت ✓'; nb.disabled = true; nb.classList.add('is-done'); }
+          } catch (e1) {}
           setTimeout(function () {
             window.__letterGoHome = false;
             try { App.go('#/home'); } catch (e) {}
             try { App.render(); } catch (e) {}
-          }, 800);
+          }, 1400);
         } });
       s.appendChild(stepsWrap);
       s.__stepsWrap = stepsWrap;   /* عشان نلاقي مكان الزرار من برّه */

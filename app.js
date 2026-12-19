@@ -261,6 +261,29 @@ var App = (function () {
     if (!state.learned[id]) { state.learned[id] = true; save(); }
   }
 
+  /* نقطة واحدة لكل إنجاز درس: مرة واحدة بس لكل (طفل، درس).
+     كل المسارات (زرار خلصت · خلّص الدرس · المايك · التتبع) بتعدّي من هنا،
+     ومفيش أي شاشة بتدي نجمة لوحدها. */
+  function awardDone(lessonId) {
+    var key = 'dars_' + String(lessonId || '');
+    if (!lessonId) return { stars: state.stars, done: false, already: true };
+    if (state.learned[key]) return { stars: state.stars, done: true, already: true };
+    markLearned(key);
+    addStars(1);
+    try { if (window.Praise && Praise.show) Praise.show(); } catch (e) {}
+    /* تسجيل على السيرفر مرة واحدة (لو الـendpoint متاح) — الفشل مش بيوقف الطفل */
+    try {
+      var code = (window.KidSwitch && KidSwitch.current) ? KidSwitch.current() : '';
+      if (code && window.fetch) {
+        fetch('/api/kid/lesson-done', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ code: code, lesson_id: String(lessonId) })
+        }).catch(function () {});
+      }
+    } catch (e2) {}
+    return { stars: state.stars, done: true, already: false };
+  }
+
   function mascotSVG(size) {
     return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true">' +
       '<circle cx="60" cy="60" r="40" fill="#FFC53D"/>' +
@@ -1115,7 +1138,7 @@ var App = (function () {
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
     exportProfile: exportProfile, importProfile: importProfile,
     AVATARS: AVATARS, COLORS: COLORS,
-    settings: settings, save: save, state: state, markLearned: markLearned,
+    settings: settings, save: save, state: state, markLearned: markLearned, awardDone: awardDone,
     el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens,
     lettersAr: lettersAr, starsAr: starsAr, countAr: countAr,
     refreshStars: function () { document.getElementById('star-count').textContent = arNum(state.stars); }

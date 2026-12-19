@@ -280,7 +280,7 @@
     function success() {
       done = true;
       if (window.Sound && Sound.sfx && Sound.sfx.win) { try { Sound.sfx.win(); } catch (e) {} }
-      try { if (App.addStars) App.addStars(1); } catch (e) {}
+      try { if (App.awardDone && window.__lessonId) App.awardDone(window.__lessonId); } catch (e) {}
       logResult(true);
       say('شاطر! كتبت «' + ch + '» 💚');
       fb.className = 'write-fb show ok';

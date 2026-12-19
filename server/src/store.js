@@ -8,7 +8,7 @@ const { hashPassword } = require('./auth');
 function uid() { return crypto.randomUUID(); }
 
 function memoryStore() {
-  const db = { users: [], nurseries: [], staff: [], classes: [], teachers: [], children: [], plan_items: [], results: [], homework: [], exams: [], events: [], lessons: [], assignments: [], assignment_done: [], push_subscriptions: [] };
+  const db = { users: [], nurseries: [], staff: [], classes: [], teachers: [], children: [], plan_items: [], results: [], homework: [], exams: [], events: [], lessons: [], assignments: [], assignment_done: [], lesson_done: [], push_subscriptions: [] };
   const api = {
     kind: 'memory',
     db,
@@ -191,6 +191,19 @@ function memoryStore() {
     },
     async doneOf(assignmentIds) {
       return db.assignment_done.filter(d => assignmentIds.indexOf(d.assignment_id) >= 0);
+    },
+
+    /* إنجاز درس مرة واحدة لكل (طفل، درس) — نفس الفكرة: موجود؟ رجّعه زي ما هو */
+    async markLessonDone(childId, lessonId) {
+      if (!db.lesson_done) db.lesson_done = [];
+      const ex = db.lesson_done.find(d => d.lesson_id === lessonId && d.child_id === childId);
+      if (ex) return { row: ex, already: true };
+      const r = { child_id: childId, lesson_id: lessonId, done_at: new Date().toISOString() };
+      db.lesson_done.push(r); return { row: r, already: false };
+    },
+    async lessonsDone(childId) {
+      if (!db.lesson_done) db.lesson_done = [];
+      return db.lesson_done.filter(d => d.child_id === childId);
     },
 
     /* ---------- الدروس (المرحلة أ) ---------- */
