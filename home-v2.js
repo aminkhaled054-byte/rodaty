@@ -97,6 +97,28 @@
     }
     s.appendChild(hi);
 
+    /* ١ب) بنر الأطفال — هوية التطبيق: الشخصيات الثلاثة، والمختار منهم مميّز */
+    var kids = (window.KidProfile && KidProfile.CHARS) ? KidProfile.CHARS : [];
+    if (kids.length) {
+      var cur = null;
+      try { cur = (KidProfile.get && KidProfile.get()) ? KidProfile.get().who : null; } catch (e) {}
+      var band = el('div', 'hv2-kids');
+      kids.forEach(function (c) {
+        var on = (cur === c.id);
+        var cell = el('div', 'hv2-kid' + (on ? ' on' : ''));
+        var im = document.createElement('img');
+        im.src = c.img + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
+        im.alt = c.name || '';
+        im.loading = 'lazy';
+        im.width = on ? 64 : 56;
+        im.height = on ? 64 : 56;
+        cell.appendChild(im);
+        cell.appendChild(el('span', 'hv2-kid-n', c.name || ''));
+        band.appendChild(cell);
+      });
+      s.appendChild(band);
+    }
+
     /* ٢) درس النهاردة — الإجراء الأساسي الوحيد */
     var lv = levelById(state.curLevel) || levelList()[0] || null;
     var info = lv ? nextLessonIn(lv) : { total: 0, done: 0, next: null };

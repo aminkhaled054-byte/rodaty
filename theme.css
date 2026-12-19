@@ -1682,6 +1682,17 @@ html{ scroll-padding-bottom: 140px; }
   background:#FFF3DC; border:2px solid #F2DDB6; border-radius:999px; padding:7px 13px;
   font-size:13.5px; font-weight:900; color:#8A5A00 }
 .home-v2 .hv2-stars-first{ background:#E4F7F3; border-color:#C9EDE6; color:#007F6F }
+/* بنر الأطفال — هوية التطبيق فوق الرئيسية */
+.home-v2 .hv2-kids{ display:flex; align-items:flex-end; justify-content:center; gap:12px;
+  margin:0 0 12px; padding:10px 8px; background:linear-gradient(180deg,#FFF8EC,#FFFDF8);
+  border:2px solid #F3E3C8; border-radius:24px; box-shadow:0 5px 0 #E8CFA9 }
+.home-v2 .hv2-kid{ display:flex; flex-direction:column; align-items:center; gap:3px; opacity:.72 }
+.home-v2 .hv2-kid.on{ opacity:1 }
+.home-v2 .hv2-kid img{ border-radius:50%; object-fit:cover; background:#F4E7D2;
+  border:3px solid #EADCC4; box-shadow:0 3px 0 #E2CDA9 }
+.home-v2 .hv2-kid.on img{ border-color:#FFC300; box-shadow:0 4px 0 #D9A000 }
+.home-v2 .hv2-kid-n{ font-size:11px; font-weight:900; color:#8A7F6B }
+.home-v2 .hv2-kid.on .hv2-kid-n{ color:#3D2A00 }
 .home-v2 .hv2-today{ background:#fff; border-radius:24px; padding:13px 14px 12px;
   box-shadow:0 6px 0 #E8CFA9; border:2px solid #F3E3C8 }
 .home-v2 .hv2-tag{ display:inline-flex; align-items:center; gap:6px; background:#E4F7F3; color:#007F6F;
@@ -1713,6 +1724,8 @@ html{ scroll-padding-bottom: 140px; }
   /* تابلت: العمود يفضل ٥٦٠px متمركز (زي الموك اب المعتمد) والمحتوى يتوسّط رأسيًا */
   body.home-mode #app{ display:flex !important; flex-direction:column; justify-content:center }
   body.home-mode #app > .home-v2{ width:100% !important; max-width:560px; margin:0 auto !important }
+  .home-v2 .hv2-kids{ gap:18px; padding:14px 10px; margin-bottom:16px }
+  .home-v2 .hv2-kid-n{ font-size:13px }
   .home-v2 .hv2-hi h1{ font-size:30px }
   .home-v2 .hv2-stars{ font-size:15px; padding:9px 16px; margin-top:11px }
   .home-v2 .hv2-today{ padding:22px 22px 20px; border-radius:28px }
