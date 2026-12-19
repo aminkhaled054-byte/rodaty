@@ -40,6 +40,25 @@
 <link rel="stylesheet" href="sections.css?v=c3d13125">
 </head>
 <body>
+<script>
+/* مرة واحدة: لما نسخة جديدة من الـservice worker تاخد التحكم، امسح كاشات النسخ القديمة واعمل reload واحد بس. */
+(function () {
+  try {
+    if (!('serviceWorker' in navigator) || !window.caches) return;
+    var KEY = 'hz-sw-reload';
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      try {
+        if (sessionStorage.getItem(KEY) === '1') return;
+        sessionStorage.setItem(KEY, '1');
+      } catch (e) {}
+      location.reload();
+    });
+    navigator.serviceWorker.ready.then(function () {
+      try { sessionStorage.removeItem(KEY); } catch (e) {}
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
 
 <header id="topbar">
   <button id="btn-back" class="icon-btn hidden" aria-label="رجوع" type="button">←</button>
