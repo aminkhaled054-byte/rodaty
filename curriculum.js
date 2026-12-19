@@ -1807,7 +1807,9 @@ const CURRICULUM = [
     step2.appendChild(el('div', 'step-h', '٢) اكتب'));
     if (window.TracePad) {
       /* خطوة الكتابة هي التالتة في الترتيب الجديد — لازم تتقدّم للي بعدها (٤) */
-      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب بإيدك', note: 'امشي بإيدك على الخرز',
+      var _tpSrc = null;
+      try { _tpSrc = (typeof letterSrc !== 'undefined' && letterSrc) ? letterSrc : null; } catch (eSrc) {}
+      step2.appendChild(TracePad({ guide: ch, guideSrc: _tpSrc, title: '✍️ اكتب بإيدك', note: 'امشي بإيدك على الخرز',
         onWin: function () { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (eW) {} },
         onDone: function () { goStep(3); } }));
     }
@@ -1988,7 +1990,7 @@ const CURRICULUM = [
             'ر':'الراء','ز':'الزاي','س':'السين','ش':'الشين','ص':'الصاد','ض':'الضاد','ط':'الطاء','ظ':'الظاء','ع':'العين',
             'غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء' }[_rvCh] || ('حرف ' + _rvCh);
           var rv = el('div', 'review');
-          rv.appendChild(el('div', 'rv-letter', _rvCh));
+          /* مفيش حرف شارد — الحرف جوه السؤال نفسه */
           var _rvW = (window.LETTER_WORDS || {})[_rvCh];
           if (_rvW && _rvW.w) rv.appendChild(el('div', 'rv-word', (_rvW.e ? _rvW.e + ' ' : '') + _rvW.w));
           rv.appendChild(el('div', 'rv-q', 'فين ' + _rvName + '؟'));
@@ -2047,6 +2049,7 @@ const CURRICULUM = [
           prog.textContent = '';
         }
         var okN = 0;
+        var _firstOk = false;
         function doneAll() {
           host.innerHTML = '';
           prog.textContent = '';
@@ -2085,6 +2088,8 @@ const CURRICULUM = [
               if (String(o) === String(q.answer)) {
                 answered = true;
                 okN++;
+                /* أول إجابة صح بتفتح «خلّص الدرس» — قبل كده الزرار مقفول */
+                if (!_firstOk) { _firstOk = true; try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eQ4) {} }
                 b.classList.add('is-ok');
                 try { if (navigator.vibrate) navigator.vibrate(25); } catch (e1) {}
                 try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
@@ -2101,16 +2106,6 @@ const CURRICULUM = [
         }
         startBtn.onclick = function (e) { e.preventDefault(); showQ(0); };
         /* المراجعة بتبدأ لوحدها: الحرف + كلمته + أول سؤال — مفيش زرار «ابدأ الاختبار» */
-        try {
-          var _rvC = (typeof lessonLetter === 'function' ? lessonLetter(ls) : null) || ch;
-          if (_rvC) {
-            var rvHead = el('div', 'review-head');
-            rvHead.appendChild(el('div', 'rv-letter', _rvC));
-            var _rvW2 = (window.LETTER_WORDS || {})[_rvC];
-            if (_rvW2 && _rvW2.w) rvHead.appendChild(el('div', 'rv-word', (_rvW2.e ? _rvW2.e + ' ' : '') + _rvW2.w));
-            testBox.appendChild(rvHead);
-          }
-        } catch (eRvH) {}
         showQ(0);
       };
 
@@ -2318,7 +2313,7 @@ const CURRICULUM = [
             { node: step3, todo: 'انطق الحرف بصوتك' },
             { node: step2, todo: 'اكتب الحرف بإيدك' },
             { node: playBox, todo: 'العب التلات ألعاب' },
-            { node: testBox, done: true }
+            { node: testBox, todo: 'جاوب سؤال المراجعة' }
           ]
         : [
             { node: step1, todo: 'اسمع الحرف' },

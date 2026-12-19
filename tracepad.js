@@ -13,7 +13,7 @@
 
   var SURFACE = '#F7EEDD';     /* السطح الكريمي */
   var RIM = '#FFFCF4';         /* الحافة البارزة */
-  var CH = '#8A6236';          /* القناة البنية */
+  var CH = '#26534B';          /* الحرف بلون هوية التطبيق (تيل غامق) */
   var CH_IN = '#6B4522';       /* جوّه القناة */
   var BEAD = '#C08A4A';        /* الخرزة الخشب */
   var LIT = '#16A34A';
@@ -25,6 +25,28 @@
     wrap.appendChild(head);
     if (opts.note) wrap.appendChild(el('div', 'tp-note', opts.note));
 
+    var gimg = null, gbox = null;
+    if (opts.guideSrc) {
+      gimg = new Image();
+      gimg.onload = function () {
+        try {
+          var c2 = document.createElement('canvas');
+          c2.width = gimg.naturalWidth; c2.height = gimg.naturalHeight;
+          var x2 = c2.getContext('2d'); x2.drawImage(gimg, 0, 0);
+          var dd = x2.getImageData(0, 0, c2.width, c2.height).data;
+          var mnX = 1e9, mnY = 1e9, mxX = -1, mxY = -1;
+          for (var yy = 0; yy < c2.height; yy += 2) for (var xx = 0; xx < c2.width; xx += 2) {
+            var i4 = (yy * c2.width + xx) * 4, rr = dd[i4], gg = dd[i4 + 1], bb = dd[i4 + 2];
+            if (rr < 90 && gg > 60 && gg < 130 && bb > 45 && bb < 125 && gg >= bb) {
+              if (xx < mnX) mnX = xx; if (xx > mxX) mxX = xx; if (yy < mnY) mnY = yy; if (yy > mxY) mxY = yy;
+            }
+          }
+          if (mxX > 0) gbox = { x: mnX - 8, y: mnY - 8, w: (mxX - mnX) + 16, h: (mxY - mnY) + 16 };
+        } catch (e0) {}
+        try { setup(); } catch (e1) {}
+      };
+      gimg.src = opts.guideSrc;
+    }
     var box = el('div', 'tp-box');
     var cv = document.createElement('canvas');
     cv.className = 'tp-canvas';
@@ -61,7 +83,7 @@
     var ink = null;
 
     function glyphFont(size) {
-      return '900 ' + size + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
+      return '700 ' + size + 'px "Noto Naskh Arabic","Amiri","Tajawal","Cairo",serif';
     }
     function glyphMetrics(g, size) {
       ctx.font = glyphFont(size);
@@ -70,7 +92,7 @@
     }
     function glyphFit(g) {
       var base = 100, mm = glyphMetrics(g, base);
-      var k = Math.min((W * 0.76) / mm.w, (H * 0.62) / (mm.asc + mm.desc));
+      var k = Math.min((W * 0.80) / mm.w, (H * 0.66) / (mm.asc + mm.desc));
       return Math.max(24, base * k);
     }
 
@@ -82,6 +104,16 @@
       ctx.fillStyle = SURFACE;
       ctx.fillRect(0, 0, W, H);
 
+      /* الحرف المعتمد (نفس صورة الدرس) مقصوص على الحرف ومسطّح على اللوحة */
+      if (gimg && gimg.complete && gimg.naturalWidth && gbox) {
+        var sc = Math.min((W * 0.72) / gbox.w, (H * 0.80) / gbox.h);
+        var dw = gbox.w * sc, dh = gbox.h * sc;
+        ctx.globalAlpha = 0.95;
+        ctx.drawImage(gimg, gbox.x, gbox.y, gbox.w, gbox.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        ctx.globalAlpha = 1;
+        ctx.restore();
+        return;
+      }
       var g = opts.guide;
       if (!g) { ctx.restore(); return; }
       var size = glyphFit(g);
@@ -93,31 +125,25 @@
       var unit = Math.min(W, H);
 
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      var chW = Math.max(14, Math.min(26, unit * 0.055));   /* عرض القناة نفسه */
+      var chW = Math.max(20, Math.min(40, unit * 0.085));   /* عرض القناة نفسه */
       /* ١) الحافة البارزة: نفس المسار بعرض أكبر شوية بلون فاتح */
       ctx.strokeStyle = 'rgba(120,90,50,.16)';
       ctx.lineWidth = chW + 14;
       ctx.strokeText(g, cx, cy + 2);
       ctx.strokeStyle = RIM;
-      ctx.lineWidth = chW + 10;
+      ctx.lineWidth = chW + 6;
       ctx.strokeText(g, cx, cy);
-      /* ٢) القناة */
+      /* ٢) القناة: حرف مليان — مش حد رفيع — عشان الطفل يشوف «أ» بجد */
+      ctx.fillStyle = CH;
+      ctx.fillText(g, cx, cy);
       ctx.strokeStyle = CH;
-      ctx.lineWidth = chW;
+      ctx.lineWidth = Math.max(6, chW * 0.45);
       ctx.strokeText(g, cx, cy);
-      /* ٣) عمق القناة: ظل داخلي لأسفل */
+      /* حدّ خارجي غامق شوية يوضّح شكل الحرف (والهمزة تبان) */
       ctx.save();
-      ctx.beginPath();
-      ctx.strokeStyle = CH_IN;
-      ctx.lineWidth = chW * 0.5;
-      ctx.globalAlpha = 0.85;
-      ctx.strokeText(g, cx, cy + Math.max(1, chW * 0.10));
-      ctx.restore();
-      /* ٤) لمعة رفيعة على الحرف عشان يبان محفور */
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,.35)';
-      ctx.lineWidth = Math.max(1.5, chW * 0.10);
-      ctx.strokeText(g, cx, cy - Math.max(1, chW * 0.14));
+      ctx.strokeStyle = 'rgba(70,45,20,.55)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeText(g, cx, cy);
       ctx.restore();
       ctx.restore();
     }
@@ -131,7 +157,9 @@
       var w = ink.width, h = ink.height, d = ink.data;
       var isCh = function (i) {
         var r = d[i], g2 = d[i + 1], b2 = d[i + 2];
-        return (r > 70 && r < 200 && g2 > 40 && g2 < 150 && b2 < 120 && (r - b2) > 35);
+        if (r > 70 && r < 200 && g2 > 40 && g2 < 150 && b2 < 120 && (r - b2) > 35) return true;
+        /* تيل هوية التطبيق #26534B */
+        return (r < 90 && g2 > 50 && g2 < 130 && b2 > 45 && b2 < 120 && g2 >= b2);
       };
       /* حدود القناة */
       var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
@@ -248,15 +276,20 @@
           ovx.beginPath(); ovx.arc(b.x, b.y, 6, 0, Math.PI * 2);
           ovx.fillStyle = LIT; ovx.fill();
         }
-        /* الخرزة الخشب اللي الطفل بيشدّها */
+        /* الخرزة اللي الطفل بيشدّها: صغيرة وحلقة بس في الأول عشان الهمزة تفضل باينة */
         if (handle.x != null) {
-          ovx.beginPath(); ovx.arc(handle.x, handle.y + 1.5, 17, 0, Math.PI * 2);
-          ovx.fillStyle = 'rgba(90,60,30,.22)'; ovx.fill();
-          var gr = ovx.createRadialGradient(handle.x - 5, handle.y - 6, 2, handle.x, handle.y, 16);
-          gr.addColorStop(0, '#E0B077'); gr.addColorStop(1, BEAD);
-          ovx.beginPath(); ovx.arc(handle.x, handle.y, 15, 0, Math.PI * 2);
-          ovx.fillStyle = gr; ovx.fill();
-          ovx.lineWidth = 2; ovx.strokeStyle = '#8A6236'; ovx.stroke();
+          if (nextIdx === 0) {
+            ovx.beginPath(); ovx.arc(handle.x, handle.y, 12, 0, Math.PI * 2);
+            ovx.lineWidth = 3; ovx.strokeStyle = 'rgba(138,98,54,.75)'; ovx.stroke();
+          } else {
+            ovx.beginPath(); ovx.arc(handle.x, handle.y + 1.5, 12, 0, Math.PI * 2);
+            ovx.fillStyle = 'rgba(90,60,30,.16)'; ovx.fill();
+            var gr = ovx.createRadialGradient(handle.x - 4, handle.y - 5, 1, handle.x, handle.y, 11);
+            gr.addColorStop(0, '#E0B077'); gr.addColorStop(1, BEAD);
+            ovx.beginPath(); ovx.arc(handle.x, handle.y, 10, 0, Math.PI * 2);
+            ovx.fillStyle = gr; ovx.fill();
+            ovx.lineWidth = 2; ovx.strokeStyle = '#8A6236'; ovx.stroke();
+          }
         }
       } catch (e) {}
     }

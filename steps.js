@@ -46,7 +46,17 @@
     lock.setAttribute('aria-live', 'polite');
 
     var lbl = el('span', 'steps-lbl', '');
+    var restart = el('button', 'steps-restart', '↺ من الأول');
+    restart.type = 'button';
+    restart.setAttribute('aria-label', 'ابدأ الدرس من مرحلة ١');
+    restart.onclick = function (e) {
+      e.preventDefault();
+      try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e1) {}
+      show(0);            /* النجوم المحفوظة مش بتتمسح — هي للطفل مش للجلسة */
+      try { window.scrollTo({ top: 0 }); } catch (e2) {}
+    };
     bar.appendChild(lbl);
+    bar.appendChild(restart);
     function arNum(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
     var dots = [];
     /* خانات نقط محجوزة للخطوات اللي بتتضاف بعدين — المؤشر يبان كامل من أول فريم */
@@ -55,6 +65,8 @@
     steps.forEach(function (st, i) {
       var d = el('span', 'step-dot' + (i === 0 ? ' is-on' : ''));
       d.setAttribute('data-step', String(i + 1));
+      /* أي مرحلة: دوس عليها تروح لها (مفيش قفل ومفيش ترتيب إجباري) */
+      (function (kk) { d.onclick = function () { show(kk); }; d.setAttribute('role', 'button'); d.setAttribute('tabindex', '0'); })(i);
       dots.push(d);
       bar.appendChild(d);
       st.node.classList.add('step-node');
@@ -148,8 +160,8 @@
     wrap.appendChild(foot);
     wrap.appendChild(lock);
     /* نرجع من أول خطوة لسه ما خلصتش — التقدّم المحفوظ ما يضيعش */
+    /* مطلب: فتح الحرف دايمًا يبدأ من مرحلة ١ — مفيش استئناف من نص الدرس */
     var startAt = 0;
-    for (var k = 0; k < done.length; k++) { if (!done[k]) { startAt = k; break; } startAt = k; }
     show(startAt);
     wrap.__show = show;
     wrap.__extra = extra;
