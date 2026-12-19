@@ -1832,7 +1832,7 @@ const CURRICULUM = [
       /* خطوة الكتابة هي التالتة في الترتيب الجديد — لازم تتقدّم للي بعدها (٤) */
       var _tpSrc = null;
       try { _tpSrc = (window.letterImg ? window.letterImg(ch) : null) || (typeof letterSrc !== 'undefined' ? letterSrc : null) || null; } catch (eSrc) {}
-      step2.appendChild(TracePad({ guide: ch, guideSrc: _tpSrc, title: '✍️ اكتب بإيدك', note: 'امشي بإيدك على الخرز',
+      step2.appendChild(TracePad({ guide: ch, guideSrc: _tpSrc, title: '✍️ اكتب بإيدك', note: 'اكتب الحرف بإيدك',
         onWin: function () { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (eW) {} },
         onDone: function () { goStep(3); } }));
     }
@@ -2657,7 +2657,7 @@ const CURRICULUM = [
       var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
       var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
       stepWrite = el('div', 'step-card');
-      stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم بإيدك', note: 'امشي بإيدك على الخرز', onDone: function () { goStep(3); } }));
+      stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم بإيدك', note: 'اكتب الحرف بإيدك', onDone: function () { goStep(3); } }));
     } else if (window.TracePad && f.level.id === 'pre' && ls.kind === 'مهارة يد') {
       var g = 'free';
       if (/المستقيم/.test(ls.title)) g = 'line-v';

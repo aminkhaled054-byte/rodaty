@@ -465,11 +465,11 @@
       inkCtx2 = ic.getContext('2d', { willReadFrequently: true });
       inkCtx2.setTransform(dpr, 0, 0, dpr, 0, 0);
       inkCtx2.lineWidth = 14; inkCtx2.lineCap = 'round'; inkCtx2.lineJoin = 'round';
-      inkCtx2.strokeStyle = 'rgba(47,125,107,1)';
+      inkCtx2.strokeStyle = 'rgba(233,166,43,1)';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(47,125,107,.8)';
+      ctx.strokeStyle = 'rgba(233,166,43,.9)';
       makeRing();
     }
 

@@ -1017,3 +1017,18 @@ body.in-lesson .steps-dots .step-dot.is-ghost{ width:14px !important; height:14p
 .hw-card,.hw-sheet{ justify-content:flex-start !important; padding-top:16px !important }
 /* ===== D-13: صور الزينة مشوهة ===== */
 .b2-hero img,.hw-ill img,.pre-ill img{ object-fit:contain !important }
+
+/* ===== D-15 / D-16 / D-17 / D-18: لوحة المديرة ===== */
+.hw-list{ scrollbar-width:none !important; -ms-overflow-style:none !important }
+.hw-list::-webkit-scrollbar{ width:0 !important; display:none !important }
+.screen:has(.hw-primary){ padding-bottom:74px !important }
+button.hw-primary{
+  box-shadow:0 -6px 18px rgba(58,46,30,.12), 0 6px 16px rgba(15,77,52,.28) !important;
+  z-index:65 !important;
+}
+#mascot-host, .mascot{ z-index:60 !important; pointer-events:none !important }
+@media (min-width:900px){
+  button.hw-primary{ position:static !important; left:auto !important; right:auto !important; top:auto !important;
+    width:100% !important; max-width:720px !important; margin:16px auto 0 !important }
+  .screen:has(.hw-primary){ padding-bottom:16px !important }
+}
