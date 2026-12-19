@@ -745,8 +745,7 @@ body.in-lesson .letter-page.play-step{ overflow-y:auto !important; -webkit-overf
   body.in-lesson .letter-page.mic-step .mic-pic img,
   body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-pic img{ max-height:64px !important }
   body.in-lesson .letter-page.mic-step .mic-wrap .mic-hint{ font-size:12.5px !important }
-  body.in-lesson .letter-page.mic-step .steps-next,
-  body.in-lesson .letter-page.play-step .steps-next{ height:44px !important; min-height:44px !important }
+  body.in-lesson .letter-page.play-step .match-tile{ min-height:42px !important }
 }
 /* «دوس تاني عشان تسمع» سطر زيادة بيتقطع تحت الزرار — الزرار نفسه واضح */
 body.in-lesson .step-node .say-hint{ display:none !important }
@@ -760,3 +759,25 @@ body.in-lesson .step-node .sa-letter-over{
   font-weight:900; font-size:min(96px, 26vw); line-height:1; padding:0;
   text-align:center; transform:translateY(-4%);
 }
+/* ===== الزرار الأساسي: هوية ذهبية (شمس/نجمة) + مرفوع ٢٤px عن حد الشاشة ===== */
+body.in-lesson .steps-next,
+body.dars-mode .steps-next{
+  background:linear-gradient(180deg,#F7C948 0%,#E9A62B 100%) !important;
+  color:#143F33 !important;
+  border:0 !important;
+  border-radius:999px !important;
+  height:56px !important; min-height:56px !important;
+  padding:0 28px !important;
+  font-weight:800 !important; font-size:17px !important;
+  letter-spacing:.2px;
+  box-shadow:0 6px 16px rgba(233,166,43,.35), inset 0 1px 0 rgba(255,255,255,.6) !important;
+  margin:14px auto 24px !important;
+  max-width:280px !important;
+  width:auto !important;
+}
+body.in-lesson .steps-next[disabled],
+body.in-lesson .steps-next.is-locked{
+  background:#EDE7DC !important; color:#B7AC9B !important; box-shadow:none !important;
+  opacity:1 !important;
+}
+body.in-lesson .letter-page{ padding-bottom:24px !important }
