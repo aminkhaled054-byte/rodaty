@@ -365,7 +365,7 @@ body.in-lesson .step-node:has(.sa-letteronly){ background:transparent !important
 body.in-lesson .step-node:has(.sa-letteronly) .step-note{ display:none !important }
 
 /* سطر «خطوة ١ من ٥» والنقط: مسافة فوق عشان ما يتراكبوش مع الهيدر */
-body.in-lesson .letter-page .steps-dots{ padding-top:22px !important; margin-top:0 !important; position:relative !important; z-index:1 !important; min-height:44px !important; align-items:center !important }
+body.in-lesson .letter-page .steps-dots{ padding-top:26px !important; margin-top:0 !important; position:relative !important; z-index:1 !important; min-height:48px !important; align-items:center !important; overflow:visible !important }
 body.in-lesson .letter-page .steps-dots .steps-lbl{ line-height:1.5 !important; font-size:12.5px !important }
 body.in-lesson .letter-page .steps-dots .step-dot{ flex:0 0 auto !important }
 

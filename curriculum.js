@@ -1019,27 +1019,30 @@ const CURRICULUM = [
     mic.setAttribute('aria-label', ariaLabel || ('قول ' + labelText));
     var base = 'دوس على المايك وقول ' + labelText;
     var hint = el('div', 'mic-hint', base);
-    if (!window.Mic || !Mic.supported()) {
-      var noMic = el('div', 'mic-hint', 'المايك مش شغال — لازم تسمعني عشان تكمّل');
-      wrap.appendChild(noMic);
-      return wrap;
-    }
     var tries = 0;
-    /* لو التعرّف ما رجّعش نتيجة خلال ٣ ثواني: زرار «قلتها ✓» يعدّي الطفل.
-       مش بديل للمايك — بيظهر بس بعد الـ٣ ثواني وبيختفي أول ما نتيجة توصل. */
+    /* زرار «قلتها ✓» موجود دايمًا، وظهوره بمؤقت من دوسة المايك — مستقل تمامًا
+       عن نجاح التسجيل. لو المايك نفسه مش متاح بيظهر على طول. */
     var said = el('button', 'btn ghost sm mic-said', 'قلتها ✓');
     said.type = 'button';
     said.style.display = 'none';
     var saidTimer = null;
+    function showSaid() { said.style.display = ''; }
+    function hideSaid() { if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; } said.style.display = 'none'; }
     said.onclick = function (e) {
       e.preventDefault();
-      if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; }
-      said.style.display = 'none';
+      hideSaid();
       mic.disabled = false;
       mic.classList.remove('is-listening');
       hint.textContent = 'برافو! كمّل';
       if (onCorrect) onCorrect();
     };
+    if (!window.Mic || !Mic.supported()) {
+      hint.textContent = 'المايك مش شغال — دوس قلتها';
+      mic.style.display = 'none';
+      showSaid();
+      wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(said);
+      return wrap;
+    }
     mic.onclick = function (e) {
       e.preventDefault();
       if (mic.disabled) return;
@@ -1048,10 +1051,9 @@ const CURRICULUM = [
       hint.textContent = 'بيسمعك… قول ' + labelText;
       if (window.Sound) Sound.unlock();
       if (saidTimer) clearTimeout(saidTimer);
-      saidTimer = setTimeout(function () { said.style.display = ''; }, 3000);
+      saidTimer = setTimeout(showSaid, 3000);
       Mic.listen(targets).then(function (res) {
-        if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; }
-        said.style.display = 'none';
+        if (res && res.ok) hideSaid(); else showSaid();   /* مفيش نتيجة = الزرار يفضل ظاهر */
         mic.disabled = false;
         mic.classList.remove('is-listening');
         if (res.ok) {
@@ -1069,7 +1071,8 @@ const CURRICULUM = [
           window.__micBlocked = true;
           wrap.classList.add('is-blocked');
           try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e2) {}
-          hint.textContent = 'المايك مش شغال — لازم تسمعني عشان تكمّل';
+          hint.textContent = 'المايك مش شغال — دوس قلتها';
+          showSaid();
           setTimeout(function () { hint.textContent = base; }, 2600);
           return;
         }
