@@ -26,6 +26,23 @@ html = html.replace(/(src|href)="([^"?]+\.(?:js|css|woff2))(\?v=[^"]*)?"/g, (m, 
 fs.writeFileSync(idxPath, html);
 console.log('versioned', changed, 'assets in index.html');
 
+/* ١ب) نفس الحاجة لـmanager.html وadmin.html وlanding.html وsignup.html —
+   قبل كده كانت الأرقام بإيد حد، فملف اتغيّر ماكانش بيوصل للجهاز. */
+for (const page of ['manager.html', 'admin.html', 'landing.html', 'signup.html']) {
+  const pp = path.join(root, page);
+  if (!fs.existsSync(pp)) continue;
+  let h2 = fs.readFileSync(pp, 'utf8');
+  let n2 = 0;
+  h2 = h2.replace(/(src|href)="([^"?]+\.(?:js|css))(?:\?v=[^"]*)?"/g, (m, attr, file) => {
+    if (/^https?:/.test(file)) return m;
+    const h = hash(file);
+    if (!h) return m;
+    n2++;
+    return `${attr}="${file}?v=${h}"`;
+  });
+  if (n2) { fs.writeFileSync(pp, h2); console.log('versioned', n2, 'assets in ' + page); }
+}
+
 /* ٢) الخطوط داخل ملفات CSS */
 let cssCount = 0;
 for (const f of fs.readdirSync(root)) {
