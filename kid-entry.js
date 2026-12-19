@@ -106,6 +106,8 @@
       if (KidHW.cfg() && KidHW.cfg().kid) return;      /* متسجّل بكود طفل */
       if (KidHW.cfg() && KidHW.cfg().nursery) return;  /* داخل بكود الحضانة */
       if (guest()) return;                              /* اختار «من غير تسجيل» قبل كده */
+      try { if (window.KidProfile && KidProfile.has && KidProfile.has()) return; } catch (e1) {}
+      try { if (window.App && App.state && App.state.name) return; } catch (e2) {}
       if (document.getElementById('kid-entry')) return;
       /* شاشة الترحيب (#/welcome) والرئيسية بس — ما يغطّيش درس أو شاشة كتابة.
          التطبيق بيفتح على #/welcome، فقبل كده البانل مكانش بيظهر خالص. */

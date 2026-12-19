@@ -1080,11 +1080,17 @@ const CURRICULUM = [
       hint.textContent = 'برافو! كمّل';
       if (onCorrect) onCorrect();
     };
+    /* المايك ظاهر دايمًا — لو التعرّف مش مدعوم الطفل يدوس ويشوف رد فعل و«قلتها ✓» */
     if (!window.Mic || !Mic.supported()) {
-      hint.textContent = 'التعرّف على الكلام مش متاح هنا — دوس «قلتها ✓»';
-      mic.style.display = 'none';
-      showSaid();
-      wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(said);
+      hint.textContent = 'التعرّف على الكلام مش متاح هنا — دوس «قلتها ✓» ونكمّل';
+      wrap.classList.add('is-nospeech');
+      mic.onclick = function (e) {
+        e.preventDefault();
+        showErr('المتصفح ده مش بيدعم السمع — دوس «قلتها ✓» ونكمّل عادي.');
+        showSaid();
+        hint.textContent = 'دوس «قلتها ✓» ونكمّل';
+      };
+      wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(err); wrap.appendChild(said);
       return wrap;
     }
     mic.onclick = function (e) {
@@ -1100,7 +1106,10 @@ const CURRICULUM = [
       liveTimer = setInterval(function () { sec.textContent = arNum2(Math.floor((Date.now() - t0) / 1000)) + ' ثانية'; }, 250);
       if (window.Sound) Sound.unlock();
       if (saidTimer) clearTimeout(saidTimer);
-      saidTimer = setTimeout(showSaid, 2600);
+      /* شبكة أمان: أي دوسة على المايك ليها رد فعل مرئي خلال ثانية،
+         و«قلتها ✓» بيظهر لوحده بعد ٣ ثواني لو مفيش نتيجة */
+      saidTimer = setTimeout(showSaid, 3000);
+      setTimeout(function () { if (said.style.display === 'none') showSaid(); }, 3200);
       Mic.listen(targets, {
         onLevel: setLevel,
         onHeard: function (t) { if (t) hint.textContent = 'سمعت: ' + t; }
@@ -1152,6 +1161,10 @@ const CURRICULUM = [
         showErr(e2 === 'no-speech' ? 'مسمعتش حاجة — قرّب من المايك وقولها تاني.' : 'مش واضحة — قولها تاني بصوت أعلى شوية.');
         showSaid();
         hint.textContent = 'قولها تاني يا بطل';
+      }).catch(function () {
+        stopLive(); mic.disabled = false; mic.classList.remove('is-listening');
+        showErr('حصلت مشكلة في المايك — دوس «قلتها ✓» ونكمّل.');
+        showSaid();
       });
     };
     /* الترتيب: التعليمة/السبب فوق، وبعدها المايك — عشان أي رسالة تبان فوق الزرار ومش تحته */
@@ -1268,7 +1281,8 @@ const CURRICULUM = [
     var nx = nextInLevel(levelId, bookId, idx);
     /* شاشة نهاية واحدة لكل المستويات */
     try {
-      window.__doneInfo = { book: bookId, idx: +idx, next: nx || null, stars: +(window.__lessonStars || 0) };
+      window.__doneInfo = { book: bookId, idx: +idx, next: nx || null,
+        stars: (window.App && App.state && typeof App.state.stars === 'number') ? App.state.stars : +(window.__lessonStars || 0) };
       window.__lessonDone = true;
       App.go('#/done');
       return;

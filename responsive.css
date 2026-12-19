@@ -865,3 +865,18 @@ body.in-lesson .letter-page.writing-step .steps-next{ display:flex !important }
 .rv-stars-n{ font-size:14px; font-weight:900; color:#8A5A00; margin-inline-start:6px }
 .review-head{ display:flex; flex-direction:column; align-items:center; gap:2px; margin:0 0 6px }
 .review-head .rv-letter{ font-size:72px; line-height:1.05 }
+/* ===== خطوة ٢ (المايك): المحتوى بيتسكرول والشريط السفلي ثابت ===== */
+body.in-lesson .letter-page.mic-step .steps{ display:flex !important; flex-direction:column !important; height:100% !important; min-height:0 !important; padding:0 !important }
+body.in-lesson .letter-page.mic-step .steps-body{ flex:1 1 auto !important; min-height:0 !important; height:auto !important; max-height:none !important; overflow-y:auto !important; padding:0 2px 4px !important }
+body.in-lesson .letter-page.mic-step .step-node[style*="display: none"]{ display:none !important }
+body.in-lesson .letter-page.mic-step .step-node:not([style*="display: none"]){ display:flex !important; flex-direction:column !important; height:auto !important; min-height:0 !important }
+body.in-lesson .letter-page.mic-step .mic-wrap{ flex:0 0 auto !important; margin:4px 0 0 !important }
+/* سطر «فاضل: …» بيتلف بدل ما يتقص */
+body.in-lesson .steps-lock, .steps-lock{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; max-height:none !important; font-size:15px !important; line-height:1.4 !important }
+/* المراجعة: مفيش حرف كبير شارد تحت الاختيارات */
+.review .quiz-glyph{ display:none !important }
+/* شاشة النهاية: «الرئيسية» فوق شريط التنقل */
+.done-screen{ padding-bottom:calc(122px + env(safe-area-inset-bottom)) !important }
+.done-home{ margin-bottom:14px !important; position:relative !important; z-index:3 !important }
+/* لوحة الكتابة: مساحة أكبر للحرف */
+body.in-lesson .letter-page.writing-step .tp-box{ min-height:250px !important; max-height:min(56vh,440px) !important }

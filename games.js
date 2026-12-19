@@ -67,7 +67,13 @@ var Game = (function () {
     }
     box.appendChild(stars);
     /* جوّه سلسلة ألعاب الدرس: زرار واحد بس («كمّل» اللي بتضيفه السلسلة) */
-    /* جوّه سلسلة ألعاب الدرس: زرار واحد بس («كمّل» اللي بتضيفه السلسلة) */
+    /* جوّه سلسلة ألعاب الدرس: زرار واحد «كمّل ←» جوه الكارت — مفيش طريق مسدود */
+    if (window.__playSeq) {
+      var cont = el('button', 'btn sun wide play-cont', 'كمّل ←');
+      cont.type = 'button';
+      cont.onclick = function (e) { e.preventDefault(); Sound.sfx.tap(); if (onDone) onDone('next'); };
+      box.appendChild(cont);
+    }
     if (!window.__playSeq) {
       var row = el('div');
       row.style.display = 'flex'; row.style.gap = '10px'; row.style.justifyContent = 'center'; row.style.flexWrap = 'wrap';
