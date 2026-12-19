@@ -351,6 +351,8 @@
     var gIdx = (window.Unlock && Unlock.gradeIndex) ? Unlock.gradeIndex() : -1;
     var lv = levelById(gIdx >= 0 ? state.grade : state.curLevel);
     var info = lv ? nextLessonIn(lv) : { total: 0, done: 0, next: null };
+    /* تقدّم صف الطفل نفسه — قبل أي انتقال لصف تاني */
+    var gLvId = lv ? lv.id : null, gDone = info.done, gTotal = info.total;
     var target = info.next;
     if (!target) {
       var L = levelList(), at = L.indexOf(lv);
@@ -423,6 +425,26 @@
       card.appendChild(cta);
     }
     s.appendChild(card);
+
+    /* كارت الصف اللي بعده: مقفول، وبيظهر بس لما صف الطفل يخلص ١٠٠٪ */
+    if (gIdx >= 0 && gLvId && gTotal > 0 && gDone >= gTotal) {
+      var lvAll = (typeof CURRICULUM !== 'undefined') ? CURRICULUM : [];
+      var at2 = -1;
+      for (var z = 0; z < lvAll.length; z++) if (lvAll[z].id === gLvId) at2 = z;
+      var gLv = at2 >= 0 ? lvAll[at2] : null;
+      var nxtLv = at2 >= 0 ? lvAll[at2 + 1] : null;
+      if (nxtLv) {
+        var lockCard = el('div', 'b2-next-lock');
+        lockCard.appendChild(el('div', 'b2-nl-t', '🔒 ' + (nxtLv.short || nxtLv.name)));
+        lockCard.appendChild(el('div', 'b2-nl-s', 'يفتح لما تخلّص ' + (gLv ? (gLv.short || gLv.name) : '')));
+        lockCard.setAttribute('role', 'button');
+        lockCard.setAttribute('tabindex', '0');
+        lockCard.onclick = function () {
+          if (window.App && App.toast) App.toast('الصف اللي بعده بيتفتح من شاشة أهلي');
+        };
+        s.appendChild(lockCard);
+      }
+    }
 
     /* كارت «واجب النهاردة» — هوية h2، ومخفي تمامًا لو مفيش واجب */
     try {

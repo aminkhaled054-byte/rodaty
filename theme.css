@@ -1928,3 +1928,9 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
 .steps-next:not(:disabled){ background:#0F4D34 !important; color:#fff !important; border-color:#0F4D34 !important }
 .steps-next:disabled, .steps-next.is-locked{ background:#E7E1D5 !important; color:#9A8F7C !important; border-color:#E7E1D5 !important }
 .steps-lbl{ font-family:inherit; font-size:11.5px; font-weight:800; color:#8A7F6B; margin-inline-start:8px }
+
+/* كارت الصف اللي بعده — مقفول */
+.b2-next-lock{ display:flex; align-items:center; justify-content:space-between; gap:8px; background:#FFFDF8;
+  border:1.5px dashed #D8CBB4; border-radius:14px; padding:10px 12px; margin:8px 0 10px; cursor:pointer }
+.b2-nl-t{ font-size:14px; font-weight:900; color:#8A7F6B }
+.b2-nl-s{ font-size:12px; font-weight:800; color:#A99C86 }
