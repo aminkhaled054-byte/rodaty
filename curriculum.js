@@ -1025,6 +1025,21 @@ const CURRICULUM = [
       return wrap;
     }
     var tries = 0;
+    /* لو التعرّف ما رجّعش نتيجة خلال ٣ ثواني: زرار «قلتها ✓» يعدّي الطفل.
+       مش بديل للمايك — بيظهر بس بعد الـ٣ ثواني وبيختفي أول ما نتيجة توصل. */
+    var said = el('button', 'btn ghost sm mic-said', 'قلتها ✓');
+    said.type = 'button';
+    said.style.display = 'none';
+    var saidTimer = null;
+    said.onclick = function (e) {
+      e.preventDefault();
+      if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; }
+      said.style.display = 'none';
+      mic.disabled = false;
+      mic.classList.remove('is-listening');
+      hint.textContent = 'برافو! كمّل';
+      if (onCorrect) onCorrect();
+    };
     mic.onclick = function (e) {
       e.preventDefault();
       if (mic.disabled) return;
@@ -1032,7 +1047,11 @@ const CURRICULUM = [
       mic.classList.add('is-listening');
       hint.textContent = 'بيسمعك… قول ' + labelText;
       if (window.Sound) Sound.unlock();
+      if (saidTimer) clearTimeout(saidTimer);
+      saidTimer = setTimeout(function () { said.style.display = ''; }, 3000);
       Mic.listen(targets).then(function (res) {
+        if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; }
+        said.style.display = 'none';
         mic.disabled = false;
         mic.classList.remove('is-listening');
         if (res.ok) {
@@ -1063,6 +1082,7 @@ const CURRICULUM = [
     };
     wrap.appendChild(mic);
     wrap.appendChild(hint);
+    wrap.appendChild(said);
     return wrap;
   }
 
