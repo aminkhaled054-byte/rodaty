@@ -337,3 +337,12 @@ body.in-lesson .step-node:has(.sa-pic) .say-along{ background:transparent !impor
 /* صف أزرار خطوة الكتابة: ٣ أزرار في كادر ٣٦٠ — لازم يدخلوا كلهم */
 .step-card .write-row, .step-card .trace-actions{ display:flex !important; flex-wrap:nowrap !important; gap:6px !important }
 .step-card .write-row > *, .step-card .trace-actions > *{ flex:1 1 0 !important; min-width:0 !important; font-size:15px !important; padding:8px 6px !important }
+
+/* الصورة تاخد كامل عرض الكادر وارتفاع أكبر — من غير قص للأصل */
+body.in-lesson .step-node .say-along .sa-pic{ width:100% !important; min-width:0 !important; max-width:100% !important; height:auto !important; margin:0 !important; border-radius:20px !important }
+body.in-lesson .step-node .say-along .sa-pic img{ width:100% !important; height:auto !important; max-height:52vh !important; object-fit:contain !important }
+body.in-lesson .step-node:has(.sa-pic){ padding:10px !important; border-radius:22px !important }
+
+/* الصورة في خطوة السماع: مفيش سقف ارتفاع من القواعد القديمة (كانت بتقصّرها ٨٤px) */
+body.in-lesson .step-node .say-along .sa-pic{ max-height:none !important; overflow:visible !important }
+body.in-lesson .step-node .say-along .sa-pic img{ max-height:52vh !important; height:auto !important; width:100% !important }
