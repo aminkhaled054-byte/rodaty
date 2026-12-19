@@ -767,9 +767,7 @@ const CURRICULUM = [
     var img = el('img');
     /* دروس الحروف: نسخة مقصوصة من غير الحرف الأحمر المرسوم جوه الصورة
        (كان بيبان حرفين لنفس الحرف) — ولو المقصوص مش موجود نرجع للأصل */
-    var _isLet = /^pre-(let|letters)/.test(String(ls.id || ''));
-    img.src = (_isLet ? 'img/pre/crop/' : 'img/pre/') + ls.id + '.webp';
-    if (_isLet) img.onerror = function () { this.onerror = null; this.src = 'img/pre/' + ls.id + '.webp'; };
+    img.src = 'img/pre/' + ls.id + '.webp';
     img.alt = ls.title;
     img.setAttribute('width', '1200');
     img.setAttribute('height', '900');
@@ -1586,7 +1584,7 @@ const CURRICULUM = [
     var saTxt = el('div', 'sa-txt');
     saTxt.appendChild(el('div', 'sa-h', 'قولها معايا'));
     var saChEl = el('div', 'sa-ch', ch);
-    if (isPreL) { try { saChEl.style.setProperty('font-size', '126px', 'important'); saChEl.style.setProperty('line-height', '1.3', 'important'); saChEl.style.setProperty('font-weight', '800', 'important'); saChEl.style.setProperty('overflow', 'visible', 'important'); saChEl.style.setProperty('min-width', '150px', 'important'); saChEl.style.setProperty('min-height', '190px', 'important'); } catch (e) {} }
+    if (isPreL) { try { saChEl.style.setProperty('font-size', '', 'important'); saChEl.style.setProperty('line-height', '1.3', 'important'); saChEl.style.setProperty('font-weight', '800', 'important'); saChEl.style.setProperty('overflow', 'visible', 'important');  } catch (e) {} }
     saTxt.appendChild(saChEl);
     sayAlong.appendChild(saTxt);
     step1.appendChild(sayAlong);
@@ -1605,7 +1603,7 @@ const CURRICULUM = [
     function playLetter(auto) {
       if (!hitKey || listen.disabled) return;
       listen.disabled = true;
-      if (!auto) listen.textContent = '🔊 اسمع الحرف';
+      if (!auto) listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
       if (window.Sound) Sound.unlock();
       /* شبكة أمان: إعادة محاولة صامتة مرة واحدة، وبعدها الخطوة تتفتح —
          مفيش أي نص خطأ بيظهر للطفل. */
@@ -1613,14 +1611,14 @@ const CURRICULUM = [
       var guard = setTimeout(function () {
         if (audioDone) return;
         listen.disabled = false;
-        listen.textContent = '🔊 اسمع تاني';
+        listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
         if (!letterRetried) { letterRetried = true; playLetter(auto); return; }
         if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);
       }, 6000);
       Voice.play(hitKey, { onEnd: function () {
         audioDone = true; clearTimeout(guard);
         listen.disabled = false;
-        listen.textContent = '🔊 اسمع تاني';
+        listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
         if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);   /* نجمة لو الطفل هو اللي داس */
         sayAlong.classList.add('is-now');
       } });
@@ -1638,7 +1636,7 @@ const CURRICULUM = [
           return;
         }
         listen.style.display = '';
-        listen.textContent = '🔊 اسمع الحرف';
+        listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
         listen.onclick = function (e) {
           e.preventDefault();
           playLetter(false);
