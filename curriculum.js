@@ -762,12 +762,22 @@ const CURRICULUM = [
 
 
   /* صورة الدرس التمهيدي — صورة واحدة لكل درس، باسم الدرس نفسه (pre-let-0 … pre-sur-5) */
-  function preIll(ls) {
+  /* صور الحروف الموجودة فعلاً في img/pre — درس KG1 بياخد صورة الحرف نفسه لو موجودة */
+  var KG1_LETTER_PIC = {
+    'kg1-ar-let-01': 'pre-let-0',   /* أ — أسد */
+    'kg1-ar-let-02': 'pre-let-1',   /* ب — بطة */
+    'kg1-ar-let-03': 'pre-let-2',   /* م — موز */
+    'kg1-ar-let-06': 'pre-let-6',   /* د — دجاجة */
+    'kg1-ar-let-08': 'pre-let-3',   /* ت — تفاح */
+    'kg1-ar-let-10': 'pre-let-4',   /* س — سمكة */
+    'kg1-ar-let-11': 'pre-let-5'    /* ن — نجم */
+  };
+  function preIll(ls, picId) {
     var fig = el('figure', 'pre-ill');
     var img = el('img');
     /* دروس الحروف: نسخة مقصوصة من غير الحرف الأحمر المرسوم جوه الصورة
        (كان بيبان حرفين لنفس الحرف) — ولو المقصوص مش موجود نرجع للأصل */
-    img.src = 'img/pre/' + ls.id + '.webp';
+    img.src = 'img/pre/' + (picId || ls.id) + '.webp';
     img.alt = ls.title;
     img.setAttribute('width', '1200');
     img.setAttribute('height', '900');
@@ -1556,10 +1566,10 @@ const CURRICULUM = [
     step1.appendChild(el('div', 'step-h', '١) اسمع'));
     var nm = (ls.title || '').replace(/^حرف\s+/, '').replace(/^Letter\s+([A-Za-z]).*/, '$1');
     var sayAlong = el('div', 'say-along');
-    var isPreL = /^pre-/.test(String(ls.id || ''));
+    var isPreL = /^pre-/.test(String(ls.id || '')) || !!KG1_LETTER_PIC[ls.id];
     if (isPreL) {
       /* صورة الدرس مرة واحدة، كبيرة (٦٢٪ من العرض) جنب الحرف */
-      var pic = preIll(ls);
+      var pic = preIll(ls, KG1_LETTER_PIC[ls.id]);
       pic.classList.add('sa-pic');
       /* العرض والارتفاع بيتحكموا من responsive.css — مفيش inline */
       sayAlong.appendChild(pic);
@@ -1729,7 +1739,7 @@ const CURRICULUM = [
     var stepGame = null;
     var _withGame = /^kg[12]-ar-let-\d\d$/.test(String(ls.id || ''));
     /* دروس الحروف في التمهيدي: لعبتين من المحرك المسجّل (اسمع واختار + أول حرف) */
-    var _preLet = /^pre-let-\d+$/.test(String(ls.id || '')) || /^en-l[12]-/.test(String(ls.id || ''));
+    var _preLet = /^pre-let-\d+$/.test(String(ls.id || '')) || /^en-l[12]-/.test(String(ls.id || '')) || /^kg1-ar-let-\d\d$/.test(String(ls.id || ''));
     if (_withGame && window.GameEngine && window.GameEngine.listenTarget) {
       stepGame = el('div', 'step-card');
       stepGame.appendChild(el('div', 'step-h', '٤) العب'));
@@ -1753,7 +1763,7 @@ const CURRICULUM = [
 
     var preLetGames = [];
     if (_preLet && window.startGame) {
-      (/^en-l[12]-/.test(String(ls.id || '')) ? ['read', 'build'] : ['find', 'first']).forEach(function (k) {
+      (/^kg1-ar-let-\d\d$/.test(String(ls.id || '')) ? ['find'] : (/^en-l[12]-/.test(String(ls.id || '')) ? ['read', 'build'] : ['find', 'first'])).forEach(function (k) {
         var box = el('div', 'step-card');
         box.appendChild(el('div', 'step-h', (preLetGames.length ? '٥' : '٤') + ') العب'));
         var h = el('div', 'ge-host');
@@ -1762,14 +1772,18 @@ const CURRICULUM = [
         box.__mount = function () {
           if (mounted) return;
           mounted = true;
-          try { window.startGame(k, h, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3 + preLetGames.indexOf(box)); }); } catch (e) {}
+          try {
+            /* بيانات اللعبة من الدرس نفسه: عشان اللعبة تبقى عن حرف الدرس مش حرف عشوائي */
+            if (k === 'find' && ls.game && ls.game.find) window.__lessonGame = { kind: 'find', data: ls.game.find, back: null };
+            window.startGame(k, h, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3 + preLetGames.indexOf(box)); });
+          } catch (e) {}
         };
         preLetGames.push(box);
       });
     }
     if (window.LessonSteps) {
       /* الترتيب المعتمد للتمهيدي: ١ اسمع · ٢ انطق · ٣ اكتب · ٤ اختبر نفسك · ٥ العب */
-      var isPre = /^pre-/.test(String(ls.id || ''));
+      var isPre = /^pre-/.test(String(ls.id || '')) || /^kg1-ar-let-\d\d$/.test(String(ls.id || ''));
       var testBox = el('div', 'step-card');
       testBox.appendChild(el('div', 'step-h', '٤) اختبر نفسك'));
       testBox.__mount = function () {
