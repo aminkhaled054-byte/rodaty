@@ -596,7 +596,7 @@ body.browse-mode #mascot-host{ display:none }
   font-size:38px; background:#FFF3DC; border-radius:16px; flex:0 0 auto }
 .train-card .tr-pic svg{ width:46px; height:46px }
 .train-card .tr-word{ font-size:30px; font-weight:900; color:var(--ink) }
-.train-card .tr-word .hl{ color:var(--coral-d) }
+.train-card .tr-word .hl{ color:var(--teal-d) }
 .train-card .tr-note{ font-size:16px; font-weight:800; color:#8A7461; margin-top:6px }
 
 /* ================= Responsive: موبايل + تابلت + أي شاشة ================= */

@@ -14,7 +14,7 @@
       if (st.i >= TOTAL) return Game.result(host, 'build', st.ok, onDone);
       Game.head(host, 'build', st.i + 1, st.ok);
       var LG = window.__lessonGame;
-      var useLG = (LG && LG.kind === 'build' && st.i === 0 && LG.data && LG.data.word);
+      var useLG = (LG && LG.kind === 'build' && LG.data && LG.data.word);   /* كل الجولات على كلمة الدرس */
       var W = useLG
         ? { w: LG.data.word, e: String(LG.data.word), bare: String(LG.data.word).replace(/[\u064B-\u0652]/g, '') }
         : words[randInt(0, words.length - 1)];

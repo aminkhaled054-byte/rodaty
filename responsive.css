@@ -400,7 +400,7 @@ body.in-lesson .letter-page.mic-step .steps-body{ scroll-behavior:auto !importan
 /* شخصية المساعد بتتقطع تحت زرار «التالي» في خطوة انطق — بنشيلها من الخطوة دي */
 body.in-lesson .letter-page.mic-step .pp{ display:none !important }
 /* وقت الاستماع: الصورة تصغر شوية عشان زرار «قلتها ✓» يبان فوق «التالي» */
-body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-pic img{ max-height:19vh !important }
+body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-pic img{ max-height:clamp(95px, calc(100vh - 540px), 175px) !important }
 body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-round{ width:70px !important; height:70px !important }
 /* مساحة محجوزة لزرار «قلتها ✓» في خطوة انطق */
 body.in-lesson .step-node .mic-pic img{ max-height:26vh !important }
@@ -532,7 +532,7 @@ body.tp-cheered .tp-cheer-t{ font-size:13px }
 .done-s{ font-size:15px; color:#8A7F6B; font-weight:700; margin-bottom:8px }
 .done-kid{ display:flex; flex-direction:column; align-items:center; gap:4px; margin:6px 0 2px }
 .done-kid img{ width:88px; height:88px; border-radius:50%; border:3px solid #E8D3AE; object-fit:cover; background:#FFF7EC }
-.done-kid-t{ font-size:16px; font-weight:900; color:#B55531 }
+.done-kid-t{ font-size:16px; font-weight:900; color:#0F4D34 }
 .done-stars{ font-size:15px; font-weight:900; color:#8A5A00; background:#FFF7E6; border:1.5px solid #E8C15A;
   border-radius:999px; padding:5px 14px; display:inline-block; margin:8px 0 }
 .done-next{ margin-top:12px }
@@ -643,3 +643,66 @@ body.in-lesson .step-node .pre-ill.has-letter-img img.letter-img{
   aspect-ratio:340 / 285 !important; object-fit:contain !important;
   border-radius:14px !important; background:#F9EDD3 !important;
 }
+
+
+/* ===== المايك: مؤشر إنه فتح فعلًا (موجة + عدّاد ثانية) + سبب واضح لو مقفول ===== */
+.mic-live{ display:none; flex-direction:column; align-items:center; gap:4px; margin:2px 0 4px }
+.mic-wrap.is-live .mic-live{ display:flex }
+.mic-wave{ display:flex; align-items:flex-end; gap:4px; height:34px }
+.mic-wave i{ display:block; width:6px; height:6px; border-radius:3px; background:var(--teal); transition:height .09s linear }
+.mic-sec{ font-size:12px; font-weight:800; color:#8A7461 }
+.mic-err{ max-width:300px; margin:6px auto 0; background:#F7EEDD; color:#B55531; border:1px solid #E8D3AE;
+  border-radius:12px; padding:8px 10px; font-size:13px; font-weight:800; line-height:1.5; text-align:center }
+body.in-lesson .letter-page.mic-step .mic-wrap{ gap:5px }
+body.in-lesson .letter-page.mic-step .mic-err{ font-size:12.5px; padding:6px 9px }
+body.in-lesson .letter-page.mic-step .mic-wave{ height:28px }
+/* نص تعليمة المايك لازم يبان — كان بلون فاتح قوي على خلفية كريمي */
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-hint{ color:#4A3A2A !important; font-weight:900 !important; font-size:15px !important }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-err{ display:block !important }
+/* في خطوة المايك: الزرار في التدفق مش ثابت — عشان رسالة السبب و«قلتها» يبانوا فوقه */
+body.in-lesson .letter-page.mic-step .steps-next{ position:static !important; left:auto !important; right:auto !important; bottom:auto !important; top:auto !important; margin:8px auto 0 !important; z-index:auto !important }
+body.in-lesson .letter-page.mic-step .mic-wrap{ padding-bottom:0 !important; margin-bottom:0 !important }
+body.in-lesson .letter-page.mic-step .mic-said{ margin-top:2px !important }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-hint{ order:0 }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-err{ order:3; margin:2px auto 4px !important }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-round{ order:1 }
+/* خطوة المايك: الصورة أصغر دايمًا (مش بس وقت الاستماع) عشان التعليمة والمايك والرسالة يبانوا كلهم */
+body.in-lesson .letter-page.mic-step .mic-pic{ flex:0 1 auto !important }
+body.in-lesson .letter-page.mic-step .pre-ill.has-letter-img img.letter-img,
+body.in-lesson .letter-page.mic-step .mic-pic img{
+  max-height:clamp(95px, calc(100vh - 540px), 175px) !important;
+  aspect-ratio:auto !important; width:auto !important; height:auto !important;
+  max-width:78% !important; object-fit:contain !important;
+}
+body.in-lesson .letter-page.mic-step .mic-wrap{ margin:4px 0 0 !important; padding:2px 0 0 !important; gap:6px !important }
+body.in-lesson .letter-page.mic-step .step-node{ overflow:visible !important }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-live{ order:2 }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-said{ order:4 }
+/* خطوة المايك: كل حاجة مضغوطة عشان المايك + الرسالة + «قلتها» + «التالي» يبانوا مع بعض */
+body.in-lesson .letter-page.mic-step .mic-round{ width:66px !important; height:66px !important; min-width:66px !important }
+body.in-lesson .letter-page.mic-step .mic-wrap{ gap:3px !important }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-hint{ font-size:13.5px !important; line-height:1.35 !important; margin:0 !important }
+body.in-lesson .letter-page.mic-step .mic-err{ font-size:12px !important; padding:5px 8px !important; margin:2px auto !important }
+body.in-lesson .letter-page.mic-step .mic-said{ height:38px !important; min-height:38px !important; font-size:13px !important; padding:0 12px !important }
+body.in-lesson .letter-page.mic-step .mic-live{ gap:2px !important; margin:0 !important }
+body.in-lesson .letter-page.mic-step .mic-wave{ height:22px !important }
+/* وقت الاستماع: الصورة والزرار يفضلوا بنفس المقاس المضغوط عشان «قلتها» و«التالي» مايتلخبطوش */
+body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-pic img{ max-height:clamp(85px, calc(100vh - 560px), 160px) !important }
+body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-round{ width:66px !important; height:66px !important; min-width:66px !important }
+/* ===== خطوة اللعب: ٣ ألعاب ورا بعض + نجمة ===== */
+.play-seq{ font-size:13px; font-weight:900; color:#7A6448; text-align:center; margin:2px 0 6px }
+.play-star{ margin:8px auto 0; max-width:300px; text-align:center; font-size:14px; font-weight:900;
+  color:#0F4D34; background:#FFF7E6; border:1.5px solid #E8C15A; border-radius:14px; padding:8px 10px }
+.match-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; max-width:320px; margin:6px auto 0 }
+.match-col{ display:flex; flex-direction:column; gap:8px }
+.match-tile{ border:2px solid #E8D3AE; background:#FFFDF8; border-radius:16px; min-height:62px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  font-family:inherit; cursor:pointer; padding:4px 6px }
+.match-letter{ font-size:30px; font-weight:900; color:#26534B; line-height:1 }
+.match-word .mw-e{ font-size:24px; line-height:1 }
+.match-word .mw-w{ font-size:13px; font-weight:900; color:#3B3226 }
+.match-tile.is-sel{ border-color:#E8C15A; background:#FFF7E6; box-shadow:0 0 0 3px rgba(232,193,90,.35) }
+.match-tile.is-ok{ border-color:#8FCFA6; background:#EAF6EF }
+.match-tile.is-try{ border-color:#E3C89C; background:#F7EEDD }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-retry{ order:5 }
+body.in-lesson .letter-page.mic-step .mic-retry{ height:34px !important; min-height:34px !important; font-size:12.5px !important; padding:0 12px !important }

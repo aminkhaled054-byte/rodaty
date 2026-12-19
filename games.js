@@ -3,6 +3,15 @@
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function pickN(arr, n) { return shuffle(arr).slice(0, n); }
 function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+/* الحرف الأساسي: «أ/إ/آ/ا» حرف واحد بالنسبة للطفل، وكذلك «ى/ي» و«ة/ه».
+   بنستخدمها عشان مانحطّش حرف شبه الحرف المطلوب كخيار غلط. */
+function baseLetter(c) {
+  return String(c || '')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671\u0672\u0673]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647');
+}
 function optCount() { var l = (window.App && App.settings().level) || 2; return l === 1 ? 2 : (l === 2 ? 3 : 4); }
 
 var PRAISE_AR = ['أَحْسَنْت!', 'بِرَافُو!', 'شَاطِر!', 'مُمْتَاز!', 'جَمِيل جِدًّا!'];
@@ -155,17 +164,17 @@ var Game = (function () {
       var others, opts;
       if (useLG) {
         var allowed = pool.map(function (x) { return x.ch; });
-        others = (LG.data.choices || []).filter(function (c) { return c !== target.ch && allowed.indexOf(c) >= 0; }).slice(0, Math.max(1, n - 1)).map(function (c) { return { ch: c }; });
+        others = (LG.data.choices || []).filter(function (c) { return baseLetter(c) !== baseLetter(target.ch) && allowed.indexOf(c) >= 0; }).slice(0, Math.max(1, n - 1)).map(function (c) { return { ch: c }; });
         /* لو خيارات الدرس مش من الكتاب، نكمّل من حروف الكتاب نفسه */
         if (others.length < n - 1) {
-          pickN(pool.filter(function (x) { return x.ch !== target.ch && !others.some(function (o) { return o.ch === x.ch; }); }), n - 1 - others.length).forEach(function (x) { others.push({ ch: x.ch }); });
+          pickN(pool.filter(function (x) { return baseLetter(x.ch) !== baseLetter(target.ch) && !others.some(function (o) { return baseLetter(o.ch) === baseLetter(x.ch); }); }), n - 1 - others.length).forEach(function (x) { others.push({ ch: x.ch }); });
         }
         opts = shuffle(others.concat([target]));
       } else if (LGnum) {
         others = pickN(LGnum.filter(function (c) { return c !== target.ch; }).map(function (c) { return { ch: c }; }), Math.min(3, LGnum.length - 1));
         opts = shuffle(others.concat([target]));
       } else {
-        others = pickN(pool.filter(function (x) { return x.ch !== target.ch; }), n - 1);
+        others = pickN(pool.filter(function (x) { return baseLetter(x.ch) !== baseLetter(target.ch); }), n - 1);
         opts = shuffle(others.concat([target]));
       }
       var p = el('div', 'prompt');

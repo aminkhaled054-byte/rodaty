@@ -68,7 +68,7 @@
       for (var gi = ghosts.length - 1; gi >= 0; gi--) { if (ghosts[gi].parentNode) ghosts[gi].parentNode.removeChild(ghosts[gi]); }
       /* «اختبر نفسك» ميظهرش قبل ما الطفل يخلّص كل خطوات الدرس */
       var allDone = done.length > 0 && done.every(function (x) { return !!x; });
-      if (allDone) {
+      if (allDone && !window.__inTestStep) {
         var tests = document.querySelectorAll('.dh-test');
         for (var ti = 0; ti < tests.length; ti++) tests[ti].style.display = '';
       }

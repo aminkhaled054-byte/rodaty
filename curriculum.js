@@ -1027,6 +1027,7 @@ const CURRICULUM = [
 
   /* ---------- كارت «كرّر ورايا» الموحّد ---------- */
   function micCard(targets, labelText, ariaLabel, onCorrect) {
+    function arNum2(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
     var wrap = el('div', 'mic-wrap');
     var mic = el('button', 'mic-round', MIC_SVG);
     mic.type = 'button';
@@ -1035,25 +1036,52 @@ const CURRICULUM = [
     mic.setAttribute('aria-label', ariaLabel || ('قول ' + labelText));
     var base = 'دوس على المايك وقول ' + labelText;
     var hint = el('div', 'mic-hint', base);
-    var tries = 0;
-    /* زرار «قلتها ✓» موجود دايمًا، وظهوره بمؤقت من دوسة المايك — مستقل تمامًا
-       عن نجاح التسجيل. لو المايك نفسه مش متاح بيظهر على طول. */
+    /* مؤشر إن المايك فتح فعلًا: موجة بتتحرك مع الصوت + عدّاد ثانية */
+    var live = el('div', 'mic-live');
+    var wave = el('div', 'mic-wave');
+    for (var bi = 0; bi < 7; bi++) wave.appendChild(el('i'));
+    var sec = el('div', 'mic-sec', '٠ ثانية');
+    live.appendChild(wave);
+    live.appendChild(sec);
+    var err = el('div', 'mic-err', '');
+    err.style.display = 'none';
+    var tries = 0, liveTimer = null;
     var said = el('button', 'btn ghost sm mic-said', 'قلتها ✓');
     said.type = 'button';
     said.style.display = 'none';
+    /* «جرّب تاني»: لما المايك يرفض أو ما يسمعش — الطفل يدوس ويحاول من غير ما يفضل واقف */
+    var retry = el('button', 'btn teal sm mic-retry', 'جرّب تاني ↻');
+    retry.type = 'button';
+    retry.style.display = 'none';
+    retry.onclick = function (e) { e.preventDefault(); retry.style.display = 'none'; mic.click(); };
     var saidTimer = null;
     function showSaid() { said.style.display = ''; }
     function hideSaid() { if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; } said.style.display = 'none'; }
+    function showErr(msg) { err.textContent = msg || ''; err.style.display = msg ? '' : 'none'; if (msg) { retry.style.display = ''; } else { retry.style.display = 'none'; } }
+    function setLevel(v) {
+      var bs = wave.children;
+      for (var i = 0; i < bs.length; i++) {
+        var h = 6 + Math.round((v || 0) * 26 * (0.45 + 0.55 * Math.abs(Math.sin((i + 1) * 1.1))));
+        bs[i].style.height = h + 'px';
+      }
+    }
+    function stopLive() {
+      if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+      wrap.classList.remove('is-live');
+      setLevel(0);
+    }
     said.onclick = function (e) {
       e.preventDefault();
       hideSaid();
+      stopLive();
+      showErr('');
       mic.disabled = false;
       mic.classList.remove('is-listening');
       hint.textContent = 'برافو! كمّل';
       if (onCorrect) onCorrect();
     };
     if (!window.Mic || !Mic.supported()) {
-      hint.textContent = 'المايك مش شغال — دوس قلتها';
+      hint.textContent = 'التعرّف على الكلام مش متاح هنا — دوس «قلتها ✓»';
       mic.style.display = 'none';
       showSaid();
       wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(said);
@@ -1064,44 +1092,75 @@ const CURRICULUM = [
       if (mic.disabled) return;
       mic.disabled = true;
       mic.classList.add('is-listening');
+      wrap.classList.add('is-live');
+      showErr('');
       hint.textContent = 'بيسمعك… قول ' + labelText;
+      var t0 = Date.now();
+      sec.textContent = '٠ ثانية';
+      liveTimer = setInterval(function () { sec.textContent = arNum2(Math.floor((Date.now() - t0) / 1000)) + ' ثانية'; }, 250);
       if (window.Sound) Sound.unlock();
       if (saidTimer) clearTimeout(saidTimer);
-      saidTimer = setTimeout(showSaid, 3000);
-      Mic.listen(targets).then(function (res) {
-        if (res && res.ok) hideSaid(); else showSaid();   /* مفيش نتيجة = الزرار يفضل ظاهر */
+      saidTimer = setTimeout(showSaid, 2600);
+      Mic.listen(targets, {
+        onLevel: setLevel,
+        onHeard: function (t) { if (t) hint.textContent = 'سمعت: ' + t; }
+      }).then(function (res) {
+        stopLive();
         mic.disabled = false;
         mic.classList.remove('is-listening');
-        if (res.ok) {
+        if (res && res.ok) {
+          hideSaid();
+          showErr('');
           mic.classList.add('is-ok');
           hint.textContent = 'برافو! سمعتك';
-          /* النجمة مش من هنا — الإنجاز بيتحسب مرة واحدة في awardDone وقت «خلصت» */
-          var _pp = null;
-          /* الانتقال يستنى الصوت يخلص (مدة الملف الحقيقية) + ٣٠٠ms، أو لمسة تخطّي */
-          if (onCorrect) { if (_pp && _pp.then) _pp.then(function () { onCorrect(); }); else setTimeout(function () { onCorrect(); }, 1500); }
+          if (onCorrect) setTimeout(function () { onCorrect(); }, 900);
           setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
           return;
         }
-        var _blockedErr = ['not-allowed','service-not-allowed','NotFoundError','DevicesNotFoundError','NotReadableError','SecurityError','AbortError'];
-        if (_blockedErr.indexOf(res.error) >= 0) {
+        var e2 = (res && res.error) || 'nomatch';
+        if (e2 === 'not-allowed') {
           window.__micBlocked = true;
-          wrap.classList.add('is-blocked');
-          try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e2) {}
-          hint.textContent = 'المايك مش شغال — دوس قلتها';
+          showErr('المايك مقفول. من إعدادات المتصفح اسمح للموقع بالمايك وبعدها دوس المايك تاني — أو دوس «قلتها ✓».');
           showSaid();
-          setTimeout(function () { hint.textContent = base; }, 2600);
+          hint.textContent = 'محتاجين إذن المايك';
+          try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e3) {}
           return;
         }
+        if (e2 === 'no-device' || e2 === 'busy-device' || e2 === 'gum-failed') {
+          window.__micBlocked = true;
+          showErr('مفيش مايك شغال على الجهاز ده — دوس «قلتها ✓» ونكمّل.');
+          showSaid();
+          hint.textContent = 'المايك مش متاح';
+          try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e4) {}
+          return;
+        }
+        if (e2 === 'network') {
+          showErr('التعرّف على الكلام محتاج إنترنت — دوس «قلتها ✓» ونكمّل.');
+          showSaid();
+          hint.textContent = 'مفيش إنترنت للتعرّف';
+          return;
+        }
+        if (e2 === 'unsupported') {
+          showErr('المتصفح ده مش بيدعم التعرّف على الكلام — دوس «قلتها ✓» ونكمّل.');
+          showSaid();
+          hint.textContent = 'التعرّف مش متاح';
+          return;
+        }
+        /* no-speech / nomatch: مفيش لوم — بنشجّع وبنفتح «قلتها» */
         tries++;
-        /* مفيش تقدّم من غير إجابة صح — بس التخطي بيظهر بعد ٣ محاولات */
-        if (tries >= 3) { try { if (window.__micSkipShow) window.__micSkipShow(); } catch (e) {} }
+        if (tries >= 3) { try { if (window.__micSkipShow) window.__micSkipShow(); } catch (e5) {} }
+        showErr(e2 === 'no-speech' ? 'مسمعتش حاجة — قرّب من المايك وقولها تاني.' : 'مش واضحة — قولها تاني بصوت أعلى شوية.');
+        showSaid();
         hint.textContent = 'قولها تاني يا بطل';
-        setTimeout(function () { hint.textContent = base; }, 2400);
       });
     };
-    wrap.appendChild(mic);
+    /* الترتيب: التعليمة/السبب فوق، وبعدها المايك — عشان أي رسالة تبان فوق الزرار ومش تحته */
     wrap.appendChild(hint);
+    wrap.appendChild(err);
+    wrap.appendChild(mic);
+    wrap.appendChild(live);
     wrap.appendChild(said);
+    wrap.appendChild(retry);
     return wrap;
   }
 
@@ -1760,9 +1819,9 @@ const CURRICULUM = [
       e.preventDefault();
       awardLesson(ls, 'pre', doneBtn, hostSection || s, bookId, idx);
     };
+    /* المايك بيطلب الحرف نفسه بس — لو حطّينا الكلمة كان أي نطق للكلمة بيعدّي */
     var micTargets = [ch];
-    if (W && W.w) micTargets.push(W.w);
-    var micWrapL = micCard(micTargets, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); });
+    var micWrapL = micCard(micTargets, 'الحرف', 'قول الحرف', function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); });
     step3.appendChild(micWrapL);
     var skipWrapL = micSkipBtn(function () {
       if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
@@ -1781,15 +1840,13 @@ const CURRICULUM = [
     /* R5: إذن المايك — بنطلبه مرة واحدة. مرفوض = بنكمّل تلقائي،
        ولو المتصفح ما ردّش خلال ٢ ثانية بنظهر «كمّل من غير مايك» عشان مفيش طريق مسدود. */
     /* خطوة المايك مابتقفلش «التالي» أبدًا: الزرار شغال و«كمّل من غير مايك» ظاهر دايمًا */
+    /* خطوة النطق مابتتعدّاش لوحدها: الطفل لازم ينطق الحرف صح (أو يقول «قلتها ✓»
+       لو المايك مش متاح). «كمّل من غير مايك» بتظهر بس لما المايك يبقى مقفول/مش موجود. */
     setTimeout(function () {
       try {
-        var cards = [].slice.call(document.querySelectorAll('.step-card'));
-        var mi = -1;
-        cards.forEach(function (c, k) { if (c.contains(micWrapL)) mi = k; });
-        if (mi >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(mi, true);   /* المايك لسه ما اتجربش */
-        if (skipWrapL && skipWrapL.__show) skipWrapL.__show('كمّل من غير مايك ←');
+        if (window.Mic && window.Mic.supported && !window.Mic.supported()) { skipWrapL.__show('مفيش مايك — كمّل عادي'); }
       } catch (e) {}
-    }, 700);
+    }, 900);
     (function micPermissionPath() {
       /* العيب: لو المايك مش متاح كان بيقفل الدرس لوحده بعد ١٫٢ ثانية —
          الطفل بيشوف «برافو يا بَطَل» ونجمة من غير ما يعمل حاجة.
@@ -1953,20 +2010,150 @@ const CURRICULUM = [
 
       var playBox = el('div', 'step-card');
       playBox.appendChild(el('div', 'step-h', '٥) العب'));
-      /* خطوة لعب واحدة = لعبة واحدة: التمهيدي بيلعب لعبة الحروف، وغيره لعبة الدرس.
-         (قبل كده كانوا الاتنين بيتركّبوا مع بعض فالكارت التاني بيتقطع تحت الزرار) */
-      var onlyPlay = (isPre && preLetGames.length) ? preLetGames[0] : stepGame;
+      /* ---------- التمهيدي: ٣ ألعاب ورا بعض (توصيل · اختيار · بناء الكلمة) وبعدها نجمة ---------- */
+      function prePairOf(chx) {
+        try {
+          if (typeof PRE_LETTERS !== 'undefined') {
+            for (var pi = 0; pi < PRE_LETTERS.length; pi++) {
+              if (PRE_LETTERS[pi][0] === chx) return { l: chx, w: preWordOf(PRE_LETTERS[pi][1]), e: PRE_LETTERS[pi][2] };
+            }
+          }
+        } catch (eP) {}
+        return { l: chx, w: '', e: '🔤' };
+      }
+      function matchGame(host, onDone) {
+        host.innerHTML = '';
+        var pairs = [prePairOf(ch)];
+        var others = (ls.game && ls.game.find && ls.game.find.choices) || [];
+        others.forEach(function (c2) {
+          if (pairs.length >= 3 || c2 === ch) return;
+          var p2 = prePairOf(c2);
+          if (p2 && p2.w) pairs.push(p2);
+        });
+        var top = el('div', 'play-top');
+        top.appendChild(el('div', 'round', '🔗 وصّل الحرف بالكلمة'));
+        host.appendChild(top);
+        var grid = el('div', 'match-grid');
+        var colL = el('div', 'match-col');
+        var colW = el('div', 'match-col');
+        grid.appendChild(colL); grid.appendChild(colW);
+        host.appendChild(grid);
+        var need = pairs.length, got = 0, sel = null;
+        var shuffled = pairs.slice().sort(function () { return Math.random() - 0.5; });
+        pairs.forEach(function (p, k) {
+          var b = el('button', 'match-tile match-letter', p.l);
+          b.type = 'button';
+          b.setAttribute('data-pair', String(k));
+          b.onclick = function (e) {
+            e.preventDefault();
+            if (b.classList.contains('is-ok')) return;
+            [].slice.call(colL.children).forEach(function (x) { x.classList.remove('is-sel'); });
+            b.classList.add('is-sel');
+            sel = b;
+            try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e1) {}
+          };
+          colL.appendChild(b);
+        });
+        shuffled.forEach(function (p) {
+          var idx = pairs.indexOf(p);
+          var b = el('button', 'match-tile match-word');
+          b.type = 'button';
+          b.innerHTML = '<span class="mw-e">' + (p.e || '') + '</span><span class="mw-w">' + (p.w || '') + '</span>';
+          b.setAttribute('data-pair', String(idx));
+          b.onclick = function (e) {
+            e.preventDefault();
+            if (b.classList.contains('is-ok') || !sel) return;
+            if (sel.getAttribute('data-pair') === b.getAttribute('data-pair')) {
+              sel.classList.remove('is-sel');
+              sel.classList.add('is-ok');
+              b.classList.add('is-ok');
+              sel = null; got++;
+              try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
+              if (got >= need) setTimeout(onDone, 650);
+            } else {
+              b.classList.add('is-try');
+              sel.classList.add('is-try');
+              try { if (window.Sound && Sound.sfx && Sound.sfx.bad) Sound.sfx.bad(); } catch (e3) {}
+              setTimeout(function () {
+                b.classList.remove('is-try');
+                if (sel) sel.classList.remove('is-try');
+                [].slice.call(colL.children).forEach(function (x) { x.classList.remove('is-sel'); });
+                sel = null;
+              }, 600);
+            }
+          };
+          colW.appendChild(b);
+        });
+      }
+      var preSeq = ['match', 'find', 'build'];
       playBox.__mount = function () {
-        if (onlyPlay && onlyPlay.__mount) { try { onlyPlay.__mount(); } catch (e) {} }
+        if (playBox.__seq) return;
+        playBox.__seq = true;
+        var prog = el('div', 'play-seq', '');
+        var host = el('div', 'ge-host');
+        var starRow = el('div', 'play-star', '');
+        starRow.style.display = 'none';
+        playBox.appendChild(prog);
+        playBox.appendChild(host);
+        playBox.appendChild(starRow);
+        var idxG = 0;
+        function runOne() {
+          if (idxG >= preSeq.length) {
+            prog.textContent = '';
+            starRow.innerHTML = '⭐ <b>نجمة اللعب</b> — خلصت التلات ألعاب';
+            starRow.style.display = '';
+            if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
+            return;
+          }
+          var key = preSeq[idxG];
+          prog.textContent = 'لعبة ' + (App.arNum ? App.arNum(idxG + 1) : String(idxG + 1)) + ' من ' + (App.arNum ? App.arNum(preSeq.length) : '3');
+          host.innerHTML = '';
+          var pending = false;
+          var nextOne = function () {
+            if (pending) return;
+            pending = true;
+            idxG++;
+            setTimeout(function () { pending = false; runOne(); }, 450);
+          };
+          /* شاشة نتيجة اللعبة: زرار «كمّل» للّعبة اللي بعدها + كمّل لوحده بعد شوية
+             (قبل كده كانت اللعبة بتقف عند شاشة النتيجة ومفيش طريق للتانية) */
+          var watch = function () {
+            var n = 0;
+            var iv = setInterval(function () {
+              n++;
+              var res = host.querySelector('.result');
+              if (res && !res.querySelector('.play-cont')) {
+                var go = el('button', 'btn sun wide play-cont', 'كمّل ←');
+                go.type = 'button';
+                go.onclick = function (e) { e.preventDefault(); nextOne(); };
+                res.appendChild(go);
+                clearInterval(iv);
+                setTimeout(function () { if (host.querySelector('.result')) nextOne(); }, 2400);
+              }
+              if (n > 160) clearInterval(iv);
+            }, 300);
+          };
+          try {
+            if (key === 'match') { matchGame(host, nextOne); watch(); return; }
+            if (key === 'find') { window.__lessonGame = { kind: 'find', data: (ls.game && ls.game.find) || null, back: null }; window.startGame('find', host, nextOne); watch(); return; }
+            window.__lessonGame = { kind: 'build', data: (ls.game && ls.game.build) || null, back: null };
+            window.startGame('build', host, nextOne); watch(); return;
+          } catch (eG) { nextOne(); }
+        }
+        runOne();
       };
-      if (onlyPlay) playBox.appendChild(onlyPlay);
+      if (!isPre) {
+        var onlyPlay = stepGame;
+        playBox.__mount = function () { if (onlyPlay && onlyPlay.__mount) { try { onlyPlay.__mount(); } catch (e) {} } };
+        if (onlyPlay) playBox.appendChild(onlyPlay);
+      }
       var stepList = isPre
         ? [
             { node: step1, todo: 'اسمع الحرف' },
-            { node: step3, todo: 'انطق الحرف' },
+            { node: step3, todo: 'انطق الحرف بصوتك' },
             { node: step2, todo: 'اكتب الحرف بإيدك' },
-            { node: testBox, done: true },
-            { node: playBox, done: true }
+            { node: playBox },
+            { node: testBox, done: true }
           ]
         : [
             { node: step1, todo: 'اسمع الحرف' },
@@ -1982,6 +2169,8 @@ const CURRICULUM = [
         /* ترقيم وعناوين الخطوات بالترتيب الجديد */
         var _h3 = step3.querySelector('.step-h'); if (_h3) _h3.textContent = '٢) انطق';
         var _h2 = step2.querySelector('.step-h'); if (_h2) _h2.textContent = '٣) اكتب';
+        var _hp = playBox.querySelector('.step-h'); if (_hp) _hp.textContent = '٤) العب';
+        var _ht = testBox.querySelector('.step-h'); if (_ht) _ht.textContent = '٥) مراجعة والنجوم';
         var _hs = playBox.querySelectorAll('.step-h');
         for (var _hi = _hs.length - 1; _hi > 0; _hi--) { if (_hs[_hi].parentNode) _hs[_hi].parentNode.removeChild(_hs[_hi]); }
       }
@@ -1992,8 +2181,9 @@ const CURRICULUM = [
         storeKey: (window.stepsKey ? window.stepsKey(ls.id) : ('rodaty_steps_' + ls.id)),
         doneUpTo: (function () { try { return +((window.stepsGet ? window.stepsGet(ls.id) : localStorage.getItem('rodaty_steps_' + ls.id)) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
-          if (i === 3) { try { testBox.__mount(); } catch (e) {} }
-          if (i === 4 && stepGame && stepGame.__mount) stepGame.__mount();
+          window.__inTestStep = (i === 4);
+          if (i === 4) { try { testBox.__mount(); } catch (e) {} }
+          if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();
           var _nd = stepList[i] && stepList[i].node;
           if (_nd && _nd.__mount) _nd.__mount();
           if (guideL) guideL.arm();
@@ -2014,8 +2204,8 @@ const CURRICULUM = [
             var g = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.lesson-games') : null;
             var nx = stepsWrap ? stepsWrap.querySelector('.steps-next') : null;
             if (g && nx) {
-              if (i === 4 && g.parentNode !== stepsWrap) stepsWrap.insertBefore(g, nx);
-              else if (i !== 4 && g.parentNode === stepsWrap) hostSection.appendChild(g);
+              if (i === 3 && g.parentNode !== stepsWrap) stepsWrap.insertBefore(g, nx);
+              else if (i !== 3 && g.parentNode === stepsWrap) hostSection.appendChild(g);
             }
           } catch (e) {}
         },

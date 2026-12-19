@@ -6,7 +6,9 @@ const Mic = (function () {
   var rec = null;
   var busy = false;
 
-  function supported() { return !!SR; }
+  function hasGUM() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  function supported() { return hasGUM() || !!SR; }
+  function srAvailable() { return !!SR; }
 
   function norm(s) {
     return String(s || '')
@@ -72,9 +74,13 @@ const Mic = (function () {
       var v = norm(vs[i]);
       if (!v) continue;
       if (h === v) return true;
-      if (v.length <= 2) { if (h.indexOf(v) >= 0) return true; }
-      else if (h.indexOf(v) >= 0) return true;
+      /* اسم الحرف جوه الكلام («قلت ألف») — ٣ حروف أو أكتر بس */
+      if (v.length >= 3 && h.indexOf(v) >= 0) return true;
     }
+    /* الحرف نفسه: نقبله لو النطق قصير جدًا (حرف أو حرفين) وبيبدأ بالحرف.
+       قبل كده كان أي كلمة فيها «ا» بتعدّي — عشان كده المايك كان بيخرف. */
+    var letter = norm(Object.prototype.toString.call(ch) === '[object Array]' ? ch[0] : ch);
+    if (letter.length === 1 && h.length <= 2 && h.charAt(0) === letter) return true;
     return false;
   }
 
@@ -83,53 +89,155 @@ const Mic = (function () {
     return /^[A-Za-z]$/.test(String(c || '')) ? 'en-US' : 'ar-EG';
   }
 
-  /* يستمع مرة واحدة ويرجّع {ok, heard, error} */
+  /* يستمع مرة واحدة ويرجّع {ok, heard, error}
+     مهم: بنفتح المايك بـgetUserMedia الأول — عشان الصلاحية تبان وللطفل/الأهل سبب واضح،
+     ولأن مؤشر الصوت (الموجة) بيشتغل من نفس الستريم حتى لو التعرّف على الكلام مش متاح. */
+  var stream = null, actx = null, raf = null;
+
+  function stopAudio() {
+    try { if (raf) cancelAnimationFrame(raf); } catch (e0) {}
+    raf = null;
+    try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e1) {}
+    stream = null;
+    try { if (actx && actx.state !== 'closed') actx.close(); } catch (e2) {}
+    actx = null;
+  }
+
   function listen(ch, opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
-      if (!SR) return resolve({ ok: false, error: 'unsupported' });
       if (busy) return resolve({ ok: false, error: 'busy' });
       busy = true;
-      var done = false;
-      function finish(res) { if (done) return; done = true; busy = false; try { rec && rec.stop(); } catch (e) {} resolve(res); }
-      try {
-        rec = new SR();
-        rec.lang = langFor(ch);
-        rec.interimResults = true;
-        /* مستمر: بنقفل بنفسنا بعد مهلة سكوت، مش أول ما الخدمة تحس بسكتة */
-        rec.continuous = true;
-        rec.maxAlternatives = 5;
-        var heard = '';
-        var lastVoice = Date.now();
-        var SILENCE = opts.silence || 4500;      /* ٤٫٥ ثانية بعد آخر صوت */
-        var CAP = opts.timeout || 15000;         /* سقف كلي */
-        var t0 = Date.now();
-        var tick = setInterval(function () {
-          var now = Date.now();
-          if (now - lastVoice >= SILENCE || now - t0 >= CAP) {
-            clearInterval(tick);
-            finish({ ok: matches(heard, ch), heard: heard.trim(), error: matches(heard, ch) ? null : 'timeout' });
-          }
-        }, 150);
-        rec.onresult = function (ev) {
-          lastVoice = Date.now();
-          for (var i = ev.resultIndex; i < ev.results.length; i++) {
-            for (var j = 0; j < ev.results[i].length; j++) {
-              var t = ev.results[i][j].transcript || '';
-              heard += ' ' + t;
-              /* مطابقة فورية على النتيجة الجزئية — مش بنستنى نهاية الجملة */
-              if (matches(t, ch) || matches(heard, ch)) { clearInterval(tick); finish({ ok: true, heard: t }); return; }
+      var done = false, heard = '', gotVoice = false, lastVoice = Date.now(), t0 = Date.now();
+      var SILENCE = opts.silence || 3200;      /* ٣٫٢ ثانية سكوت بعد آخر صوت */
+      var CAP = opts.timeout || 9000;          /* سقف كلي ٩ ثواني */
+      var tick = null, srErr = null, softEnd = 0;
+      /* فشل التعرّف على الكلام مش معناه إن المايك مقفول: الستريم مفتوح والموجة شغالة.
+         بنسيب الجلسة تكمل ٤ ثواني (الطفل يشوف المايك فتح) وبعدها نقول السبب. */
+      function srFail(e) {
+        if (done) return;
+        srErr = e || 'no-speech';
+        if (!softEnd) softEnd = Date.now() + 4000;
+      }
+      function finish(res) {
+        if (done) return;
+        done = true; busy = false;
+        if (tick) { clearInterval(tick); tick = null; }
+        try { if (rec && rec.abort) rec.abort(); } catch (e0) {}
+        rec = null;
+        stopAudio();
+        if (opts.onLevel) { try { opts.onLevel(0); } catch (e1) {} }
+        resolve(res);
+      }
+      function okNow(t) {
+        if (matches(t, ch) || matches(heard, ch)) { finish({ ok: true, heard: (heard || t || '').trim() }); return true; }
+        return false;
+      }
+
+      function startSR() {
+        if (!SR) return;
+        try {
+          rec = new SR();
+          rec.lang = langFor(ch);          /* ar-EG للحروف العربية */
+          rec.interimResults = true;
+          rec.continuous = false;          /* على أندرويد continuous بيفصل فورًا */
+          rec.maxAlternatives = 5;
+          rec.onresult = function (ev) {
+            lastVoice = Date.now(); gotVoice = true;
+            var interim = '';
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              var r = ev.results[i];
+              for (var j = 0; j < r.length; j++) {
+                var t = (r[j] && r[j].transcript) || '';
+                interim += ' ' + t;
+                if (r.isFinal) heard += ' ' + t;
+              }
             }
-          }
-          if (opts.onHeard) opts.onHeard(heard.trim());
-        };
-        rec.onerror = function (ev) { finish({ ok: false, error: ev.error || 'error' }); };
-        rec.onend = function () { clearInterval(tick); finish({ ok: matches(heard, ch), heard: heard.trim(), error: matches(heard, ch) ? null : 'nomatch' }); };
-        rec.start();
-      } catch (e) { finish({ ok: false, error: 'start-failed' }); }
+            var all = (heard + ' ' + interim).replace(/\s+/g, ' ').trim();
+            if (opts.onHeard) { try { opts.onHeard(all); } catch (e0) {} }
+            okNow(all);
+          };
+          rec.onerror = function (ev) {
+            var e = (ev && ev.error) || 'error';
+            if (e === 'no-speech' || e === 'aborted') return;   /* مش خطأ للطفل */
+            if (e === 'not-allowed' || e === 'service-not-allowed') return srFail('not-allowed');
+            if (e === 'network') return srFail('network');
+            /* audio-capture هنا معناه إن المخدم مش قادر يقرأ الصوت — مش إن مفيش مايك */
+            if (e === 'audio-capture') return srFail('no-speech');
+            srFail('nomatch');
+          };
+          rec.onend = function () {
+            if (done) return;
+            if (okNow(heard)) return;
+            srFail(gotVoice ? 'nomatch' : 'no-speech');
+          };
+          rec.start();
+        } catch (e) { rec = null; }
+      }
+
+      function startMeter(st) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          actx = new AC();
+          var src = actx.createMediaStreamSource(st);
+          var an = actx.createAnalyser();
+          an.fftSize = 512;
+          src.connect(an);
+          var buf = new Uint8Array(an.fftSize);
+          (function loop() {
+            if (done || !an) return;
+            an.getByteTimeDomainData(buf);
+            var sum = 0;
+            for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+            var rms = Math.sqrt(sum / buf.length);
+            if (rms > 0.045) { lastVoice = Date.now(); gotVoice = true; }
+            if (opts.onLevel) { try { opts.onLevel(Math.min(1, rms * 3.4)); } catch (e) {} }
+            raf = requestAnimationFrame(loop);
+          })();
+        } catch (e) {}
+      }
+
+      /* ١) المايك نفسه: الصلاحية والستريم */
+      if (!hasGUM()) {
+        if (!SR) return finish({ ok: false, error: 'unsupported' });
+        startSR();
+        tick = setInterval(function () {
+          if (okNow(heard)) return;
+          if (Date.now() - t0 >= CAP) finish({ ok: false, error: gotVoice ? 'nomatch' : 'no-speech', heard: heard.trim() });
+        }, 200);
+        return;
+      }
+      /* بعض الأجهزة بترفض قيود الصوت (OverconstrainedError) — بنجرّب القيود وبعدها {audio:true} */
+      var gum = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+        .catch(function (e0) {
+          var n0 = (e0 && e0.name) || '';
+          if (n0 === 'OverconstrainedError' || n0 === 'TypeError' || n0 === 'NotSupportedError') return navigator.mediaDevices.getUserMedia({ audio: true });
+          throw e0;
+        });
+      gum.then(function (st) {
+        if (done) { try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+        stream = st;
+        startMeter(st);
+        startSR();
+        tick = setInterval(function () {
+          var now = Date.now();
+          if (okNow(heard)) return;
+          if (softEnd && now >= softEnd) return finish({ ok: false, error: srErr || 'no-speech', heard: heard.trim() });
+          if (gotVoice && now - lastVoice >= SILENCE) return finish({ ok: false, error: 'nomatch', heard: heard.trim() });
+          if (now - t0 >= CAP) finish({ ok: false, error: gotVoice ? 'nomatch' : 'no-speech', heard: heard.trim() });
+        }, 150);
+      }).catch(function (err) {
+        var n = (err && err.name) || '';
+        try { window.__micLastError = n + ' | ' + String(err && err.message || err).slice(0, 120); } catch (eX) {}
+        var e = (n === 'NotAllowedError' || n === 'SecurityError') ? 'not-allowed'
+          : (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') ? 'no-device'
+            : (n === 'NotReadableError' || n === 'TrackStartError') ? 'busy-device' : 'gum-failed';
+        finish({ ok: false, error: e });
+      });
     });
   }
 
-  return { supported: supported, listen: listen, matches: matches, norm: norm, variantsFor: variantsFor };
+  return { supported: supported, srAvailable: srAvailable, listen: listen, matches: matches, norm: norm, variantsFor: variantsFor };
 })();
 window.Mic = Mic;
