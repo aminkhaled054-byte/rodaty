@@ -77,8 +77,36 @@ var Game = (function () {
   function gameFind(host, onDone) {
     var st = { i: 0, ok: 0 };
     /* الحروف اللي دروسه غطّتها بس — والباقي بيكبر مع الدروس */
+    /* الخيارات من حروف الدرس ده واللي قبله في نفس الكتاب — مش من الأبجدية كلها */
+    function lessonLetters() {
+      try {
+        var last = (window.App && App.state && App.state.lastLesson) || null;
+        if (!last || last.book == null || typeof CURRICULUM === 'undefined') return null;
+        var bk = null;
+        CURRICULUM.forEach(function (lv) {
+          (lv.subjects || []).forEach(function (su) {
+            (su.books || []).forEach(function (b) { if (b.id === last.book) bk = b; });
+          });
+        });
+        if (!bk || !(bk.lessons || []).length) return null;
+        var out = [];
+        for (var i = 0; i <= Math.min(+last.idx, bk.lessons.length - 1); i++) {
+          var m = /حرف\s*(\S)/.exec((bk.lessons[i] || {}).title || '');
+          if (m && out.indexOf(m[1]) < 0) out.push(m[1]);
+        }
+        /* لو لسه حرف واحد بس (أول درس) نضيف اللي بعده في نفس الكتاب — مش حروف عشوائية */
+        if (out.length < 3) {
+          for (var j = +last.idx + 1; j < bk.lessons.length && out.length < 3; j++) {
+            var m2 = /حرف\s*(\S)/.exec((bk.lessons[j] || {}).title || '');
+            if (m2 && out.indexOf(m2[1]) < 0) out.push(m2[1]);
+          }
+        }
+        return out.length ? out : null;
+      } catch (e) { return null; }
+    }
+    var lessonPool = lessonLetters();
     var covered = (window.Unlock && Unlock.letterPool) ? Unlock.letterPool().all.map(function (x) { return x.ch; }) : null;
-    var pool = (covered && covered.length ? covered : AR_ALPHABET).map(function (ch) { return { ch: ch }; });
+    var pool = (lessonPool && lessonPool.length ? lessonPool : (covered && covered.length ? covered : AR_ALPHABET)).map(function (ch) { return { ch: ch }; });
     function round() {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'find', st.ok, onDone);

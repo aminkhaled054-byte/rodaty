@@ -1082,6 +1082,12 @@ var App = (function () {
               (su.books || []).forEach(function (bk) { if (bk.id === bkId) bkLv = lv.id; });
             });
           });
+          /* دروس صف الطفل نفسه مسموحة دايمًا — الشارة ما تظهرش على صفه */
+          var ownLv = (state && (state.grade || state.curLevel)) || '';
+          try {
+            if (!ownLv && window.KidProfile && KidProfile.get) ownLv = String((KidProfile.get() || {}).level || '');
+          } catch (eOwn) {}
+          if (bkLv && ownLv && String(bkLv) === String(ownLv)) bkLv = null;
           if (bkLv && !Unlock.canSeeLevel(bkLv)) {
             if (App.toast) App.toast('الدرس ده فوق صفك');
             try { location.hash = '#/home'; } catch (e) {}

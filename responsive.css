@@ -581,3 +581,18 @@ body.in-lesson .letter-page.writing-step .letter-test{ display:none !important }
   #app{ max-width: 900px !important; margin-left: auto !important; margin-right: auto !important; padding-bottom: 84px !important }
   .done-screen{ padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important }
 }
+/* ===== خطوة «٥) العب — اسمع واختار»: نفس هوية التطبيق ===== */
+.play-top{ display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:#F7EEDD; border:1.5px solid #E3C89C; border-radius:16px; padding:8px 12px; margin:0 0 10px }
+.play-top .round{ font-size:13.5px; font-weight:900; color:#8A5A00 }
+.play-top .dots i{ background:#E3C89C }
+.play-top .dots i.on{ background:#0F766E }
+.prompt{ background:#FFFDF8 !important; border:1.5px solid #EFE6D6 !important; border-radius:22px !important;
+  box-shadow:0 8px 20px rgba(90,70,40,.08) !important; padding:14px !important }
+.prompt .q{ color:#3B3226 !important; font-weight:900 !important }
+.prompt .btn.sun{ background:#F5B731 !important; color:#3B2200 !important; border-radius:999px !important; box-shadow:0 4px 0 #C98F00 !important }
+.opt{ background:#FFFDF8 !important; border:2px solid #EFE6D6 !important; color:#3B3226 !important;
+  box-shadow:0 5px 0 #EFE6D6 !important; border-radius:20px !important }
+.opt:active{ box-shadow:0 2px 0 #EFE6D6 !important }
+.opt.correct{ background:#DCF3EA !important; border-color:#0F766E !important; box-shadow:0 5px 0 #0F766E !important; color:#0F4D34 !important }
+.opt.wrong{ background:#F7EEDD !important; border-color:#B55531 !important; box-shadow:0 5px 0 #B55531 !important; color:#B55531 !important }
