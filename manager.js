@@ -83,6 +83,25 @@
   }
   M.errBox = errBox;
 
+  /* D6: تاريخ بالمصري — ١٩/١٢/٢٠٢٦ بدل mm/dd/yyyy */
+  M.dmy = function (v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+    if (!m) return '';
+    return m[3] + '/' + m[2] + '/' + m[1];
+  };
+  /* سطر عربي تحت أي حقل تاريخ — الحقل الأصلي بيفضل لأنه أحسن على الموبايل */
+  M.dateHint = function (input, label) {
+    var d = document.createElement('div');
+    d.className = 'm-date-ar';
+    function upd() {
+      d.textContent = input.value ? ((label || 'التاريخ') + ': ' + M.dmy(input.value)) : ((label || 'التاريخ') + ': اختاري من التقويم');
+    }
+    input.addEventListener('change', upd);
+    input.addEventListener('input', upd);
+    upd();
+    return d;
+  };
+
   function field(label, input) {
     var w = h('label', 'm-field');
     w.appendChild(h('span', 'm-label', label));

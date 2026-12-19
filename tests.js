@@ -438,9 +438,12 @@
       }
       var cel = el('div', 'ts-cel');
       /* R11: نتيجة الاختبار ونجوم الدرس في نفس اللوحة — مش واحدة بدل التانية */
-      var lstars = 0;
-      try { lstars = +(window.__lessonStars || 0); } catch (e) { lstars = 0; }
-      if (!lstars) { try { lstars = +(document.querySelectorAll('.step-dot.is-done').length || 0); } catch (e) {} }   /* النجوم الفعلية للدرس؛ لو مفيش، عدد الخطوات المنجزة */
+      /* D4: رقم واحد للنجوم في الشاشة — نفس النجوم المرسومة، والنتيجة بتتسجل في عدّاد الطفل */
+      if (!cel.__awarded) {
+        cel.__awarded = true;
+        try { if (filled > 0 && window.App && App.addStars) App.addStars(filled); } catch (e) {}
+      }
+      var lstars = filled;
       cel.innerHTML =
         '<img src="' + pic + '" alt="">' +
         '<div class="h">' + head + '</div>' +
