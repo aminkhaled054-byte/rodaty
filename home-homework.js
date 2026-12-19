@@ -6,7 +6,7 @@
     var el2 = App.el;
     var d = el2('div', isBad ? 'hw-bad' : 'hw-none', text);
     d.style.cssText = 'font-family:inherit;font-size:13px;font-weight:800;text-align:right;border-radius:14px;padding:9px 12px;margin:0 0 10px' +
-      (isBad ? ';color:#B3261E;background:#FEF3F2;border:1.5px solid #E8B4AE' : ';color:#8A7F6B;background:#FFFDF8;border:1.5px dashed #E4D8C3');
+      (isBad ? ';color:#7A5A16;background:#FBF3E2;border:1.5px solid #E8D3A0' : ';color:#8A7F6B;background:#FFFDF8;border:1.5px dashed #E4D8C3');
     var b = el2('button', 'hw-retry', 'جرّب تاني');
     b.type = 'button';
     b.style.cssText = 'display:block;width:100%;margin-top:7px;font-family:inherit;font-size:13px;font-weight:800;background:#FFFDF8;color:#0F766E;border:1.5px solid #14B8A6;border-radius:12px;padding:7px 10px';

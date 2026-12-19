@@ -182,11 +182,22 @@
     var el0 = document.getElementById(id);
     if (!show) { if (el0 && el0.parentNode) el0.parentNode.removeChild(el0); return; }
     if (el0) return;
+    /* مفيش واجب متخزن أصلاً = مش خطأ، فمفيش شريط */
+    var hasHw = false;
+    try { var h0 = hw(); hasHw = !!(h0 && (h0.items || []).length); } catch (e) {}
+    if (!hasHw) return;
     var d = el('div', 'offline-bar');
     d.id = id;
-    d.textContent = 'مفيش نت — بتشوف آخر حاجة محفوظة';
-    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:90;background:#FFF7E6;color:#8A5A00;' +
-      'border-bottom:2px solid #E8C15A;font-family:inherit;font-size:14px;font-weight:800;text-align:center;padding:8px 12px';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:90;background:#FBF3E2;color:#7A5A16;' +
+      'border-bottom:1.5px solid #E8D3A0;font-family:inherit;font-size:13.5px;font-weight:800;text-align:center;' +
+      'padding:8px 12px;display:flex;align-items:center;justify-content:center;gap:8px';
+    var tx = el('span', null, 'الواجب مش واصل دلوقتي — جرّب تاني');
+    var rt = el('button', null, 'جرّب');
+    rt.type = 'button';
+    rt.style.cssText = 'font-family:inherit;font-size:12.5px;font-weight:900;background:#FFFDF8;color:#0F4D34;' +
+      'border:1.5px solid #0F4D34;border-radius:999px;padding:3px 10px';
+    rt.onclick = function () { try { refreshSafe().then(function () { offlineBar(false); }).catch(function () {}); } catch (e) {} };
+    d.appendChild(tx); d.appendChild(rt);
     document.body.appendChild(d);
   }
   window.addEventListener('online', function () {

@@ -103,7 +103,26 @@
         sub.textContent = (byId[k.level] || k.level || '') + (k.cls ? ' · ' + k.cls : '');
         tx.appendChild(nm); tx.appendChild(sub);
         row.appendChild(av); row.appendChild(tx);
-        row.onclick = function () { wrap.remove(); use(k.code); };
+        row.onclick = function () { if (row.dataset.swiped === '1') { row.dataset.swiped = '0'; return; } wrap.remove(); use(k.code); };
+        /* سحب لليسار = شيل من الجهاز (بتأكيد) */
+        (function (r, kk) {
+          var x0 = null;
+          r.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+          r.addEventListener('touchmove', function (e) {
+            if (x0 == null) return;
+            var dx = e.touches[0].clientX - x0;
+            if (dx < -36) { r.dataset.swiped = '1'; r.style.transform = 'translateX(-8px)'; }
+          }, { passive: true });
+          r.addEventListener('touchend', function () {
+            if (r.dataset.swiped === '1') {
+              r.style.transform = '';
+              if (window.confirm && confirm('تشيل «' + (kk.name || 'الطفل') + '» من الجهاز؟ التقدّم على السيرفر مش هيتأثر.')) {
+                remove(kk.code); wrap.remove(); sheet('list');
+              }
+            }
+            x0 = null;
+          });
+        })(row, k);
         card.appendChild(row);
       });
       var plus = document.createElement('button'); plus.className = 'ks-plus'; plus.type = 'button'; plus.textContent = '+ ضيف طفل بكود';
