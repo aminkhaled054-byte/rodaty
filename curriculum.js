@@ -1907,6 +1907,7 @@ const CURRICULUM = [
             card.appendChild(el('div', 'quiz-glyph', String(ch)));
           }
           card.appendChild(el('div', 'quiz-p', String(q.prompt || '')));
+          try { card.setAttribute('data-answer', String(q.answer)); } catch (eA) {}
           var opts = el('div', 'quiz-opts');
           var answered = false;
           q.options.forEach(function (o) {

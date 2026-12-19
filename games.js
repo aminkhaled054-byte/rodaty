@@ -141,7 +141,8 @@ var Game = (function () {
       if (st.i >= TOTAL) return result(host, 'find', Math.max(st.ok, host.__ok || 0), onDone);
       head(host, 'find', st.i + 1, st.ok);
       var LG = window.__lessonGame;
-      var useLG = (LG && LG.kind === 'find' && st.i === 0 && LG.data && LG.data.answer);
+      /* كل جولات اللعبة عن حرف الدرس نفسه — مش جولة واحدة وبعدها حروف عشوائية */
+      var useLG = !!(LG && LG.kind === 'find' && LG.data && LG.data.answer);
       /* درس أرقام (إنجليزي): بنك أرقام لكل الجولات، مش جولة واحدة */
       var LGnum = (LG && LG.kind === 'find' && LG.data && LG.data.numPool && LG.data.numPool.length) ? LG.data.numPool : null;
       var target = useLG ? { ch: LG.data.answer } : (LGnum ? { ch: LGnum[randInt(0, LGnum.length - 1)] } : pool[randInt(0, pool.length - 1)]);
