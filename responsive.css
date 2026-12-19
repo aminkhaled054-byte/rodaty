@@ -361,3 +361,5 @@ body.in-lesson .step-node .say-along.sa-letteronly .sa-ch{
   background:#FFFDF6 !important; border:3px solid #E8D3AE !important; border-radius:22px !important;
   box-shadow:0 8px 20px rgba(90,64,30,.14) !important; padding:0 !important }
 body.in-lesson .step-node:has(.sa-letteronly){ background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important }
+/* في كادر الحرف بدون صورة الكادر أطول، فسطر التلميح بيتقطع تحت الزرار — بنشيله */
+body.in-lesson .step-node:has(.sa-letteronly) .step-note{ display:none !important }
