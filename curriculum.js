@@ -1711,6 +1711,8 @@ const CURRICULUM = [
     var saChEl = el('div', 'sa-ch', ch);
     
     saTxt.appendChild(saChEl);
+    /* الحرف بقى مختوم جوّه صورة الدرس نفسها — مفيش overlay نص فوقها */
+    if (picId && sayAlong.querySelector('.pre-ill.has-letter-img')) saTxt.style.display = 'none';
     sayAlong.appendChild(saTxt);
     step1.appendChild(sayAlong);
     /* صورة الدرس بتظهر مرة واحدة بس في رأس الشاشة (الهيرو) — كارت «اسمع» بيعرض
@@ -1722,6 +1724,9 @@ const CURRICULUM = [
     var keys = [ls.id, 'dars-' + ls.id];
     var listenNote = el('div', 'step-note', 'اسمع من الكبير اللي جنبك');
     listenNote.style.display = 'none';
+    /* في دروس الحروف الصورة المختومة بتقول كل حاجة — السطر التوضيحي كان بيتقطع تحت الزرار */
+    var hasStampedPic = !!(picId && sayAlong.querySelector('.pre-ill.has-letter-img'));
+    if (hasStampedPic) { listenNote.style.display = 'none'; listenNote.setAttribute('aria-hidden', 'true'); }
     var hitKey = null, autoPlayed = false;
 
     var letterRetried = false;
@@ -1756,7 +1761,7 @@ const CURRICULUM = [
         for (var i2 = 0; i2 < keys.length; i2++) { if (keys[i2] && ix[keys[i2]]) { hitKey = keys[i2]; break; } }
         if (!hitKey) {
           listenNote.textContent = 'اسمع من الكبير اللي جنبك الأول';
-          listenNote.style.display = '';
+          if (!hasStampedPic) listenNote.style.display = '';
           if (stepsWrap && stepsWrap.__drop) stepsWrap.__drop(0);
           return;
         }
@@ -1771,8 +1776,8 @@ const CURRICULUM = [
         /* النطق التلقائي: الحرف بيتقال لوحده أول ما الخطوة تفتح (من غير نجمة)،
            والنجمة على فعل الطفل لما يدوس «اسمع الحرف» */
         setTimeout(function () { try { playLetter(true); } catch (e3) {} }, 650);
-      }).catch(function () { listenNote.style.display = ''; });
-    } else { listenNote.style.display = ''; }
+      }).catch(function () { if (!hasStampedPic) listenNote.style.display = ''; });
+    } else if (!hasStampedPic) { listenNote.style.display = ''; }
     step1.appendChild(listen);
     step1.appendChild(listenNote);
 
