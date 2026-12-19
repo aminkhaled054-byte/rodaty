@@ -1274,7 +1274,7 @@ body.game-mode .ball .ball-letter{ font-size:24px; padding:4px 10px }
   box-shadow:0 8px 22px rgba(60,40,20,.18), 0 0 0 1px rgba(60,40,20,.08);
   line-height:0;
 }
-.pre-ill img{ display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover }
+.pre-ill img{ display:block; width:100%; height:auto; max-height:38vh; object-fit:contain; background:#FFFDF8 }
 @media (max-width:480px){
   .pre-ill{ border-radius:16px; margin:8px auto 10px; max-width:320px }
 }
@@ -1952,3 +1952,24 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
 
 /* التخطي من المايك: مقفول لحد ٣ محاولات */
 .mic-skip.is-locked{ display:none !important }
+
+/* خطوة الكتابة: الكانفس كامل فوق الزرار */
+body.in-lesson .writing-step .steps-body,
+.writing-step .steps-body{ padding-bottom:92px }
+.writing-step canvas{ max-height:none }
+/* النقاط: الحالي أخضر غامق وأكبر، المكتمل تركواز، الباقي رمادي فاتح */
+.step-dot{ background:#E7E1D5 !important }
+.step-dot.is-done{ background:#2AA198 !important }
+.step-dot.is-on{ background:#0F4D34 !important; transform:scale(1.45) !important; box-shadow:0 0 0 3px rgba(15,77,52,.15) }
+.step-dot.is-ghost{ display:none !important }
+
+/* خطوة «١) اسمع» في التمهيدي: صورة كبيرة + حرف كبير + زرار اسمع واضح */
+.say-along{ display:flex; flex-direction:column; align-items:center; gap:10px; justify-content:center }
+.say-along .sa-pic{ margin:0 auto; width:62%; max-width:62% }
+.say-along .sa-pic img{ width:100%; height:auto; max-height:34vh; object-fit:contain; border-radius:18px }
+.say-along .sa-txt{ width:100%; text-align:center }
+.say-along .sa-ch{ font-size:112px; line-height:1.05; font-weight:900; color:#0F4D34 }
+.step-node .say-again, .say-again{
+  display:block; width:100%; max-width:340px; margin:14px auto 0; font-size:19px; font-weight:900;
+  padding:15px 20px; border-radius:18px; min-height:58px
+}

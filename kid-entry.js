@@ -70,11 +70,8 @@
         /* بعد ما الواجب يتخزن لازم الشاشة تترسم تاني — من غير كده الكارت مش بيظهر
            غير لما الطفل يغيّر تاب ويرجع */
         try {
-          KidHW.refresh().then(function () {
-            App.go('#/home');
-            if (App.render) App.render();
-          });
-        } catch (e) {}
+          KidHW.refresh().then(function () { goHome(); }).catch(function () { goHome(); });
+        } catch (e) { goHome(); }
       }).catch(function () {
         go.disabled = false;
         msg.textContent = 'مش قادر أوصل للسيرفر — جرّب تاني';
@@ -91,6 +88,19 @@
     wrap.appendChild(card);
     return wrap;
   }
+  /* بعد الدخول: الرئيسية ترسم فورًا — مش بنستنى الراوتر */
+  function goHome() {
+    try {
+      if (window.App && App.state && App.state.name && window.KidProfile && KidProfile.has && !KidProfile.has()) {
+        KidProfile.set('hamza', App.state.name, null);
+      }
+    } catch (e) {}
+    try { location.hash = '#/home'; } catch (e) {}
+    try { if (App.go) App.go('#/home'); } catch (e) {}
+    try { if (App.render) App.render(); } catch (e) {}
+    setTimeout(function () { try { if (App.render) App.render(); } catch (e) {} }, 120);
+  }
+
   function maybe() {
     try {
       if (KidHW.cfg() && KidHW.cfg().kid) return;      /* متسجّل بكود طفل */

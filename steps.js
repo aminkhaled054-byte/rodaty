@@ -63,7 +63,9 @@
       next.disabled = !ok;
       next.classList.toggle('is-locked', !ok);
       next.setAttribute('aria-disabled', ok ? 'false' : 'true');
-      lbl.textContent = 'خطوة ' + arNum(cur + 1) + ' من ' + arNum(steps.length);
+      lbl.textContent = 'خطوة ' + arNum(Math.min(cur + 1, steps.length)) + ' من ' + arNum(steps.length);
+      var ghosts = bar.querySelectorAll('.step-dot.is-ghost');
+      for (var gi = ghosts.length - 1; gi >= 0; gi--) { if (ghosts[gi].parentNode) ghosts[gi].parentNode.removeChild(ghosts[gi]); }
       /* «اختبر نفسك» ميظهرش قبل ما الطفل يخلّص كل خطوات الدرس */
       var allDone = done.length > 0 && done.every(function (x) { return !!x; });
       if (allDone) {

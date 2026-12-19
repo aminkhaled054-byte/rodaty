@@ -1554,8 +1554,17 @@ const CURRICULUM = [
     step1.appendChild(el('div', 'step-h', '١) اسمع'));
     var nm = (ls.title || '').replace(/^حرف\s+/, '').replace(/^Letter\s+([A-Za-z]).*/, '$1');
     var sayAlong = el('div', 'say-along');
-    sayAlong.appendChild(el('div', 'sa-h', 'قولها معايا'));
-    sayAlong.appendChild(el('div', 'sa-ch', ch));
+    var isPreL = /^pre-/.test(String(ls.id || ''));
+    if (isPreL) {
+      /* صورة الدرس مرة واحدة، كبيرة (٦٢٪ من العرض) جنب الحرف */
+      var pic = preIll(ls);
+      pic.classList.add('sa-pic');
+      sayAlong.appendChild(pic);
+    }
+    var saTxt = el('div', 'sa-txt');
+    saTxt.appendChild(el('div', 'sa-h', 'قولها معايا'));
+    saTxt.appendChild(el('div', 'sa-ch', ch));
+    sayAlong.appendChild(saTxt);
     step1.appendChild(sayAlong);
     /* صورة الدرس بتظهر مرة واحدة بس في رأس الشاشة (الهيرو) — كارت «اسمع» بيعرض
        الحرف/الرقم الكبير، عشان الصورة ما تتكررش مرتين على نفس الشاشة. */
@@ -1762,6 +1771,9 @@ const CURRICULUM = [
       };
       var playBox = el('div', 'step-card');
       playBox.appendChild(el('div', 'step-h', '٥) العب'));
+      playBox.__mount = function () {
+        [stepGame].concat(preLetGames).forEach(function (b) { if (b && b.__mount) { try { b.__mount(); } catch (e) {} } });
+      };
       if (stepGame) playBox.appendChild(stepGame);
       preLetGames.forEach(function (b) { playBox.appendChild(b); });
       var stepList = isPre
@@ -1867,7 +1879,7 @@ const CURRICULUM = [
     s.appendChild(crumbs([{ label: f.subject.name }]));
 
     /* صورة الدرس التمهيدي: بتظهر مع درسها بالظبط، فوق الشرح */
-    if (/^pre-/.test(ls.id)) s.appendChild(preIll(ls));
+    if (/^pre-/.test(ls.id) && !lessonLetter(ls)) s.appendChild(preIll(ls));   /* دروس الحروف: الصورة جوه خطوة اسمع */
 
     /* درس حرف؟ صفحة الحرف ليها تخطيطها الخاص: الحرف → اسمع → قول → تدرّب */
     var _lch = lessonLetter(ls);
