@@ -750,3 +750,13 @@ body.in-lesson .letter-page.play-step{ overflow-y:auto !important; -webkit-overf
 }
 /* «دوس تاني عشان تسمع» سطر زيادة بيتقطع تحت الزرار — الزرار نفسه واضح */
 body.in-lesson .step-node .say-hint{ display:none !important }
+/* حرف المرحلة ١: نفس مكوّن الكارت (نسخ · ٩٠٠ · #26534B · من غير حدود) فوق مكان الحرف المختوم */
+body.in-lesson .step-node .pre-ill.has-letter-img{ position:relative !important }
+body.in-lesson .step-node .sa-letter-over{
+  position:absolute; left:1.5%; top:7%; width:33%; height:74%;
+  display:flex; align-items:center; justify-content:center;
+  background:#F9EDD3; border:2px solid #E8D3AE; border-radius:18px;
+  color:#26534B; font-family:"Noto Naskh Arabic","Amiri",serif;
+  font-weight:900; font-size:min(96px, 26vw); line-height:1; padding:0;
+  text-align:center; transform:translateY(-4%);
+}

@@ -1711,8 +1711,15 @@ const CURRICULUM = [
     var saChEl = el('div', 'sa-ch', ch);
     
     saTxt.appendChild(saChEl);
-    /* الحرف بقى مختوم جوّه صورة الدرس نفسها — مفيش overlay نص فوقها */
-    if (picId && sayAlong.querySelector('.pre-ill.has-letter-img')) saTxt.style.display = 'none';
+    /* الحرف في الصورة المختومة طالع تقيل ومش مقروء (حدود خارجية).
+       بنحط حرف HTML بنفس مكوّن الكارت (نفس الخط والوزن واللون، من غير حدود) فوق مكانه بالظبط. */
+    var stamped = picId ? sayAlong.querySelector('.pre-ill.has-letter-img') : null;
+    if (stamped) {
+      saTxt.style.display = 'none';
+      var over = el('div', 'sa-letter-over', String(ch));
+      over.setAttribute('aria-hidden', 'true');
+      stamped.appendChild(over);
+    }
     sayAlong.appendChild(saTxt);
     step1.appendChild(sayAlong);
     /* صورة الدرس بتظهر مرة واحدة بس في رأس الشاشة (الهيرو) — كارت «اسمع» بيعرض
