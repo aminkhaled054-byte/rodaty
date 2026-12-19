@@ -60,6 +60,16 @@
           return;
         }
         KidHW.save({ kid: code });
+        /* الصف من السيرفر: من غير كده كل فلترة الصف بتتحسب على null */
+        try {
+          var ch = (r.json && r.json.child) || null;
+          var lv = ch && ch.level ? String(ch.level) : '';
+          if (lv && window.App && App.state) {
+            App.state.grade = lv;
+            App.state.curLevel = lv;
+            if (App.save) App.save();
+          }
+        } catch (e) {}
         if (window.Haptic) Haptic.ok();
         wrap.remove();
         /* بعد ما الواجب يتخزن لازم الشاشة تترسم تاني — من غير كده الكارت مش بيظهر
