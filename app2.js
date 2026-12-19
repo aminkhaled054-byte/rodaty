@@ -222,6 +222,27 @@
     r1.appendChild(sw);
     card.appendChild(r1);
 
+    // الأطفال على الجهاز + تسجيل خروج
+    var rK = el('div', 'row', '<div class="r-emoji">👶</div><div class="r-main"><div class="r-title">الأطفال على الجهاز</div><div class="r-sub">بدّل بين الأطفال أو ضيف طفل بكود</div></div>');
+    var bK = el('button', 'pill', 'افتح');
+    bK.type = 'button';
+    bK.style.cssText = 'font-family:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:999px;background:#FFFDF8;color:#0F4D34;border:1.5px solid #0F4D34';
+    bK.onclick = function () { if (window.KidSwitch) KidSwitch.open(); };
+    rK.appendChild(bK);
+    card.appendChild(rK);
+
+    var rOut = el('div', 'row', '<div class="r-emoji">🚪</div><div class="r-main"><div class="r-title">تسجيل خروج</div><div class="r-sub">بيمسح جلسة الطفل من الجهاز — تقدّمه على السيرفر بيفضل</div></div>');
+    var bOut = el('button', 'pill', 'خروج');
+    bOut.type = 'button';
+    bOut.style.cssText = 'font-family:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:999px;background:#EFEAE0;color:#5A5142;border:1.5px solid #D8CBB4';
+    bOut.onclick = function () {
+      if (!window.KidSwitch) return;
+      if (window.confirm && !confirm('تسجيل خروج؟ تقدّم الطفل على السيرفر مش هيتأثر.')) return;
+      KidSwitch.logout();
+    };
+    rOut.appendChild(bOut);
+    card.appendChild(rOut);
+
     // إشعارات الواجب
     var rN = el('div', 'row', '<div class="r-emoji">🔔</div><div class="r-main"><div class="r-title">إشعارات الواجب</div><div class="r-sub">إشعار على الموبايل لما واجب جديد ينزل</div></div>');
     var bN = el('button', 'pill', 'شغّل');
