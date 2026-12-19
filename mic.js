@@ -96,23 +96,36 @@ const Mic = (function () {
         rec = new SR();
         rec.lang = langFor(ch);
         rec.interimResults = true;
-        rec.continuous = false;
+        /* مستمر: بنقفل بنفسنا بعد مهلة سكوت، مش أول ما الخدمة تحس بسكتة */
+        rec.continuous = true;
         rec.maxAlternatives = 5;
         var heard = '';
+        var lastVoice = Date.now();
+        var SILENCE = opts.silence || 4500;      /* ٤٫٥ ثانية بعد آخر صوت */
+        var CAP = opts.timeout || 15000;         /* سقف كلي */
+        var t0 = Date.now();
+        var tick = setInterval(function () {
+          var now = Date.now();
+          if (now - lastVoice >= SILENCE || now - t0 >= CAP) {
+            clearInterval(tick);
+            finish({ ok: matches(heard, ch), heard: heard.trim(), error: matches(heard, ch) ? null : 'timeout' });
+          }
+        }, 150);
         rec.onresult = function (ev) {
+          lastVoice = Date.now();
           for (var i = ev.resultIndex; i < ev.results.length; i++) {
             for (var j = 0; j < ev.results[i].length; j++) {
               var t = ev.results[i][j].transcript || '';
               heard += ' ' + t;
-              if (matches(t, ch)) { finish({ ok: true, heard: t }); return; }
+              /* مطابقة فورية على النتيجة الجزئية — مش بنستنى نهاية الجملة */
+              if (matches(t, ch) || matches(heard, ch)) { clearInterval(tick); finish({ ok: true, heard: t }); return; }
             }
           }
           if (opts.onHeard) opts.onHeard(heard.trim());
         };
         rec.onerror = function (ev) { finish({ ok: false, error: ev.error || 'error' }); };
-        rec.onend = function () { finish({ ok: matches(heard, ch), heard: heard.trim(), error: matches(heard, ch) ? null : 'nomatch' }); };
+        rec.onend = function () { clearInterval(tick); finish({ ok: matches(heard, ch), heard: heard.trim(), error: matches(heard, ch) ? null : 'nomatch' }); };
         rec.start();
-        setTimeout(function () { finish({ ok: matches(heard, ch), heard: heard.trim(), error: 'timeout' }); }, opts.timeout || 7000);
       } catch (e) { finish({ ok: false, error: 'start-failed' }); }
     });
   }

@@ -377,3 +377,19 @@ body.in-lesson .letter-page.listen-step .say-along .sa-pic{ width:min(344px, cal
 body.in-lesson .letter-page.listen-step .say-along .sa-pic img{ width:100% !important; height:auto !important; max-height:56vh !important }
 /* كادر خطوة السماع: هوامش أقل = الصورة أكبر بنسبتها */
 body.in-lesson .letter-page.listen-step .step-node{ padding:6px 6px 10px !important }
+
+/* صورة كبيرة في خطوة «انطق» (٢ من ٥) — نفس حجم كارت الصورة، مش thumbnail */
+body.in-lesson .step-node .mic-pic{ width:min(344px, calc(100vw - 16px)) !important; max-width:344px !important; margin:2px auto 6px !important; padding:0 !important; background:transparent !important; border:0 !important; box-shadow:none !important; max-height:none !important; height:auto !important; overflow:visible !important }
+body.in-lesson .step-node .mic-pic img{ width:100% !important; height:auto !important; max-height:40vh !important; object-fit:contain !important; border-radius:18px !important }
+body.in-lesson .step-node .mic-pic + .train-card .tr-row{ justify-content:center !important }
+
+/* خطوة «انطق»: الكارت يتمدد للصورة الكبيرة، والكلمة بس تحتها (مفيش كارت تدرّب منفصل) */
+body.in-lesson .letter-page.mic-step .step-node{ height:auto !important; max-height:none !important; overflow:visible !important }
+body.in-lesson .step-node:has(.mic-pic) .tr-title,
+body.in-lesson .step-node:has(.mic-pic) .tr-note{ display:none !important }
+body.in-lesson .step-node:has(.mic-pic) .train-card{ background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important; margin:2px 0 6px !important }
+body.in-lesson .step-node:has(.mic-pic) .tr-word{ font-size:27px !important; text-align:center !important }
+body.in-lesson .step-node .mic-pic img{ max-height:26vh !important }
+/* خطوة انطق: المحتوى يبدأ من فوق بدل ما يفيض على الهيدر */
+body.in-lesson .letter-page.mic-step .step-node{ justify-content:flex-start !important; align-items:stretch !important; min-height:0 !important; padding-top:10px !important }
+body.in-lesson .letter-page.mic-step .steps-body{ scroll-behavior:auto !important }

@@ -1679,13 +1679,21 @@ const CURRICULUM = [
     /* ---------- خطوة ٣: تدرّب + قول ---------- */
     var step3 = el('div', 'step-card');
     step3.appendChild(el('div', 'step-h', '٣) العب واتكلم'));
+    /* الصورة الكبيرة في خطوة «انطق»: نفس كارت خطوة «اسمع»، مش thumbnail */
+    if (picId) {
+      var mp = preIll(ls, picId);
+      mp.classList.add('mic-pic');
+      step3.appendChild(mp);
+    }
     if (W) {
       var train = el('div', 'train-card');
       train.appendChild(el('div', 'tr-title', 'تدرّب'));
       var row = el('div', 'tr-row');
-      var pic = el('div', 'tr-pic');
-      if (W.svg) { pic.innerHTML = W.svg; } else { pic.textContent = W.e || ''; }
-      row.appendChild(pic);
+      if (!picId) {
+        var pic = el('div', 'tr-pic');
+        if (W.svg) { pic.innerHTML = W.svg; } else { pic.textContent = W.e || ''; }
+        row.appendChild(pic);
+      }
       var w = W.w || '';
       var hl = el('div', 'tr-word');
       hl.innerHTML = '<span class="hl">' + w.charAt(0) + '</span>' + w.slice(1);
@@ -1701,7 +1709,9 @@ const CURRICULUM = [
       e.preventDefault();
       awardLesson(ls, 'pre', doneBtn, hostSection || s, bookId, idx);
     };
-    var micWrapL = micCard(ch, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); });
+    var micTargets = [ch];
+    if (W && W.w) micTargets.push(W.w);
+    var micWrapL = micCard(micTargets, 'الحرف', 'قول الحرف', function () { setTimeout(function () { doneBtn.click(); }, 700); });
     step3.appendChild(micWrapL);
     var skipWrapL = micSkipBtn(function () {
       if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
