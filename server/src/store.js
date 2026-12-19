@@ -213,7 +213,7 @@ function memoryStore() {
 function pgStore(pool) {
   const q = (sql, args) => pool.query(sql, args).then(r => r.rows);
   return {
-    kind: 'pg', pool,
+    kind: 'pg', pool, q,
     findUserByEmail: (email) => q('select * from users where email=$1', [email]).then(r => r[0] || null),
     createUser: async ({ email, password, name }) => {
       const p = hashPassword(password);

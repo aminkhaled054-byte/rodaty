@@ -76,7 +76,16 @@ function billingStore(store) {
     store.db.referrals = store.db.referrals || [];
     store.db.approvals = store.db.approvals || [];
   }
-  const q = mem ? null : store.q;
+  /* هيلبر الاستعلام: store.q (الـpg store بقى بيصدّره) أو pool.query لو مفيش */
+  const q = mem ? null : (
+    typeof store.q === 'function' ? store.q
+      : (store.pool && typeof store.pool.query === 'function'
+        ? (sql, args) => store.pool.query(sql, args).then(r => r.rows)
+        : null)
+  );
+  if (!mem && typeof q !== 'function') {
+    throw new Error('billing: مفيش هيلبر استعلام (store.q) — الاشتراكات محتاجة قاعدة بيانات');
+  }
   const uid = () => require('crypto').randomUUID();
   const api = {};
   api.mem = mem;
@@ -469,5 +478,8 @@ function mount(app, ctx) {
   });
 }
 
-module.exports = { PRICES
+/* للاختبارات: بيعمل الـapi من غير إكسبريس */
+function apiForTest(store) { return billingStore(store); }
+
+module.exports = { apiForTest, PRICES
 , TRIAL_DAYS, LAUNCH_SLOTS, REFERRALS_ENABLED, priceFor, stateOf, addDays, addMonths, daysLeft, iso, mount };
