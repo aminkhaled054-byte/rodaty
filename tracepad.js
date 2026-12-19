@@ -93,22 +93,32 @@
       var unit = Math.min(W, H);
 
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      /* ١) حافة بارزة حوالين القناة */
+      var chW = Math.max(14, Math.min(26, unit * 0.055));   /* عرض القناة نفسه */
+      /* ١) الحافة البارزة: نفس المسار بعرض أكبر شوية بلون فاتح */
+      ctx.strokeStyle = 'rgba(120,90,50,.16)';
+      ctx.lineWidth = chW + 14;
+      ctx.strokeText(g, cx, cy + 2);
       ctx.strokeStyle = RIM;
-      ctx.lineWidth = Math.max(26, unit * 0.13);
+      ctx.lineWidth = chW + 10;
       ctx.strokeText(g, cx, cy);
       /* ٢) القناة */
       ctx.strokeStyle = CH;
-      ctx.lineWidth = Math.max(18, unit * 0.095);
+      ctx.lineWidth = chW;
       ctx.strokeText(g, cx, cy);
-      /* ٣) عمق القناة */
+      /* ٣) عمق القناة: ظل داخلي لأسفل */
+      ctx.save();
+      ctx.beginPath();
       ctx.strokeStyle = CH_IN;
-      ctx.lineWidth = Math.max(10, unit * 0.052);
-      ctx.strokeText(g, cx, cy);
-      /* ٤) خط ظل رفيع جوّه القناة */
-      ctx.strokeStyle = 'rgba(0,0,0,.14)';
-      ctx.lineWidth = Math.max(3, unit * 0.016);
-      ctx.strokeText(g, cx, cy + Math.max(1, unit * 0.008));
+      ctx.lineWidth = chW * 0.5;
+      ctx.globalAlpha = 0.85;
+      ctx.strokeText(g, cx, cy + Math.max(1, chW * 0.10));
+      ctx.restore();
+      /* ٤) لمعة رفيعة على الحرف عشان يبان محفور */
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.35)';
+      ctx.lineWidth = Math.max(1.5, chW * 0.10);
+      ctx.strokeText(g, cx, cy - Math.max(1, chW * 0.14));
+      ctx.restore();
       ctx.restore();
     }
 
@@ -170,12 +180,40 @@
           pts.push({ x: xx2 / dpr, y: pick2 / dpr });
         }
       }
-      path = pts;
+      if (!pts.length) return;
+      /* نقسّم المسار لمقاطع: القوس الأساسي + نقطة الحرف (زي «ب») كل واحد مسار لوحده */
+      var segs = [], curSeg = [pts[0]];
+      for (var pi = 1; pi < pts.length; pi++) {
+        var dxs = pts[pi].x - pts[pi - 1].x, dys = pts[pi].y - pts[pi - 1].y;
+        if (Math.sqrt(dxs * dxs + dys * dys) > 45) { segs.push(curSeg); curSeg = []; }
+        curSeg.push(pts[pi]);
+      }
+      if (curSeg.length) segs.push(curSeg);
+      segs.sort(function (a, b) { return b.length - a.length; });
+      path = [];
+      var segInfo = [];
+      for (var si = 0; si < segs.length; si++) {
+        if (segs[si].length < 2) continue;
+        segInfo.push({ from: path.length, to: path.length + segs[si].length - 1, len: segs[si].length });
+        path = path.concat(segs[si]);
+      }
       if (!path.length) return;
-      var NB = Math.min(14, Math.max(6, path.length));
-      for (var q = 0; q < NB; q++) {
-        var idx = Math.round(q * (path.length - 1) / (NB - 1));
-        beads.push({ x: path[idx].x, y: path[idx].y, pidx: idx, on: false });
+      /* خرز موزّع على المقاطع بالترتيب (الأساسي الأول وبعده النقطة) */
+      var NB = Math.min(14, Math.max(6, Math.round(path.length / 8)));
+      var perSeg = [];
+      var totalLen = 0;
+      for (var q0 = 0; q0 < segInfo.length; q0++) totalLen += segInfo[q0].len;
+      for (var q1 = 0; q1 < segInfo.length; q1++) {
+        var share = Math.max(2, Math.round(NB * segInfo[q1].len / totalLen));
+        perSeg.push(share);
+      }
+      for (var q2 = 0; q2 < segInfo.length; q2++) {
+        var sg = segInfo[q2], cnt = perSeg[q2];
+        for (var bq = 0; bq < cnt; bq++) {
+          var idx = sg.from + Math.round(bq * (sg.to - sg.from) / Math.max(1, cnt - 1));
+          if (idx > sg.to) idx = sg.to;
+          beads.push({ x: path[idx].x, y: path[idx].y, pidx: idx, on: false });
+        }
       }
       handle.x = beads[0].x; handle.y = beads[0].y;
       try { cv.setAttribute('data-beads', String(beads.length)); cv.setAttribute('data-beadpos', JSON.stringify(beads.map(function(b){return [Math.round(b.x),Math.round(b.y)];}))); cv.setAttribute('data-path', String(path.length)); } catch (eB) {}
@@ -258,7 +296,7 @@
 
     function setup() {
       var r = cv.getBoundingClientRect();
-      dpr = window.devicePixelRatio || 1;
+      dpr = Math.max(2, window.devicePixelRatio || 1);
       W = Math.round(r.width); H = Math.round(r.height);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ov.width = cv.width; ov.height = cv.height;

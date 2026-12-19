@@ -102,6 +102,17 @@ const PRE_LESSONS_SURAHS = PRE_SURAH_NAMES.map(function (nm, i) {
   };
 });
 
+/* ترتيب المنهج: أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي */
+(function () {
+  var ORDER = 'أابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+  function rank(ls) {
+    var m = /^حرف\s+(.)/.exec(ls.title || '');
+    var ch = m ? m[1] : '';
+    var i = ORDER.indexOf(ch);
+    return i < 0 ? 999 : i;
+  }
+  PRE_LESSONS_LETTERS.sort(function (a, b) { return rank(a) - rank(b); });
+})();
 window.PRE_LESSONS_LETTERS = PRE_LESSONS_LETTERS;
 window.PRE_LESSONS_NUMS = PRE_LESSONS_NUMS;
 window.PRE_LESSONS_COLORS = PRE_LESSONS_COLORS;
