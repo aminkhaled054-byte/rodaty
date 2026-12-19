@@ -387,9 +387,125 @@
       W = Math.round(r.width); H = Math.round(r.height);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ov.width = cv.width; ov.height = cv.height;
-      drawGuide();
-      buildPath();
-      paint();
+      try { setupCover(); } catch (eSC) { drawGuide(); buildPath(); paint(); }
+    }
+
+    /* ===== وضع التغطية: حبر الطفل بس، والنجاح بنسبة تغطية الحرف ===== */
+    var THRESH = 0.50;          /* ٥٠٪ تغطية = نجاح (مقيسة) */
+    var TOL = 12;               /* تسامح ١٢px حوالين الحرف */
+    var maskA = null, maskCount = 0, samples = [], inkCtx2 = null, cov = 0, lastCovT = 0;
+    var ring = null;
+
+    function makeRing() {
+      try { var old = box.querySelectorAll('.tp-ring'); for (var oi = 0; oi < old.length; oi++) old[oi].parentNode.removeChild(old[oi]); } catch (eR) {}
+      ring = el('div', 'tp-ring');
+      ring.setAttribute('aria-hidden', 'true');
+      box.appendChild(ring);
+      setRing(0);
+    }
+    function setRing(v) {
+      if (!ring) return;
+      var pct = Math.max(0, Math.min(100, Math.round(v * 100)));
+      ring.style.background = 'conic-gradient(#2F7D6B ' + (pct * 3.6) + 'deg, #EADFC6 0deg)';
+      ring.setAttribute('data-cov', String(pct));
+    }
+
+    function setupCover() {
+      var size = Math.round(Math.min(W * 0.86, H * 0.78));
+      /* الحرف النصي: كبير ومتوسّط وباهت */
+      if (ghost && opts.guide) {
+        ghost.style.font = '700 ' + size + 'px AppArabic,"Noto Naskh Arabic","Tajawal",serif';
+        ghost.style.opacity = '0.20';
+        ghost.textContent = String(opts.guide);
+      }
+      /* ماسك الحرف: نفس النص على كانفس مخفي، ثم توسيع ١٢px */
+      try {
+        var mk = document.createElement('canvas');
+        mk.width = cv.width; mk.height = cv.height;
+        var mx = mk.getContext('2d');
+        mx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mx.font = '700 ' + size + 'px AppArabic,"Noto Naskh Arabic","Tajawal",serif';
+        mx.textAlign = 'center'; mx.textBaseline = 'middle';
+        mx.fillStyle = '#000';
+        mx.fillText(String(opts.guide), W / 2, H / 2);
+        /* توسيع بالتسامح */
+        var bl = document.createElement('canvas');
+        bl.width = cv.width; bl.height = cv.height;
+        var bx = bl.getContext('2d');
+        try { bx.filter = 'blur(' + Math.round(TOL / 2) + 'px)'; } catch (eF) {}
+        bx.drawImage(mk, 0, 0);
+        var d = bx.getImageData(0, 0, bl.width, bl.height).data;
+        maskA = new Uint8Array(bl.width * bl.height);
+        var n = 0, mnx = 1e9, mny = 1e9, mxx = -1, mxy = -1;
+        for (var i = 0, j = 0; i < d.length; i += 4, j++) {
+          if (d[i + 3] > 24) {
+            maskA[j] = 1; n++;
+            var px = j % bl.width, py = (j - px) / bl.width;
+            if (px < mnx) mnx = px; if (px > mxx) mxx = px;
+            if (py < mny) mny = py; if (py > mxy) mxy = py;
+          }
+        }
+        maskCount = n;
+        samples = [];
+        var step = Math.max(2, Math.round(dpr * 8));
+        for (var sy = 0; sy < bl.height; sy += step) {
+          for (var sx = 0; sx < bl.width; sx += step) {
+            if (maskA[sy * bl.width + sx]) samples.push({ x: sx / dpr, y: sy / dpr });
+          }
+        }
+        try { cv.setAttribute('data-samples', String(samples.length)); } catch (eS2) {}
+        try {
+          cv.setAttribute('data-mask', String(n));
+          if (mxx > 0) cv.setAttribute('data-maskbox', [Math.round(mnx / dpr), Math.round(mny / dpr), Math.round(mxx / dpr), Math.round(mxy / dpr)].join(','));
+        } catch (eM) {}
+      } catch (eK) { maskA = null; maskCount = 0; }
+      /* كانفس الحبر غير المرئي (للقياس) */
+      var ic = document.createElement('canvas');
+      ic.width = cv.width; ic.height = cv.height;
+      inkCtx2 = ic.getContext('2d', { willReadFrequently: true });
+      inkCtx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      inkCtx2.lineWidth = 14; inkCtx2.lineCap = 'round'; inkCtx2.lineJoin = 'round';
+      inkCtx2.strokeStyle = 'rgba(47,125,107,1)';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(47,125,107,.8)';
+      makeRing();
+    }
+
+    function strokeTo(x, y, first) {
+      if (first) { lastX = x; lastY = y; }
+      ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke();
+      inkCtx2.beginPath(); inkCtx2.moveTo(lastX, lastY); inkCtx2.lineTo(x, y); inkCtx2.stroke();
+      lastX = x; lastY = y;
+    }
+    var lastX = 0, lastY = 0;
+
+    function measure() {
+      if (!samples.length) return 0;
+      try {
+        var w = cv.width, h = cv.height;
+        var d = inkCtx2.getImageData(0, 0, w, h).data;
+        var R = Math.round(dpr * 12);
+        var hit = 0;
+        for (var si = 0; si < samples.length; si++) {
+          var cx = Math.round(samples[si].x * dpr), cy = Math.round(samples[si].y * dpr);
+          var found = false;
+          for (var yy = cy - R; yy <= cy + R && !found; yy += 2) {
+            if (yy < 0 || yy >= h) continue;
+            var row = yy * w;
+            for (var xx = cx - R; xx <= cx + R; xx += 2) {
+              if (xx < 0 || xx >= w) continue;
+              if (d[(row + xx) * 4 + 3] > 20) { found = true; break; }
+            }
+          }
+          if (found) hit++;
+        }
+        cov = hit / samples.length;
+        try { cv.setAttribute('data-cov', String(Math.round(cov * 100))); } catch (eC) {}
+        setRing(cov);
+        return cov;
+      } catch (e) { return 0; }
     }
 
     function pos(e) {
@@ -403,15 +519,24 @@
       e.preventDefault();
       dragging = true;
       var p = pos(e);
-      advance(p.x, p.y);
+      strokeTo(p.x, p.y, true);
+      measure();
     }
     function move(e) {
       if (!dragging || won) return;
       e.preventDefault();
       var p = pos(e);
-      advance(p.x, p.y);
+      strokeTo(p.x, p.y, false);
+      var now = Date.now();
+      if (now - lastCovT > 120) { lastCovT = now; measure(); }
     }
-    function end(e) { dragging = false; if (e && e.preventDefault) e.preventDefault(); }
+    function end(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!dragging) return;
+      dragging = false;
+      var c = measure();
+      if (c >= THRESH) { try { success(); } catch (eS) {} }
+    }
 
     cv.addEventListener('touchstart', begin, { passive: false });
     cv.addEventListener('touchmove', move, { passive: false });
