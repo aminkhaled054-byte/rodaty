@@ -907,3 +907,13 @@ body.in-lesson .steps-dots .step-dot.is-ghost{ pointer-events:none !important }
   font-family:inherit; font-size:12.5px; font-weight:900; border-radius:999px; padding:5px 10px; min-height:30px; white-space:nowrap }
 /* مفيش حرف كبير شارد في المراجعة */
 .review-head, .rv-letter, .quiz-glyph{ display:none !important }
+/* كارت الحرف في خطوة «اسمع»: الصورة تبان كاملة — مفيش قص لأي حرف */
+body.in-lesson .letter-page.listen-step .say-along{ overflow:visible !important; max-width:100% !important }
+body.in-lesson .letter-page.listen-step .say-along .sa-pic{
+  width:min(88vw, 330px) !important; min-width:0 !important; max-width:min(88vw, 330px) !important;
+  height:auto !important; overflow:visible !important; border-radius:18px !important;
+}
+body.in-lesson .letter-page.listen-step .say-along .sa-pic img{
+  width:100% !important; height:auto !important; max-height:46vh !important;
+  object-fit:contain !important; object-position:50% 50% !important;
+}

@@ -37,7 +37,8 @@
           var mnX = 1e9, mnY = 1e9, mxX = -1, mxY = -1;
           for (var yy = 0; yy < c2.height; yy += 2) for (var xx = 0; xx < c2.width; xx += 2) {
             var i4 = (yy * c2.width + xx) * 4, rr = dd[i4], gg = dd[i4 + 1], bb = dd[i4 + 2];
-            if (rr < 90 && gg > 60 && gg < 130 && bb > 45 && bb < 125 && gg >= bb) {
+            /* تيل الحرف بالظبط #26534B (٣٨،٨٣،٧٥) — مش أي أخضر في المشهد */
+            if (rr > 20 && rr < 65 && gg > 65 && gg < 105 && bb > 55 && bb < 100 && Math.abs(gg - bb) < 22) {
               if (xx < mnX) mnX = xx; if (xx > mxX) mxX = xx; if (yy < mnY) mnY = yy; if (yy > mxY) mxY = yy;
             }
           }
@@ -304,8 +305,8 @@
         /* الخرزة اللي الطفل بيشدّها: صغيرة وحلقة بس في الأول عشان الهمزة تفضل باينة */
         if (handle.x != null) {
           if (nextIdx === 0) {
-            ovx.beginPath(); ovx.arc(handle.x, handle.y, 12, 0, Math.PI * 2);
-            ovx.lineWidth = 3; ovx.strokeStyle = 'rgba(138,98,54,.75)'; ovx.stroke();
+            ovx.beginPath(); ovx.arc(handle.x, handle.y, 7, 0, Math.PI * 2);
+            ovx.fillStyle = '#E9A62B'; ovx.fill();
           } else {
             ovx.beginPath(); ovx.arc(handle.x, handle.y + 1.5, 12, 0, Math.PI * 2);
             ovx.fillStyle = 'rgba(90,60,30,.16)'; ovx.fill();
