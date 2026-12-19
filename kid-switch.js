@@ -60,7 +60,7 @@
 
   /* ---------- شيت القايمة ---------- */
   var CSS = '.ks-wrap{position:fixed;inset:0;background:rgba(20,30,28,.45);z-index:9000;display:flex;align-items:flex-end}' +
-    '.ks-logout{width:100%;margin-top:10px;min-height:52px;border-radius:16px;border:1.5px solid #E4D8C3;background:#FFF6F4;color:#8A4B3A;font-family:inherit;font-size:17px;font-weight:900}' + '.ks-hint{margin-top:8px;text-align:center;font-size:12.5px;font-weight:800;color:#8A7F6B}' + '.ks-card{width:100%;background:#FFFDF8;border-radius:22px 22px 0 0;padding:14px 14px 20px;font-family:inherit;max-height:86vh;overflow:auto}' +
+    '.ks-logout{width:100%;margin-top:10px;min-height:52px;border-radius:16px;border:1.5px solid #E4D8C3;background:#F4F1EA;color:#6B5B3E;font-family:inherit;font-size:17px;font-weight:900}' + '.ks-hint{margin-top:8px;text-align:center;font-size:12.5px;font-weight:800;color:#8A7F6B}' + '.ks-card{width:100%;background:#FFFDF8;border-radius:22px 22px 0 0;padding:14px 14px 20px;font-family:inherit;max-height:86vh;overflow:auto}' +
     '.ks-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}' +
     '.ks-t{font-size:18px;font-weight:900;color:#3B3226}' +
     '.ks-x{background:none;border:0;font-size:20px;color:#8A7F6B;padding:4px 8px}' +
