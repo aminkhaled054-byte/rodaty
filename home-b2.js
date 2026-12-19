@@ -149,12 +149,12 @@
     /* التلات أطفال: كل واحد عنصر لوحده، والضغط عليه بيشغّل حركته هو */
     var row = el('div', 'b2-kids');
     var KIDS = [
-      { id: 'hamza',   sayIdx: 0, name: 'حمزة',   img: 'assets/puppet/school/hamza-512.webp',       act: 'kick',
-        prop: '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><defs><radialGradient id="b2bf" cx="35%" cy="28%" r="78%"><stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#f1f2f4"/><stop offset="1" stop-color="#c8ccd3"/></radialGradient></defs><ellipse cx="16" cy="29" rx="8.5" ry="2.3" fill="rgba(60,40,20,.18)"/><circle cx="16" cy="14.5" r="11" fill="url(#b2bf)" stroke="#b3b8c0" stroke-width=".8"/><path d="M16 8.6l4.1 3-1.6 4.8h-5L11.9 11.6z" fill="#20242a"/><path d="M7.2 11.8l2.7 2-1 3.1H6z" fill="#20242a"/><path d="M24.8 11.8l2.5 2-1 3.1h-2.9z" fill="#20242a"/><path d="M12.3 21.4h7.4l-1.3 3.3h-4.8z" fill="#20242a"/><circle cx="11.8" cy="10" r="2.5" fill="#fff" opacity=".55"/></svg>' },
-      { id: 'sajda',   sayIdx: 1, name: 'سجدة',   img: 'assets/puppet/school/sajda-512.webp',  act: 'play',
-        prop: '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><defs><linearGradient id="b2bk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FAE7A"/><stop offset="1" stop-color="#1B6B49"/></linearGradient></defs><ellipse cx="16" cy="28" rx="8.6" ry="2.1" fill="rgba(60,40,20,.16)"/><path d="M6 9.6c3-1.4 6.4-1.4 10 0v13.6c-3.6-1.4-7-1.4-10 0z" fill="url(#b2bk)"/><path d="M26 9.6c-3-1.4-6.4-1.4-10 0v13.6c3.6-1.4 7-1.4 10 0z" fill="#57C08C"/><path d="M16 9.6v13.6" stroke="#0F4D34" stroke-width="1.2"/><path d="M8.2 12.6c2-.8 4-.9 6-.4M8.2 16c2-.8 4-.9 6-.4M18 12.6c2-.8 4-.9 6-.4M18 16c2-.8 4-.9 6-.4" stroke="#EAF7F1" stroke-width="1" fill="none" opacity=".85"/></svg>' },
-      { id: 'tasneem', sayIdx: 2, name: 'تسنيم',  img: 'assets/puppet/school/tasneem-512.webp',     act: 'read',
-        prop: '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><defs><linearGradient id="b2bk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FAE7A"/><stop offset="1" stop-color="#1B6B49"/></linearGradient></defs><ellipse cx="16" cy="28" rx="8.6" ry="2.1" fill="rgba(60,40,20,.16)"/><path d="M6 9.6c3-1.4 6.4-1.4 10 0v13.6c-3.6-1.4-7-1.4-10 0z" fill="url(#b2bk)"/><path d="M26 9.6c-3-1.4-6.4-1.4-10 0v13.6c3.6-1.4 7-1.4 10 0z" fill="#57C08C"/><path d="M16 9.6v13.6" stroke="#0F4D34" stroke-width="1.2"/><path d="M8.2 12.6c2-.8 4-.9 6-.4M8.2 16c2-.8 4-.9 6-.4M18 12.6c2-.8 4-.9 6-.4M18 16c2-.8 4-.9 6-.4" stroke="#EAF7F1" stroke-width="1" fill="none" opacity=".85"/></svg>' }
+      { id: 'hamza',   sayIdx: 0, name: 'حمزة',   propH: 48, prop: 'assets/props/prop-ball.webp', img: 'assets/puppet/school/hamza-512.webp',       act: 'kick',
+        prop: '' },
+      { id: 'sajda',   sayIdx: 1, name: 'سجدة',   propH: 42, prop: 'assets/props/prop-toy.webp', img: 'assets/puppet/school/sajda-512.webp',  act: 'play',
+        prop: '' },
+      { id: 'tasneem', sayIdx: 2, name: 'تسنيم',  propH: 46, prop: 'assets/props/prop-book.webp', img: 'assets/puppet/school/tasneem-512.webp',     act: 'read',
+        prop: '' }
     ];
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -168,7 +168,23 @@
       im.loading = 'lazy';
       im.width = 768; im.height = 1024;
       cell.appendChild(im);
-      /* البروبس اتشالت لحد ما أصول أمين النهائية توصل — مفيش أي أصل مرسوم هنا */
+      if (k.prop) {
+        var prop = el('span', 'b2-prop');
+        prop.style.height = k.propH + 'px';
+        var sh = document.createElement('img');
+        sh.className = 'b2-pshadow';
+        sh.src = 'assets/props/prop-shadow.webp' + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
+        sh.alt = '';
+        sh.width = 256; sh.height = 256;
+        var art = document.createElement('img');
+        art.className = 'b2-part';
+        art.src = k.prop + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
+        art.alt = '';
+        art.width = 256; art.height = 256;
+        prop.appendChild(sh);
+        prop.appendChild(art);
+        cell.appendChild(prop);
+      }
       cell.onclick = function () {
         try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e) {}
         cell.classList.remove('act');
