@@ -52,7 +52,10 @@ var Game = (function () {
     var win = ok >= 3;
     box.appendChild(el('div', 'big', win ? '🏆' : '🌱'));
     box.appendChild(el('h2', null, win ? 'شاطر! خلصت اللعبة' : 'محاولة حلوة!'));
-    box.appendChild(el('p', null, 'جبت ' + App.arNum(ok) + ' من ' + App.arNum(TOTAL) + ' صح'));
+    /* صفر في وش الطفل ممنوع — بنقول النتيجة بس لو فيه حاجة صح */
+    var ARW = ['صفر', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
+    function arWord(n) { n = +n; return (n >= 0 && n <= 10) ? ARW[n] : App.arNum(n); }
+    if (ok > 0) box.appendChild(el('p', null, 'جبت ' + arWord(ok) + ' من ' + arWord(TOTAL) + ' صح'));
     /* النجوم بتتملى بعدد اللي جاوبه صح — ٥ نجوم للدرجة الكاملة */
     var stars = el('div', 'stars result-stars');
     for (var si = 0; si < TOTAL; si++) {

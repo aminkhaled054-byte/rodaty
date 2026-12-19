@@ -63,12 +63,13 @@
       next.disabled = !ok;
       next.classList.toggle('is-locked', !ok);
       next.setAttribute('aria-disabled', ok ? 'false' : 'true');
-      lbl.textContent = 'خطوة ' + arNum(Math.min(cur + 1, steps.length)) + ' من ' + arNum(steps.length);
+      /* الأرقام العربية كانت بتتقري غلط على الشاشة («من ٠») — أرقام لاتينية معزولة بـbdi */
+      lbl.innerHTML = 'خطوة <bdi class="stp-n" dir="ltr">' + Math.min(cur + 1, steps.length) + ' / ' + steps.length + '</bdi>';
       var ghosts = bar.querySelectorAll('.step-dot.is-ghost');
       for (var gi = ghosts.length - 1; gi >= 0; gi--) { if (ghosts[gi].parentNode) ghosts[gi].parentNode.removeChild(ghosts[gi]); }
       /* «اختبر نفسك» ميظهرش قبل ما الطفل يخلّص كل خطوات الدرس */
       var allDone = done.length > 0 && done.every(function (x) { return !!x; });
-      if (allDone && !window.__inTestStep) {
+      if (allDone && !window.__inTestStep && cur === steps.length - 1) {
         var tests = document.querySelectorAll('.dh-test');
         for (var ti = 0; ti < tests.length; ti++) tests[ti].style.display = '';
       }

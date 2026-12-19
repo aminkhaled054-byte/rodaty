@@ -400,7 +400,7 @@ body.in-lesson .letter-page.mic-step .steps-body{ scroll-behavior:auto !importan
 /* شخصية المساعد بتتقطع تحت زرار «التالي» في خطوة انطق — بنشيلها من الخطوة دي */
 body.in-lesson .letter-page.mic-step .pp{ display:none !important }
 /* وقت الاستماع: الصورة تصغر شوية عشان زرار «قلتها ✓» يبان فوق «التالي» */
-body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-pic img{ max-height:clamp(95px, calc(100vh - 540px), 175px) !important }
+body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-pic img{ max-height:clamp(70px, calc(100vh - 620px), 140px) !important }
 body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-round{ width:70px !important; height:70px !important }
 /* مساحة محجوزة لزرار «قلتها ✓» في خطوة انطق */
 body.in-lesson .step-node .mic-pic img{ max-height:26vh !important }
@@ -670,7 +670,7 @@ body.in-lesson .letter-page.mic-step .mic-wrap .mic-round{ order:1 }
 body.in-lesson .letter-page.mic-step .mic-pic{ flex:0 1 auto !important }
 body.in-lesson .letter-page.mic-step .pre-ill.has-letter-img img.letter-img,
 body.in-lesson .letter-page.mic-step .mic-pic img{
-  max-height:clamp(95px, calc(100vh - 540px), 175px) !important;
+  max-height:clamp(70px, calc(100vh - 620px), 140px) !important;
   aspect-ratio:auto !important; width:auto !important; height:auto !important;
   max-width:78% !important; object-fit:contain !important;
 }
@@ -706,3 +706,38 @@ body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mi
 .match-tile.is-try{ border-color:#E3C89C; background:#F7EEDD }
 body.in-lesson .letter-page.mic-step .mic-wrap .mic-retry{ order:5 }
 body.in-lesson .letter-page.mic-step .mic-retry{ height:34px !important; min-height:34px !important; font-size:12.5px !important; padding:0 12px !important }
+.steps-lbl .stp-n{ unicode-bidi:isolate; direction:ltr; font-weight:900 }
+.match-letter{ font-size:46px !important; font-weight:900 !important; line-height:1.05 !important; font-family:"Noto Naskh Arabic","Amiri",serif !important }
+.match-tile{ min-height:74px !important }
+/* التوصيل: ٣ صفوف لازم يبانوا كلهم فوق زرار «التالي» */
+.match-grid{ gap:6px !important; margin:4px auto 0 !important }
+.match-col{ gap:6px !important }
+.match-tile{ min-height:58px !important; padding:2px 6px !important }
+.match-letter{ font-size:40px !important }
+.match-word .mw-e{ font-size:20px !important }
+.match-word .mw-w{ font-size:12px !important }
+/* التوصيل: ٣ صفوف داخل الكارت من غير قص */
+.match-tile{ min-height:46px !important }
+.match-letter{ font-size:34px !important }
+.match-word .mw-e{ font-size:16px !important }
+.match-word .mw-w{ font-size:11px !important }
+.match-grid{ gap:5px !important }
+.match-col{ gap:5px !important }
+/* الكارت لازم يطول بمحتواه: كان الارتفاع ثابت فبترو القطع في نص الزرار */
+body.in-lesson .letter-page.mic-step .steps,
+body.in-lesson .letter-page.play-step .steps{ height:auto !important }
+body.in-lesson .letter-page.mic-step .steps-body,
+body.in-lesson .letter-page.play-step .steps-body{ height:auto !important; flex:0 0 auto !important; overflow:visible !important }
+body.in-lesson .letter-page.mic-step .step-node.step-card,
+body.in-lesson .letter-page.play-step .step-node.step-card{ height:auto !important; max-height:none !important; overflow:visible !important; flex:0 0 auto !important }
+body.in-lesson .letter-page.mic-step,
+body.in-lesson .letter-page.play-step{ height:auto !important; min-height:100% !important; overflow:visible !important }
+/* مفيش فراغ ميت بين الكارت و«التالي» في خطوتي المايك واللعب */
+body.in-lesson .letter-page.mic-step .steps-body,
+body.in-lesson .letter-page.play-step .steps-body{ flex:0 0 auto !important; min-height:0 !important; max-height:none !important; height:auto !important }
+body.in-lesson .letter-page.mic-step .steps,
+body.in-lesson .letter-page.play-step .steps{ display:flex !important; flex-direction:column !important; justify-content:flex-start !important; height:auto !important; gap:4px !important }
+body.in-lesson .letter-page.mic-step .steps-next,
+body.in-lesson .letter-page.play-step .steps-next{ margin-top:6px !important }
+body.in-lesson .letter-page.mic-step,
+body.in-lesson .letter-page.play-step{ overflow-y:auto !important; -webkit-overflow-scrolling:touch }

@@ -2030,6 +2030,20 @@ const CURRICULUM = [
           var p2 = prePairOf(c2);
           if (p2 && p2.w) pairs.push(p2);
         });
+        /* الدرس الأول ملوش حروف سابقة: نكمّل من حروف التمهيدي عشان التوصيل يبقى ٣ أزواج */
+        try {
+          if (typeof PRE_LETTERS !== 'undefined') {
+            for (var pi2 = 0; pi2 < PRE_LETTERS.length && pairs.length < 3; pi2++) {
+              var chx = PRE_LETTERS[pi2][0];
+              if (chx === ch) continue;
+              var dup = false;
+              pairs.forEach(function (q) { if (q.l === chx) dup = true; });
+              if (dup) continue;
+              var p3 = prePairOf(chx);
+              if (p3 && p3.w) pairs.push(p3);
+            }
+          }
+        } catch (eM) {}
         var top = el('div', 'play-top');
         top.appendChild(el('div', 'round', '🔗 وصّل الحرف بالكلمة'));
         host.appendChild(top);
@@ -2100,6 +2114,7 @@ const CURRICULUM = [
         function runOne() {
           if (idxG >= preSeq.length) {
             prog.textContent = '';
+            host.innerHTML = '';
             starRow.innerHTML = '⭐ <b>نجمة اللعب</b> — خلصت التلات ألعاب';
             starRow.style.display = '';
             if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
@@ -2123,6 +2138,15 @@ const CURRICULUM = [
               n++;
               var res = host.querySelector('.result');
               if (res && !res.querySelector('.play-cont')) {
+                /* ممنوع صفر في وش الطفل: لو النتيجة «جبت ٠ من ٠» بنقول خلصت اللعبة،
+                   والنجوم بتتعلّم على أساس الجولات اللي خلّصها */
+                var cnt = res.querySelector('p');
+                if (cnt && /٠/.test(cnt.textContent)) {
+                  cnt.textContent = 'خلصت اللعبة كلها';
+                  [].slice.call(res.querySelectorAll('.rstar')).forEach(function (st) {
+                    st.classList.add('on'); st.textContent = '★';
+                  });
+                }
                 var go = el('button', 'btn sun wide play-cont', 'كمّل ←');
                 go.type = 'button';
                 go.onclick = function (e) { e.preventDefault(); nextOne(); };
@@ -2196,6 +2220,7 @@ const CURRICULUM = [
               hostSection.classList.toggle('writing-step', i === 2);
               hostSection.classList.toggle('listen-step', i === 0);
               hostSection.classList.toggle('mic-step', i === 1);
+              hostSection.classList.toggle('play-step', i === 3);
               if (i === 1) setTimeout(function () { pinNext(hostSection, 5); }, 80);
             }
           } catch (e) {}
