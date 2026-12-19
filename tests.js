@@ -265,8 +265,33 @@
     } catch (e) { return false; }
   }
   /* بيرجع true لو طلع صوت فعلاً: كليب حرف لو النص حرف/اسم حرف، وإلا صوت الجهاز العربي */
+  /* خريطة النص → مفتاح الكليب المسجّل (assets/sounds/text-map.json) */
+  window.__SMAP = window.__SMAP || null;
+  window.__SMAP_P = window.__SMAP_P || (function loadSoundMap() {
+    if (window.__SMAP) return Promise.resolve(window.__SMAP);
+    try {
+      return fetch('assets/sounds/text-map.json?v=' + (window.ASSET_V || '1'))
+        .then(function (r) { return r.json(); })
+        .then(function (m) { window.__SMAP = m || {}; return window.__SMAP; })
+        .catch(function () { window.__SMAP = {}; return window.__SMAP; });
+    } catch (e) { window.__SMAP = {}; return Promise.resolve(window.__SMAP); }
+  })();
+
   function hear(text, fallbackLetter) {
     var t = String(text == null ? '' : text).trim();
+    /* الكليب المسجّل الأول — النص الحرفي هو اللي بيتكلم */
+    try {
+      var rec = window.__SMAP && window.__SMAP[t];
+      if (rec && window.Voice) { Voice.play(rec); return true; }
+      /* الخريطة لسه بتحمّل: نستنى وندوس على الكليب المسجّل */
+      if (!window.__SMAP && window.__SMAP_P) {
+        window.__SMAP_P.then(function (m) {
+          var k2 = m && m[t];
+          if (k2 && window.Voice) { try { Voice.play(k2); } catch (e3) {} }
+        });
+        return true;
+      }
+    } catch (eR) {}
     if (LETTER_NAME[t]) return playLetter(LETTER_NAME[t]);
     if (t.length === 1 && LETTER_SND[t]) return playLetter(t);
     if (window.Speak && Speak.arabic) { try { if (Speak.arabic(t)) return true; } catch (e) {} }
@@ -326,6 +351,8 @@
       var hearBtn = el('button', 'ts-hear', _svgSound(18) + '<span>اسمع السؤال</span>');
       hearBtn.type = 'button';
       hearBtn.onclick = function () { hear(q.prompt, answerLetter(q)); };
+      /* السؤال بيتقرا لما يفتح */
+      setTimeout(function () { try { hear(q.prompt, answerLetter(q)); } catch (eP) {} }, 220);
       if (kind === 'match') { card.appendChild(hearBtn); paintMatch(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       if (kind === 'order') { card.appendChild(hearBtn); paintOrder(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       card.appendChild(hearBtn);
@@ -363,6 +390,8 @@
         b.setAttribute('aria-label', label);
         b.type = 'button';
         b.onclick = function () {
+          /* الاختيار بيتنطق لما الطفل يدوس عليه — قبل الحكم */
+          try { hear(label); } catch (eH) {}
           var right = (opt === q.answer) || (String(opt) === String(q.answer));
           if (right) {
             b.classList.add('ok');
