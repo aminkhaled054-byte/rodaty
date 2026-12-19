@@ -110,7 +110,9 @@
       listBox.innerHTML = '<div class="m-empty">بتحمّل…</div>';
       var f = { level: state.level || null };
       Promise.resolve(db.lessons(f)).then(function (list) {
-        state.list = list || [];
+        /* D16: الـAPI هو اللي بيكسب؛ المنهج المحلي بس لما الـAPI يرجّع صفر */
+        state.source = (list && list.length) ? 'api' : 'curriculum';
+        state.list = (list && list.length) ? list : localRows(state.level);
         state.busy = false;
         paint();
       }).catch(function (e) {
@@ -301,6 +303,17 @@
       return m[String(id)] || (/^[a-z]+$/.test(String(id)) ? '—' : String(id));
     }
 
+    /* D16: الـAPI رجّع صفر؟ نعرض منهج الملف المحلي — وبادج واضح إنه محلي */
+    function localRows(level) {
+      var src = window.AR_LESSONS_KG1 || [];
+      if (!src.length) return [];
+      return src.map(function (ls, i) {
+        return { id: 'local-' + (ls.id || i), level: level || 'kg1', subject: 'ar', book: 'kg1-ar-letters',
+                 idx: (ls.order || i + 1) - 1, title: ls.title || ls.id, questions: (ls.game && ls.game.quiz) ? 1 : 0,
+                 mine: false, local: true };
+      });
+    }
+
     function card(l) {
       var c = h('div', 'm-card m-lesson' + (l.mine ? ' mine' : ''));
       var head = h('div', 'm-lesson-head');
@@ -329,6 +342,11 @@
       cbWrap.appendChild(cbTxt);
       head.appendChild(cbWrap);
       var title = h('div', 'm-lesson-t', l.title || '(من غير اسم)');
+      if (l.local) {
+        var bdg = h('span', 'm-badge-local', 'منهج محلي');
+        bdg.setAttribute('data-source', 'curriculum');
+        head.appendChild(bdg);
+      }
       head.appendChild(title);
       c.appendChild(head);
       /* D12: مفيش slug داخلي في القايمة — اسم عربي بس */
