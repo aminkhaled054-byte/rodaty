@@ -602,3 +602,5 @@ body.in-lesson .steps-next{ height:48px !important; min-height:48px !important; 
 .play-fb{ margin:8px auto 0; text-align:center; font-size:15px; font-weight:900; color:#B55531; background:#F7EEDD;
   border:1.5px solid #E3C89C; border-radius:999px; padding:6px 14px; width:fit-content }
 .play-fb.ok{ color:#0F4D34; background:#DCF3EA; border-color:#0F766E }
+/* جوّه الدرس: شاشة نهاية اللعبة فيها زرارين بس */
+body.in-lesson .result .btn.ghost{ display:none !important }

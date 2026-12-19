@@ -59,7 +59,11 @@ var Game = (function () {
     var back = el('button', 'btn ghost', '🎮 كل الألعاب');
     back.type = 'button';
     back.onclick = function () { Sound.sfx.tap(); if (onDone) onDone('back'); };
-    row.appendChild(again); row.appendChild(back);
+    row.appendChild(again);
+    /* جوّه الدرس: مفيش «كل الألعاب» — زرارين بس */
+    var inLesson = false;
+    try { inLesson = document.body.classList.contains('in-lesson') || document.body.classList.contains('dars-mode'); } catch (e) {}
+    if (!inLesson) row.appendChild(back);
     box.appendChild(row);
     host.appendChild(box);
     if (window.App) {
@@ -134,7 +138,7 @@ var Game = (function () {
     if (!pool.length) pool = [{ ch: 'أ' }, { ch: 'ب' }, { ch: 'ت' }];
     function round() {
       host.innerHTML = '';
-      if (st.i >= TOTAL) return result(host, 'find', st.ok, onDone);
+      if (st.i >= TOTAL) return result(host, 'find', Math.max(st.ok, host.__ok || 0), onDone);
       head(host, 'find', st.i + 1, st.ok);
       var LG = window.__lessonGame;
       var useLG = (LG && LG.kind === 'find' && st.i === 0 && LG.data && LG.data.answer);
@@ -190,7 +194,7 @@ var Game = (function () {
           if (b.disabled) return;
           var ok = L.ch === target.ch;
           mark(b, ok, host);
-          if (ok) { st.ok++; Sound.sfx.good(); if (window.Voice) Voice.play(Voice.letterKey(target.ch)); }
+          if (ok) { st.ok++; host.__ok = (host.__ok || 0) + 1; Sound.sfx.good(); if (window.Voice) Voice.play(Voice.letterKey(target.ch)); }
           else { Sound.sfx.softWrong(); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
