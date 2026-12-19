@@ -1635,7 +1635,9 @@ body.dars-mode .has-verse > .steps,
 }
 
 /* D25: زرار الدخول مايتداخلش مع الشريط السفلي */
-#kid-entry, .kid-entry, .entry-screen{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+/* الشيت يلزق في الشريط السفلي بالظبط */
+#kid-entry{ padding-bottom: 0 !important; }
+.kid-entry, .entry-screen{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
 #kid-entry .btn, .kid-entry .btn{ margin-bottom: 12px; }
 
 /* #5: أهداف لمس ٤٤px للحقول والاختيارات في كل الشاشات */
@@ -1719,3 +1721,6 @@ body{
 #app .hero-img img, #app .kid-hero img, #app .hero img{ width:100% !important; height:auto !important; max-height:none !important; object-fit: cover !important; object-position: center !important; }
 #app .hero-img, #app .kid-hero, #app .hero{ max-height: 32vh !important; overflow: hidden !important; }
 .m-nav, .mgr-tabs{ position: static !important; bottom: auto !important; }
+
+#kid-entry{ align-items: flex-end !important; }
+#kid-entry > div{ margin-bottom: 0 !important; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
