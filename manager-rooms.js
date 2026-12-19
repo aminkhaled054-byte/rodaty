@@ -142,6 +142,11 @@ window.noTashkeel = noTashkeel;
       tCard.appendChild(tList);
       db.teachers(c.id).then(function (ts) {
         tList.innerHTML = '';
+        /* D13: كارت الأطفال الأول دايماً — المعلمات بعده */
+        try {
+          var kc0 = document.getElementById('m-kids-card');
+          if (kc0 && tCard && tCard.parentNode) tCard.parentNode.insertBefore(kc0, tCard);
+        } catch (e0) {}
         if (!ts.length) {
           tList.appendChild(h('div', 'm-empty sm', 'مفيش معلمة على القاعة دي'));
           /* قاعة ب٠ معلمة: كارت الأطفال يطلع فوق كارت المعلمات */

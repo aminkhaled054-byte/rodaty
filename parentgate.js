@@ -2,7 +2,9 @@
    بتستخدمها لوحة الأبوين وشاشة راحة العين (زرار «للأهل»). */
 (function () {
   if (!window.App || !App.Screens || !App.Screens.parents) return;
+  /* D11: البوابة مرة واحدة لكل جلسة — مش لكل شاشة */
   var unlocked = false;
+  try { unlocked = sessionStorage.getItem('rodaty_gate_open') === '1'; } catch (e) { unlocked = false; }
   var inner = App.Screens.parents;
 
   function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
@@ -65,7 +67,7 @@
       btn.type = 'button';
       btn.onclick = function () {
         if (v === ans) {
-          unlocked = true;
+          setUnlocked(true);
           if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
           if (onPass) onPass();
         } else {
@@ -91,9 +93,14 @@
     lock: function () { unlocked = false; }
   };
   /* البوابة لكل جلسة: أول ما الطفل يسيب شاشة الأهل، القفل يرجع تاني */
+  /* D11: القفل مابيرجعش عند التنقل جوه لوحة الأهل */
+  function setUnlocked(v) {
+    unlocked = !!v;
+    try { if (unlocked) sessionStorage.setItem('rodaty_gate_open', '1'); else sessionStorage.removeItem('rodaty_gate_open'); } catch (e) {}
+  }
   window.addEventListener('hashchange', function () {
     var h = location.hash || '';
-    if (h.indexOf('#/parents') < 0) unlocked = false;
+    if (h.indexOf('#/parents') < 0 && h.indexOf('#/kids') < 0) setUnlocked(false);
   });
 
   App.Screens.parents = function () {

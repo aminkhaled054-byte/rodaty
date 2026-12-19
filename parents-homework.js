@@ -83,7 +83,32 @@
     var s = inner.apply(App.Screens, arguments);
     try {
       if (window.ParentGate && !ParentGate.isUnlocked()) return s;
-      if (!window.KidHW || !KidHW.cfg || !KidHW.cfg()) return s;
+      /* D10: مفيش كود محفوظ؟ مدخل كود + زرار — الواجب على بُعد ضغطتين */
+      if (!window.KidHW || !KidHW.cfg || !KidHW.cfg()) {
+        var ec = el('div', 'list-card');
+        var eTitle = el('div', 'r-title', 'واجب الحضانة');
+        eTitle.style.cssText = 'font-weight:800;color:#3B3226;margin-bottom:6px';
+        ec.appendChild(eTitle);
+        var ein = el('input');
+        ein.type = 'text';
+        ein.placeholder = 'كود الطفل';
+        ein.setAttribute('dir', 'ltr');
+        ein.style.cssText = 'width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1.5px solid #E6DAC6;border-radius:14px;text-align:center;letter-spacing:2px';
+        var eb = el('button', 'btn teal wide', 'اعرض واجب النهاردة');
+        eb.type = 'button';
+        var emsg = el('div', null, '');
+        emsg.style.cssText = 'font-size:13px;color:#8A7F6B;font-weight:700;margin-top:6px';
+        eb.onclick = function () {
+          var code = String(ein.value || '').trim().toUpperCase();
+          if (!code) { emsg.textContent = 'اكتب كود الطفل اللي وصلك من الحضانة'; return; }
+          try { KidHW.save({ kid: code }); } catch (e) {}
+          try { KidHW.refresh(true); } catch (e) {}
+          try { App.render(); } catch (e) {}
+        };
+        ec.appendChild(ein); ec.appendChild(eb); ec.appendChild(emsg);
+        s.appendChild(ec);
+        return s;
+      }
       var hwNow = null;
       try { hwNow = (KidHW.hw && KidHW.hw()) || null; } catch (e) {}
       var box = rowsBox(KidHW.cached(), KidHW.cachedResults(), hwNow && hwNow.items);

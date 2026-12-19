@@ -474,7 +474,21 @@
     s.appendChild(el('h2', 'section-title', 'ℹ️ عن التطبيق'));
     var about = el('div', 'list-card');
     about.appendChild(el('div', 'row', '<div class="r-emoji">🌍</div><div class="r-main"><div class="r-title">عالم حمزة</div><div class="r-sub">تعلّم والعب — نسخة ١.٠ · منهج KG1</div></div>'));
-    about.appendChild(el('div', 'row', '<div class="r-emoji">🆓</div><div class="r-main"><div class="r-title">مجاني بالكامل</div><div class="r-sub">من غير إعلانات، من غير تسجيل، من غير جمع بيانات.</div></div>'));
+    /* D9: نص واحد متسق — مجاني للأهل، والحضانة عندها خطة. السعر من /api/public/price */
+    about.appendChild(el('div', 'row', '<div class="r-emoji">🆓</div><div class="r-main"><div class="r-title">مجاني للأهل</div><div class="r-sub">من غير إعلانات، من غير جمع بيانات. الأهل بيدخلوا بكود الطفل من الحضانة.</div></div>'));
+    var priceRow = el('div', 'row', '<div class="r-emoji">🏫</div><div class="r-main"><div class="r-title">للحضانة</div><div class="r-sub" id="about-price">الخطة والتجربة من صفحة التسجيل</div></div>');
+    about.appendChild(priceRow);
+    (function () {
+      var b = '';
+      try { b = (window.KidHW && KidHW.base) ? KidHW.base : (window.__kidBase || ''); } catch (e) { b = ''; }
+      fetch((b || '') + '/api/public/price').then(function (r) { return r.json(); }).then(function (j) {
+        var el2 = priceRow.querySelector('#about-price');
+        if (!el2 || !j) return;
+        var price = (j.price != null) ? (j.price + ' جنيه في الشهر') : '';
+        var trial = j.trial_days ? ('تجربة ' + j.trial_days + ' يوم') : '';
+        el2.textContent = [price, trial].filter(Boolean).join(' · ') || 'الخطة والتجربة من صفحة التسجيل';
+      }).catch(function () {});
+    })();
     about.appendChild(el('div', 'row', '<div class="r-emoji">📴</div><div class="r-main"><div class="r-title">يشتغل أوفلاين</div><div class="r-sub">ثبّته على الموبايل من زرار التثبيت.</div></div>'));
     about.appendChild(el('div', 'row', '<div class="r-emoji">📚</div><div class="r-main"><div class="r-title">المصادر</div><div class="r-sub">منهج KG1 من كتب وزارة التربية والتعليم المصرية (2025/2026):<br>' +
       '• اللغة العربية مستوى أول ترم ١<br>• اكتشف KG1 ترم ١ (كراس الرياضيات)<br>• English KG1 term 1<br>' +
