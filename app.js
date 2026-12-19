@@ -97,7 +97,9 @@ var App = (function () {
     try {
       var code = '';
       try { code = String(JSON.parse(localStorage.getItem('rodaty.srv.cfg') || '{}').kid || '').toUpperCase(); } catch (e0) { code = ''; }
-      var pre = code ? ('rodaty_steps_' + code + '__') : 'rodaty_steps_';
+      /* من غير كود الطفل ما نستنتجش حاجة — ممكن نكتب مفتاح غلط */
+      if (!code) return 0;
+      var pre = 'rodaty_steps_' + code + '__';
       var changed = false, n = 0;
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i) || '';
