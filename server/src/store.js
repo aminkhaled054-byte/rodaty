@@ -8,7 +8,7 @@ const { hashPassword } = require('./auth');
 function uid() { return crypto.randomUUID(); }
 
 function memoryStore() {
-  const db = { users: [], nurseries: [], staff: [], classes: [], teachers: [], children: [], plan_items: [], results: [], homework: [], exams: [], events: [], lessons: [], assignments: [], assignment_done: [] };
+  const db = { users: [], nurseries: [], staff: [], classes: [], teachers: [], children: [], plan_items: [], results: [], homework: [], exams: [], events: [], lessons: [], assignments: [], assignment_done: [], push_subscriptions: [] };
   const api = {
     kind: 'memory',
     db,
@@ -113,6 +113,19 @@ function memoryStore() {
     async childrenOfClass(classId) { return db.children.filter(c => c.class_id === classId); },
     async child(id) { return db.children.find(c => c.id === id) || null; },
     async childByCode(code) { return db.children.find(c => c.code === code) || null; },
+    /* ---------- اشتراكات إشعارات الواجب ---------- */
+    async pushSubSave(row) {
+      const ex = db.push_subscriptions.find(x => x.endpoint === row.endpoint);
+      if (ex) { Object.assign(ex, row); return ex; }
+      const r = Object.assign({ id: uid(), created_at: new Date().toISOString() }, row);
+      db.push_subscriptions.push(r); return r;
+    },
+    async pushSubs(childId) { return db.push_subscriptions.filter(x => x.child_id === childId); },
+    async pushSubDel(endpoint) {
+      const i = db.push_subscriptions.findIndex(x => x.endpoint === endpoint);
+      if (i >= 0) db.push_subscriptions.splice(i, 1);
+      return { ok: true };
+    },
     async createChild(row) { const c = Object.assign({ id: uid(), code: 'CH-' + uid().slice(0, 6).toUpperCase() }, row); db.children.push(c); return c; },
     async plan(nurseryId, filter) {
       return db.plan_items.filter(p => p.nursery_id === nurseryId &&

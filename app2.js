@@ -247,7 +247,8 @@
         }).then(function (sub) {
           var cfg = null;
           try { cfg = JSON.parse(localStorage.getItem('rodaty.srv.cfg') || 'null'); } catch (e) {}
-          return fetch((window.KIDHW_BASE || '') + '/api/push/subscribe', {
+          var base = (window.KidHW && KidHW.base) || '';
+          return fetch(base + '/api/push/subscribe', {
             method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ sub: sub, kid: (cfg && cfg.kid) || '' })
           }).then(function () {

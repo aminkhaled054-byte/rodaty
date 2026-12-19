@@ -913,7 +913,56 @@ function makeApp(store) {
       nursery_id: req.me.nursery, class_id: classId, day, subject: b.subject,
       body: String(b.body || ''), book: b.book ? String(b.book) : null
     });
+    /* إشعار لكل أطفال القاعة — الواجب الجديد نفسه */
+    try {
+      const push = require('./push');
+      if (push.enabled()) {
+        const kids = (await store.children(req.me.nursery)).filter(k => k.class_id === classId);
+        const items = await store.homework(req.me.nursery, day, classId);
+        const payload = {
+          c: cls.name || '', d: day,
+          i: items.map(h => ({ s: h.subject, b: h.book || '', x: 0 })).filter(x => x.b)
+        };
+        const b64 = Buffer.from(JSON.stringify(payload)).toString('base64')
+          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        for (const k of kids) {
+          const subs = await store.pushSubs(k.id);
+          for (const sb of subs) {
+            const r = await push.send(sb, {
+              title: 'واجب النهاردة',
+              body: 'واجب جديد من الحضانة — اضغط تشوفه',
+              url: './index.html#/hw/' + b64,
+              tag: 'hw-' + day
+            });
+            if (r && r.gone) { try { await store.pushSubDel(sb.endpoint); } catch (e) {} }
+          }
+        }
+      }
+    } catch (e) { /* الإشعار ما يفشّلش حفظ الواجب */ }
     return res.json({ item: row });
+  });
+
+  /* ---------- إشعارات الواجب (Web Push) ---------- */
+  app.post('/api/push/subscribe', async (req, res) => {
+    const b = req.body || {};
+    const code = String(b.kid || '').trim().toUpperCase();
+    const sub = b.sub || null;
+    if (!code || !sub || !sub.endpoint) return res.status(400).json({ error: 'bad_request' });
+    const child = await store.childByCode(code);
+    if (!child) return res.status(401).json({ error: 'bad_code' });
+    await store.pushSubSave({
+      child_id: child.id, nursery_id: child.nursery_id, endpoint: String(sub.endpoint),
+      p256dh: (sub.keys && sub.keys.p256dh) || '', auth: (sub.keys && sub.keys.auth) || ''
+    });
+    return res.json({ ok: true });
+  });
+
+  app.post('/api/push/unsubscribe', async (req, res) => {
+    const b = req.body || {};
+    const ep = String(b.endpoint || '').trim();
+    if (!ep) return res.status(400).json({ error: 'bad_request' });
+    await store.pushSubDel(ep);
+    return res.json({ ok: true });
   });
 
   /* رسالة الأهل: نص جاهز للنسخ على واتساب — بيتولد من البيانات، مش مكتوب بالإيد */
