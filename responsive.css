@@ -630,3 +630,16 @@ body.in-lesson .result .btn.ghost{ display:none !important }
 .quiz-done-s{ font-size:15px; font-weight:800; color:#8A7F6B }
 .quiz-done-stars{ font-size:26px; color:#E8C15A; letter-spacing:3px; margin-top:6px }
 .quiz-done-stars .qz-star.on{ color:#F5B731 }
+/* ===== صورة الحرف الـ٢٨ في خطوة «١) اسمع»: تملأ الكادر ٤:٣ من غير قص ولا كادر زيادة ===== */
+body.in-lesson .pre-ill.has-letter-img,
+body.in-lesson .step-node .pre-ill.has-letter-img{
+  background:transparent !important; border:0 !important; box-shadow:none !important;
+  padding:0 !important; margin:0 auto 6px !important; width:100% !important; max-width:420px !important;
+  display:flex; align-items:center; justify-content:center;
+}
+body.in-lesson .pre-ill.has-letter-img img.letter-img,
+body.in-lesson .step-node .pre-ill.has-letter-img img.letter-img{
+  width:100% !important; height:auto !important; max-height:none !important;
+  aspect-ratio:4 / 3 !important; object-fit:contain !important;
+  border-radius:14px !important; background:#F9EDD3 !important;
+}

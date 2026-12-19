@@ -794,12 +794,26 @@ const CURRICULUM = [
     '\u0648': 'pre-let-waw',                                 /* و — وردة */
     '\u064A': 'pre-let-yaa', '\u0649': 'pre-let-yaa'         /* ي / ى — يد */
   };
+  /* حرف الدرس: من بيانات الدرس نفسها (letter / game.trace) وإلا من العنوان */
+  function lessonLetterOf(ls) {
+    if (!ls) return null;
+    if (ls.letter) return String(ls.letter);
+    try { if (ls.game && ls.game.trace) return String(ls.game.trace); } catch (e) {}
+    /* اسم الحرف كامل («الألف») — letterImg بتشيل «ال» وتاخد أول حرف */
+    var t = String(ls.title || '');
+    try { if (window.stripTashkeel) t = window.stripTashkeel(t); } catch (eT) {}
+    var m = /^حرف\s+(\S+)/.exec(t);
+    return m ? m[1] : null;
+  }
   function preIll(ls, picId) {
     var fig = el('figure', 'pre-ill');
     var img = el('img');
-    /* دروس الحروف: نسخة مقصوصة من غير الحرف الأحمر المرسوم جوه الصورة
-       (كان بيبان حرفين لنفس الحرف) — ولو المقصوص مش موجود نرجع للأصل */
-    img.src = 'img/pre/' + (picId || ls.id) + '.webp';
+    /* صور الحروف الـ٢٨ (assets/letters) بتربط بالحرف نفسه مش باسم الدرس */
+    var ch = lessonLetterOf(ls);
+    var letterSrc = null;
+    try { if (window.letterImg) letterSrc = window.letterImg(ch); } catch (eL) { letterSrc = null; }
+    img.src = letterSrc || ('img/pre/' + (picId || ls.id) + '.webp');
+    if (letterSrc) { img.className = 'letter-img'; fig.classList.add('has-letter-img'); }
     img.alt = ls.title;
     img.setAttribute('width', '1200');
     img.setAttribute('height', '900');
