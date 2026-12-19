@@ -144,17 +144,15 @@
     var logo = el('div', 'b2-logo');
     logo.setAttribute('aria-hidden', 'true');
     logo.innerHTML = '<span class="b2-logo-t">عالم حمزة</span><span class="b2-logo-s">تعلّم والعب</span>';
-    band.appendChild(logo);
+    /* اللوجو مش جوه الشريط — بيتحط جنب الكابشن تحت الأطفال عشان ميمسّش حد */
+    var capRow = el('div', 'b2-caprow');
 
     /* التلات أطفال: كل واحد عنصر لوحده، والضغط عليه بيشغّل حركته هو */
     var row = el('div', 'b2-kids');
     var KIDS = [
-      { id: 'hamza',   sayIdx: 0, name: 'حمزة',   propH: 48, prop: 'assets/props/prop-ball.webp', img: 'assets/puppet/school/hamza-512.webp',       act: 'kick',
-        prop: '' },
-      { id: 'sajda',   sayIdx: 1, name: 'سجدة',   propH: 42, prop: 'assets/props/prop-toy.webp', img: 'assets/puppet/school/sajda-512.webp',  act: 'play',
-        prop: '' },
-      { id: 'tasneem', sayIdx: 2, name: 'تسنيم',  propH: 46, prop: 'assets/props/prop-book.webp', img: 'assets/puppet/school/tasneem-512.webp',     act: 'read',
-        prop: '' }
+      { id: 'hamza',   sayIdx: 0, name: 'حمزة',   propH: 48, prop: 'assets/props/prop-ball.webp', img: 'assets/puppet/school/hamza-512.webp',       act: 'kick' },
+      { id: 'sajda',   sayIdx: 1, name: 'سجدة',   propH: 42, prop: 'assets/props/prop-toy.webp', img: 'assets/puppet/school/sajda-512.webp',  act: 'play' },
+      { id: 'tasneem', sayIdx: 2, name: 'تسنيم',  propH: 46, prop: 'assets/props/prop-book.webp', img: 'assets/puppet/school/tasneem-512.webp',     act: 'read' }
     ];
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -181,6 +179,8 @@
         art.src = k.prop + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
         art.alt = '';
         art.width = 256; art.height = 256;
+        art.style.height = k.propH + 'px';
+        art.style.width = 'auto';
         prop.appendChild(sh);
         prop.appendChild(art);
         cell.appendChild(prop);
@@ -199,6 +199,7 @@
       row.appendChild(cell);
     });
     band.appendChild(row);
+    capRow.appendChild(logo);
 
     /* كل طفل بيقول جملته لوحده، واحد في المرة. مع prefers-reduced-motion: مفيش دوران،
        والجملة بتفضل ثابتة على الطفل النشط. مفيش صوت تلقائي. */
@@ -231,7 +232,9 @@
 
     var wrap = el('div', 'b2-banner');
     wrap.appendChild(band);
-    wrap.appendChild(bubble);
+    capRow.appendChild(bubble);
+    capRow.appendChild(logo);
+    wrap.appendChild(capRow);
     return wrap;
   }
 
