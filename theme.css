@@ -1710,6 +1710,9 @@ html{ scroll-padding-bottom: 140px; }
 .home-v2 .hv2-more .e{ font-size:19px; display:block; margin-bottom:3px }
 
 @media (min-width:700px){
+  /* تابلت: العمود يفضل ٥٦٠px متمركز (زي الموك اب المعتمد) والمحتوى يتوسّط رأسيًا */
+  body.home-mode #app{ display:flex !important; flex-direction:column; justify-content:center }
+  body.home-mode #app > .home-v2{ width:100% !important; max-width:560px; margin:0 auto !important }
   .home-v2 .hv2-hi h1{ font-size:30px }
   .home-v2 .hv2-stars{ font-size:15px; padding:9px 16px; margin-top:11px }
   .home-v2 .hv2-today{ padding:22px 22px 20px; border-radius:28px }
