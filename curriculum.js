@@ -1880,11 +1880,17 @@ const CURRICULUM = [
           host.appendChild(startBtn);
           prog.textContent = '';
         }
+        var okN = 0;
         function doneAll() {
           host.innerHTML = '';
           prog.textContent = '';
           var fin = el('div', 'quiz-done');
-          fin.appendChild(el('div', 'quiz-done-t', 'خلصت الدرس! ⭐'));
+          fin.appendChild(el('div', 'quiz-done-star', '⭐'));
+          fin.appendChild(el('div', 'quiz-done-t', 'برافو! خلصت الاختبار'));
+          fin.appendChild(el('div', 'quiz-done-s', 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح'));
+          var st = el('div', 'quiz-done-stars');
+          for (var si = 0; si < qs.length; si++) st.appendChild(el('span', 'qz-star' + (si < okN ? ' on' : ''), si < okN ? '★' : '☆'));
+          fin.appendChild(st);
           host.appendChild(fin);
           try { if (navigator.vibrate) navigator.vibrate(30); } catch (e1) {}
           try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
@@ -1893,7 +1899,8 @@ const CURRICULUM = [
         function showQ(i) {
           host.innerHTML = '';
           var q = qs[i];
-          prog.textContent = 'سؤال ' + arN(i + 1) + ' من ' + arN(qs.length);
+          prog.innerHTML = '<span class="qz-n">سؤال ' + arN(i + 1) + ' من ' + arN(qs.length) + '</span><span class="qz-dots">' +
+            qs.map(function (_, k) { return '<i class="' + (k < i ? 'on' : (k === i ? 'cur' : '')) + '"></i>'; }).join('') + '</span>';
           var card = el('div', 'quiz-q');
           /* سؤال عن «اسم الحرف»: الحرف نفسه يبان كبير فوق السؤال */
           if (/اسم الحرف/.test(String(q.prompt || ''))) {
@@ -1910,6 +1917,7 @@ const CURRICULUM = [
               if (answered) return;
               if (String(o) === String(q.answer)) {
                 answered = true;
+                okN++;
                 b.classList.add('is-ok');
                 try { if (navigator.vibrate) navigator.vibrate(25); } catch (e1) {}
                 try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}

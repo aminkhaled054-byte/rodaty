@@ -604,3 +604,29 @@ body.in-lesson .steps-next{ height:48px !important; min-height:48px !important; 
 .play-fb.ok{ color:#0F4D34; background:#DCF3EA; border-color:#0F766E }
 /* جوّه الدرس: شاشة نهاية اللعبة فيها زرارين بس */
 body.in-lesson .result .btn.ghost{ display:none !important }
+/* ===== خطوة «٤) اختبر نفسك»: نفس هوية التطبيق ===== */
+.quiz-prog{ display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:#F7EEDD; border:1.5px solid #E3C89C; border-radius:16px; padding:8px 12px; margin:0 0 10px;
+  font-size:13.5px; font-weight:900; color:#8A5A00 }
+.quiz-prog .qz-dots{ display:flex; gap:6px }
+.quiz-prog .qz-dots i{ width:9px; height:9px; border-radius:50%; background:#E3C89C; display:block }
+.quiz-prog .qz-dots i.cur{ background:#F5B731 }
+.quiz-prog .qz-dots i.on{ background:#0F766E }
+.quiz-q{ background:#FFFDF8; border:1.5px solid #EFE6D6; border-radius:22px; padding:14px; text-align:center;
+  box-shadow:0 8px 20px rgba(90,70,40,.08) }
+.quiz-p{ font-size:19px; font-weight:900; color:#3B3226; margin-bottom:10px }
+.quiz-glyph{ font-size:64px; font-weight:900; color:#0F4D34; line-height:1.1; margin-bottom:4px }
+.quiz-opts{ display:grid; gap:10px }
+.quiz-o{ font-family:inherit; font-size:20px; font-weight:900; color:#3B3226; background:#FFFDF8;
+  border:2px solid #EFE6D6; border-radius:18px; padding:14px 10px; min-height:56px;
+  box-shadow:0 5px 0 #EFE6D6; cursor:pointer }
+.quiz-o:active{ transform:translateY(3px); box-shadow:0 2px 0 #EFE6D6 }
+.quiz-o.is-ok{ background:#DCF3EA; border-color:#0F766E; box-shadow:0 5px 0 #0F766E; color:#0F4D34 }
+.quiz-o.is-try{ background:#F7EEDD; border-color:#B55531; box-shadow:0 5px 0 #B55531; color:#B55531 }
+.quiz-start{ border-radius:999px !important }
+.quiz-done{ text-align:center; padding:10px 4px }
+.quiz-done-star{ font-size:56px; line-height:1.1 }
+.quiz-done-t{ font-size:21px; font-weight:900; color:#0F4D34; margin:4px 0 2px }
+.quiz-done-s{ font-size:15px; font-weight:800; color:#8A7F6B }
+.quiz-done-stars{ font-size:26px; color:#E8C15A; letter-spacing:3px; margin-top:6px }
+.quiz-done-stars .qz-star.on{ color:#F5B731 }
