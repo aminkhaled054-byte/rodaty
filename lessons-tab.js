@@ -8,6 +8,10 @@
   App.Screens.lessonsTab = function () {
     var st = App.state;
     var C = (typeof CURRICULUM !== 'undefined') ? CURRICULUM : [];
+    /* الطالب بيشوف صفه بس — الفلاتر لأهلي/المعلمة */
+    var gi = (window.Unlock && Unlock.gradeIndex) ? Unlock.gradeIndex() : -1;
+    var gid = gi >= 0 ? (st.grade || null) : null;
+    if (gid) C = C.filter(function (lv) { return lv.id === gid; });
     var s = el('section', 'screen lessons-tab');
 
     /* الهيدر */
@@ -23,10 +27,10 @@
     head.appendChild(cnt);
     s.appendChild(head);
 
-    /* فلتر المرحلة */
+    /* فلتر المرحلة — مخفي عن الطالب اللي عنده صف */
     var pills = el('div', 'pill-row');
     pills.style.cssText = 'display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap';
-    var cur = st.ltLevel || 'all';
+    var cur = gid || st.ltLevel || 'all';
     var opts = [{ id: 'all', name: 'كل المراحل' }].concat(C.map(function (lv) { return { id: lv.id, name: lv.short || lv.name }; }));
     opts.forEach(function (o) {
       var b = el('button', 'pill', o.name);
@@ -39,7 +43,7 @@
       b.onclick = function () { st.ltLevel = o.id; App.render(); };
       pills.appendChild(b);
     });
-    s.appendChild(pills);
+    if (!gid) s.appendChild(pills);
 
     var host = el('div', 'lt-body');
     s.appendChild(host);
