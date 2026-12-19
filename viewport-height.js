@@ -6,6 +6,7 @@
   }
   setH();
   window.addEventListener('resize', setH);
+  window.addEventListener('load', setH);
   window.addEventListener('orientationchange', function () { setTimeout(setH, 120); });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', setH);

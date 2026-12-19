@@ -1701,3 +1701,21 @@ body{ display: flex !important; flex-direction: column !important; height: 100% 
 
 /* شريحة «مين بيلعب»: فوق ومش في آخر الصفحة */
 #app > .screen > .who{ order: -1; margin: 4px 0 10px; }
+
+/* ===== الوصفة النهائية: body بارتفاع الفيوبورت المرئي، الشريط شقيق ثابت ===== */
+html{ height:100%; margin:0; overflow:hidden; overscroll-behavior:none; }
+body{
+  position: fixed !important;
+  top: 0 !important; left: 0 !important; right: 0 !important; bottom: auto !important;
+  height: var(--app-h, 100dvh) !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  display: flex !important; flex-direction: column !important;
+}
+#topbar{ flex: 0 0 auto !important; }
+#app{ flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#tabs{ flex: 0 0 auto !important; position: static !important; bottom: auto !important; height: 56px; padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
+#app .hero-img img, #app .kid-hero img, #app .hero img{ width:100% !important; height:auto !important; max-height:none !important; object-fit: cover !important; object-position: center !important; }
+#app .hero-img, #app .kid-hero, #app .hero{ max-height: 32vh !important; overflow: hidden !important; }
+.m-nav, .mgr-tabs{ position: static !important; bottom: auto !important; }
