@@ -308,7 +308,9 @@
       var isCur = (cur === c.id);
       var nm = isCur ? (childName() || c.name) : c.name;
       var prof = profileByName(c.name);
-      var lv = prof ? levelById(prof.curLevel) : (isCur ? levelById(state.curLevel) : null);
+      var gid = (state.grade && window.Unlock && Unlock.gradeIndex && Unlock.gradeIndex() >= 0)
+        ? state.grade : (prof ? prof.curLevel : state.curLevel);
+      var lv = levelById(gid);
       var st = stageName(lv);
       return { id: c.id, say: 'أنا ' + (nm || c.name) + (st ? (' وأنا ' + st) : ''), name: nm || c.name };
     });
@@ -349,13 +351,16 @@
     /* المستوى والدرس الجاي */
     /* المستوى من صف الطفل لو مسجّل، وإلا curLevel زي الأول */
     var gIdx = (window.Unlock && Unlock.gradeIndex) ? Unlock.gradeIndex() : -1;
-    var lv = levelById(gIdx >= 0 ? state.grade : state.curLevel);
+    /* مصدر واحد لصف الطفل: grade من البروفايل، وcurLevel بس لو مفيش صف */
+    var GRADE_ID = (state.grade && gIdx >= 0) ? state.grade : (state.curLevel || null);
+    var lv = levelById(GRADE_ID);
     var info = lv ? nextLessonIn(lv) : { total: 0, done: 0, next: null };
     /* تقدّم صف الطفل نفسه — قبل أي انتقال لصف تاني */
-    var gLvId = lv ? lv.id : null, gDone = info.done, gTotal = info.total;
+    var gLvId = GRADE_ID, gDone = info.done, gTotal = info.total;
     var target = info.next;
     if (!target) {
-      var L = levelList(), at = L.indexOf(lv);
+      var L = levelList(), at = -1;
+      for (var li = 0; li < L.length; li++) if (L[li].id === (lv && lv.id)) { at = li; break; }
       for (var i = at + 1; i < L.length && !target; i++) {
         if (gIdx >= 0 && window.Unlock && !Unlock.canSeeLevel(L[i].id)) continue;   /* مش بنطلع لصف أعلى */
         var nx = nextLessonIn(L[i]);
@@ -388,7 +393,8 @@
     var idBox = el('div', 'b2-id');
     idBox.appendChild(el('h1', null, nm || 'بطل'));
     var sub = [];
-    if (stageName(lv)) sub.push(stageName(lv));
+    var gradeLv = levelById(GRADE_ID);            /* الصف اللي بيتكتب في الكارت = صف الطفل نفسه */
+    if (stageName(gradeLv)) sub.push(stageName(gradeLv));
     sub.push('مستواك الدراسي');
     idBox.appendChild(el('div', 'b2-sub', sub.join(' · ')));
     top.appendChild(idBox);
@@ -430,13 +436,13 @@
     if (gIdx >= 0 && gLvId && gTotal > 0 && gDone >= gTotal) {
       var lvAll = (typeof CURRICULUM !== 'undefined') ? CURRICULUM : [];
       var at2 = -1;
-      for (var z = 0; z < lvAll.length; z++) if (lvAll[z].id === gLvId) at2 = z;
+      for (var z = 0; z < lvAll.length; z++) if (lvAll[z].id === GRADE_ID) at2 = z;
       var gLv = at2 >= 0 ? lvAll[at2] : null;
       var nxtLv = at2 >= 0 ? lvAll[at2 + 1] : null;
       if (nxtLv) {
         var lockCard = el('div', 'b2-next-lock');
-        lockCard.appendChild(el('div', 'b2-nl-t', '🔒 ' + (nxtLv.short || nxtLv.name)));
-        lockCard.appendChild(el('div', 'b2-nl-s', 'يفتح لما تخلّص ' + (gLv ? (gLv.short || gLv.name) : '')));
+        lockCard.appendChild(el('div', 'b2-nl-t', '🔒 ' + stageName(nxtLv)));
+        lockCard.appendChild(el('div', 'b2-nl-s', 'يفتح لما تخلّص ' + stageName(gLv)));
         lockCard.setAttribute('role', 'button');
         lockCard.setAttribute('tabindex', '0');
         lockCard.onclick = function () {
