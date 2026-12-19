@@ -1802,9 +1802,10 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
 .b2-logo{ position:absolute; left:0; right:0; top:8px; display:flex; flex-direction:column; align-items:center;
   gap:1px; color:#0F4D34; opacity:.26; pointer-events:none; user-select:none; text-align:center }
 /* لوجو الحضانة: علامة مائية كبيرة ومنخفضة التباين، متمركزة ورا الأطفال */
-.b2-logo.has-img{ top:0; bottom:0; display:block; opacity:1 }
-.b2-logo.has-img img{ position:absolute; left:50%; top:41%; transform:translate(-50%,-50%);
-  height:94%; width:auto; max-width:86%; object-fit:contain; opacity:.18; filter:saturate(.95);
+.b2-logo.has-img{ top:6px; left:6px; right:auto; bottom:auto; display:block; opacity:1; z-index:4 }
+.b2-logo.has-img img{ position:static; height:100%; width:auto; max-width:62px; max-height:34%;
+  object-fit:contain; opacity:.95; filter:saturate(.95);
+  background:rgba(255,253,248,.72); border:1px solid #EADFC9; border-radius:12px; padding:3px 5px;
   -webkit-mask-image:radial-gradient(ellipse 50% 76% at 50% 50%, #000 62%, rgba(0,0,0,.35) 86%, transparent 100%);
   mask-image:radial-gradient(ellipse 50% 76% at 50% 50%, #000 62%, rgba(0,0,0,.35) 86%, transparent 100%) }
 /* دمج multiply على الأطفال عشان اللوجو يبان من ورا خلفيتهم الفاتحة */
@@ -1817,7 +1818,23 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
   font-size:11.5px; font-weight:800; color:#3D2A00; box-shadow:0 3px 0 #EADFC9;
   white-space:nowrap; overflow:hidden; transition:opacity .2s }
 .b2-kids{ position:relative; z-index:2; flex:1 1 auto; display:flex; align-items:flex-end; justify-content:center;
-  width:100%; min-height:0; padding:0 4px }
+  width:100%; min-height:0; padding:0 6px; gap:4px }
+ .b2-kid{ position:relative; flex:0 1 auto; height:88%; background:none; border:0; padding:0; cursor:pointer;
+  display:flex; align-items:flex-end; justify-content:center; -webkit-tap-highlight-color:transparent }
+.b2-kid img{ height:100%; width:auto; display:block; transition:transform .18s ease }
+.b2-kid.on img{ filter:drop-shadow(0 0 3px #FFC300) }
+ .b2-prop{ position:absolute; bottom:4%; right:-4px; opacity:0; transform:scale(.6); transition:opacity .18s ease, transform .18s ease }
+.b2-kid.act .b2-prop{ opacity:1; transform:scale(1) }
+/* حركة الطفل عند الضغط — transform بس، مفيش أي إزاحة للّيَاوت */
+.b2-hamza.act img{ animation:b2-kick 1.1s ease-in-out 2 }
+.b2-sajda.act img{ animation:b2-bounce 1.1s ease-in-out 2 }
+.b2-tasneem.act img{ animation:b2-sway 1.1s ease-in-out 2 }
+@keyframes b2-kick{ 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-10px) rotate(-6deg)} 60%{transform:translateY(0) rotate(4deg)} }
+@keyframes b2-bounce{ 0%,100%{transform:translateY(0) scale(1)} 40%{transform:translateY(-8px) scale(1.03)} 70%{transform:translateY(0) scale(.99)} }
+@keyframes b2-sway{ 0%,100%{transform:rotate(0)} 30%{transform:rotate(-5deg)} 65%{transform:rotate(5deg)} }
+@media (prefers-reduced-motion: reduce){
+  .b2-kid img{ animation:none !important; transition:none }
+}
 .b2-kid{ height:100%; display:flex; align-items:flex-end; opacity:.84;
   transition:opacity .3s ease, transform .3s ease }
 .b2-kid img{ height:70%; width:auto; display:block; border-radius:50%; border:3px solid #fff;

@@ -146,14 +146,43 @@
     logo.innerHTML = '<span class="b2-logo-t">عالم حمزة</span><span class="b2-logo-s">تعلّم والعب</span>';
     band.appendChild(logo);
 
-    /* صورة واحدة شفافة للتلات أطفال — اللوجو بيبان من وراها كامل */
+    /* التلات أطفال: كل واحد عنصر لوحده، والضغط عليه بيشغّل حركته هو */
     var row = el('div', 'b2-kids');
-    var grp = document.createElement('img');
-    grp.className = 'b2-group';
-    grp.src = 'img/kids-group.png' + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
-    grp.alt = 'حمزة وسجدة وتسنيم';
-    grp.width = 1100; grp.height = 616;
-    row.appendChild(grp);
+    var KIDS = [
+      { id: 'hamza',   sayIdx: 0, name: 'حمزة',   img: 'assets/puppet/school/hamza-512.webp',       act: 'kick',
+        prop: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#3B3226" stroke-width="1.6"/><path d="M12 5.5l3 2.2-1 3.6h-4L9 7.7z" fill="#3B3226"/><path d="M8 13.5h8M12 11v6" stroke="#3B3226" stroke-width="1.4"/></svg>' },
+      { id: 'sajda',   sayIdx: 1, name: 'سجدة',   img: 'assets/puppet/school/sajda-512.webp',  act: 'play',
+        prop: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="8" width="11" height="9" rx="2" fill="#FFD34E" stroke="#3B3226" stroke-width="1.5"/><path d="M14 11h4a3 3 0 0 1 0 6h-4z" fill="#8ED3F5" stroke="#3B3226" stroke-width="1.5"/></svg>' },
+      { id: 'tasneem', sayIdx: 2, name: 'تسنيم',  img: 'assets/puppet/school/tasneem-512.webp',     act: 'read',
+        prop: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H12v15H6.5A2.5 2.5 0 0 0 4 21z" fill="#fff" stroke="#3B3226" stroke-width="1.5"/><path d="M20 6.5A2.5 2.5 0 0 0 17.5 4H12v15h5.5A2.5 2.5 0 0 1 20 21z" fill="#E4F7F3" stroke="#3B3226" stroke-width="1.5"/></svg>' }
+    ];
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    KIDS.forEach(function (k) {
+      var cell = el('button', 'b2-kid b2-' + k.id + (cur === k.id ? ' on' : ''));
+      cell.type = 'button';
+      cell.setAttribute('aria-label', k.name);
+      var im = document.createElement('img');
+      im.src = k.img + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
+      im.alt = k.name;
+      im.loading = 'lazy';
+      im.width = 768; im.height = 1024;
+      cell.appendChild(im);
+      var prop = el('span', 'b2-prop', k.prop);
+      cell.appendChild(prop);
+      cell.onclick = function () {
+        try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e) {}
+        cell.classList.remove('act');
+        void cell.offsetWidth;
+        cell.classList.add('act');
+        /* الضغط بيوقف الدوران: الجملة تفضل بتاعة الطفل اللي اتضغط */
+        if (window.__b2timer) { clearInterval(window.__b2timer); window.__b2timer = null; }
+        bubble.textContent = (items[k.sayIdx] || {}).say || ('أنا ' + k.name);
+        clearTimeout(cell.__t);
+        cell.__t = setTimeout(function () { cell.classList.remove('act'); }, reduce ? 1400 : 2200);
+      };
+      row.appendChild(cell);
+    });
     band.appendChild(row);
 
     /* كل طفل بيقول جملته لوحده، واحد في المرة. مع prefers-reduced-motion: مفيش دوران،
@@ -164,10 +193,8 @@
       var prof = profileByName(c.name);
       var lv = prof ? levelById(prof.curLevel) : (isCur ? levelById(state.curLevel) : null);
       var st = stageName(lv);
-      return { say: 'أنا ' + (nm || c.name) + (st ? (' وأنا ' + st) : ''), name: nm || c.name };
+      return { id: c.id, say: 'أنا ' + (nm || c.name) + (st ? (' وأنا ' + st) : ''), name: nm || c.name };
     });
-    var reduce = false;
-    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     function mark(i) { bubble.textContent = items[i] ? items[i].say : ''; }
     var start = 0;
     for (var i = 0; i < kids.length; i++) { if (kids[i].id === cur) { start = i; break; } }
