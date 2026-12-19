@@ -34,6 +34,27 @@ for (const [bk, v] of Object.entries(banks)) {
   }
 }
 
+/* القاعدة: لو الإجابة الصح بلا صورة، ممنوع أي اختيار تاني في نفس السؤال يكون مصوّر */
+const blind = [];
+for (const [bk, v] of Object.entries(banks)) {
+  for (const L of v.lessons || []) {
+    for (const q of L.questions || []) {
+      if (q.type !== 'choice') continue;
+      const imgs = q.option_images || [];
+      if (!imgs.some((x) => String(x || '').trim())) continue;
+      let ai = q.answer_index;
+      if (ai == null) ai = (q.options || []).indexOf(q.answer);
+      if (ai == null || ai < 0) continue;
+      if (!String(imgs[ai] || '').trim()) blind.push({ q: q.id, answer: q.answer });
+    }
+  }
+}
+if (blind.length) {
+  console.error('FAIL: ' + blind.length + ' سؤال الإجابة الصح فيه بلا صورة والباقي مصوّر (تلميح بالاستبعاد):');
+  for (const b of blind.slice(0, 20)) console.error(' - ' + b.q + ' | ' + b.answer);
+  process.exit(1);
+}
+
 /* قاموس الصور word-pics.js كمان */
 const svgPics = [...pics.matchAll(/'([^']{1,40})':\s*'\s*<svg/g)].map((m) => m[1]);
 for (const key of svgPics) (KNOWN.includes(key) ? warn : bad).push({ q: 'word-pics', option: key });
@@ -44,4 +65,4 @@ if (bad.length) {
   for (const b of bad.slice(0, 20)) console.error(' - ' + b.q + ' | ' + b.option);
   process.exit(1);
 }
-console.log('OK: ' + checked + ' صورة اختيار + قاموس word-pics — مفيش SVG جديد (استثناءات مؤقتة: ' + warn.length + ')');
+console.log('OK: ' + checked + ' صورة اختيار + قاموس word-pics — مفيش SVG جديد (استثناءات مؤقتة: ' + warn.length + ') ومفيش سؤال «صح بلا صورة»');
