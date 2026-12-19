@@ -1776,3 +1776,9 @@ body{
 #app > .screen > .grid, #app > .screen .tiles, #app .games-grid{ height: auto !important; min-height: 0 !important; }
 #app > .screen{ padding-bottom: 0 !important; }
 body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* ===== الرئيسية القديمة — مسافات مقيسة (16 تحت الهيدر / 16 فوق الشريط) =====
+   فيه قواعد بتفرض padding-top:4px و padding-bottom:0 بـ!important على #app > .screen
+   (theme.css:1700 و1781) وقاعدة تانية على .screen.home من hero-stage.css،
+   فالقاعدة دي لازم تكون بـ!important وبأولوية أعلى (#app > .screen.home) وفي آخر الملف. */
+#app > .screen.home{ padding-top:0 !important; padding-bottom:16px !important }
