@@ -146,43 +146,31 @@
     logo.innerHTML = '<span class="b2-logo-t">عالم حمزة</span><span class="b2-logo-s">تعلّم والعب</span>';
     band.appendChild(logo);
 
+    /* صورة واحدة شفافة للتلات أطفال — اللوجو بيبان من وراها كامل */
     var row = el('div', 'b2-kids');
-    var items = [];
-    kids.forEach(function (c) {
+    var grp = document.createElement('img');
+    grp.className = 'b2-group';
+    grp.src = 'img/kids-group.png' + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
+    grp.alt = 'حمزة وسجدة وتسنيم';
+    grp.width = 1100; grp.height = 616;
+    row.appendChild(grp);
+    band.appendChild(row);
+
+    /* كل طفل بيقول جملته لوحده، واحد في المرة. مع prefers-reduced-motion: مفيش دوران،
+       والجملة بتفضل ثابتة على الطفل النشط. مفيش صوت تلقائي. */
+    var items = kids.map(function (c) {
       var isCur = (cur === c.id);
       var nm = isCur ? (childName() || c.name) : c.name;
       var prof = profileByName(c.name);
       var lv = prof ? levelById(prof.curLevel) : (isCur ? levelById(state.curLevel) : null);
       var st = stageName(lv);
-      var say = 'أنا ' + (nm || c.name) + (st ? (' وأنا ' + st) : '');
-
-      var cell = el('div', 'b2-kid' + (isCur ? ' on' : ''));
-      var im = document.createElement('img');
-      im.src = c.img + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
-      im.alt = nm || c.name || '';
-      im.loading = 'lazy';
-      im.width = 96; im.height = 96;
-      cell.appendChild(im);
-      row.appendChild(cell);
-      items.push({ node: cell, say: say, name: nm || c.name });
+      return { say: 'أنا ' + (nm || c.name) + (st ? (' وأنا ' + st) : ''), name: nm || c.name };
     });
-    band.appendChild(row);
-
-    /* حركة وكلام: طفل واحد في المرة. مع prefers-reduced-motion: مفيش دوران ولا حركة،
-       والجملة بتفضل ثابتة على الطفل النشط. مفيش صوت تلقائي. */
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    /* on = الطفل النشط (ثابت، إطار دهبي) · speak = اللي بيتكلم دلوقتي (حركة خفيفة بس) */
-    var activeIdx = 0;
-    for (var a = 0; a < items.length; a++) { if (kids[a].id === cur) { activeIdx = a; break; } }
-    function mark(i) {
-      items.forEach(function (it, k) {
-        it.node.className = 'b2-kid' + (k === activeIdx ? ' on' : '') + (k === i ? ' speak' : '');
-      });
-      bubble.textContent = items[i] ? items[i].say : '';
-    }
+    function mark(i) { bubble.textContent = items[i] ? items[i].say : ''; }
     var start = 0;
-    for (var i = 0; i < items.length; i++) { if (kids[i].id === cur) { start = i; break; } }
+    for (var i = 0; i < kids.length; i++) { if (kids[i].id === cur) { start = i; break; } }
     mark(start);
     if (window.__b2timer) { clearInterval(window.__b2timer); window.__b2timer = null; }
     if (!reduce && items.length > 1) {

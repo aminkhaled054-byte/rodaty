@@ -38,74 +38,138 @@
 
     /* ---- لوجو الحضانة: بيظهر كعلامة مائية ورا الأطفال في بانر الرئيسية ---- */
     var cl = h('section', 'm-card');
-    cl.appendChild(h('h2', 'm-h2', '🖼️ لوجو الحضانة'));
-    cl.appendChild(h('p', 'm-sub', 'بيظهر ورا الأطفال في الرئيسية. صورة شفافة (PNG/SVG) — حد أقصى ٥١٢KB. من غير لوجو، بترجع علامة عالم حمزة.'));
+    var clHead = h('div', 'm-card-head');
+    clHead.appendChild(h('h2', 'm-h2', '🖼️ لوجو الحضانة'));
+    cl.appendChild(clHead);
+    cl.appendChild(h('p', 'm-sub', 'بيظهر ورا الأطفال في بانر الرئيسية. صورة شفافة — ولو مفيش، بترجع علامة عالم حمزة.'));
+    var MAXB = 2 * 1024 * 1024;      /* ٢ ميجا قبل التصغير */
+
+    var cur = h('div', 'm-card');
+    cur.style.cssText = 'background:#FFFDF8;border:1.5px solid #EFE6D6;border-radius:16px;padding:12px;margin:0 0 12px';
+    var curHead = h('div', null, 'اللوجو الحالي');
+    curHead.style.cssText = 'font-size:13px;font-weight:900;color:#3B3226;margin-bottom:8px';
+    cur.appendChild(curHead);
+    var curRow = h('div');
+    curRow.style.cssText = 'display:flex;align-items:center;gap:10px';
     var logoPrev = h('img');
-    logoPrev.style.cssText = 'max-width:160px;max-height:120px;display:none;background:#fff;border:1px solid #EFE6D6;border-radius:14px;padding:8px;object-fit:contain';
-    cl.appendChild(logoPrev);
+    logoPrev.style.cssText = 'width:64px;height:64px;object-fit:contain;background:#fff;border:1.5px solid #EFE6D6;border-radius:14px;padding:6px;display:none';
+    curRow.appendChild(logoPrev);
+    var meta = h('div');
+    meta.style.cssText = 'flex:1 1 auto;min-width:0;text-align:right';
+    var metaName = h('div', null, 'مفيش لوجو');
+    metaName.style.cssText = 'font-size:15px;font-weight:900;color:#3B3226';
+    var metaLine = h('div', null, '');
+    metaLine.style.cssText = 'font-size:12px;font-weight:700;color:#8A7F6B;margin-top:3px';
+    meta.appendChild(metaName); meta.appendChild(metaLine);
+    curRow.appendChild(meta);
+    var chip = h('span', null, 'مرفوع');
+    chip.style.cssText = 'display:none;background:#E4F7F3;color:#0F7A5E;border:1px solid #BFE9DF;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900';
+    curRow.appendChild(chip);
+    cur.appendChild(curRow);
+    cl.appendChild(cur);
+
+    /* منطقة السحب */
+    var drop = h('div');
+    drop.style.cssText = 'border:2px dashed #D9CBB0;border-radius:16px;padding:18px 12px;text-align:center;background:#FFFDF8;cursor:pointer';
+    var dropIcon = h('div', null, '⬆️');
+    dropIcon.style.cssText = 'font-size:24px;margin-bottom:6px';
+    var dropT = h('div', null, 'اسحب اللوجو هنا أو اضغط للاختيار');
+    dropT.style.cssText = 'font-size:14px;font-weight:900;color:#3B3226';
+    var dropS = h('div', null, 'PNG بخلفية شفافة · ٥١٢×٥١٢ على الأقل · أقصى ٢ ميجا');
+    dropS.style.cssText = 'font-size:12px;font-weight:700;color:#8A7F6B;margin-top:4px';
+    drop.appendChild(dropIcon); drop.appendChild(dropT); drop.appendChild(dropS);
+    cl.appendChild(drop);
+
     var logoIn = h('input');
     logoIn.type = 'file';
     logoIn.accept = 'image/png,image/svg+xml,image/webp,image/jpeg';
-    logoIn.style.cssText = 'display:block;margin:10px 0;font:inherit';
+    logoIn.style.cssText = 'display:none';
     cl.appendChild(logoIn);
+    drop.onclick = function () { logoIn.click(); };
+    drop.ondragover = function (e) { e.preventDefault(); drop.style.borderColor = '#0F4D34'; };
+    drop.ondragleave = function () { drop.style.borderColor = '#D9CBB0'; };
+    drop.ondrop = function (e) {
+      e.preventDefault(); drop.style.borderColor = '#D9CBB0';
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handle(f);
+    };
+
     var logoMsg = h('div', 'm-auth-msg');
-    var pending = null;   /* data URL جاهز للحفظ */
-    var MAXB = 512 * 1024;
-    function showLogo(u) {
-      if (u) { logoPrev.src = u; logoPrev.style.display = ''; } else { logoPrev.removeAttribute('src'); logoPrev.style.display = 'none'; }
+    var pending = null;
+    function showLogo(u, name, sizeTxt) {
+      if (u) {
+        logoPrev.src = u; logoPrev.style.display = '';
+        metaName.textContent = name || 'لوجو الحضانة';
+        metaLine.textContent = sizeTxt || '';
+        chip.style.display = '';
+      } else {
+        logoPrev.removeAttribute('src'); logoPrev.style.display = 'none';
+        metaName.textContent = 'مفيش لوجو';
+        metaLine.textContent = '';
+        chip.style.display = 'none';
+      }
     }
-    /* تصغير على الجهاز نفسه لو الصورة أكبر من ٥١٢KB — الحضانة مش هتعرف تعمل ده بنفسها */
-    function shrink(file, cb) {
+    function bytesTxt(b) { return b > 1024 * 1024 ? (Math.round(b / 1024 / 10) / 100) + ' ميجا' : Math.round(b / 1024) + 'KB'; }
+    function handle(file) {
+      logoMsg.textContent = '';
+      if (!/^image\//.test(file.type)) { logoMsg.textContent = 'الملف مش صورة'; return; }
+      if (file.size > MAXB) { logoMsg.textContent = 'أقصى حجم ٢ ميجا'; return; }
       var rd = new FileReader();
       rd.onload = function () {
         var src = String(rd.result);
-        if (src.length * 0.75 <= MAXB) return cb(src);
         var im = new Image();
         im.onload = function () {
-          var w = im.width, hh = im.height, scale = 1;
-          var maxSide = 512;
+          var w = im.width, hh = im.height, scale = 1, maxSide = 512;
           if (Math.max(w, hh) > maxSide) scale = maxSide / Math.max(w, hh);
           var cv = document.createElement('canvas');
           cv.width = Math.round(w * scale); cv.height = Math.round(hh * scale);
-          var cx = cv.getContext('2d');
-          cx.drawImage(im, 0, 0, cv.width, cv.height);
-          var q = 0.92, out = cv.toDataURL('image/png');
-          while (out.length * 0.75 > MAXB && q > 0.4) { q -= 0.12; out = cv.toDataURL('image/jpeg', q); }
-          cb(out);
+          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+          var out = cv.toDataURL('image/png');
+          if (out.length * 0.75 > 512 * 1024) {
+            var q = 0.9; out = cv.toDataURL('image/jpeg', q);
+            while (out.length * 0.75 > 512 * 1024 && q > 0.4) { q -= 0.12; out = cv.toDataURL('image/jpeg', q); }
+          }
+          pending = out;
+          showLogo(out, file.name, 'PNG · ' + im.width + '×' + im.height + ' · ' + bytesTxt(file.size));
+          logoMsg.textContent = 'جاهز — اضغطي «حفظ»';
         };
-        im.onerror = function () { cb(''); };
+        im.onerror = function () { logoMsg.textContent = 'مش قادر أقرا الصورة'; };
         im.src = src;
       };
       rd.readAsDataURL(file);
     }
     logoIn.onchange = function () {
-      logoMsg.textContent = '';
       var f = logoIn.files && logoIn.files[0];
-      if (!f) return;
-      shrink(f, function (dataUrl) {
-        if (!dataUrl) { logoMsg.textContent = 'مش قادر أقرا الصورة'; return; }
-        if (dataUrl.length * 0.75 > MAXB) { logoMsg.textContent = 'الصورة أكبر من ٥١٢KB حتى بعد التصغير'; return; }
-        pending = dataUrl;
-        showLogo(dataUrl);
-        logoMsg.textContent = 'جاهزة — اضغطي «احفظ اللوجو»';
-      });
+      if (f) handle(f);
     };
+
     var lRow = h('div', 'm-form');
-    lRow.appendChild(btn('احفظ اللوجو', 'teal', function () {
-      if (!pending) { logoMsg.textContent = 'اختاري صورة الأول'; return; }
-      db.updateNursery({ logo_url: pending }).then(function () { M.toast('اللوجو اتحفظ ✓'); pending = null; })
-        .catch(function (e) { logoMsg.textContent = (e && e.message) || 'مش قادر أحفظ اللوجو'; });
-    }));
-    lRow.appendChild(btn('شيل اللوجو', 'ghost', function () {
+    lRow.style.cssText = 'display:flex;gap:8px;margin-top:12px';
+    var bReplace = btn('استبدال اللوجو', 'teal', function () { logoIn.click(); });
+    var bDel = btn('حذف', 'ghost', function () {
       db.updateNursery({ logo_url: '' }).then(function () { pending = null; showLogo(''); M.toast('اتشال'); })
         .catch(function (e) { logoMsg.textContent = (e && e.message) || 'مش قادر أشيل'; });
-    }));
+    });
+    bDel.style.cssText += ';background:#EFE9DE;color:#5F5142;border:1px solid #E2D8C6';
+    lRow.appendChild(bReplace); lRow.appendChild(bDel);
     cl.appendChild(lRow);
+
+    var okLine = h('div', null, '✓ هيظهر فورًا في بانر الرئيسية لكل أطفال الحضانة');
+    okLine.style.cssText = 'font-size:12.5px;font-weight:800;color:#0F7A5E;margin-top:10px;text-align:right';
+    cl.appendChild(okLine);
     cl.appendChild(logoMsg);
+
+    var bSave = btn('حفظ', 'teal', function () {
+      if (!pending) { logoMsg.textContent = 'اختاري صورة الأول'; return; }
+      db.updateNursery({ logo_url: pending }).then(function () {
+        M.toast('اللوجو اتحفظ ✓'); pending = null; logoMsg.textContent = 'اتحفظ';
+      }).catch(function (e) { logoMsg.textContent = (e && e.message) || 'مش قادر أحفظ اللوجو'; });
+    });
+    bSave.style.cssText += ';width:100%;margin-top:10px';
+    cl.appendChild(bSave);
     wrap.appendChild(cl);
-    /* اللوجو الحالي */
     try {
-      if (M.db && M.db.nursery) M.db.nursery().then(function (n) { if (n && n.logo_url) showLogo(n.logo_url); }).catch(function () {});
+      if (M.db && M.db.nursery) M.db.nursery().then(function (n) { if (n && n.logo_url) showLogo(n.logo_url, n.name || 'لوجو الحضانة', ''); }).catch(function () {});
     } catch (e) {}
 
     /* ---- وضع الإجازة: فترة + شارة + السماح بالمستوى الأعلى ---- */
