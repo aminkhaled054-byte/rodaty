@@ -87,6 +87,29 @@ var App = (function () {
     store.sound = store.sound !== false;
     if (store.currentId && profileById(store.currentId)) loadProfile(store.currentId);
     Sound.setEnabled(store.sound);
+    try { hydrateProgress(); } catch (eH) {}
+  }
+
+  /* استرجاع التقدّم من مفاتيح الخطوات بعد أي reload:
+     الخطوات محفوظة لكل طفل (rodaty_steps_<CODE>__<lesson>) — بنقراها ونعتبر الدرس
+     اللي عدّى خطوة على الأقل «متعلّم»، عشان الرئيسية ما ترجعش لأول درس. */
+  function hydrateProgress() {
+    try {
+      var code = '';
+      try { code = String(JSON.parse(localStorage.getItem('rodaty.srv.cfg') || '{}').kid || '').toUpperCase(); } catch (e0) { code = ''; }
+      var pre = code ? ('rodaty_steps_' + code + '__') : 'rodaty_steps_';
+      var changed = false, n = 0;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (k.indexOf(pre) !== 0) continue;
+        var id = k.slice(pre.length);
+        if (!id) continue;
+        var v = +(localStorage.getItem(k) || 0);
+        if (v > 0 && state.learned['dars_' + id] !== true) { state.learned['dars_' + id] = true; changed = true; n++; }
+      }
+      if (changed) { save(); }
+      return n;
+    } catch (e) { return 0; }
   }
 
   function save() {
@@ -1189,7 +1212,7 @@ var App = (function () {
     exportProfile: exportProfile, importProfile: importProfile,
     AVATARS: AVATARS, COLORS: COLORS,
     settings: settings, save: save, state: state, markLearned: markLearned, awardDone: awardDone,
-    el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens,
+    el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens, hydrateProgress: hydrateProgress,
     lettersAr: lettersAr, starsAr: starsAr, countAr: countAr,
     refreshStars: function () { document.getElementById('star-count').textContent = arNum(state.stars); }
   };

@@ -27,6 +27,8 @@
       /* عزل بالمفتاح مش مسح: بيانات كل طفل بتفضل في مفاتيحها،
          والتبديل مايمسحش بيانات الطفل التاني (R12b). المسح بس عند «خروج ومسح البيانات». */
       localStorage.setItem(CFG, JSON.stringify(c));
+      /* بعد تسجيل الدخول: نرجّع التقدّم المحفوظ للطفل ده من مفاتيح الخطوات */
+      try { if (window.App && App.hydrateProgress) App.hydrateProgress(); } catch (eH) {}
     } catch (e) {}
   }
   function token() { try { return (JSON.parse(localStorage.getItem(key(TOK)) || '{}') || {}).t || ''; } catch (e) { return ''; } }
