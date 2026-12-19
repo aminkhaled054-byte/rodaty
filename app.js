@@ -283,9 +283,9 @@ var App = (function () {
     save();
     starsSave();
     var sc = document.getElementById('star-count');
-    if (sc) sc.textContent = arNum(state.stars);
+    if (sc) { sc.setAttribute('dir', 'ltr'); sc.textContent = String(state.stars || 0); }
   }
-  window.starsSync = function () { starsLoad(); var sc = document.getElementById('star-count'); if (sc) sc.textContent = arNum(state.stars); };
+  window.starsSync = function () { starsLoad(); var sc = document.getElementById('star-count'); if (sc) { sc.setAttribute('dir', 'ltr'); sc.textContent = String(state.stars || 0); } };
 
   /* عدّ عربي سليم: ١ / ٢ / ٣-١٠ / ١١+ */
   function countAr(n, zero, one, two, few, many) {
@@ -1180,7 +1180,10 @@ var App = (function () {
     document.getElementById('logo').innerHTML = '<span class="logo-wrap">عالم حمزة<span class="logo-sub">تعلّم والعب</span></span><span class="logo-star">⭐</span>';
     // النجمة
     starsLoad();
-    document.getElementById('star-count').textContent = arNum(state.stars);
+    /* الرقم العربي ٥ بيترسم دايرة في الخط ده وبيتقري ٠ — العدّاد لاتيني معزول */
+    var _scEl = document.getElementById('star-count');
+    _scEl.setAttribute('dir', 'ltr');
+    _scEl.textContent = String(state.stars || 0);
     Sound.stop();
   }
 
@@ -1245,7 +1248,7 @@ var App = (function () {
     settings: settings, save: save, state: state, markLearned: markLearned, awardDone: awardDone,
     el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens, hydrateProgress: hydrateProgress,
     lettersAr: lettersAr, starsAr: starsAr, countAr: countAr,
-    refreshStars: function () { document.getElementById('star-count').textContent = arNum(state.stars); }
+    refreshStars: function () { var e0 = document.getElementById('star-count'); if (e0) { e0.setAttribute('dir', 'ltr'); e0.textContent = String(state.stars || 0); } }
   };
 })();
 

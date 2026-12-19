@@ -7,7 +7,7 @@
   var el = App.el;
   var state = App.state || {};
   var arNum = App.arNum || function (n) { return String(n); };
-  function txt(n) { return arNum(n); }
+  function txt(n) { return String(Number(n) || 0); }   /* أرقام لاتينية — ٥ العربي بيترسم دايرة */
 
   /* ---------- الحالة ---------- */
   function levelList() {
@@ -500,6 +500,8 @@
     });
     s.appendChild(cells);
 
+    /* النجوم: نقراها من مفتاح الطفل المحفوظ قبل الرسم (نفس مصدر الهيدر) */
+    try { if (window.starsSync) { starsSync(); stars = Number((window.App && App.state && App.state.stars) || stars || 0); } } catch (eSt) {}
     /* شريطين: النجوم والإنجازات — أي خانة صفر بتختفي */
     var strips = el('div', 'b2-strips');
     if (stars > 0) {
