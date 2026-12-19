@@ -1750,7 +1750,7 @@ const CURRICULUM = [
           ink = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0);
         } catch (e) { ink = over.scrollWidth; }
         if (!(ink > 0)) ink = over.scrollWidth;
-        var target = inner * 0.92;
+        var target = inner * 0.90;
         if (ink > target) over.style.fontSize = Math.max(28, Math.floor(fs * target / ink)) + 'px';
         over.setAttribute('data-fit', Math.round(over.getBoundingClientRect().width) + 'x' + Math.round(over.getBoundingClientRect().height) + ' in ' + Math.round(inner));
       };

@@ -49,6 +49,10 @@
       gimg.src = opts.guideSrc;
     }
     var box = el('div', 'tp-box');
+    /* الحرف نص حقيقي في الـDOM (مش مرسوم على الكانفس) — والكانفس شفاف فوقه */
+    var ghost = el('div', 'tp-ghost', String(opts.guide || ''));
+    ghost.setAttribute('aria-hidden', 'true');
+    box.appendChild(ghost);
     var cv = document.createElement('canvas');
     cv.className = 'tp-canvas';
     cv.id = 'writeCanvas';
@@ -84,7 +88,7 @@
     var ink = null;
 
     function glyphFont(size) {
-      return '900 ' + size + 'px "Noto Naskh Arabic","Amiri","Tajawal","Cairo",serif';
+      return '700 ' + size + 'px AppArabic,"Noto Naskh Arabic","Tajawal",serif';
     }
     function glyphMetrics(g, size) {
       ctx.font = glyphFont(size);
@@ -130,16 +134,8 @@
     function drawGuide() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      ctx.save();
-      ctx.fillStyle = SURFACE;
-      ctx.fillRect(0, 0, W, H);
-      var g = opts.guide;
-      if (!g) { ctx.restore(); return; }
-      var size = glyphFit(g);
-      ctx.globalAlpha = 0.32;
-      paintGlyph(ctx, size, '#0d5b52', 6);
-      ctx.globalAlpha = 1;
-      ctx.restore();
+      /* الكانفس شفاف: الحرف نفسه عنصر نص في الـDOM (.tp-ghost) */
+      try { if (ghost && opts.guide) ghost.textContent = String(opts.guide); } catch (eG) {}
     }
 
     /* المسار من بكسلات القناة نفسها: لكل صف (أو عمود) بناخد نص عرض القناة،
@@ -225,6 +221,25 @@
         }
       }
       if (!pts.length) return;
+      /* المسار لازم يطابق الحرف النصي في الـDOM بالظبط: نقيس مستطيل نص الـghost ونحوّل المسار عليه */
+      try {
+        var gb = null;
+        if (ghost && ghost.firstChild) {
+          var rng = document.createRange(); rng.selectNodeContents(ghost);
+          var rr = rng.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+          if (rr.width > 0 && rr.height > 0) gb = { x: rr.left - cr.left, y: rr.top - cr.top, w: rr.width, h: rr.height };
+        }
+        if (gb) {
+          var iw = maxX - minX, ih = maxY - minY;
+          var sx = (gb.w > 1 && iw > 1) ? gb.w / iw : 1;
+          var sy = (gb.h > 1 && ih > 1) ? gb.h / ih : 1;
+          for (var q0 = 0; q0 < pts.length; q0++) {
+            pts[q0].x = gb.x + (pts[q0].x - minX) * sx;
+            pts[q0].y = gb.y + (pts[q0].y - minY) * sy;
+          }
+          try { cv.setAttribute('data-align', JSON.stringify({ gx: Math.round(gb.x), gy: Math.round(gb.y), gw: Math.round(gb.w), gh: Math.round(gb.h), sx: +sx.toFixed(3), sy: +sy.toFixed(3) })); } catch (eZ) {}
+        }
+      } catch (eA2) {}
       /* نقسّم المسار لمقاطع: القوس الأساسي + نقطة الحرف (زي «ب») كل واحد مسار لوحده */
       var segs = [], curSeg = [pts[0]];
       for (var pi = 1; pi < pts.length; pi++) {
@@ -291,9 +306,9 @@
           ovx.beginPath();
           ovx.moveTo(path[0].x, path[0].y);
           for (var pi = 1; pi < path.length; pi++) ovx.lineTo(path[pi].x, path[pi].y);
-          ovx.setLineDash([7, 7]);
+          ovx.setLineDash([2, 10]);
           ovx.lineWidth = 3;
-          ovx.strokeStyle = 'rgba(255,253,248,.85)';
+          ovx.strokeStyle = 'rgba(38,83,75,.45)';
           ovx.stroke();
           ovx.restore();
           /* سهم الاتجاه عند ربع المسار */
