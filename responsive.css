@@ -356,8 +356,8 @@ body.in-lesson .step-node .say-along.sa-letteronly{ flex-direction:column !impor
 body.in-lesson .step-node .say-along.sa-letteronly .sa-txt{ display:flex !important; width:100% !important; flex-direction:column !important; align-items:center !important }
 body.in-lesson .step-node .say-along.sa-letteronly .sa-ch{
   width:min(330px, calc(100vw - 28px)) !important; min-width:0 !important; box-sizing:border-box !important;
-  min-height:min(52vh, 300px) !important; display:flex !important; align-items:center !important; justify-content:center !important;
-  font-size:clamp(120px, 20vh, 180px) !important; line-height:1 !important;
+  min-height:min(46vh, 280px) !important; display:flex !important; align-items:center !important; justify-content:center !important;
+  font-size:clamp(150px, 28vh, 230px) !important; line-height:1 !important;
   background:#FFFDF6 !important; border:3px solid #E8D3AE !important; border-radius:22px !important;
   box-shadow:0 8px 20px rgba(90,64,30,.14) !important; padding:0 !important }
 body.in-lesson .step-node:has(.sa-letteronly){ background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important }
