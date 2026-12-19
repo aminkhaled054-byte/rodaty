@@ -1676,3 +1676,25 @@ body{ height: var(--app-h, 100dvh) !important; }
   #app > .screen{ padding-top: 4px !important }
   #app .card, #app .blk{ margin-bottom: 10px !important }
 }
+
+/* ===== تثبيت الفيوبورت (كروم أندرويد): الشريط مستحيل ينزل تحت شريط المتصفح ===== */
+html, body{
+  position: fixed !important;
+  inset: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+body{ display: flex !important; flex-direction: column !important; height: 100% !important; }
+#topbar{ flex: 0 0 auto; }
+#app{ flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+#tabs{ flex: 0 0 auto !important; position: static !important; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important; }
+
+/* الهيرو مايتقصّش */
+#app .hero-img, #app .kid-hero, #app .hero{ max-height: none !important; overflow: visible !important; }
+#app .hero-img img, #app .kid-hero img, #app .hero img{
+  width: 100% !important; height: auto !important; max-height: 34vh !important; object-fit: contain !important;
+}
+@media (max-width: 480px){
+  #app .hero-img, #app .kid-hero, #app .hero{ max-height: 26vh !important; overflow: hidden !important; }
+}
