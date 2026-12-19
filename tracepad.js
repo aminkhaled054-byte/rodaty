@@ -134,8 +134,10 @@
       ctx.lineWidth = chW + 6;
       ctx.strokeText(g, cx, cy);
       /* ٢) القناة: حرف مليان — مش حد رفيع — عشان الطفل يشوف «أ» بجد */
+      ctx.globalAlpha = 0.82;
       ctx.fillStyle = CH;
       ctx.fillText(g, cx, cy);
+      ctx.globalAlpha = 1;
       ctx.strokeStyle = CH;
       ctx.lineWidth = Math.max(6, chW * 0.45);
       ctx.strokeText(g, cx, cy);
@@ -269,6 +271,29 @@
       try {
         ovx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ovx.clearRect(0, 0, W, H);
+        /* المسار اللي الطفل بيمشي عليه: خط متقطع فوق الحرف نفسه بنفس شكله */
+        if (path.length > 1) {
+          ovx.save();
+          ovx.beginPath();
+          ovx.moveTo(path[0].x, path[0].y);
+          for (var pi = 1; pi < path.length; pi++) ovx.lineTo(path[pi].x, path[pi].y);
+          ovx.setLineDash([7, 7]);
+          ovx.lineWidth = 3;
+          ovx.strokeStyle = 'rgba(255,253,248,.85)';
+          ovx.stroke();
+          ovx.restore();
+          /* سهم الاتجاه عند ربع المسار */
+          try {
+            var ai = Math.min(path.length - 2, Math.max(1, Math.round(path.length * 0.22)));
+            var a0 = path[Math.max(0, ai - 3)], a1 = path[Math.min(path.length - 1, ai + 3)];
+            var ang = Math.atan2(a1.y - a0.y, a1.x - a0.x);
+            ovx.save();
+            ovx.translate(a1.x, a1.y); ovx.rotate(ang);
+            ovx.beginPath(); ovx.moveTo(0, 0); ovx.lineTo(-11, -6); ovx.lineTo(-11, 6); ovx.closePath();
+            ovx.fillStyle = '#E9A62B'; ovx.fill();
+            ovx.restore();
+          } catch (eA) {}
+        }
         /* الخرز اللي عدّى */
         for (var i = 0; i < beads.length; i++) {
           var b = beads[i];
