@@ -424,6 +424,30 @@
     }
     s.appendChild(card);
 
+    /* كارت «واجب النهاردة» — هوية h2، ومخفي تمامًا لو مفيش واجب */
+    try {
+      if (window.KidHW && KidHW.cfg && KidHW.cfg() && KidHW.hw && window.HW && HW.encode) {
+        var hw0 = KidHW.hw();
+        var hwi = (hw0 && hw0.items) || [];
+        if (hwi.length) {
+          var SUBJN = { ar: 'عربي', ma: 'حساب', en: 'إنجليزي', re: 'دين', qu: 'قرآن' };
+          var hwBox = el('div', 'b2-hw');
+          var hwH = el('div', 'b2-hw-h');
+          hwH.appendChild(el('span', 'b2-hw-t', 'واجب النهاردة'));
+          if (hwi.length > 1) hwH.appendChild(el('span', 'b2-hw-n', txt(hwi.length)));
+          hwBox.appendChild(hwH);
+          var names = hwi.map(function (x) { return SUBJN[x.subject] || x.subject || 'واجب'; });
+          hwBox.appendChild(el('div', 'b2-hw-s', names.join(' · ')));
+          var body0 = String((hwi[0] && hwi[0].body) || '').trim();
+          if (body0) hwBox.appendChild(el('div', 'b2-hw-b', body0.slice(0, 70)));
+          var hwGo = el('a', 'b2-hw-go', 'افتح الواجب');
+          hwGo.href = '#/hw/' + HW.encode(hw0);
+          hwBox.appendChild(hwGo);
+          s.appendChild(hwBox);
+        }
+      }
+    } catch (e) {}
+
     /* ٤ خانات تعلّم */
     var cells = el('div', 'b2-cells');
     [

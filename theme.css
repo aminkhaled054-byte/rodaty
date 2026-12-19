@@ -1912,3 +1912,14 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
   .b2-kid{ transition:none }
   .b2-kid.speak{ transform:none }
 }
+
+/* كارت «واجب النهاردة» على الرئيسية — هوية h2 */
+.b2-hw{ background:#0F4D34; border-radius:14px; padding:8px 11px; margin:8px 0 10px; color:#fff;
+  box-shadow:0 6px 14px rgba(15,77,52,.18); text-align:right; display:flex; align-items:center; gap:8px }
+.b2-hw-h{ display:flex; align-items:center; gap:5px; flex:0 0 auto }
+.b2-hw-t{ font-size:14px; font-weight:900; color:#FFE9A8 }
+.b2-hw-n{ font-size:12px; font-weight:900; background:#FFE9A8; color:#0F4D34; border-radius:999px; padding:1px 8px }
+.b2-hw-s{ font-size:13px; font-weight:900; color:#fff; flex:1 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.b2-hw-b{ display:none }
+.b2-hw-go{ flex:0 0 auto; background:#FFE9A8; color:#0F4D34; font-size:12.5px; font-weight:900;
+  border-radius:10px; padding:6px 11px; text-decoration:none; white-space:nowrap }
