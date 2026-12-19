@@ -25,7 +25,7 @@
       if (window.KidHW && KidHW.cfg && KidHW.cfg() && KidHW.hw) {
         var shw = KidHW.hw();
         if (shw && (shw.items || []).length) {
-          var SUBJ = { ar: 'عربي', ma: 'حساب', en: 'إنجليزي', re: 'دين' };
+          var SUBJ = { ar: 'عربي', ma: 'حساب', en: 'إنجليزي', re: 'دين', qu: 'قرآن' };
           var box = App.el('div', 'hw-today');
           box.style.cssText = 'background:#FFFDF8;border:1.5px solid #14B8A6;border-radius:16px;padding:10px 12px;margin:0 0 10px;text-align:right';
           var hd = App.el('div', 'hw-today-h', 'واجب النهاردة');

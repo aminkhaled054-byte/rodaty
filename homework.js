@@ -99,7 +99,8 @@
     { id: 'ar', name: 'لغة عربية', icon: 'book', color: 'coral', subjects: ['ar-letters'] },
     { id: 'ma', name: 'حساب', icon: 'calc', color: 'sun', subjects: ['ar-numbers'] },
     { id: 'en', name: 'إنجليزي', icon: 'letters', color: 'teal', subjects: ['en-letters', 'en-numbers'] },
-    { id: 're', name: 'دين', icon: 'faith', color: 'green', subjects: ['manners', 'quran'] }
+    { id: 're', name: 'دين', icon: 'faith', color: 'green', subjects: ['manners'] },
+    { id: 'qu', name: 'قرآن', icon: 'book', color: 'green', subjects: ['quran'] }
   ];
   function rowIcon(row, size) { return (window.SVGI && row && row.icon) ? SVGI(row.icon, size || 20) : ''; }
   function rowById(id) { for (var i = 0; i < ROWS.length; i++) if (ROWS[i].id === id) return ROWS[i]; return null; }
@@ -203,7 +204,12 @@
       '.hw-note{font-size:12px;color:#6B7F76;margin-top:2px}',
       '.hw-go{color:#0F766E;font-weight:800;font-size:13px;flex:0 0 auto}',
       '.hw-empty{font-size:13px;color:#B4574B;font-weight:700}',
-      '.hw-primary{position:fixed;left:12px;right:12px;bottom:78px;height:52px;border:0;border-radius:16px;background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#4A2E00;font-family:inherit;font-weight:800;font-size:17px;box-shadow:0 6px 16px rgba(245,158,11,.35)}',
+      '.hw-primary{display:block;width:calc(100% - 24px);margin:14px 12px 0;height:54px;border:0;border-radius:16px;background:#0F4D34;color:#fff;font-family:inherit;font-weight:800;font-size:17px;box-shadow:0 6px 16px rgba(15,77,52,.28)}',
+      '.hw-screen{display:block}',
+      '.hw-screen .hw-row{padding:13px 14px;border-radius:18px;margin-bottom:10px;min-height:66px}',
+      '.hw-screen .hw-ic{width:44px;height:44px;flex:0 0 44px;border-radius:13px;font-size:20px}',
+      '.hw-screen .hw-ttl{font-size:15.5px}',
+      '.hw-screen .hw-sub{font-size:13.5px}',
       '.hw-mgr .hw-pick{flex:1;min-width:0;border:1.5px dashed #CBBEA6;border-radius:11px;padding:6px 8px;background:#FFFDF8;font-family:inherit;text-align:right;line-height:1.25;font-size:13.5px}',
       '.hw-mgr .hw-pick.set{border-style:solid;border-color:#14B8A6;background:#F0FDFA}',
       '.hw-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}',
@@ -312,9 +318,7 @@
       b.type = 'button';
       b.onclick = function () { if (window.Sound) Sound.sfx.tap(); App.go('#/dars/' + first.book + '/' + first.idx); };
       s.appendChild(b);
-      var _pin = window.HWpin || function () {};
-      requestAnimationFrame(function () { _pin(b); });
-      setTimeout(function () { _pin(b); }, 260);
+      /* الزرار تحت السطر على طول — مش مثبّت فوق التاب بار */
     }
     return s;
   };

@@ -1,6 +1,6 @@
 /* عالم حمزة — أوفلاين بسيط: الملفات الأساسية بتتخزن، والصفحة بتشتغل من الكاش لو النت قطع.
    الإستراتيجية: network-first للـHTML، cache-first لبقية الملفات، ومن غير أي تدخل في طلبات /api. */
-var CACHE = 'hamza-v76';
+var CACHE = 'hamza-v77';
 var CORE = ['./', './index.html', './manager.html', './style.css', './app.js', './curriculum.js', './data.js', './assets/img/index.js'];
 
 self.addEventListener('install', function (e) {
@@ -48,5 +48,39 @@ self.addEventListener('fetch', function (e) {
       try { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); } catch (err) {}
       return res;
     });
+  }));
+});
+
+/* ===== إشعارات الواجب: push من السيرفر + فتح شاشة الواجب عند الضغط ===== */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: (e.data && e.data.text && e.data.text()) || '' }; }
+  var title = d.title || 'واجب النهاردة';
+  var body = d.body || 'فيه واجب جديد من الحضانة — اضغط تشوفه';
+  var url = d.url || (d.hw ? ('./index.html#/hw/' + d.hw) : './index.html#/home');
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    dir: 'rtl',
+    lang: 'ar',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: d.tag || 'hw',
+    renotify: true,
+    data: { url: url }
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = (e.notification.data && e.notification.data.url) || './index.html#/home';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.url.indexOf('index.html') >= 0 || c.url.indexOf('/#/') >= 0) {
+        try { c.navigate(target); } catch (err) {}
+        return c.focus();
+      }
+    }
+    return clients.openWindow(target);
   }));
 });
