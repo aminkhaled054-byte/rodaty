@@ -75,7 +75,7 @@
       /* النقاط لازم تطابق الخطوة الحالية بالظبط */
       dots.forEach(function (d, k) {
         d.classList.toggle('is-on', k === cur);
-        d.classList.toggle('is-done', k < cur || !!done[k]);
+        d.classList.toggle('is-done', k < cur);
         d.classList.remove('is-ghost');
       });
       var todo = (steps[cur] && steps[cur].todo) || 'خلّص اللي في إيدك الأول';
