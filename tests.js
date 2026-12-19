@@ -448,7 +448,7 @@
         '<img src="' + pic + '" alt="">' +
         '<div class="h">' + head + '</div>' +
         '<div class="s">' + sub + '</div>' +
-        '<div class="s ts-mystars">نجومك في الدرس: ' + ar(lstars) + '</div>' +
+        (lstars > 0 ? ('<div class="s ts-mystars">نجومك في الدرس: ' + ar(lstars) + '</div>') : '') +
         (filled ? ('<div class="stars">' + starHtml + '</div>') : '');
       host.appendChild(cel);
       /* صوت الاحتفال: كليب جاهز لو موجود، وإلا صوت الجهاز */

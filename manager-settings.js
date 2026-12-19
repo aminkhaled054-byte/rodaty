@@ -47,7 +47,6 @@
     cv.appendChild(h('p', 'm-sub', 'حددي الفترة لو الحضانة في إجازة. الشارة بتظهر للمعلمات والأهل، والواجب اليومي ما بيتطلبش خلالها.'));
     var vFrom = M.input({ placeholder: 'من تاريخ' }); vFrom.type = 'date'; vFrom.lang = 'ar-EG'; vFrom.dir = 'rtl';
     var vTo = M.input({ placeholder: 'إلى تاريخ' }); vTo.type = 'date'; vTo.lang = 'ar-EG'; vTo.dir = 'rtl';
-    if (M.dateHint) { try { if (vFrom.parentNode) vFrom.parentNode.appendChild(M.dateHint(vFrom, 'من')); if (vTo.parentNode) vTo.parentNode.appendChild(M.dateHint(vTo, 'إلى')); } catch (e) {} }
     cv.appendChild(M.field('من تاريخ', vFrom));
     cv.appendChild(M.field('إلى تاريخ', vTo));
     var vAllow = h('label', 'm-check-row');

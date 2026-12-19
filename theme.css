@@ -1654,3 +1654,8 @@ html{ scroll-padding-bottom: 140px; }
 
 /* N1: زرار الويلكم مايتغطاش بالشريط */
 #app > .screen .btn.wide:last-of-type{ margin-bottom: 24px; }
+
+/* الهوم زي باقي الشاشات */
+#app{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+/* D1: زرار «كمّل من غير مايك» فوق أي طبقة تانية */
+.mic-skip-sm, .mic-skip, .mic-wrap{ position: relative; z-index: 8; }

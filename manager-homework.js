@@ -109,7 +109,6 @@
     dDay.value = new Date().toISOString().slice(0, 10);
     var dCls = M.select([], '', { 'aria-label': 'القاعة' });
     dRow.appendChild(M.field('اليوم', dDay));
-    dRow.appendChild(M.dateHint(dDay, 'التاريخ'));
     dRow.appendChild(M.field('القاعة', dCls));
     daily.appendChild(dRow);
     var SUBS = [['ar', 'عربي'], ['ma', 'حساب'], ['en', 'إنجليزي'], ['re', 'دين']];
