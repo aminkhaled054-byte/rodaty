@@ -313,7 +313,7 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
   padding:4px 8px;border-radius:16px;min-width:58px;
 }
 #tabs a .t-emoji{font-size:22px;line-height:1;transition:transform .15s}
-#tabs a.active{color:var(--coral-d)}
+#tabs a.active{color:#0F766E}
 #tabs a.active .t-emoji{transform:translateY(-3px) scale(1.14)}
 
 /* ---------- توست + كونفيتي ---------- */

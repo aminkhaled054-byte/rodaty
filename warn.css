@@ -11,12 +11,12 @@
 .warn-card{
   pointer-events:auto;
   display:flex; align-items:center; gap:10px;
-  background:#B42318; color:#fff;
-  border:2px solid #8F1B12; border-radius:16px;
+  background:#F7EEDD; color:#B55531;
+  border:2px solid #E3C89C; border-radius:16px;
   padding:11px 13px;
   font-family:inherit; font-size:15px; font-weight:800; line-height:1.45;
   text-align:right; direction:rtl;
-  box-shadow:0 10px 26px rgba(90,20,12,.32);
+  box-shadow:0 10px 26px rgba(120,90,50,.18);
   animation:warnIn .12s ease-out;
 }
 .warn-card .warn-ic{ font-size:19px; flex:0 0 auto; }
@@ -26,16 +26,16 @@
 .warn-card .warn-sub{ font-size:12.5px; font-weight:700; opacity:.95; margin-top:3px; }
 .warn-card .warn-btn{
   flex:0 0 auto; font-family:inherit; font-size:13.5px; font-weight:900;
-  background:#fff; color:#B42318; border:0; border-radius:12px; padding:9px 13px;
+  background:#0F766E; color:#fff; border:0; border-radius:12px; padding:9px 13px;
   cursor:pointer; min-height:38px;
 }
 .warn-card .warn-btn[disabled]{ opacity:.6; }
 .warn-card .warn-x{
-  flex:0 0 auto; background:none; border:0; color:#fff; font-size:22px; line-height:1;
+  flex:0 0 auto; background:none; border:0; color:#B55531; font-size:22px; line-height:1;
   padding:4px 6px; cursor:pointer; font-family:inherit;
 }
 .warn-card.ok{ background:#0F766E; border-color:#0B5A54; box-shadow:0 10px 26px rgba(6,70,64,.28); }
-.warn-card.ok .warn-btn{ color:#0F766E; }
+.warn-card.ok .warn-btn{ background:#fff; color:#0F766E; }
 
 /* الحقل الغلط */
 .warn-bad, .warn-bad:focus{

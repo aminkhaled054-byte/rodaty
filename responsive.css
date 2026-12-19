@@ -563,3 +563,21 @@ body.in-lesson .letter-page.writing-step .tp-box{ flex:1 1 auto !important; heig
 /* مفيش أي زرار تحت شاشة الكتابة — لا «اختبر نفسك» ولا غيره */
 body.in-lesson .letter-page.writing-step .dh-test,
 body.in-lesson .letter-page.writing-step .letter-test{ display:none !important }
+/* ===== الديسكتوب: شريط التابات أفقي بعرض الشاشة (مش عمود في النص) ===== */
+@media (min-width: 901px){
+  #tabs{
+    position: fixed !important; top: auto !important; bottom: 0 !important;
+    left: 0 !important; right: 0 !important;
+    width: 100% !important; max-width: 100% !important;
+    height: 68px !important; min-height: 68px !important;
+    flex-direction: row !important; flex-wrap: nowrap !important;
+    align-items: stretch !important; justify-content: center !important; gap: 6px !important;
+    padding: 6px 10px !important; margin: 0 !important;
+    border-top: 1.5px solid var(--line) !important; border-left: 0 !important;
+    border-radius: 0 !important; overflow: hidden !important;
+  }
+  #tabs a{ width: auto !important; flex: 0 1 168px !important; flex-direction: row !important;
+    justify-content: center !important; gap: 8px !important; font-size: 14px !important; padding: 8px 10px !important; }
+  #app{ max-width: 900px !important; margin-left: auto !important; margin-right: auto !important; padding-bottom: 84px !important }
+  .done-screen{ padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important }
+}
