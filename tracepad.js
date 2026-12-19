@@ -23,9 +23,28 @@
     var box = el('div', 'tp-box');
     var cv = document.createElement('canvas');
     cv.className = 'tp-canvas';
+    cv.id = 'writeCanvas';
+    cv.setAttribute('data-testid', 'writeCanvas');
     cv.setAttribute('aria-label', 'لوحة الكتابة');
     box.appendChild(cv);
+    /* طبقة الخرز فوق الرسم: الخرزة نفسها هي مؤشر التقدم */
+    var ov = document.createElement('canvas');
+    ov.className = 'tp-beads';
+    ov.setAttribute('aria-hidden', 'true');
+    box.appendChild(ov);
     wrap.appendChild(box);
+
+    /* خرزاية النقط: نقطة لكل حركة في الحرف — تنوّر مع كل حركة صح */
+    var DOTS_BY_LETTER = {
+      'ب': 1, 'ت': 2, 'ث': 3, 'ج': 1, 'خ': 1, 'ذ': 1, 'ز': 1, 'ش': 3, 'ض': 1, 'غ': 1,
+      'ف': 1, 'ق': 2, 'ن': 1, 'ي': 2, 'أ': 1, 'إ': 1, 'آ': 1, 'ا': 1, 'ء': 1
+    };
+    var need = 10;   /* نقطة لكل ١٠٪ تغطية على الدليل */
+    var dotsRow = el('div', 'tp-dots');
+    var dotEls = [];
+    for (var di = 0; di < need; di++) { var dEl = el('span', 'tp-dot'); dEl.setAttribute('data-i', String(di)); dotsRow.appendChild(dEl); dotEls.push(dEl); }
+    wrap.appendChild(dotsRow);
+    var strokesDone = 0, won = false;
 
     var bar = el('div', 'tp-bar');
     var clear = el('button', 'btn ghost tp-sm', '🧽 امسح');
@@ -167,6 +186,76 @@
       }
       return false;
     }
+    /* تغطية الدليل: نسبة بكسلات الحرف اللي جنبها رسم من الطفل (نطاق ٢٠px) */
+    function guideCoverage() {
+      if (!ink) return pts.length ? 1 : 0;
+      if (!pts.length) return 0;
+      var w = ink.width, h = ink.height, d = ink.data, cell = 20, grid = {};
+      for (var i = 0; i < pts.length; i++) {
+        grid[Math.round(pts[i].x / cell) + ',' + Math.round(pts[i].y / cell)] = 1;
+      }
+      var total = 0, hit = 0;
+      for (var y = 0; y < h; y += 6) {
+        for (var x = 0; x < w; x += 6) {
+          if (d[(y * w + x) * 4 + 3] > 40) {
+            total++;
+            var cx = Math.round((x / dpr) / cell), cy = Math.round((y / dpr) / cell), ok = false;
+            for (var ax = -1; ax <= 1 && !ok; ax++) for (var ay = -1; ay <= 1 && !ok; ay++) { if (grid[(cx + ax) + ',' + (cy + ay)]) ok = true; }
+            if (ok) hit++;
+          }
+        }
+      }
+      return total ? hit / total : 0;
+    }
+
+    var ovx = ov.getContext('2d');
+    var beads = [], beadR = 7;
+    function buildBeads() {
+      beads = [];
+      if (!ink) return;
+      var w = ink.width, h = ink.height, d = ink.data, step = Math.max(16, Math.round(Math.min(W, H) * 0.055));
+      for (var y = 0; y < h; y += step) {
+        for (var x = 0; x < w; x += step) {
+          if (d[(y * w + x) * 4 + 3] > 40) beads.push({ x: x / dpr, y: y / dpr, on: false });
+        }
+      }
+    }
+    function drawBeads() {
+      try {
+        ovx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ovx.clearRect(0, 0, W, H);
+        for (var i = 0; i < beads.length; i++) {
+          var b = beads[i];
+          ovx.beginPath();
+          ovx.arc(b.x, b.y, b.on ? beadR + 1 : beadR, 0, Math.PI * 2);
+          ovx.fillStyle = b.on ? '#16A34A' : '#B98A4B';
+          ovx.fill();
+        }
+      } catch (e) {}
+    }
+    function lightBeads(x, y) {
+      var lit = 0, touched = false;
+      for (var i = 0; i < beads.length; i++) {
+        var b = beads[i];
+        if (!b.on && Math.abs(b.x - x) <= 20 && Math.abs(b.y - y) <= 20) { b.on = true; touched = true; }
+        if (b.on) lit++;
+      }
+      if (touched) {
+        drawBeads();
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (e1) {}
+        try { if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (e2) {}
+        paintDots(beads.length ? lit / beads.length : 0);
+        if (beads.length && lit / beads.length >= 0.40) success();
+      }
+    }
+
+    function paintDots(cov) {
+      var lit = Math.min(need, Math.floor(cov * need + 0.0001));
+      for (var k = 0; k < need; k++) {
+        if (k < lit) dotEls[k].classList.add('is-on'); else dotEls[k].classList.remove('is-on');
+      }
+    }
+
     function coverage() {
       if (!ink || !pts.length) return 1;
       var r = Math.max(16, Math.round(Math.min(W, H) * 0.10)), hit = 0;
@@ -188,7 +277,10 @@
       W = Math.round(rect.width); H = Math.round(rect.height);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
+      ov.width = cv.width; ov.height = cv.height;
       redraw();
+      buildBeads();
+      drawBeads();
     }
 
     function pos(e) {
@@ -229,12 +321,58 @@
       lastX = p.x; lastY = p.y;
       pts.push({ x: p.x, y: p.y });
       marks++;
+      lightBeads(p.x, p.y);
     }
 
     function end(e) {
       if (!drawing) return;
       drawing = false;
       if (e && e.preventDefault) e.preventDefault();
+      if (won) return;
+      /* حركة اتحسبت: لو كانت على المسار تنوّر نقطة */
+      var cov = guideCoverage();
+      var litNow = Math.min(need, Math.floor(cov * need + 0.0001));
+      if (litNow > strokesDone) {
+        paintDots(cov);
+        strokesDone = litNow;
+        try { if (navigator.vibrate) navigator.vibrate(25); } catch (e1) {}
+        try { if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (e2) {}
+      }
+      if (cov >= 0.40) success();
+    }
+
+    function success() {
+      if (won) return;
+      won = true;
+      head.textContent = '✅ برافو! كتبتها بإيدك';
+      try { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); } catch (e0) {}
+      try { if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win(); } catch (e3) {}
+      /* كونفيتي + أفاتار الطفل في الركن (بيفضل ظاهر طول الدرس) */
+      try {
+        var win = el('div', 'tp-win');
+        win.appendChild(el('div', 'tp-win-t', 'برافو! ⭐'));
+        for (var ci = 0; ci < 14; ci++) {
+          var c = el('span', 'tp-conf');
+          c.style.left = (6 + Math.random() * 88) + '%';
+          c.style.animationDelay = (Math.random() * 0.35).toFixed(2) + 's';
+          c.style.background = ['#F2B233', '#2AA198', '#F2704F', '#7C5CD6'][ci % 4];
+          win.appendChild(c);
+        }
+        var av = null;
+        try { av = (window.KidProfile && KidProfile.get) ? KidProfile.get() : null; } catch (e4) {}
+        var cheer = el('div', 'tp-cheer');
+        if (av && av.img) {
+          var ai = document.createElement('img');
+          ai.src = av.img; ai.alt = ''; ai.width = 64; ai.height = 64;
+          cheer.appendChild(ai);
+        }
+        cheer.appendChild(el('span', 'tp-cheer-t', 'برافو!'));
+        win.appendChild(cheer);
+        wrap.appendChild(win);
+        try { document.body.classList.add('tp-cheered'); } catch (e5) {}
+      } catch (e6) {}
+      try { if (window.App && App.awardDone && window.__lessonId) App.awardDone(window.__lessonId); } catch (e7) {}
+      if (opts.onDone) setTimeout(function () { opts.onDone(); }, 1100);
     }
 
     cv.addEventListener('touchstart', begin, { passive: false });
@@ -249,14 +387,12 @@
     colorBtn.onclick = function (e) { e.preventDefault(); colorIdx++; colorBtn.textContent = '🎨 لون'; };
     done.onclick = function (e) {
       e.preventDefault();
-      if (marks < 6) { head.textContent = 'امشي بإيدك على الحرف الرمادي — أو دوس «بعدين»'; return; }
-      var cov = coverage();
-      if (cov < 0.45) { head.textContent = 'قرّب إيدك على الحرف الرمادي وامشي عليه — أو دوس «بعدين» (' + Math.round(cov * 100) + '٪)'; return; }
-      if (window.Sound) Sound.sfx.pop();
-      /* النجمة من نقطة الإنجاز الواحدة، مش من هنا */
-      try { if (window.App && App.awardDone && window.__lessonId) App.awardDone(window.__lessonId); } catch (e0) {}
-      head.textContent = '✅ برافو! كتبتها بإيدك';
-      if (opts.onDone) setTimeout(function () { opts.onDone(); }, 900);
+      var cov2 = guideCoverage();
+      if (cov2 < 0.40) {
+        head.textContent = 'كمّل على خرز الحرف — أو دوس «بعدين» (' + Math.round(cov2 * 100) + '٪)';
+        return;
+      }
+      success();
     };
 
     setTimeout(function () {

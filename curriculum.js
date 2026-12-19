@@ -1701,7 +1701,7 @@ const CURRICULUM = [
     step2.appendChild(el('div', 'step-h', '٢) اكتب'));
     if (window.TracePad) {
       /* خطوة الكتابة هي التالتة في الترتيب الجديد — لازم تتقدّم للي بعدها (٤) */
-      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(3); } }));
+      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب بإيدك', note: 'امشي بإصبعك على الخرز', onDone: function () { goStep(3); } }));
     }
 
     /* ---------- خطوة ٣: تدرّب + قول ---------- */
@@ -1852,47 +1852,73 @@ const CURRICULUM = [
       testBox.__mount = function () {
         if (testBox.__built) return;
         testBox.__built = true;
-        /* أسئلة فعلية جوه الخطوة — ٣ اختيارات على الأقل على حرف الدرس */
         var qs = [];
         try { qs = (window.Tests && Tests.byLesson) ? Tests.byLesson(ls.id) : []; } catch (e0) {}
         qs = qs.filter(function (q) { return q && q.type === 'choice' && q.options && q.options.length && q.answer != null; }).slice(0, 3);
         var arN = function (n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); };
-        if (!qs.length) {
-          testBox.appendChild(el('div', 'quiz-p', 'الأسئلة جاية في التاب'));
-        } else {
-          var okCount = 0;
-          qs.forEach(function (q, qi) {
-            var card = el('div', 'quiz-q');
-            card.appendChild(el('div', 'quiz-p', arN(qi + 1) + ') ' + (q.prompt || '')));
-            var opts = el('div', 'quiz-opts');
-            var answered = false;
-            q.options.forEach(function (o) {
-              var b = el('button', 'quiz-o', String(o));
-              b.type = 'button';
-              b.onclick = function (e) {
-                e.preventDefault();
-                if (answered) return;
-                if (String(o) === String(q.answer)) {
-                  answered = true;
-                  b.classList.add('is-ok');
-                  try { if (navigator.vibrate) navigator.vibrate(25); } catch (e1) {}
-                  try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
-                  okCount++;
-                  if (okCount === qs.length && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
-                } else {
-                  b.classList.add('is-try');
-                  setTimeout(function () { b.classList.remove('is-try'); }, 650);
-                }
-              };
-              opts.appendChild(b);
-            });
-            card.appendChild(opts);
-            testBox.appendChild(card);
-          });
+        /* الزرار القديم بتاع الاختبار مالوش لازمة والأسئلة بقت جوه الخطوة */
+        try { var _old = document.querySelector('.dh-test'); if (_old) _old.style.display = 'none'; } catch (e9) {}
+        if (!qs.length) { testBox.appendChild(el('div', 'quiz-p', 'الأسئلة جاية في التاب')); return; }
+
+        var host = el('div', 'quiz-host');
+        testBox.appendChild(host);
+        var prog = el('div', 'quiz-prog', '');
+        var startBtn = el('button', 'btn teal wide quiz-start', 'ابدأ الاختبار');
+        startBtn.type = 'button';
+
+        function showStart() {
+          host.innerHTML = '';
+          host.appendChild(startBtn);
+          prog.textContent = '';
         }
-        var t = document.querySelector('.dh-test');
-        if (t && t.parentNode !== testBox) { t.style.display = ''; testBox.appendChild(t); }
+        function doneAll() {
+          host.innerHTML = '';
+          prog.textContent = '';
+          var fin = el('div', 'quiz-done');
+          fin.appendChild(el('div', 'quiz-done-t', 'خلصت الدرس! ⭐'));
+          host.appendChild(fin);
+          try { if (navigator.vibrate) navigator.vibrate(30); } catch (e1) {}
+          try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
+          if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
+        }
+        function showQ(i) {
+          host.innerHTML = '';
+          var q = qs[i];
+          prog.textContent = 'سؤال ' + arN(i + 1) + ' من ' + arN(qs.length);
+          var card = el('div', 'quiz-q');
+          /* سؤال عن «اسم الحرف»: الحرف نفسه يبان كبير فوق السؤال */
+          if (/اسم الحرف/.test(String(q.prompt || ''))) {
+            card.appendChild(el('div', 'quiz-glyph', String(ch)));
+          }
+          card.appendChild(el('div', 'quiz-p', String(q.prompt || '')));
+          var opts = el('div', 'quiz-opts');
+          var answered = false;
+          q.options.forEach(function (o) {
+            var b = el('button', 'quiz-o', String(o));
+            b.type = 'button';
+            b.onclick = function (e) {
+              e.preventDefault();
+              if (answered) return;
+              if (String(o) === String(q.answer)) {
+                answered = true;
+                b.classList.add('is-ok');
+                try { if (navigator.vibrate) navigator.vibrate(25); } catch (e1) {}
+                try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
+                setTimeout(function () { if (i + 1 < qs.length) showQ(i + 1); else doneAll(); }, 620);
+              } else {
+                b.classList.add('is-try');
+                setTimeout(function () { b.classList.remove('is-try'); }, 650);
+              }
+            };
+            opts.appendChild(b);
+          });
+          card.appendChild(opts);
+          host.appendChild(card);
+        }
+        startBtn.onclick = function (e) { e.preventDefault(); showQ(0); };
+        showStart();
       };
+
       var playBox = el('div', 'step-card');
       playBox.appendChild(el('div', 'step-h', '٥) العب'));
       /* خطوة لعب واحدة = لعبة واحدة: التمهيدي بيلعب لعبة الحروف، وغيره لعبة الدرس.
