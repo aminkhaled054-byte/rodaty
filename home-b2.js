@@ -319,14 +319,10 @@
     for (var i = 0; i < kids.length; i++) { if (kids[i].id === cur) { start = i; break; } }
     mark(start);
     if (window.__b2timer) { clearInterval(window.__b2timer); window.__b2timer = null; }
-    if (!reduce && items.length > 1) {
-      var at = start;
-      window.__b2timer = setInterval(function () {
-        if (!document.body.contains(band)) { clearInterval(window.__b2timer); window.__b2timer = null; return; }
-        at = (at + 1) % items.length;
-        mark(at);
-      }, 3400);
-    }
+    /* مفيش لف على أسماء الأطفال التانيين — البانر بيقول اسم الطفل الحالي بس */
+    var curKid = null;
+    for (var ci = 0; ci < kids.length; ci++) { if (kids[ci].id === cur) { curKid = kids[ci]; break; } }
+    if (curKid) mark(start);
     setTimeout(function () {
       var cl = cachedLogo();
       if (cl) paintLogo(cl);

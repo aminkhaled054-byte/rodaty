@@ -1016,6 +1016,8 @@ const CURRICULUM = [
     var wrap = el('div', 'mic-wrap');
     var mic = el('button', 'mic-round', MIC_SVG);
     mic.type = 'button';
+    mic.id = 'micBtn';
+    mic.setAttribute('data-testid', 'micBtn');
     mic.setAttribute('aria-label', ariaLabel || ('قول ' + labelText));
     var base = 'دوس على المايك وقول ' + labelText;
     var hint = el('div', 'mic-hint', base);
@@ -1698,7 +1700,8 @@ const CURRICULUM = [
     var step2 = el('div', 'step-card');
     step2.appendChild(el('div', 'step-h', '٢) اكتب'));
     if (window.TracePad) {
-      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(2); } }));
+      /* خطوة الكتابة هي التالتة في الترتيب الجديد — لازم تتقدّم للي بعدها (٤) */
+      step2.appendChild(TracePad({ guide: ch, title: '✍️ اكتب بإيدك', note: 'اتبع الشكل الرمادي بإصبعك', onDone: function () { goStep(3); } }));
     }
 
     /* ---------- خطوة ٣: تدرّب + قول ---------- */

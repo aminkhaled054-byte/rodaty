@@ -178,6 +178,8 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       guide(opts.guide);
+      /* القناع = بكسلات الدليل اللي الطفل شايفه بالظبط (مش إعادة رسم بخط تاني) */
+      try { ink = ctx.getImageData(0, 0, cv.width, cv.height); } catch (e) { ink = null; }
     }
 
     function setup() {
@@ -187,7 +189,6 @@
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       redraw();
-      buildInk();
     }
 
     function pos(e) {
@@ -248,9 +249,9 @@
     colorBtn.onclick = function (e) { e.preventDefault(); colorIdx++; colorBtn.textContent = '🎨 لون'; };
     done.onclick = function (e) {
       e.preventDefault();
-      if (marks < 8) { head.textContent = 'امشي بإيدك على الحرف المتقطّع'; return; }
+      if (marks < 6) { head.textContent = 'امشي بإيدك على الحرف الرمادي — أو دوس «بعدين»'; return; }
       var cov = coverage();
-      if (cov < 0.55) { head.textContent = 'قرّب إيدك من المسار المتقطّع ومشي عليه (' + Math.round(cov * 100) + '٪ على المسار)'; return; }
+      if (cov < 0.45) { head.textContent = 'قرّب إيدك على الحرف الرمادي وامشي عليه — أو دوس «بعدين» (' + Math.round(cov * 100) + '٪)'; return; }
       if (window.Sound) Sound.sfx.pop();
       /* النجمة من نقطة الإنجاز الواحدة، مش من هنا */
       try { if (window.App && App.awardDone && window.__lessonId) App.awardDone(window.__lessonId); } catch (e0) {}
