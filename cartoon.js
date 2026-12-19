@@ -52,7 +52,7 @@
     var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
     var c = document.createElement('canvas');
     c.width = SIZE; c.height = SIZE;
-    var cx = c.getContext('2d');
+    var cx = c.getContext('2d', { willReadFrequently: true });
     cx.drawImage(im, 0, 0, SIZE, SIZE);
     var d = cx.getImageData(0, 0, SIZE, SIZE).data;
     var g = new Float32Array(SIZE * SIZE);
@@ -85,7 +85,7 @@
       var ort = window.ort;
       var c = document.createElement('canvas');
       c.width = SIZE; c.height = SIZE;
-      var cx = c.getContext('2d');
+      var cx = c.getContext('2d', { willReadFrequently: true });
       cx.drawImage(im, 0, 0, SIZE, SIZE);
       var d = cx.getImageData(0, 0, SIZE, SIZE).data;
       var px = SIZE * SIZE;
@@ -115,7 +115,7 @@
         /* احتياطي: نفس الصورة في إطار مزخرف */
         var c = document.createElement('canvas');
         c.width = SIZE; c.height = SIZE;
-        var cx = c.getContext('2d');
+        var cx = c.getContext('2d', { willReadFrequently: true });
         cx.fillStyle = '#FFF8E8'; cx.fillRect(0, 0, SIZE, SIZE);
         cx.drawImage(im, 12, 12, SIZE - 24, SIZE - 24);
         cx.lineWidth = 12; cx.strokeStyle = '#FFD34E';

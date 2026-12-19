@@ -1624,3 +1624,12 @@ body.dars-mode .has-verse > .steps,
 .write-fb.ok{ color:#0f8f7e; }
 .write-actions{ display:flex; gap:10px; margin-top:10px; }
 .write-actions .btn{ flex:1; }
+
+/* D24: صندوق لينك الواجب — مفيش سكرول أفقي والرابط بيلف */
+.hw-link, .hw-url, .hw-box, textarea.hw-link{
+  white-space: pre-wrap !important;
+  word-break: break-all !important;
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}

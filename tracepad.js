@@ -45,7 +45,7 @@
     bar.appendChild(clear); bar.appendChild(colorBtn); bar.appendChild(done); bar.appendChild(later);
     wrap.appendChild(bar);
 
-    var ctx = cv.getContext('2d');
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
     var drawing = false, lastX = 0, lastY = 0, dpr = 1, W = 0, H = 0;
     var colorIdx = 0, marks = 0, pts = [];
 
@@ -139,7 +139,7 @@
       ctx.restore();
     }
     /* قناع الحرف: بنحكم على مسار الطفل إنه مشي على الحرف فعلاً */
-    var gcv = document.createElement('canvas'), gctx = gcv.getContext('2d'), ink = null;
+    var gcv = document.createElement('canvas'), gctx = gcv.getContext('2d', { willReadFrequently: true }), ink = null;
     function buildInk() {
       ink = null;
       var g = opts.guide;

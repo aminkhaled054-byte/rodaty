@@ -207,7 +207,7 @@
       '.hw-mgr .hw-pick{flex:1;min-width:0;border:1.5px dashed #CBBEA6;border-radius:11px;padding:6px 8px;background:#FFFDF8;font-family:inherit;text-align:right;line-height:1.25;font-size:13.5px}',
       '.hw-mgr .hw-pick.set{border-style:solid;border-color:#14B8A6;background:#F0FDFA}',
       '.hw-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}',
-      '.hw-chip{border:1.5px solid #EFE6D6;background:#FFFDF8;border-radius:999px;padding:3px 11px;font-family:inherit;font-size:13px;font-weight:700;color:#6B5B45}',
+      '.hw-chip{border:1.5px solid #EFE6D6;background:#FFFDF8;border-radius:999px;padding:10px 14px;min-height:44px;min-width:44px;font-family:inherit;font-size:14px;font-weight:700;color:#6B5B45}',
       '.hw-chip.on{background:#0F766E;border-color:#0F766E;color:#fff}',
       '.hw-warn{background:#FEF3F2;border:1.5px solid #F5C2BC;color:#9B3B30;border-radius:11px;padding:6px 9px;font-size:12px;font-weight:700;margin:4px 0 8px}',
       '.hw-sheet{position:fixed;inset:0;background:rgba(20,30,28,.45);z-index:60;display:flex;align-items:flex-end}',
@@ -418,7 +418,7 @@
       var lonely = draft.i.filter(function (it) { return it.n && !it.b; }).length;
       var any = draft.i.filter(function (it) { return it.b; }).length;
       if (lonely) { warn.style.display = ''; warn.innerHTML = HW.iso(lonely) + ' سطر فيه ملاحظة من غير درس — هيوصل للأهل كنص بس، مش هيفتح درس.'; }
-      else if (!any) { warn.style.display = ''; warn.textContent = 'اختار درس واحد على الأقل قبل ما تعمل اللينك.'; }
+      else if (!any) { if (window.__hwTried) { warn.style.display = ''; warn.textContent = 'اختار درس واحد على الأقل قبل ما تعمل اللينك.'; } else { warn.style.display = 'none'; } }
       else warn.style.display = 'none';
     }
 
@@ -472,7 +472,7 @@
       /* لو القاعة اتغيّر اسمها أو اتشالت، اللينك ما يحملش اسم مش موجود */
       if (st.classes.indexOf(draft.c) < 0) { draft.c = st.classes[0] || 'أ'; saveDraft(draft); }
       var items = draft.i.filter(function (it) { return it.b || it.n; }).map(function (it) { return { s: it.s, b: it.b, x: it.b ? it.x : null, n: it.n || '' }; });
-      if (!items.filter(function (it) { return it.b; }).length) { refreshWarn(); if (App.toast) App.toast('اختار درس واحد على الأقل'); return; }
+      if (!items.filter(function (it) { return it.b; }).length) { window.__hwTried = true; refreshWarn(); if (App.toast) App.toast('اختار درس واحد على الأقل'); return; }
       outSheet({ v: 1, c: draft.c, d: draft.d, i: items });
     };
     s.appendChild(go);
