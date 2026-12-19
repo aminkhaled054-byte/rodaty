@@ -1782,3 +1782,7 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
    (theme.css:1700 و1781) وقاعدة تانية على .screen.home من hero-stage.css،
    فالقاعدة دي لازم تكون بـ!important وبأولوية أعلى (#app > .screen.home) وفي آخر الملف. */
 #app > .screen.home{ padding-top:0 !important; padding-bottom:16px !important }
+/* كارت الترحيب كان بياخد min-height ثابت قديم (100vh - 190px) = 505px على 695،
+   والمحتوى الحقيقي جواه 450px — يعني ٥٥px فراغ ميّت فوق الزرار (الزرار كان بيتوسّط بـmargin:auto).
+   الارتفاع بقى على قد المحتوى: سكرول أقل، ومفيش فراغ جوّه الكارت. */
+#app > .screen.home > .welcome{ min-height: 0 !important }
