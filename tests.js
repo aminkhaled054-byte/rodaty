@@ -288,7 +288,9 @@
     s.appendChild(top);
     /* سطر «مرحلة الاختبار»: ثابت فوق لحد ما الطفل يجاوب أول سؤال */
     var stageName = String(title || '').replace(/^اختبار:\s*/, '').trim();
-    var stageLine = el('div', 'stage-line', 'المرحلة الجاية: اختبار ' + stageName + ' — ' + ar(qs.length) + ' أسئلة');
+    /* الرقم بأرقام لاتينية جوه bdi — الأرقام العربية-الهندية ٥ بتتقري ٠ في خط التطبيق */
+    var stageLine = el('div', 'stage-line', 'المرحلة الجاية: اختبار ' + stageName +
+      (qs.length ? ' — <bdi dir="ltr">' + qs.length + '</bdi> أسئلة' : ''));
     s.appendChild(stageLine);
     var host = el('div');
     s.appendChild(host);

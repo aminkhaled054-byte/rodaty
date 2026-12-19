@@ -1,0 +1,648 @@
+{
+ "voice": "Achernar",
+ "format": "wav",
+ "scope": "pre",
+ "count": 128,
+ "items": [
+  {
+   "id": "word-أ",
+   "text": "أ",
+   "kind": "word"
+  },
+  {
+   "id": "word-أبيض",
+   "text": "أَبْيَض",
+   "kind": "word"
+  },
+  {
+   "id": "word-أحمر",
+   "text": "أَحْمَر",
+   "kind": "word"
+  },
+  {
+   "id": "word-أخضر",
+   "text": "أَخْضَر",
+   "kind": "word"
+  },
+  {
+   "id": "word-أربعة",
+   "text": "أَرْبَعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-أزرق",
+   "text": "أَزْرَق",
+   "kind": "word"
+  },
+  {
+   "id": "word-أسود",
+   "text": "أَسْوَد",
+   "kind": "word"
+  },
+  {
+   "id": "word-أصفر",
+   "text": "أَصْفَر",
+   "kind": "word"
+  },
+  {
+   "id": "word-ألف",
+   "text": "أَلِف",
+   "kind": "word"
+  },
+  {
+   "id": "word-اثنان",
+   "text": "اثْنَان",
+   "kind": "word"
+  },
+  {
+   "id": "word-الجزمة",
+   "text": "الجزمة",
+   "kind": "word"
+  },
+  {
+   "id": "word-الشرايط",
+   "text": "الشرايط",
+   "kind": "word"
+  },
+  {
+   "id": "word-الصمغ",
+   "text": "الصمغ",
+   "kind": "word"
+  },
+  {
+   "id": "word-الصندوق",
+   "text": "الصندوق",
+   "kind": "word"
+  },
+  {
+   "id": "word-القلم",
+   "text": "القلم",
+   "kind": "word"
+  },
+  {
+   "id": "word-الكورة",
+   "text": "الكورة",
+   "kind": "word"
+  },
+  {
+   "id": "word-المسطرة",
+   "text": "المسطرة",
+   "kind": "word"
+  },
+  {
+   "id": "word-المقص",
+   "text": "المقص",
+   "kind": "word"
+  },
+  {
+   "id": "word-ب",
+   "text": "ب",
+   "kind": "word"
+  },
+  {
+   "id": "word-باء",
+   "text": "بَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-ت",
+   "text": "ت",
+   "kind": "word"
+  },
+  {
+   "id": "word-تاء",
+   "text": "تَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-تسعة",
+   "text": "تِسْعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-ثلاثة",
+   "text": "ثَلَاثَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-ثمانية",
+   "text": "ثَمَانِيَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-خمسة",
+   "text": "خَمْسَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-د",
+   "text": "د",
+   "kind": "word"
+  },
+  {
+   "id": "word-دال",
+   "text": "دَال",
+   "kind": "word"
+  },
+  {
+   "id": "word-دايرة",
+   "text": "دَايْرَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-ر",
+   "text": "ر",
+   "kind": "word"
+  },
+  {
+   "id": "word-راء",
+   "text": "رَاء",
+   "kind": "word"
+  },
+  {
+   "id": "word-س",
+   "text": "س",
+   "kind": "word"
+  },
+  {
+   "id": "word-سبعة",
+   "text": "سَبْعَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-ستة",
+   "text": "سِتَّة",
+   "kind": "word"
+  },
+  {
+   "id": "word-سين",
+   "text": "سِين",
+   "kind": "word"
+  },
+  {
+   "id": "word-عشرة",
+   "text": "عَشَرَة",
+   "kind": "word"
+  },
+  {
+   "id": "word-م",
+   "text": "م",
+   "kind": "word"
+  },
+  {
+   "id": "word-مثلث",
+   "text": "مُثَلَّث",
+   "kind": "word"
+  },
+  {
+   "id": "word-مربع",
+   "text": "مُرَبَّع",
+   "kind": "word"
+  },
+  {
+   "id": "word-ميم",
+   "text": "مِيم",
+   "kind": "word"
+  },
+  {
+   "id": "word-ن",
+   "text": "ن",
+   "kind": "word"
+  },
+  {
+   "id": "word-نون",
+   "text": "نُون",
+   "kind": "word"
+  },
+  {
+   "id": "word-واحد",
+   "text": "وَاحِد",
+   "kind": "word"
+  },
+  {
+   "id": "word-١",
+   "text": "١",
+   "kind": "word"
+  },
+  {
+   "id": "word-١٠",
+   "text": "١٠",
+   "kind": "word"
+  },
+  {
+   "id": "word-٢",
+   "text": "٢",
+   "kind": "word"
+  },
+  {
+   "id": "word-٣",
+   "text": "٣",
+   "kind": "word"
+  },
+  {
+   "id": "word-٤",
+   "text": "٤",
+   "kind": "word"
+  },
+  {
+   "id": "word-٥",
+   "text": "٥",
+   "kind": "word"
+  },
+  {
+   "id": "word-٦",
+   "text": "٦",
+   "kind": "word"
+  },
+  {
+   "id": "word-٧",
+   "text": "٧",
+   "kind": "word"
+  },
+  {
+   "id": "word-٨",
+   "text": "٨",
+   "kind": "word"
+  },
+  {
+   "id": "word-٩",
+   "text": "٩",
+   "kind": "word"
+  },
+  {
+   "id": "word-🌳 شجرة",
+   "text": "🌳 شجرة",
+   "kind": "word"
+  },
+  {
+   "id": "word-🍅 طماطم",
+   "text": "🍅 طماطم",
+   "kind": "word"
+  },
+  {
+   "id": "word-🐈‍⬛ قطة سودا",
+   "text": "🐈‍⬛ قطة سودا",
+   "kind": "word"
+  },
+  {
+   "id": "word-🥛 لبن",
+   "text": "🥛 لبن",
+   "kind": "word"
+  },
+  {
+   "id": "q--",
+   "text": "إزاي نمسك القلم؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه أول كلمة في سورة الإخلاص؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه أول كلمة في سورة الفاتحة؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه أول كلمة في سورة الفلق؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه أول كلمة في سورة الناس؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--:-",
+   "text": "إيه اسم الحرف ده: «أ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ١؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ١٠؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ٢؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ٣؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ٤؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ٥؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ٦؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ٧؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ٨؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الرقم ٩؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الشكل اللي شبه الكورة؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الشكل اللي شبه النجمة في السما؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الشكل اللي له ٣ أضلاع؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم الشكل اللي له ٤ أضلاع زي بعض؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم اللون ده؟ 🌳",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم اللون ده؟ 🌻",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم اللون ده؟ 🍎",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم اللون ده؟ 💧",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم اللون ده؟ 🖤",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اسم اللون ده؟ 🤍",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه الحاجة اللي لونها أَبْيَض؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه الحاجة اللي لونها أَحْمَر؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه الحاجة اللي لونها أَخْضَر؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه الحاجة اللي لونها أَزْرَق؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه الحاجة اللي لونها أَسْوَد؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه الحاجة اللي لونها أَصْفَر؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه السورة اللي عدد آياتها ٤؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه السورة اللي عدد آياتها ٥؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه السورة اللي عدد آياتها ٦؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه السورة اللي عدد آياتها ٧؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه اللي بنمسكه بتلات صوابع؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه رقم سورة الإخلاص في المصحف؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه رقم سورة الفاتحة في المصحف؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه رقم سورة الفلق في المصحف؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "إيه رقم سورة الناس في المصحف؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ١؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ١٠؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ٢؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ٣؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ٤؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ٥؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ٦؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ٧؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ٨؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "اختار الرقم ٩؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "الخط المايل شبه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "الخط المستقيم بنرسمه إزاي؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "الخط المستقيم شكله إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "الدواير بنعملها إزاي بإيدنا؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "الشكل اللي بنشوفه في السما بالليل اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "الشكل اللي شبه الباب اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "الشكل اللي شبه قطعة البيتزا اسمه إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "الكلمة اللي فيها حرف «أ» إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "بنرسم الخط المايل إزاي؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "بنرسم الدايرة بإيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "بنستخدم إيه عشان نلزق؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "بنمسك المقص بإيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "سورة الإخلاص كام آية؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "سورة الفاتحة كام آية؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "سورة الفلق كام آية؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "سورة الناس كام آية؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "فين الشكل اللي ملهوش ضلاع؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "فين حرف «أ»؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "لما نقص بالمقص نعمل إيه؟",
+   "kind": "question"
+  },
+  {
+   "id": "q--",
+   "text": "لما نلوّن نعمل إيه؟",
+   "kind": "question"
+  }
+ ]
+}
