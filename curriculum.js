@@ -1645,7 +1645,9 @@ const CURRICULUM = [
           /* الدوسة نفسها فعل الطفل — النجمة عليها، مش على انتهاء الصوت */
           try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0); } catch (e2) {}
         };
-        /* النجمة على فعل الطفل: مفيش نطق تلقائي — الطفل يدوس «اسمع الحرف» */
+        /* النطق التلقائي: الحرف بيتقال لوحده أول ما الخطوة تفتح (من غير نجمة)،
+           والنجمة على فعل الطفل لما يدوس «اسمع الحرف» */
+        setTimeout(function () { try { playLetter(true); } catch (e3) {} }, 650);
       }).catch(function () { listenNote.style.display = ''; });
     } else { listenNote.style.display = ''; }
     step1.appendChild(listen);
@@ -1795,11 +1797,13 @@ const CURRICULUM = [
       };
       var playBox = el('div', 'step-card');
       playBox.appendChild(el('div', 'step-h', '٥) العب'));
+      /* خطوة لعب واحدة = لعبة واحدة: التمهيدي بيلعب لعبة الحروف، وغيره لعبة الدرس.
+         (قبل كده كانوا الاتنين بيتركّبوا مع بعض فالكارت التاني بيتقطع تحت الزرار) */
+      var onlyPlay = (isPre && preLetGames.length) ? preLetGames[0] : stepGame;
       playBox.__mount = function () {
-        [stepGame].concat(preLetGames).forEach(function (b) { if (b && b.__mount) { try { b.__mount(); } catch (e) {} } });
+        if (onlyPlay && onlyPlay.__mount) { try { onlyPlay.__mount(); } catch (e) {} }
       };
-      if (stepGame) playBox.appendChild(stepGame);
-      preLetGames.forEach(function (b) { playBox.appendChild(b); });
+      if (onlyPlay) playBox.appendChild(onlyPlay);
       var stepList = isPre
         ? [
             { node: step1, todo: 'اسمع الحرف' },

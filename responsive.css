@@ -287,12 +287,15 @@ body.dars-mode .steps-lock{ position: static !important; flex: 0 0 auto !importa
 body.in-lesson .step-node .say-along{ max-height:none !important; min-height:0 !important; padding:2px !important; gap:10px !important; width:100% !important; max-width:100% !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:center !important; justify-content:center !important }
 body.in-lesson .step-node .say-along .sa-pic{ width:150px !important; min-width:150px !important; max-width:150px !important; height:200px !important; flex:0 0 auto !important; align-self:center !important; margin:0 auto !important; border-radius:18px !important; overflow:hidden !important }
 body.in-lesson .step-node .say-along .sa-pic img{ width:100% !important; height:100% !important; object-fit:contain !important; object-position:50% 50% !important; border-radius:0 !important }
-body.in-lesson .step-node .say-along .sa-ch{ font-size:132px !important; line-height:1.25 !important; font-weight:900 !important; width:auto !important; min-width:140px !important; min-height:170px !important; flex:0 0 auto !important; align-self:center !important; padding:14px 10px 10px !important; overflow:visible !important; color:#0F4D34 !important }
+body.in-lesson .step-node .say-along .sa-ch{ font-size:132px !important; line-height:1.25 !important; font-weight:700 !important; font-family:'AppArabic','HubPlex',sans-serif !important; -webkit-text-stroke:2px #0F4D34 !important; width:auto !important; min-width:140px !important; min-height:170px !important; flex:0 0 auto !important; align-self:center !important; padding:14px 10px 10px !important; overflow:visible !important; color:#0F4D34 !important }
 body.in-lesson .step-node .say-along .sa-txt{ width:auto !important; flex:0 0 auto !important; align-self:center !important; display:flex !important; flex-direction:column !important; align-items:center !important; gap:0 !important }
 body.in-lesson .step-node .say-along .sa-h{ display:none !important }
 /* محتوى الخطوة لازم يخلص فوق الزرار الثابت (١٦px) — مش تحته */
-body.in-lesson .steps-body{ padding-bottom:88px !important }
+body.in-lesson .steps-body{ padding-bottom:124px !important }
 body.in-lesson .step-node .dots{ display:none !important }
+/* أي شرطة/نقطة زيادة من شريط اللعبة الداخلي تطلع بره الكادر */
+body.in-lesson .step-node .step-card{ overflow:hidden !important }
+body.in-lesson .step-node .game-bar, body.in-lesson .step-node .eng-bar{ overflow:hidden !important; text-overflow:clip !important }
 /* عنوان الخطوة لازم يبان: «١) اسمع» — ومكتوب بترتيب صح مش «العب (٥» */
 body.in-lesson .step-node .step-h{ display:block !important; direction:rtl !important; text-align:center !important; font-size:17px !important; font-weight:900 !important; color:#0F4D34 !important; margin:2px 0 4px !important }
 /* بادج «حروفي الأولى» الأسود فوق الهيدر — مش مكانه في الدرس */
