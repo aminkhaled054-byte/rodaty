@@ -151,8 +151,8 @@
   }
 
   var PAIR = [
-    { src: 'assets/props/prop-toy.webp',  h: 28 },
-    { src: 'assets/props/prop-book.webp', h: 28 }
+    { src: 'assets/props/prop-toy.webp',  cls: 'b2-p-toy' },
+    { src: 'assets/props/prop-book.webp', cls: 'b2-p-book' }
   ];
   function yalla() {
     try {
@@ -208,8 +208,7 @@
       /* لعبة + كتاب مع بعض عند الضغط — أصول أمين، ظهور ٢٥٠ms من ٠.٨ لـ١ */
       var prop = el('span', 'b2-prop');
       prop.style.setProperty('--dx', (k.dx || 0) + 'px');
-      var pair = (k.id === 'hamza') ? [PAIR[1], PAIR[0]] : PAIR;
-      pair.forEach(function (p) {
+      PAIR.forEach(function (p) {
         var it = el('span', 'b2-pitem');
         var sh = document.createElement('img');
         sh.className = 'b2-pshadow';
@@ -219,7 +218,7 @@
         art.className = 'b2-part';
         art.src = p.src + (window.ASSET_V ? ('?v=' + window.ASSET_V) : '');
         art.alt = ''; art.width = 256; art.height = 256;
-        art.style.height = p.h + 'px'; art.style.width = 'auto';
+        art.className = 'b2-part ' + p.cls;
         it.appendChild(sh); it.appendChild(art); prop.appendChild(it);
       });
       cell.appendChild(prop);
