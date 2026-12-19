@@ -63,12 +63,7 @@
         /* الصف من السيرفر: من غير كده كل فلترة الصف بتتحسب على null */
         try {
           var ch = (r.json && r.json.child) || null;
-          var lv = ch && ch.level ? String(ch.level) : '';
-          if (lv && window.App && App.state) {
-            App.state.grade = lv;
-            App.state.curLevel = lv;
-            if (App.save) App.save();
-          }
+          if (ch) { applyChild(ch, code); }
         } catch (e) {}
         if (window.Haptic) Haptic.ok();
         wrap.remove();
@@ -109,8 +104,41 @@
       document.body.appendChild(panel());
     } catch (e) {}
   }
+  /* ---------- مزامنة صف الطفل من السيرفر في كل الطرق ----------
+     كود في اللينك (?kid=) أو كود متخزن على الجهاز: الصف والاسم والقاعة بتيجي من السيرفر،
+     والبروفايل القديم ما يغلبش الكود الجديد. */
+  var SYNCED = 'rodaty.srv.synced';
+  function applyChild(ch, code) {
+    if (!ch || !window.App || !App.state) return;
+    var lv = ch.level || 'pre';
+    App.state.grade = lv;
+    App.state.curLevel = lv;
+    if (ch.name) App.state.name = String(ch.name);
+    try { App.save(); } catch (e) {}
+    try { if (window.KidSwitch && KidSwitch.list) KidSwitch.list(); } catch (e) {}
+    try { if (App.render) App.render(); } catch (e) {}
+    try { localStorage.setItem(SYNCED, code + '|' + lv); } catch (e) {}
+  }
+  function syncChild(force) {
+    try {
+      var c = (window.KidHW && KidHW.cfg) ? KidHW.cfg() : null;
+      if (!c || !c.kid) return;
+      var code = String(c.kid).toUpperCase();
+      var prev = '';
+      try { prev = localStorage.getItem(SYNCED) || ''; } catch (e) {}
+      if (!force && prev.indexOf(code + '|') === 0 && App.state && App.state.grade) return;
+      api('/api/child/login', { code: code }).then(function (r) {
+        if (r.status !== 200 || !r.json || !r.json.child) return;
+        applyChild(r.json.child, code);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  window.KidSync = syncChild;
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(maybe, 1200); });
   else setTimeout(maybe, 1200);
+  setTimeout(function () { syncChild(false); }, 1600);
+  setTimeout(function () { syncChild(false); }, 4000);
   window.addEventListener('hashchange', function () {
     try {
       var e = document.getElementById('kid-entry');
