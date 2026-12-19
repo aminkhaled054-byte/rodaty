@@ -12,10 +12,25 @@ const PRE_LETTERS = [
   ['ر', 'رَاء زي «رُمَّان»', "<svg viewBox='0 0 64 64' width='40' height='40' aria-hidden='true' style='vertical-align:middle'><circle cx='32' cy='37' r='20' fill='#D8362A'/><circle cx='32' cy='37' r='20' fill='none' stroke='#A8241B' stroke-width='3'/><path d='M26 15h12l-3 8h-6z' fill='#5E8C31'/><path d='M32 15c2-5 7-6 9-4-2 4-5 5-9 4z' fill='#6FA93C'/><g fill='#FFD9D3'><circle cx='25' cy='32' r='2.6'/><circle cx='33' cy='29' r='2.6'/><circle cx='40' cy='34' r='2.6'/><circle cx='29' cy='41' r='2.6'/><circle cx='37' cy='44' r='2.6'/><circle cx='23' cy='45' r='2.6'/></g></svg>"]
 ];
 
+/* كلمة الدرس من الوصف: «أَلِف زي الأَلِف في «أَسَد»» → أَسَد */
+function preWordOf(desc) {
+  var m = /«([^»]+)»\s*$/.exec(String(desc || '')) || /«([^»]+)»/.exec(String(desc || ''));
+  return m ? m[1] : '';
+}
+
 const PRE_LESSONS_LETTERS = PRE_LETTERS.map(function (L, i) {
+  /* لعبة لكل حرف من بياناته هو — نفس شكل لعبة كيجي١ (اسمع واختار + تتبع) */
+  var prev = PRE_LETTERS.slice(0, i).map(function (x) { return x[0]; });
+  var choices = prev.filter(function (c) { return c !== L[0]; }).slice(-3);
+  var w = preWordOf(L[1]);
   return {
-    id: 'pre-let-' + i, kind: 'حرف', title: 'حرف ' + L[0], emoji: L[2],
+    id: 'pre-let-' + i, kind: 'حرف', title: 'حرف ' + L[0], emoji: L[2], letter: L[0],
     color: ['coral', 'teal', 'sun', 'purple'][i % 4],
+    game: {
+      trace: L[0],
+      find: { answer: L[0], choices: choices.length ? choices : [L[0]] },
+      build: { word: w, emoji: L[2] }
+    },
     blocks: [
       { t: 'p', x: 'ده حرف ' + L[0] + ' — ' + L[1] },
       { t: 'lines', x: [L[0], L[0] + ' ' + L[0] + ' ' + L[0]] },
