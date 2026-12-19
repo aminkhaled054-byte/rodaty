@@ -465,7 +465,6 @@
           ai.src = av.img; ai.alt = ''; ai.width = 64; ai.height = 64;
           cheer.appendChild(ai);
         }
-        cheer.appendChild(el('span', 'tp-cheer-t', 'برافو!'));
         win.appendChild(cheer);
         wrap.appendChild(win);
         try { document.body.classList.add('tp-cheered'); } catch (e5) {}
