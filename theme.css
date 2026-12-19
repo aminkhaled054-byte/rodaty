@@ -1844,28 +1844,26 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
   width:78%; height:auto; opacity:.55; z-index:1 }
 .b2-kid.act .b2-prop{ opacity:1; transform:scale(1) }
 /* الكورة: بتبدأ عند كعب رجله الشمال وبتطير في المساحة الفاضية بعيد عنه — مش بتعدّي على جسمه */
-.b2-hamza .b2-prop{ left:-6px; right:auto }
-.b2-sajda .b2-prop{ left:-6px; right:auto }
-.b2-tasneem .b2-prop{ left:-2px; right:auto }
-.b2-hamza.act .b2-prop{ animation:b2-ball 2.2s ease-in-out both }
+.b2-hamza .b2-prop{ left:0; right:auto }
+.b2-sajda .b2-prop{ left:-2px; right:auto }
+.b2-tasneem .b2-prop{ left:-2px; right:auto; bottom:15% }
+.b2-hamza.act .b2-prop{ animation:b2-ball 1.2s ease-in-out both }
 /* الكتاب: بيرتفع جنب سجدة ويرجع */
-.b2-sajda.act .b2-prop{ animation:b2-lift 2.2s ease-in-out both }
+.b2-sajda.act .b2-prop{ animation:b2-bounce2 1.2s ease-in-out both }
 /* كتاب تسنيم: بيرتفع لفوق ويميل معاها */
-.b2-tasneem.act .b2-prop{ animation:b2-lift2 2.2s ease-in-out both }
+.b2-tasneem.act .b2-prop{ animation:b2-lift 1.2s ease-in-out both }
 @keyframes b2-ball{
-  0%{ transform:translate(0,0) scale(.95) rotate(0) }
-  28%{ transform:translate(-10px,-30px) scale(1.06) rotate(-150deg) }
-  55%{ transform:translate(-10px,-2px) scale(1) rotate(-300deg) }
-  78%{ transform:translate(-5px,-14px) scale(.98) rotate(-400deg) }
-  100%{ transform:translate(0,0) scale(.95) rotate(-480deg) } }
+  0%{ transform:translate(0,0) rotate(0) }
+  50%{ transform:translate(-6px,0) rotate(-140deg) }
+  100%{ transform:translate(0,0) rotate(-280deg) } }
 @keyframes b2-lift{
   0%{ transform:translate(0,0) rotate(0) }
-  45%{ transform:translate(-6px,-22px) rotate(-10deg) }
+  50%{ transform:translate(0,-6px) rotate(-6deg) }
   100%{ transform:translate(0,0) rotate(0) } }
-@keyframes b2-lift2{
-  0%{ transform:translate(0,0) rotate(0) }
-  45%{ transform:translate(8px,-26px) rotate(9deg) }
-  100%{ transform:translate(0,0) rotate(0) } }
+@keyframes b2-bounce2{
+  0%{ transform:translate(0,0) }
+  50%{ transform:translate(0,-6px) }
+  100%{ transform:translate(0,0) } }
 /* حركة الطفل عند الضغط — transform بس، مفيش أي إزاحة للّيَاوت */
 .b2-hamza.act > img{ animation:b2-kick 1.1s ease-in-out 2 }
 .b2-sajda.act > img{ animation:b2-bounce 1.1s ease-in-out 2 }

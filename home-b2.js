@@ -150,9 +150,9 @@
     /* التلات أطفال: كل واحد عنصر لوحده، والضغط عليه بيشغّل حركته هو */
     var row = el('div', 'b2-kids');
     var KIDS = [
-      { id: 'hamza',   sayIdx: 0, name: 'حمزة',   propH: 48, prop: 'assets/props/prop-ball.webp', img: 'assets/puppet/school/hamza-512.webp',       act: 'kick' },
-      { id: 'sajda',   sayIdx: 1, name: 'سجدة',   propH: 42, prop: 'assets/props/prop-toy.webp', img: 'assets/puppet/school/sajda-512.webp',  act: 'play' },
-      { id: 'tasneem', sayIdx: 2, name: 'تسنيم',  propH: 46, prop: 'assets/props/prop-book.webp', img: 'assets/puppet/school/tasneem-512.webp',     act: 'read' }
+      { id: 'hamza',   sayIdx: 0, name: 'حمزة',   propH: 26, prop: 'assets/props/prop-ball.webp', img: 'assets/puppet/school/hamza-512.webp',       act: 'kick' },
+      { id: 'sajda',   sayIdx: 1, name: 'سجدة',   propH: 24, prop: 'assets/props/prop-toy.webp', img: 'assets/puppet/school/sajda-512.webp',  act: 'play' },
+      { id: 'tasneem', sayIdx: 2, name: 'تسنيم',  propH: 26, prop: 'assets/props/prop-book.webp', img: 'assets/puppet/school/tasneem-512.webp',     act: 'read' }
     ];
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
