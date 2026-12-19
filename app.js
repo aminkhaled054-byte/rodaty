@@ -381,6 +381,55 @@ var App = (function () {
     return s;
   };
 
+  /* ---------- شاشة نهاية الدرس: واحدة لكل المستويات، بنفس هوية التطبيق ---------- */
+  Screens.done = function () {
+    var s = el('section', 'screen done-screen');
+    var info = window.__doneInfo || {};
+    var nm = (state && state.name) ? String(state.name).trim() : '';
+    var kid = (window.KidProfile && KidProfile.get()) ? KidProfile.get() : null;
+
+    var card = el('div', 'done-card');
+    card.appendChild(el('div', 'done-star', '<svg viewBox="0 0 24 24" width="104" height="104" aria-hidden="true"><path d="M12 1.8l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.6 5.8 20.9 7 14 2 9.1l6.9-1z" fill="#F5B731" stroke="#C98F00" stroke-width="1.1" stroke-linejoin="round"/></svg>'));
+    card.appendChild(el('div', 'done-t', nm ? ('برافو يا ' + nm + '!') : 'برافو يا بَطَل!'));
+    card.appendChild(el('div', 'done-s', 'خلصت الدرس وكسبت نجمة'));
+
+    /* شخصية الطفل المختارة — هي اللي بتقول برافو */
+    if (kid && kid.img) {
+      var av = el('div', 'done-kid');
+      var im = document.createElement('img');
+      im.src = kid.img; im.alt = '';
+      av.appendChild(im);
+      av.appendChild(el('span', 'done-kid-t', 'برافو!'));
+      card.appendChild(av);
+    }
+
+    var stars = +(window.__lessonStars || 0);
+    if (stars > 0) card.appendChild(el('div', 'done-stars', 'نجومك في الدرس: ' + arNum(stars)));
+
+    var nx = info.next || null;
+    var goBtn = el('button', 'btn sun wide done-next', nx ? ('الدرس الجاي: ' + nx.title + ' ←') : 'يلا نروح الرئيسية ←');
+    goBtn.type = 'button';
+    goBtn.onclick = function (e) {
+      e.preventDefault();
+      if (nx) go('#/dars/' + nx.book + '/' + nx.idx);
+      else { go('#/home'); }
+    };
+    card.appendChild(goBtn);
+
+    var home = el('a', 'btn ghost wide done-home', 'الرئيسية');
+    home.href = '#/home';
+    card.appendChild(home);
+
+    s.appendChild(card);
+
+    setTimeout(function () {
+      try { if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win(); } catch (e) {}
+      try { confetti(); } catch (e2) {}
+      try { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); } catch (e3) {}
+    }, 120);
+    return s;
+  };
+
   Screens.ar = function () {
     var s = el('section', 'screen');
     /* حروفي = حروف صف الطفل نفسه، مبنية من دروس منهجه (مش من فهرس ثابت) */
@@ -964,6 +1013,7 @@ var App = (function () {
       case 'num': view = p[1] != null ? Screens.number(p[1]) : Screens.num(); currentTab = 'num'; break;
       case 'number': view = Screens.number(p[1]); currentTab = 'num'; break;
       case 'en': view = p[1] != null ? Screens.enLetter(p[1]) : Screens.en(); currentTab = 'en'; break;
+      case 'done': view = Screens.done(); currentTab = 'home'; break;
       case 'unit': view = Screens.unit(p[1]); currentTab = 'home'; break;
       case 'lesson': view = Screens.lesson(p[1], p[2]); currentTab = 'home'; break;
       case 'sections': view = Screens.sections ? Screens.sections() : Screens.games(); currentTab = 'games'; break;

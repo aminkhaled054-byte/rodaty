@@ -1193,6 +1193,13 @@ const CURRICULUM = [
   function autoNext(host, levelId, bookId, idx) {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
     var nx = nextInLevel(levelId, bookId, idx);
+    /* شاشة نهاية واحدة لكل المستويات */
+    try {
+      window.__doneInfo = { book: bookId, idx: +idx, next: nx || null, stars: +(window.__lessonStars || 0) };
+      window.__lessonDone = true;
+      App.go('#/done');
+      return;
+    } catch (eGo) {}
     if (!nx) return;                      /* آخر درس في المستوى: شاشة المستوى بتتكفل */
     var olds = document.querySelectorAll('.next-bar');
     for (var oi = 0; oi < olds.length; oi++) olds[oi].remove();
@@ -2000,9 +2007,15 @@ const CURRICULUM = [
           } catch (e1) {}
           setTimeout(function () {
             window.__letterGoHome = false;
-            try { App.go('#/home'); } catch (e) {}
-            try { App.render(); } catch (e) {}
-          }, 1400);
+            try {
+              window.__doneInfo = {
+                book: bookId, idx: +idx,
+                next: (function () { try { return nextInLevel(levelId, bookId, +idx); } catch (e0) { return null; } })(),
+                stars: +(window.__lessonStars || 0)
+              };
+              App.go('#/done');
+            } catch (e) { try { App.go('#/home'); } catch (e2) {} }
+          }, 1200);
         } });
       s.appendChild(stepsWrap);
       s.__stepsWrap = stepsWrap;   /* عشان نلاقي مكان الزرار من برّه */
