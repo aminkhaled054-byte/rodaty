@@ -187,6 +187,7 @@
     } catch (e) {}
     var wrap = document.querySelector('.steps');
     if (!wrap || !wrap.__addStep) return;
+    if (window.__preFiveSteps) return;   /* التمهيدي بقى ٥ خطوات معتمدة — مفيش خطوات زيادة */
     if (!body.querySelector('[data-word-pic="' + ls.id + '"]')) {
       wrap.__addStep(wordCard(ls), 1);
     }

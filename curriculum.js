@@ -1752,34 +1752,65 @@ const CURRICULUM = [
       });
     }
     if (window.LessonSteps) {
-      var stepList = [
-          { node: step1, todo: 'اسمع الحرف' },
-          { node: step2, todo: 'اكتب الحرف بإيدك' },
-          { node: step3, done: !stepGame && !preLetGames.length }
-        ];
-      if (stepGame) stepList.push({ node: stepGame, done: true });
-      preLetGames.forEach(function (b) { stepList.push({ node: b, done: true }); });
+      /* الترتيب المعتمد للتمهيدي: ١ اسمع · ٢ انطق · ٣ اكتب · ٤ اختبر نفسك · ٥ العب */
+      var isPre = /^pre-/.test(String(ls.id || ''));
+      var testBox = el('div', 'step-card');
+      testBox.appendChild(el('div', 'step-h', '٤) اختبر نفسك'));
+      testBox.__mount = function () {
+        var t = document.querySelector('.dh-test');
+        if (t && t.parentNode !== testBox) { t.style.display = ''; testBox.appendChild(t); }
+      };
+      var playBox = el('div', 'step-card');
+      playBox.appendChild(el('div', 'step-h', '٥) العب'));
+      if (stepGame) playBox.appendChild(stepGame);
+      preLetGames.forEach(function (b) { playBox.appendChild(b); });
+      var stepList = isPre
+        ? [
+            { node: step1, todo: 'اسمع الحرف' },
+            { node: step3, todo: 'انطق الحرف' },
+            { node: step2, todo: 'اكتب الحرف بإيدك' },
+            { node: testBox, done: true },
+            { node: playBox, done: true }
+          ]
+        : [
+            { node: step1, todo: 'اسمع الحرف' },
+            { node: step2, todo: 'اكتب الحرف بإيدك' },
+            { node: step3, done: !stepGame && !preLetGames.length }
+          ];
+      if (!isPre) {
+        if (stepGame) stepList.push({ node: stepGame, done: true });
+        preLetGames.forEach(function (b) { stepList.push({ node: b, done: true }); });
+      }
+      if (isPre) {
+        window.__preFiveSteps = true;
+        /* ترقيم وعناوين الخطوات بالترتيب الجديد */
+        var _h3 = step3.querySelector('.step-h'); if (_h3) _h3.textContent = '٢) انطق';
+        var _h2 = step2.querySelector('.step-h'); if (_h2) _h2.textContent = '٣) اكتب';
+        var _hs = playBox.querySelectorAll('.step-h');
+        for (var _hi = _hs.length - 1; _hi > 0; _hi--) { if (_hs[_hi].parentNode) _hs[_hi].parentNode.removeChild(_hs[_hi]); }
+      }
       stepsWrap = LessonSteps({ steps: stepList,
         /* التمهيدي: خطوتين (كلمة+صورة وصفحة الكتاب) بيتضافوا بعد البناء —
            بنحجز مكانهم في المؤشر عشان يبان ٧ من أول فريم */
-        extraDots: /^pre-/.test(String(ls.id || '')) ? 2 : 0,
+        extraDots: 0,
         storeKey: (window.stepsKey ? window.stepsKey(ls.id) : ('rodaty_steps_' + ls.id)),
         doneUpTo: (function () { try { return +((window.stepsGet ? window.stepsGet(ls.id) : localStorage.getItem('rodaty_steps_' + ls.id)) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
-          if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();
+          if (i === 3) { try { testBox.__mount(); } catch (e) {} }
+          if (i === 4 && stepGame && stepGame.__mount) stepGame.__mount();
           var _nd = stepList[i] && stepList[i].node;
           if (_nd && _nd.__mount) _nd.__mount();
           if (guideL) guideL.arm();
           /* آخر خطوة (اللعب والكلام): نخفي صورة الدرس الكبيرة عشان المايك والتخطي يبانوا فوق الزرار */
           try {
             var _ill = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.pre-ill') : null;
-            if (_ill) _ill.style.display = (i === 2) ? 'none' : '';
+            if (_ill) _ill.style.display = (i === 1 || i === 4) ? 'none' : '';
             /* خطوة الكتابة: صورة أصغر + زرار تحت الكانفس مش فوقه */
             if (hostSection && hostSection.classList) {
-              hostSection.classList.toggle('writing-step', i === 1);
+              hostSection.classList.toggle('writing-step', i === 2);
               hostSection.classList.toggle('listen-step', i === 0);
-              hostSection.classList.toggle('mic-step', i === 2);
-              if (i === 2) setTimeout(function () { pinNext(hostSection, 5); }, 80);
+              hostSection.classList.toggle('mic-step', i === 1);
+              if (i === 1) setTimeout(function () { pinNext(hostSection, 5); }, 80);
             }
           } catch (e) {}
           /* آخر خطوة: الألعاب تطلع فوق الزرار — الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
@@ -1787,8 +1818,8 @@ const CURRICULUM = [
             var g = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.lesson-games') : null;
             var nx = stepsWrap ? stepsWrap.querySelector('.steps-next') : null;
             if (g && nx) {
-              if (i === 2 && g.parentNode !== stepsWrap) stepsWrap.insertBefore(g, nx);
-              else if (i !== 2 && g.parentNode === stepsWrap) hostSection.appendChild(g);
+              if (i === 4 && g.parentNode !== stepsWrap) stepsWrap.insertBefore(g, nx);
+              else if (i !== 4 && g.parentNode === stepsWrap) hostSection.appendChild(g);
             }
           } catch (e) {}
         },

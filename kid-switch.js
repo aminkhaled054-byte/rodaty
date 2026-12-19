@@ -38,6 +38,7 @@
     try { if (window.KidSyncStop) KidSyncStop(); } catch (e) {}
     setCur('');
     try { KidHW.clearChild(); } catch (e) {}
+    try { localStorage.removeItem('rodaty.srv.cfg'); localStorage.removeItem('rodaty.srv.guest'); } catch (e) {}
     try { App.state.grade = null; App.state.curLevel = 'kg2'; App.save(); } catch (e) {}
     try { App.go('#/home'); } catch (e) {}
     setTimeout(function () { location.reload(); }, 220);
