@@ -10,7 +10,7 @@
     "kg1",
     "kg2"
   ],
-  "note": "Same 28 files serve all three levels (pre / kg1 / kg2). Point every level slot at the same file. 9 scenes are being re-generated at 00:03 tonight; those files keep the same names, so this manifest stays valid — a new one will be issued after the re-stamp.",
+  "note": "Same 28 files serve all three levels (pre / kg1 / kg2). Point every level slot at the same file. 9 scenes are being re-generated at 00:03 tonight; those files keep the same names, so this manifest stays valid — a new one will be issued after the re-stamp. | 2026-12-19: استُبدلت ٩ صور (ح خ ف ع ل م ي ن غ) بنسخ نهائية بنفس أسماء الملفات.",
   "letter_style": {
     "font": "NotoNaskhArabic-Bold",
     "font_size": 480,
@@ -136,7 +136,8 @@
       "status": "pending",
       "geometry_ok": false,
       "will_be_regenerated": true,
-      "regenerate_reason": "geometry: letter overlaps subject"
+      "regenerate_reason": "geometry: letter overlaps subject",
+      "restamped": "2026-12-19"
     },
     {
       "order": 7,
@@ -155,7 +156,8 @@
       "status": "pending",
       "geometry_ok": false,
       "will_be_regenerated": true,
-      "regenerate_reason": "geometry: letter overlaps subject"
+      "regenerate_reason": "geometry: letter overlaps subject",
+      "restamped": "2026-12-19"
     },
     {
       "order": 8,
@@ -364,7 +366,8 @@
       "status": "pending",
       "geometry_ok": true,
       "will_be_regenerated": true,
-      "regenerate_reason": "style: 3D render instead of watercolour"
+      "regenerate_reason": "style: 3D render instead of watercolour",
+      "restamped": "2026-12-19"
     },
     {
       "order": 19,
@@ -383,7 +386,8 @@
       "status": "pending",
       "geometry_ok": true,
       "will_be_regenerated": true,
-      "regenerate_reason": "style: 3D render instead of watercolour"
+      "regenerate_reason": "style: 3D render instead of watercolour",
+      "restamped": "2026-12-19"
     },
     {
       "order": 20,
@@ -402,7 +406,8 @@
       "status": "pending",
       "geometry_ok": true,
       "will_be_regenerated": true,
-      "regenerate_reason": "style: 3D render instead of watercolour"
+      "regenerate_reason": "style: 3D render instead of watercolour",
+      "restamped": "2026-12-19"
     },
     {
       "order": 21,
@@ -459,7 +464,8 @@
       "status": "pending",
       "geometry_ok": true,
       "will_be_regenerated": true,
-      "regenerate_reason": "style: 3D render instead of watercolour"
+      "regenerate_reason": "style: 3D render instead of watercolour",
+      "restamped": "2026-12-19"
     },
     {
       "order": 24,
@@ -478,7 +484,8 @@
       "status": "pending",
       "geometry_ok": true,
       "will_be_regenerated": true,
-      "regenerate_reason": "style: 3D render instead of watercolour"
+      "regenerate_reason": "style: 3D render instead of watercolour",
+      "restamped": "2026-12-19"
     },
     {
       "order": 25,
@@ -497,7 +504,8 @@
       "status": "pending",
       "geometry_ok": true,
       "will_be_regenerated": true,
-      "regenerate_reason": "content: wrong subject"
+      "regenerate_reason": "content: wrong subject",
+      "restamped": "2026-12-19"
     },
     {
       "order": 26,
@@ -554,7 +562,8 @@
       "status": "pending",
       "geometry_ok": true,
       "will_be_regenerated": true,
-      "regenerate_reason": "style: 3D render instead of watercolour"
+      "regenerate_reason": "style: 3D render instead of watercolour",
+      "restamped": "2026-12-19"
     }
   ],
   "count_final": 19,
