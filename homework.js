@@ -157,7 +157,24 @@
     return new TextDecoder().decode(bytes);
   }
   function encode(hw) { return b64e(JSON.stringify(hw)); }
-  function decode(p) { try { var o = JSON.parse(b64d(p)); if (o && o.i) return o; } catch (e) {} return null; }
+  function decode(p) {
+    try {
+      var o = JSON.parse(b64d(p));
+      if (o && o.i) return o;
+      if (o && o.items && o.items.length) {
+        var MAP = { ar:'ar', ma:'ma', en:'en', re:'re', qu:'qu', arabic:'ar', math:'ma', english:'en', deen:'re', quran:'qu' };
+        return {
+          c: o.class_name || o.className || o.c || '',
+          d: o.date || o.d || '',
+          i: o.items.map(function (it) {
+            var sub = String(it.subject || it.sub || it.s || '').toLowerCase();
+            return { s: MAP[sub] || sub || 'ar', n: it.body || it.note || it.n || '', t: it.title || it.t || '' };
+          })
+        };
+      }
+    } catch (e) {}
+    return null;
+  }
   function baseUrl() {
     var u = location.href.split('#')[0];
     return u;
@@ -243,8 +260,27 @@
 (function () {
   if (!window.App || !App.Screens || !window.HW) return;
   var el = App.el;
+  /* واجب كارت الرئيسية بييجي من /api/child/hwday بشكل {items:[{subject,body,…}]}
+     والشاشة دي بتفهم {c,d,i}. قبل كده كان الديكود بيرجّع null فالشاشة تطلع فاضية. */
+  function normHwDay(h0) {
+    if (!h0) return null;
+    if (h0.i && h0.i.length) return h0;
+    var items = h0.items || h0.rows || [];
+    if (!items.length) return null;
+    var MAP = { ar: 'ar', ma: 'ma', en: 'en', re: 're', qu: 'qu',
+                arabic: 'ar', math: 'ma', english: 'en', deen: 're', quran: 'qu' };
+    return {
+      c: h0.class_name || h0.className || h0.c || '',
+      d: h0.date || h0.d || (HW.todayISO ? HW.todayISO() : ''),
+      i: items.map(function (it) {
+        var sub = String(it.subject || it.sub || it.s || '').toLowerCase();
+        return { s: MAP[sub] || sub || 'ar', n: it.body || it.note || it.n || '', t: it.title || it.t || '' };
+      })
+    };
+  }
   App.Screens.homework = function (payload) {
     var hw = payload ? HW.decode(payload) : null;
+    if (!hw && payload) { try { hw = normHwDay(JSON.parse(b64d(payload))); } catch (e) { hw = null; } }
     var badLink = !!payload && !hw;      /* لينك موجود بس مش مفهوم = «مش موجود»، مش «مفيش محفوظ» */
     if (!hw && !badLink) hw = HW.lastHw();
     var s = el('section', 'screen hw-screen');
