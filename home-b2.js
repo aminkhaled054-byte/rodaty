@@ -407,7 +407,9 @@
     rowp.appendChild(el('span', 'b2-pt', 'تقدّمك في التعلم'));
     if (info.total > 0 && info.done > 0) {
       var pct = Math.round((info.done / info.total) * 100);
-      rowp.appendChild(el('span', 'b2-pn', '٪' + txt(pct)));
+      /* مفيش صفر ولا أرقام صغيرة للطفل — الرقم يظهر بس فوق ١٠٪ */
+      if (pct >= 10) rowp.appendChild(el('span', 'b2-pn', '٪' + txt(pct)));
+      else rowp.appendChild(el('span', 'b2-pn', 'يلا نبدأ'));
     } else {
       rowp.appendChild(el('span', 'b2-pn', 'أول درس في المستوى'));
     }

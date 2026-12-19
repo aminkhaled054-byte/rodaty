@@ -360,27 +360,67 @@ var App = (function () {
 
   Screens.ar = function () {
     var s = el('section', 'screen');
-    s.appendChild(el('h1', 'page-title', '🔤 حروفي العربي'));
-    s.appendChild(el('p', 'sub', 'حروف منهج KG1 بالترتيب اللي في كتاب الوزارة — دوس على أي حرف تسمعه وتكتبه.'));
+    /* حروفي = حروف صف الطفل نفسه، مبنية من دروس منهجه (مش من فهرس ثابت) */
+    var gid = (window.Unlock && Unlock.gradeIndex && Unlock.gradeIndex() >= 0) ? state.grade : null;
+    var gLv = (gid && typeof CURRICULUM !== 'undefined')
+      ? (CURRICULUM.filter(function (x) { return x.id === gid; })[0] || null) : null;
+    s.appendChild(el('h1', 'page-title', '🔤 حروفي' + (gLv ? ' · ' + (gLv.short || gLv.name) : ' العربي')));
+    s.appendChild(el('p', 'sub', gLv
+      ? 'حروف صفّك — دوس على أي حرف تسمعه وتكتبه.'
+      : 'حروف منهج KG1 بالترتيب اللي في كتاب الوزارة — دوس على أي حرف تسمعه وتكتبه.'));
+
     var grid = el('div', 'grid');
-    AR_LETTERS.forEach(function (L, i) {
-      var a = el('a', 'cell' + (state.learned['ar_' + L.ch] ? ' learned' : ''),
-        '<span class="ch">' + L.ch + '</span><span class="nm">' + L.name + '</span>' +
-        (state.learned['ar_' + L.ch] ? '<span class="done">✅</span>' : ''));
-      a.href = '#/ar/' + i;
-      grid.appendChild(a);
-    });
+    if (gLv) {
+      var made = 0;
+      (gLv.subjects || []).forEach(function (su) {
+        if (su.id !== 'ar-letters') return;
+        (su.books || []).forEach(function (bk) {
+          (bk.lessons || []).forEach(function (l, idx) {
+            var tt = String(l.title || '').replace(/[\u064B-\u0652\u0670]/g, '');
+            var m = /^\s*حرف\s*(.+)$/.exec(tt);
+            if (!m) return;                       /* «الميم — أول ووسط وآخر» مش حرف جديد */
+            var word = m[1].replace(/^ال/, '').trim();
+            var ch = word.charAt(0);
+            if (!ch) return;
+            var a = el('a', 'cell' + (state.learned['dars_' + l.id] ? ' learned' : ''),
+              '<span class="ch">' + ch + '</span><span class="nm">' + word + '</span>' +
+              (state.learned['dars_' + l.id] ? '<span class="done">✅</span>' : ''));
+            a.href = '#/dars/' + bk.id + '/' + idx;
+            grid.appendChild(a);
+            made++;
+          });
+        });
+      });
+      if (!made) {
+        AR_LETTERS.forEach(function (L, i) {
+          var a = el('a', 'cell', '<span class="ch">' + L.ch + '</span><span class="nm">' + L.name + '</span>');
+          a.href = '#/ar/' + i;
+          grid.appendChild(a);
+        });
+      }
+    } else {
+      AR_LETTERS.forEach(function (L, i) {
+        var a = el('a', 'cell' + (state.learned['ar_' + L.ch] ? ' learned' : ''),
+          '<span class="ch">' + L.ch + '</span><span class="nm">' + L.name + '</span>' +
+          (state.learned['ar_' + L.ch] ? '<span class="done">✅</span>' : ''));
+        a.href = '#/ar/' + i;
+        grid.appendChild(a);
+      });
+    }
     s.appendChild(grid);
 
-    s.appendChild(el('h2', 'section-title', '🔠 كل حروف الهجاء'));
-    s.appendChild(el('p', 'sub', 'استكشف كل الحروف — منها اللي هتتعلمه السنة الجاية.'));
-    var all = el('div', 'grid');
-    AR_ALPHABET.forEach(function (ch) {
-      var a = el('a', 'cell', '<span class="ch">' + ch + '</span>');
-      a.href = '#/letter/' + encodeURIComponent(ch);
-      all.appendChild(a);
-    });
-    s.appendChild(all);
+    /* «كل حروف الهجاء» مخفية للتمهيدي */
+    if (gid !== 'pre') {
+      s.appendChild(el('h2', 'section-title', '🔠 كل حروف الهجاء'));
+      s.appendChild(el('p', 'sub', 'استكشف كل الحروف — منها اللي هتتعلمه السنة الجاية.'));
+      var all = el('div', 'grid');
+      AR_ALPHABET.forEach(function (ch) {
+        var a = el('a', 'cell', '<span class="ch">' + ch + '</span>');
+        a.href = '#/letter/' + encodeURIComponent(ch);
+        all.appendChild(a);
+      });
+      s.appendChild(all);
+    }
     return s;
   };
 

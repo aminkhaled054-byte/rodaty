@@ -70,6 +70,12 @@
         var tests = document.querySelectorAll('.dh-test');
         for (var ti = 0; ti < tests.length; ti++) tests[ti].style.display = '';
       }
+      /* النقاط لازم تطابق الخطوة الحالية بالظبط */
+      dots.forEach(function (d, k) {
+        d.classList.toggle('is-on', k === cur);
+        d.classList.toggle('is-done', k < cur || !!done[k]);
+        d.classList.remove('is-ghost');
+      });
       var todo = (steps[cur] && steps[cur].todo) || 'خلّص اللي في إيدك الأول';
       lock.textContent = ok ? '' : ('فاضل: ' + todo);
       lock.style.display = (ok || window.__lessonDone) ? 'none' : '';
