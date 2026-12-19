@@ -199,7 +199,7 @@
       row.appendChild(cell);
     });
     band.appendChild(row);
-    capRow.appendChild(logo);
+    band.appendChild(logo);
 
     /* كل طفل بيقول جملته لوحده، واحد في المرة. مع prefers-reduced-motion: مفيش دوران،
        والجملة بتفضل ثابتة على الطفل النشط. مفيش صوت تلقائي. */
@@ -233,7 +233,7 @@
     var wrap = el('div', 'b2-banner');
     wrap.appendChild(band);
     capRow.appendChild(bubble);
-    capRow.appendChild(logo);
+    band.appendChild(logo);
     wrap.appendChild(capRow);
     return wrap;
   }

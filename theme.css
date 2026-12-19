@@ -1802,8 +1802,8 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
 .b2-logo{ position:absolute; left:0; right:0; top:8px; display:flex; flex-direction:column; align-items:center;
   gap:1px; color:#0F4D34; opacity:.26; pointer-events:none; user-select:none; text-align:center }
 /* لوجو الحضانة: علامة مائية كبيرة ومنخفضة التباين، متمركزة ورا الأطفال */
-.b2-logo.has-img{ top:4px; right:6px; left:auto; bottom:auto; display:block; opacity:1; z-index:4 }
-.b2-logo.has-img img{ position:static; height:100%; width:auto; max-width:62px; max-height:34%;
+.b2-logo.has-img{ top:3px; left:6px; right:auto; bottom:auto; display:block; opacity:1; z-index:4 }
+.b2-logo.has-img img{ position:static; height:clamp(44px, 8vh, 56px); width:auto; max-width:56px; max-height:none;
   object-fit:contain; opacity:.95; filter:saturate(.95);
   background:rgba(255,253,248,.72); border:1px solid #EADFC9; border-radius:12px; padding:3px 5px;
   -webkit-mask-image:radial-gradient(ellipse 50% 76% at 50% 50%, #000 62%, rgba(0,0,0,.35) 86%, transparent 100%);
@@ -1844,7 +1844,7 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
   width:78%; height:auto; opacity:.55; z-index:1 }
 .b2-kid.act .b2-prop{ opacity:1; transform:scale(1) }
 /* الكورة: بتبدأ عند كعب رجله الشمال وبتطير في المساحة الفاضية بعيد عنه — مش بتعدّي على جسمه */
-.b2-hamza .b2-prop{ right:-2px; left:auto }
+.b2-hamza .b2-prop{ left:-6px; right:auto }
 .b2-sajda .b2-prop{ left:-6px; right:auto }
 .b2-tasneem .b2-prop{ left:-2px; right:auto }
 .b2-hamza.act .b2-prop{ animation:b2-ball 2.2s ease-in-out both }
@@ -1854,9 +1854,9 @@ body.in-lesson #app, body.dars-mode #app{ padding-top: 0 !important; padding-bot
 .b2-tasneem.act .b2-prop{ animation:b2-lift2 2.2s ease-in-out both }
 @keyframes b2-ball{
   0%{ transform:translate(0,0) scale(.95) rotate(0) }
-  28%{ transform:translate(-15px,-30px) scale(1.06) rotate(-150deg) }
-  55%{ transform:translate(-15px,-2px) scale(1) rotate(-300deg) }
-  78%{ transform:translate(-8px,-14px) scale(.98) rotate(-400deg) }
+  28%{ transform:translate(-10px,-30px) scale(1.06) rotate(-150deg) }
+  55%{ transform:translate(-10px,-2px) scale(1) rotate(-300deg) }
+  78%{ transform:translate(-5px,-14px) scale(.98) rotate(-400deg) }
   100%{ transform:translate(0,0) scale(.95) rotate(-480deg) } }
 @keyframes b2-lift{
   0%{ transform:translate(0,0) rotate(0) }
