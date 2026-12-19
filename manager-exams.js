@@ -130,7 +130,7 @@
       if (!anyData && list.length) {
         emptyBox.style.display = '';
         emptyBox.innerHTML = '<div class="ico">📊</div>' +
-          '<b>مفيش نتائج مسجّلة لقاعة ' + clsName + ' لسه</b>' +
+          '<b>مفيش نتائج مسجّلة في «' + clsName + '» لسه</b>' +
           '<span>الدرجات بتتسجل لما الأطفال يخلصوا الاختبارات في التطبيق. أول ما تيجي أول نتيجة، الجدول بيظهر هنا لوحده.</span>';
       } else {
         emptyBox.style.display = 'none';
