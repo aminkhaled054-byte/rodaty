@@ -222,6 +222,44 @@
     r1.appendChild(sw);
     card.appendChild(r1);
 
+    // إشعارات الواجب
+    var rN = el('div', 'row', '<div class="r-emoji">🔔</div><div class="r-main"><div class="r-title">إشعارات الواجب</div><div class="r-sub">إشعار على الموبايل لما واجب جديد ينزل</div></div>');
+    var bN = el('button', 'pill', 'شغّل');
+    bN.type = 'button';
+    bN.style.cssText = 'font-family:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:999px;background:#0F4D34;color:#fff;border:1.5px solid #0F4D34';
+    bN.onclick = function () {
+      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        if (App.toast) App.toast('الجهاز ده مش بيدعم الإشعارات');
+        return;
+      }
+      var key = window.VAPID_PUBLIC || '';
+      if (!key) {
+        if (App.toast) App.toast('الإشعارات هتتفعّل أول ما مفتاح السيرفر يوصل');
+        return;
+      }
+      Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') { if (App.toast) App.toast('لازم توافق على الإشعارات من إعدادات الموبايل'); return; }
+        return navigator.serviceWorker.ready.then(function (reg) {
+          var raw = atob(key.replace(/-/g, '+').replace(/_/g, '/'));
+          var arr = new Uint8Array(raw.length);
+          for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: arr });
+        }).then(function (sub) {
+          var cfg = null;
+          try { cfg = JSON.parse(localStorage.getItem('rodaty.srv.cfg') || 'null'); } catch (e) {}
+          return fetch((window.KIDHW_BASE || '') + '/api/push/subscribe', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ sub: sub, kid: (cfg && cfg.kid) || '' })
+          }).then(function () {
+            bN.textContent = 'مفعّلة ✓';
+            if (App.toast) App.toast('الإشعارات اتفعّلت');
+          });
+        });
+      }).catch(function () { if (App.toast) App.toast('مش قادر أفعّل الإشعارات دلوقتي'); });
+    };
+    rN.appendChild(bN);
+    card.appendChild(rN);
+
     // اختبار الصوت
     var r2 = el('div', 'row', '<div class="r-emoji">🎙️</div><div class="r-main"><div class="r-title">اختبار الصوت</div><div class="r-sub" id="voice-note">بيشغّل كليب صوت مسجّل من ملفات التطبيق</div></div>');
     var testBtn = el('button', 'btn sm teal', 'اسمّعني');
