@@ -45,20 +45,35 @@
         var b = el('button', 'pool-btn', o.c);
         b.type = 'button';
         b.onclick = function () {
+          if (b.classList.contains('used') || b.classList.contains('is-wrong')) return;
           var pos = filled.findIndex(function (s) { return !s.classList.contains('filled'); });
           if (pos < 0) return;
+          /* الحرف الغلط: أحمر ويرجع البنك — الكلمة مبتتصفّرش والجولة مبتتقدمش */
+          if (o.c !== letters[pos]) {
+            filled[pos].textContent = o.c;
+            filled[pos].classList.add('is-wrong');
+            b.classList.add('is-wrong');
+            Sound.sfx.bad();
+            Sound.say([{ t: 'مش هنا — جرّب حرف تاني', lang: 'ar' }]);
+            setTimeout(function () {
+              filled[pos].textContent = '';
+              filled[pos].classList.remove('is-wrong');
+              b.classList.remove('is-wrong');
+            }, 700);
+            return;
+          }
           filled[pos].textContent = o.c;
           filled[pos].classList.add('filled');
           b.classList.add('used');
           Sound.sfx.tap();
           Sound.say([{ t: o.c, lang: 'ar' }]);
           if (filled.every(function (s) { return s.classList.contains('filled'); })) {
-            var built = filled.map(function (s) { return s.textContent; }).join('');
-            var ok = built === W.bare;
-            if (ok) { st.ok++; Sound.sfx.good(); Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: W.w, lang: 'ar' }]); confetti(10); }
-            else { Sound.sfx.bad(); Say(['g-try-again']); }
+            st.ok++;
+            Sound.sfx.good();
+            Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: W.w, lang: 'ar' }]);
+            confetti(10);
             st.i++;
-            setTimeout(round, ok ? 1100 : 900);
+            setTimeout(round, 1100);
           }
         };
         pool.appendChild(b);

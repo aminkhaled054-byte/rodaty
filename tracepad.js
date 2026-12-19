@@ -334,6 +334,17 @@
     cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') move(e); });
     cv.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') end(e); });
 
+    /* الكانفس بيتقاس وهو مخفي = 0×0 — بنعيد القياس أول ما يبقى له مساحة حقيقية */
+    wrap.__fit = function () { try { setup(); } catch (e) {} };
+    try {
+      if (window.ResizeObserver) {
+        var _ro = new ResizeObserver(function () {
+          var r = cv.getBoundingClientRect();
+          if (r.width > 4 && r.height > 4 && (Math.abs(r.width - W) > 2 || Math.abs(r.height - H) > 2)) setup();
+        });
+        _ro.observe(box);
+      }
+    } catch (eRo) {}
     setTimeout(function () { setup(); }, 30);
     setTimeout(function () { if (!path.length) setup(); }, 220);
     setTimeout(function () { if (!path.length) setup(); }, 700);

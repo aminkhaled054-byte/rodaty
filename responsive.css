@@ -880,3 +880,20 @@ body.in-lesson .steps-lock, .steps-lock{ white-space:normal !important; overflow
 .done-home{ margin-bottom:14px !important; position:relative !important; z-index:3 !important }
 /* لوحة الكتابة: مساحة أكبر للحرف */
 body.in-lesson .letter-page.writing-step .tp-box{ min-height:250px !important; max-height:min(56vh,440px) !important }
+/* مؤشر الخطوات يرجع في شاشة «خلصت التلات ألعاب» */
+body.in-lesson .steps.is-starred .steps-dots{ display:flex !important }
+/* «جرّب تاني» في كارت المايك مش مقصوص */
+body.in-lesson .letter-page.mic-step .mic-wrap{ padding-bottom:8px !important; overflow:visible !important }
+body.in-lesson .letter-page.mic-step .mic-retry{ flex:0 0 auto !important; min-height:44px !important; margin-bottom:4px !important }
+/* خطوة اللعب: المحتوى بيسكرول والزرار مش بيغطي كارت الكلمة */
+body.in-lesson .letter-page.play-step .steps-body{ overflow-y:auto !important; padding-bottom:8px !important }
+body.in-lesson .letter-page.play-step .step-node:not([style*="display: none"]){ height:auto !important }
+/* خانة الحرف الغلط في لعبة البناء */
+.slot.is-wrong{ background:#F7EEDD !important; color:#B55531 !important; border-color:#B55531 !important }
+.pool-btn.is-wrong{ background:#F7EEDD !important; color:#B55531 !important; border-color:#B55531 !important }
+/* الكانفس نفسه لازم ياخد مساحة اللوحة — كان ارتفاعه ٠ والخرز بس اللي باين */
+body.in-lesson .letter-page.writing-step .tp-box{ position:relative !important }
+body.in-lesson .letter-page.writing-step .tp-canvas{
+  position:absolute !important; inset:0 !important; display:block !important;
+  width:100% !important; height:100% !important; min-height:200px !important;
+}

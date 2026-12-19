@@ -2205,6 +2205,21 @@ const CURRICULUM = [
           colW.appendChild(b);
         });
       }
+      /* السحب في لعبة التوصيل بيكمّل المطابقة زي الدوسة */
+      try {
+        var _dragSrc = null;
+        playBox.addEventListener('pointerdown', function (e) {
+          var b = e.target && e.target.closest ? e.target.closest('.match-letter') : null;
+          _dragSrc = b || null;
+        });
+        document.addEventListener('pointerup', function (e) {
+          if (!_dragSrc) return;
+          var el2 = document.elementFromPoint(e.clientX, e.clientY);
+          var w = el2 && el2.closest ? el2.closest('.match-word') : null;
+          if (w) { try { _dragSrc.click(); w.click(); } catch (e3) {} }
+          _dragSrc = null;
+        });
+      } catch (eDrag) {}
       var preSeq = ['match', 'find', 'build'];
       playBox.__mount = function () {
         if (playBox.__seq) return;
@@ -2359,6 +2374,11 @@ const CURRICULUM = [
               hostSection.classList.toggle('mic-step', i === 1);
               hostSection.classList.toggle('play-step', i === 3);
               if (i === 1) setTimeout(function () { pinNext(hostSection, 5); }, 80);
+          /* خطوة الكتابة: الكانفس لازم يتقاس بعد ما يبقى ظاهر (وإلا ارتفاعه صفر) */
+          if (i === 2) {
+            var _fit = function () { try { var tp = step2.querySelector('.tp-card'); if (tp && tp.__fit) tp.__fit(); } catch (eFit) {} };
+            requestAnimationFrame(_fit); setTimeout(_fit, 120); setTimeout(_fit, 420);
+          }
             }
           } catch (e) {}
           /* آخر خطوة: الألعاب تطلع فوق الزرار — الطفل يشوف اللي المفروض يعمله قبل الزرار المقفول */
