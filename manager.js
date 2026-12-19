@@ -339,6 +339,10 @@
     if (!M.session) { signIn(); return; }
     chrome();
     render();
+    /* N3: تحميل بارد على #/rooms كان بيرسم البيت — نعيد الرسم بعد ما الحالة تجهز */
+    setTimeout(function () {
+      try { if (/^#\//.test(location.hash || '')) render(); } catch (e) {}
+    }, 250);
   }
   M.boot = boot;
 

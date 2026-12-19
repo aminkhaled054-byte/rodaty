@@ -11,6 +11,10 @@
       if (e && e.parentNode) e.parentNode.removeChild(e);
     }
   }
-  window.addEventListener('hashchange', function () { setTimeout(clean, 30); });
+  window.addEventListener('hashchange', function () { setTimeout(clean, 30); setTimeout(clean, 400); });
+  /* المراقب: أي بانر بيتحط وهو إحنا بره لوحة الأهل بيتشال فورًا */
+  try {
+    new MutationObserver(function () { clean(); }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
   document.addEventListener('DOMContentLoaded', function () { setTimeout(clean, 600); });
 })();

@@ -1637,3 +1637,11 @@ body.dars-mode .has-verse > .steps,
 /* D25: زرار الدخول مايتداخلش مع الشريط السفلي */
 #kid-entry, .kid-entry, .entry-screen{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
 #kid-entry .btn, .kid-entry .btn{ margin-bottom: 12px; }
+
+/* #5: أهداف لمس ٤٤px للحقول والاختيارات في كل الشاشات */
+input:not([type=checkbox]):not([type=radio]), select, textarea, .hw-search{
+  min-height: 44px !important;
+}
+/* #6 / N1: آخر عنصر في الشاشة مايتغطاش بالشريط */
+.screen{ padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+body.in-lesson #app > .screen{ padding-bottom: 0 !important; }

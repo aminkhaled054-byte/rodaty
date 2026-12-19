@@ -370,7 +370,15 @@
           go.disabled = false;
           if (!o.ok) { msg.textContent = (o.j && o.j.error === 'locked') ? 'الحساب مقفول مؤقتًا — جرّب بعد شوية' : 'الكود أو الرمز غلط'; return; }
           if (o.j.role !== 'manager') { msg.textContent = 'دي شاشة المديرة بس'; return; }
-          try { sessionStorage.setItem('rodaty.mgr.ok', '1'); sessionStorage.setItem('rodaty.mgr.tok', o.j.token || ''); } catch (e) {}
+          try {
+            sessionStorage.setItem('rodaty.mgr.ok', '1');
+            sessionStorage.setItem('rodaty.mgr.tok', o.j.token || '');
+            /* N2: نفس مفتاح اللوحة — الجلسة مشتركة، مفيش دخول تاني */
+            var exp = Date.now() + 8 * 3600 * 1000;
+            var rec = JSON.stringify({ t: o.j.token || '', exp: exp });
+            localStorage.setItem('rodaty.mgr.token', rec);
+            sessionStorage.setItem('rodaty.mgr.token', rec);
+          } catch (e) {}
           App.render();
         }).catch(function () { go.disabled = false; msg.textContent = 'مش قادر أوصل للسيرفر — لازم نت'; });
     };
