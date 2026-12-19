@@ -25,6 +25,7 @@
   function use(code) {
     var k = list().filter(function (x) { return x.code === code; })[0];
     if (!k) return;
+    try { if (window.KidSyncStart) KidSyncStart(); } catch (e) {}
     setCur(code);
     try { KidHW.save({ kid: code }); } catch (e) {}
     applyLevel(k.level);
@@ -34,9 +35,10 @@
     try { KidHW.refresh().then(function () { App.render(); }).catch(function () {}); } catch (e) {}
   }
   function logout() {
+    try { if (window.KidSyncStop) KidSyncStop(); } catch (e) {}
     setCur('');
     try { KidHW.clearChild(); } catch (e) {}
-    try { App.state.grade = null; App.save(); } catch (e) {}
+    try { App.state.grade = null; App.state.curLevel = 'kg2'; App.save(); } catch (e) {}
     try { App.go('#/home'); } catch (e) {}
     setTimeout(function () { location.reload(); }, 220);
   }

@@ -111,34 +111,42 @@
   function applyChild(ch, code) {
     if (!ch || !window.App || !App.state) return;
     var lv = ch.level || 'pre';
+    var nm = ch.name ? String(ch.name) : '';
+    var same = (App.state.grade === lv && App.state.curLevel === lv && (!nm || App.state.name === nm));
+    if (same) { try { localStorage.setItem(SYNCED, code + '|' + lv); } catch (e) {} return; }   /* مفيش تغيير = مفيش حفظ ولا رندر */
     App.state.grade = lv;
     App.state.curLevel = lv;
-    if (ch.name) App.state.name = String(ch.name);
+    if (nm) App.state.name = nm;
     try { App.save(); } catch (e) {}
     try { if (window.KidSwitch && KidSwitch.list) KidSwitch.list(); } catch (e) {}
     try { if (App.render) App.render(); } catch (e) {}
     try { localStorage.setItem(SYNCED, code + '|' + lv); } catch (e) {}
   }
+  var syncing = false, syncOff = false;
   function syncChild(force) {
+    if (syncing || syncOff) return;                 /* حاجز إعادة الدخول */
     try {
       var c = (window.KidHW && KidHW.cfg) ? KidHW.cfg() : null;
-      if (!c || !c.kid) return;
+      if (!c || !c.kid) { try { localStorage.removeItem(SYNCED); } catch (e) {} return; }
       var code = String(c.kid).toUpperCase();
       var prev = '';
       try { prev = localStorage.getItem(SYNCED) || ''; } catch (e) {}
       if (!force && prev.indexOf(code + '|') === 0 && App.state && App.state.grade) return;
+      syncing = true;
       api('/api/child/login', { code: code }).then(function (r) {
         if (r.status !== 200 || !r.json || !r.json.child) return;
         applyChild(r.json.child, code);
-      }).catch(function () {});
+      }).catch(function () {}).then(function () { syncing = false; });
     } catch (e) {}
   }
   window.KidSync = syncChild;
+  window.KidSyncStop = function () { syncOff = true; syncing = false; try { localStorage.removeItem(SYNCED); } catch (e) {} };
+  window.KidSyncStart = function () { syncOff = false; };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(maybe, 1200); });
   else setTimeout(maybe, 1200);
   setTimeout(function () { syncChild(false); }, 1600);
-  setTimeout(function () { syncChild(false); }, 4000);
+  setTimeout(function () { syncChild(false); }, 4000);   /* محاولة تانية لو الأولى فشلت — ومفيش حفظ لو مفيش تغيير */
   window.addEventListener('hashchange', function () {
     try {
       var e = document.getElementById('kid-entry');

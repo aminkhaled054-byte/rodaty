@@ -2930,7 +2930,7 @@ const CURRICULUM = [
 /* ---------- النطق التلقائي في خطوة «اسمع»: الحرف بيتنطق لوحده، والزرار بينبض ---------- */
 (function () {
   if (!window.App || !App.render) return;
-  var lastKey = '';
+  var lastKey = '', pendingKey = '';
   function pick() {
     var a = document.querySelector('.listen-step .say-again') || document.querySelector('.say-again');
     if (a) return a;
@@ -2944,9 +2944,10 @@ const CURRICULUM = [
   function once() {
     var host = pick();
     if (!host) return;
-    var key = (location.hash || '') + '|' + (host.textContent || '').trim();
-    if (key === lastKey) return;
-    lastKey = key;
+    /* مرة واحدة لكل راوت — مش مربوط بنص الزرار (النص بيتغير وقت التشغيل) */
+    var key = (location.hash || '');
+    if (key === lastKey || key === pendingKey) return;
+    pendingKey = key;
     if (!host.dataset.pulsed) {
       host.dataset.pulsed = '1';
       host.classList.add('say-pulse');
@@ -2956,6 +2957,7 @@ const CURRICULUM = [
       if (host.parentNode) host.parentNode.insertBefore(hint, host.nextSibling);
     }
     setTimeout(function () {
+      lastKey = key; pendingKey = '';
       try { host.click(); } catch (e) {}
       try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
       try { host.dataset.autoSaid = '1'; document.body.dataset.autoSay = '1'; } catch (e) {}
@@ -2970,7 +2972,7 @@ const CURRICULUM = [
   /* كل تنقّل: hashchange + مراقبة الشاشة، لأن الراوتر بيرسم من غير App.render */
   try { window.addEventListener('hashchange', function () { setTimeout(once, 120); }); } catch (e) {}
   try {
-    var mo = new MutationObserver(function () { setTimeout(once, 80); });
+    var mo = new MutationObserver(function () { if (pendingKey) return; setTimeout(once, 80); });
     var host0 = document.getElementById('app');
     if (host0) mo.observe(host0, { childList: true, subtree: false });
   } catch (e) {}
