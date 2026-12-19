@@ -1850,6 +1850,46 @@ const CURRICULUM = [
       var testBox = el('div', 'step-card');
       testBox.appendChild(el('div', 'step-h', '٤) اختبر نفسك'));
       testBox.__mount = function () {
+        if (testBox.__built) return;
+        testBox.__built = true;
+        /* أسئلة فعلية جوه الخطوة — ٣ اختيارات على الأقل على حرف الدرس */
+        var qs = [];
+        try { qs = (window.Tests && Tests.byLesson) ? Tests.byLesson(ls.id) : []; } catch (e0) {}
+        qs = qs.filter(function (q) { return q && q.type === 'choice' && q.options && q.options.length && q.answer != null; }).slice(0, 3);
+        var arN = function (n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); };
+        if (!qs.length) {
+          testBox.appendChild(el('div', 'quiz-p', 'الأسئلة جاية في التاب'));
+        } else {
+          var okCount = 0;
+          qs.forEach(function (q, qi) {
+            var card = el('div', 'quiz-q');
+            card.appendChild(el('div', 'quiz-p', arN(qi + 1) + ') ' + (q.prompt || '')));
+            var opts = el('div', 'quiz-opts');
+            var answered = false;
+            q.options.forEach(function (o) {
+              var b = el('button', 'quiz-o', String(o));
+              b.type = 'button';
+              b.onclick = function (e) {
+                e.preventDefault();
+                if (answered) return;
+                if (String(o) === String(q.answer)) {
+                  answered = true;
+                  b.classList.add('is-ok');
+                  try { if (navigator.vibrate) navigator.vibrate(25); } catch (e1) {}
+                  try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
+                  okCount++;
+                  if (okCount === qs.length && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
+                } else {
+                  b.classList.add('is-try');
+                  setTimeout(function () { b.classList.remove('is-try'); }, 650);
+                }
+              };
+              opts.appendChild(b);
+            });
+            card.appendChild(opts);
+            testBox.appendChild(card);
+          });
+        }
         var t = document.querySelector('.dh-test');
         if (t && t.parentNode !== testBox) { t.style.display = ''; testBox.appendChild(t); }
       };

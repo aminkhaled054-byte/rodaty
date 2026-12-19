@@ -406,3 +406,15 @@ body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mi
 body.in-lesson .step-node .mic-pic img{ max-height:26vh !important }
 body.in-lesson .letter-page.mic-step .mic-round{ width:74px !important; height:74px !important }
 body.in-lesson .letter-page.mic-step .mic-wrap .mic-hint{ margin-top:4px !important }
+/* شخصية المساعد بتتقطع عند الحافة في صفحات الدروس — بنشيلها من كل الدرس */
+body.in-lesson .letter-page .pp{ display:none !important }
+
+/* خطوة «اختبر نفسك»: أسئلة فعلية جوه الخطوة */
+body.in-lesson .step-node .quiz-q{ margin:6px 0 10px }
+body.in-lesson .step-node .quiz-p{ font-size:15px; font-weight:900; color:#3E3222; line-height:1.5; margin-bottom:6px }
+body.in-lesson .step-node .quiz-opts{ display:flex; flex-wrap:wrap; gap:8px }
+body.in-lesson .step-node .quiz-o{ flex:1 1 30%; min-height:46px; border-radius:14px; border:1.5px solid #E8D3AE;
+  background:#FFFDF8; color:#3E3222; font-family:inherit; font-size:16px; font-weight:900 }
+body.in-lesson .step-node .quiz-o.is-ok{ background:#DFF3E4; border-color:#16A34A; color:#14532D }
+body.in-lesson .step-node .quiz-o.is-try{ animation:hzShake .5s ease }
+@keyframes hzShake{ 0%,100%{ transform:translateX(0) } 25%{ transform:translateX(-5px) } 75%{ transform:translateX(5px) } }

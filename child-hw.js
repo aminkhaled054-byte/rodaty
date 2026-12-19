@@ -98,6 +98,17 @@
         if (r.status !== 200) throw new Error('home_' + r.status);
         saveVac(r.json.vacation || {});
         saveHw(r.json.homework || null);
+        /* المستوى من بروفايل الطفل على السيرفر، مش القيمة الافتراضية */
+        try {
+          var chLv = r.json && r.json.child && r.json.child.level;
+          if (chLv && window.App && App.state) {
+            var norm = String(chLv).toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (/^(pre|kg1|kg2)$/.test(norm) && App.state.curLevel !== norm) {
+              App.state.curLevel = norm; App.state.grade = norm;
+              try { App.save(); } catch (e1) {}
+            }
+          }
+        } catch (e2) {}
         clearStale();
         try { window.__kidBadCode = false; } catch (e) {}
         try { localStorage.setItem(key('rodaty.srv.fetched'), String(Date.now())); } catch (e) {}
