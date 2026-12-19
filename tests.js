@@ -286,6 +286,10 @@
     var i = 0, firstTry = 0, tried = false;
     var top = el('div', 'ts-top');
     s.appendChild(top);
+    /* سطر «مرحلة الاختبار»: ثابت فوق لحد ما الطفل يجاوب أول سؤال */
+    var stageName = String(title || '').replace(/^اختبار:\s*/, '').trim();
+    var stageLine = el('div', 'stage-line', 'المرحلة الجاية: اختبار ' + stageName + ' — ' + ar(qs.length) + ' أسئلة');
+    s.appendChild(stageLine);
     var host = el('div');
     s.appendChild(host);
 
@@ -296,6 +300,7 @@
     }
     function paint() {
       if (i >= qs.length) return done();
+      if (i > 0 && stageLine && stageLine.parentNode) stageLine.parentNode.removeChild(stageLine);
       paintTop();
       host.innerHTML = '';
       var q = qs[i];

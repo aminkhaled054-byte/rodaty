@@ -1046,3 +1046,8 @@ button.hw-primary{
 @media (max-height:600px){
   .btn.primary, .steps-foot .btn, .steps-next, .btn.sun, .btn.teal{ height:52px !important; min-height:52px !important }
 }
+
+/* ===== سطر «مرحلة الاختبار»: بانر ثابت فوق أول سؤال ===== */
+.stage-line{ position:sticky; top:0; z-index:6; margin:0 0 8px; padding:10px 12px;
+  background:#F9EDD3; color:#0F4D34; border:1.5px solid #E8D3AE; border-radius:14px;
+  font-weight:900; font-size:15px; text-align:center }
