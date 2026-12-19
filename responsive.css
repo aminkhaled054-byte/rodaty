@@ -147,3 +147,48 @@ body:not(.in-lesson) #app{
 #topbar .sub, #topbar small, .t-label, #tabs .t-label, .brand-sub{ font-size: 12px !important; }
 #tabs a, #tabs a .t-label{ font-size: 12px !important; }
 .logo-sub{ font-size: 12px !important; }
+
+/* ===== D2/D3: زرار «التالي» ثابت تحت ومش بيطلع بره الشاشة ===== */
+body.in-lesson .steps-next,
+body.dars-mode .steps-next{
+  position: sticky !important;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  box-shadow: 0 6px 18px rgba(60,40,20,.16);
+}
+body.in-lesson .steps-lock,
+body.dars-mode .steps-lock{
+  position: sticky;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+}
+/* D3: الزرار المقفول يبان مقفول — مش شكله مفعّل */
+.steps-next.is-locked,
+.steps-next[disabled]{
+  opacity: .5 !important;
+  filter: grayscale(.35);
+  box-shadow: none !important;
+}
+
+/* ===== D5: أزرار السماع ≥ ٤٤×٤٤ ===== */
+.say-btn, .listen-big, .spk{
+  min-width: 44px !important;
+  min-height: 44px !important;
+  width: auto;
+}
+
+/* ===== D14: على التابلت الشريط بعرض الشاشة وملتصق بالحد السفلي ===== */
+@media (min-width: 768px){
+  #tabs{
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    left: 0 !important; right: 0 !important;
+  }
+}
+
+/* ===== D15: كارت نهاية الدرس مايتقصّش من فوق ===== */
+.ts-cel, .end-card, .finish-card{
+  margin-top: 12px;
+}
+body.in-lesson #app > .screen:first-child,
+body.dars-mode #app{ scroll-margin-top: 64px; }

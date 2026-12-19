@@ -387,3 +387,7 @@ select.m-input{ padding-inline-end:8px; }
 
 /* S4: لينك اللوجو في اللوحة ≥ ٤٤px */
 .m-logo{ min-height:44px; display:inline-flex; align-items:center; padding-block:6px; }
+
+/* D16: تسمية التشيك بوكس */
+.m-check-wrap{ display:inline-flex; align-items:center; gap:6px; min-height:44px; cursor:pointer }
+.m-check-t{ font-size:13px; font-weight:800; color:#6B5B45 }

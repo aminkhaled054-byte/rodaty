@@ -286,11 +286,30 @@
       card.appendChild(box);
     }
 
+    /* D12: ترجمة معرّفات داخلية لعربي — الـslug مايظهرش للعميلة */
+    function bookArabic(id) {
+      var m = { 'kg1-ar-letters': 'حروفي الجميلة', 'kg1-ar-numbers': 'أرقامي', 'pre-letters': 'التمهيدي — حروف',
+                'pre-numbers': 'التمهيدي — أرقام', 'kg1-ar-words': 'كلماتي', 'kg2-ar-letters': 'KG2 — حروف' };
+      if (!id) return '';
+      var k = String(id);
+      if (m[k]) return m[k];
+      return /[a-z]-[a-z]|^[a-z0-9-]+$/.test(k) ? '' : k;   /* أي حاجة شكلها slug بتتشال */
+    }
+    function subjectArabic(id) {
+      var m = { ar: 'عربي', en: 'إنجليزي', math: 'رياضيات', islamic: 'دين', quran: 'قرآن', adab: 'آداب', art: 'رسم' };
+      if (!id) return '—';
+      return m[String(id)] || (/^[a-z]+$/.test(String(id)) ? '—' : String(id));
+    }
+
     function card(l) {
       var c = h('div', 'm-card m-lesson' + (l.mine ? ' mine' : ''));
       var head = h('div', 'm-lesson-head');
+      /* D16: تشيك بوكس له تسمية ظاهرة — مش مربع رمادي سايح */
+      var cbWrap = h('label', 'm-check-wrap');
+      var cbTxt = h('span', 'm-check-t', 'ظاهر');
       var cb = h('input', 'm-check');
       cb.type = 'checkbox';
+      cb.setAttribute('aria-label', 'الدرس ظاهر في التطبيق');
       cb.checked = !l.hidden;
       cb.disabled = !l.mine;
       cb.title = l.mine ? 'ظاهر في التطبيق' : 'درس أساسي — اععملي نسخة عشان تتحكمي فيه';
@@ -306,12 +325,17 @@
           msg.textContent = (e && e.message) || 'مش قادر أغيّر';
         });
       };
-      head.appendChild(cb);
+      cbWrap.appendChild(cb);
+      cbWrap.appendChild(cbTxt);
+      head.appendChild(cbWrap);
       var title = h('div', 'm-lesson-t', l.title || '(من غير اسم)');
       head.appendChild(title);
       c.appendChild(head);
+      /* D12: مفيش slug داخلي في القايمة — اسم عربي بس */
+      var bookAr = bookArabic(l.book);
       var meta = h('div', 'm-lesson-m',
-        M.levelName(l.level) + ' · ' + (l.subject || '—') + ' · ' + (l.book || '—') +
+        M.levelName(l.level) + ' · ' + (subjectArabic(l.subject)) +
+        (bookAr ? ' · ' + bookAr : '') +
         ' · درس ' + ar((l.idx || 0) + 1) + ' · ' + ar(l.questions || 0) + ' سؤال' + (l.mine ? ' · بتاعنا' : ' · أساسي'));
       c.appendChild(meta);
       if (canAssign) {
