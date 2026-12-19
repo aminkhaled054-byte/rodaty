@@ -257,13 +257,35 @@ var App = (function () {
     }
   }
 
+  /* نجوم الطفل بتتحفظ بكود الطفل على الجهاز — مش بتعدّ جلسة */
+  function starsKey() {
+    var c = '';
+    try {
+      if (window.KidSwitch && KidSwitch.current) c = String(KidSwitch.current() || '');
+      if (!c && window.KidHW && KidHW.cfg) c = String((KidHW.cfg() || {}).kid || '');
+    } catch (e) {}
+    c = c.trim().toUpperCase();
+    return c ? ('rodaty_stars_' + c) : 'rodaty_stars_local';
+  }
+  function starsLoad() {
+    try {
+      var v = +(localStorage.getItem(starsKey()) || 0);
+      if (isFinite(v) && v > (state.stars || 0)) state.stars = v;
+    } catch (e) {}
+  }
+  function starsSave() {
+    try { localStorage.setItem(starsKey(), String(state.stars || 0)); } catch (e) {}
+  }
   function addStars(n) {
+    starsLoad();
     state.stars += n;
     if (window.Sound && Sound.ui) Sound.ui('star');
     save();
+    starsSave();
     var sc = document.getElementById('star-count');
     if (sc) sc.textContent = arNum(state.stars);
   }
+  window.starsSync = function () { starsLoad(); var sc = document.getElementById('star-count'); if (sc) sc.textContent = arNum(state.stars); };
 
   /* عدّ عربي سليم: ١ / ٢ / ٣-١٠ / ١١+ */
   function countAr(n, zero, one, two, few, many) {
@@ -1157,6 +1179,7 @@ var App = (function () {
     // اللوجو
     document.getElementById('logo').innerHTML = '<span class="logo-wrap">عالم حمزة<span class="logo-sub">تعلّم والعب</span></span><span class="logo-star">⭐</span>';
     // النجمة
+    starsLoad();
     document.getElementById('star-count').textContent = arNum(state.stars);
     Sound.stop();
   }
