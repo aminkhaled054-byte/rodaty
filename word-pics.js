@@ -3,7 +3,7 @@
    القيمة ممكن تكون إيموجي (بتتكتب كنص) أو <svg> (بيترسم).
    القاعدة: مفيش صورة إلا لو معناها مطابق للكلمة بالظبط — صورة غلط أسوأ من مفيش صورة. */
 window.WORD_PIC = {
-  'رُمَّان': '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="36" r="21" fill="#D8362A"/><circle cx="32" cy="36" r="21" fill="none" stroke="#A8241B" stroke-width="3"/><path d="M26 14h12l-3 8h-6z" fill="#5E8C31"/><path d="M32 14c2-5 7-6 9-4-2 4-5 5-9 4z" fill="#6FA93C"/><g fill="#FFD9D3"><circle cx="25" cy="31" r="2.6"/><circle cx="33" cy="28" r="2.6"/><circle cx="40" cy="33" r="2.6"/><circle cx="29" cy="40" r="2.6"/><circle cx="37" cy="43" r="2.6"/><circle cx="23" cy="44" r="2.6"/></g></svg>',
+  'رُمَّان': '<img src="assets/img/opt-rumman.webp" alt="رمان" class="opt-img">',
 
   /* ---------- إنجليزي: كلمات الحروف (KG1 + KG2) ---------- */
   'apple': '🍎',

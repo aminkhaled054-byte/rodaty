@@ -341,7 +341,7 @@
         if (pic) {
           b.classList.add('ts-opt-pic');
           var im = el('span', 'ts-opt-im');
-          if (/^\s*<svg/i.test(String(pic))) im.innerHTML = pic; else im.textContent = pic;
+          if (/^\s*<(svg|img)\b/i.test(String(pic))) im.innerHTML = pic; else im.textContent = pic;
           b.appendChild(im);
         }
         var _L = String(label).length;

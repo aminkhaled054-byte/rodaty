@@ -1032,3 +1032,17 @@ button.hw-primary{
     width:100% !important; max-width:720px !important; margin:16px auto 0 !important }
   .screen:has(.hw-primary){ padding-bottom:16px !important }
 }
+
+/* صور اختيارات الأسئلة (رُمَّان وغيره) — صور حقيقية بدل SVG جوّه البيانات */
+.opt-img, .q-opt img, .exam-opt img{ width:1.75em; height:1.75em; object-fit:cover; border-radius:6px;
+  vertical-align:-0.18em; display:inline-block; background:#F9EDD3 }
+
+/* ===== زر «التالي» الأساسي: ارتفاع واحد ثابت ومش بيتقص في أي شاشة ===== */
+.btn.primary, .steps-foot .btn, .steps-next, .btn.sun, .btn.teal{
+  min-height:56px !important; height:56px !important; flex:0 0 auto !important; flex-shrink:0 !important;
+  box-sizing:border-box !important; max-height:none !important;
+}
+.steps-foot, .steps-extra{ flex-shrink:0 !important; padding-bottom:8px !important }
+@media (max-height:600px){
+  .btn.primary, .steps-foot .btn, .steps-next, .btn.sun, .btn.teal{ height:52px !important; min-height:52px !important }
+}
