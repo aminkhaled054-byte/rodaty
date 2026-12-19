@@ -221,3 +221,16 @@ body.in-lesson .steps{ gap: 4px !important }
   #app{ overflow-x: visible !important }
   html, body{ overflow-x: hidden }
 }
+
+/* D1/D2 على التابلت: الزرار ثابت فعليًا في وش الشاشة */
+@media (min-width: 768px){
+  body.in-lesson .steps-next,
+  body.dars-mode .steps-next{
+    position: fixed !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    width: min(520px, calc(100vw - 48px)) !important;
+    z-index: 60 !important;
+  }
+}
