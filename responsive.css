@@ -399,8 +399,8 @@ body.in-lesson .letter-page.mic-step .steps-body{ scroll-behavior:auto !importan
 /* شخصية المساعد بتتقطع تحت زرار «التالي» في خطوة انطق — بنشيلها من الخطوة دي */
 body.in-lesson .letter-page.mic-step .pp{ display:none !important }
 /* وقت الاستماع: الصورة تصغر شوية عشان زرار «قلتها ✓» يبان فوق «التالي» */
-body.in-lesson .letter-page.mic-step .step-node:has(.mic-wrap.is-listening) .mic-pic img{ max-height:20vh !important }
-body.in-lesson .letter-page.mic-step .step-node:has(.mic-wrap.is-listening) .mic-round{ width:68px !important; height:68px !important }
+body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-pic img{ max-height:19vh !important }
+body.in-lesson .letter-page.mic-step .step-node:has(.mic-round.is-listening) .mic-round{ width:70px !important; height:70px !important }
 /* مساحة محجوزة لزرار «قلتها ✓» في خطوة انطق */
 body.in-lesson .step-node .mic-pic img{ max-height:26vh !important }
 body.in-lesson .letter-page.mic-step .mic-round{ width:74px !important; height:74px !important }
