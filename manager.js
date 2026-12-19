@@ -343,7 +343,13 @@
   function boot() {
     var want = (location.hash || '').replace(/^#\/?/, '').split('/')[0];   /* N3: الـhash الأول */
     M.sessionRead();
-    if (!M.session) { signIn(); return; }
+    if (!M.session) {
+      /* N2: أول تشغيل بعد مسح الكاش — الجلسة ممكن تتكتب بعد لحظة. نستنى قبل كارت الدخول. */
+      boot.__t = (boot.__t || 0) + 1;
+      if (boot.__t <= 4) { setTimeout(boot, 250); return; }
+      signIn(); return;
+    }
+    boot.__t = 0;
     chrome();
     if (want && M.state.tab !== want) M.state.tab = want;
     render();
