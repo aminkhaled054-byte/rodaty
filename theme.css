@@ -1745,16 +1745,15 @@ body{
 #app{ padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important; }
 #kid-entry{ bottom: 0 !important; }
 
-/* مساحة محجوزة فوق وتحت */
-/* مساحة الشرايط بمسافات (pseudo) مش padding */
+/* مساحة محجوزة فوق وتحت — مرة واحدة بس، بارتفاع الشريط المقيس (V24) */
 #app{
   padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  scroll-padding-top: var(--top-h, 64px) !important;
-  scroll-padding-bottom: calc(var(--bottom-h, 87px) + 12px) !important;
+  padding-bottom: var(--bottom-h, 71px) !important;
+  scroll-padding-top: var(--top-h, 56px) !important;
+  scroll-padding-bottom: var(--bottom-h, 71px) !important;
 }
-#app::before{ content: ''; display: block; height: 4px; }
-#app::after{ content: ''; display: block; height: calc(var(--bottom-h, 87px) + 12px); flex: 0 0 auto; }
+/* الـpseudo-spacers اتشالوا: كانوا بيحجزوا ٨٣px زيادة فوق حشوة الشريط */
+#app::before, #app::after{ content: none !important; display: none !important; height: 0 !important; }
 #app > .screen{ height: auto !important; min-height: 0 !important; flex: 0 0 auto !important; }
 #app > .screen > .grid, #app > .screen .tiles, #app .games-grid{ height: auto !important; min-height: 0 !important; }
 #app > .screen{ padding-bottom: 0 !important; }

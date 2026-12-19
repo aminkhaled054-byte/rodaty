@@ -1,43 +1,18 @@
-/* الشريط السفلي الثابت كان بيغطي آخر عنصر في الشاشات اللي بتسكرول.
-   بنقيس آخر عنصر ظاهر: لو نزل تحت الشريط، نضيف حشوة بقدر الشريط + safe-area. */
+/* V24: الملف ده بقى مش محتاجينه.
+   كان بيزوّد padding-bottom على .screen عشان «الشريط بيغطي آخر عنصر» — لكن الشريط
+   بقى ثابت بره منطقة السكرول، و#app بقى عليه padding-bottom = ارتفاع الشريط المقيس
+   (--bottom-h). فالحشوة الزيادة دي كانت بتعمل فراغ ميت (٣٧–٢٤٠px).
+   سايبينه بينضّف أي حشوة inline قديمة بس، عشان أجهزة عليها نسخة قديمة متفضلش محجوزة. */
 (function () {
-  if (!window.App) return;
-  function navHeight() {
-    var t = document.getElementById('mgr-tabs') || document.getElementById('tabs');
-    if (!t) return 0;
-    var r = t.getBoundingClientRect();
-    var vh = window.innerHeight;
-    /* لازم يكون ظاهر ومثبّت في القاع فعلاً */
-    if (r.height < 20 || r.bottom < vh - 6) return 0;
-    return Math.max(0, vh - r.top);
-  }
-  function fix() {
+  function clean() {
     try {
       var scr = document.querySelector('.screen');
-      if (!scr) return;
-      var nav = navHeight();
-      if (!nav) return;
-      scr.style.paddingBottom = '';
-      var limit = window.innerHeight - nav - 4;
-      var items = scr.querySelectorAll('button, .row, .hw-row, .ts-q, .rv-day, .dars-card, .blk, p, .list-card');
-      var worst = 0;
-      for (var i = 0; i < items.length; i++) {
-        var x = items[i];
-        if (!x.offsetHeight) continue;
-        var pos = getComputedStyle(x).position;
-        if (pos === 'absolute' || pos === 'fixed') continue;
-        var b = x.getBoundingClientRect().bottom;
-        if (b > worst) worst = b;
-      }
-      if (worst > limit) {
-        var extra = Math.min(240, Math.ceil(worst - limit + 12));
-        scr.style.paddingBottom = extra + 'px';
-      }
+      if (scr && scr.style && scr.style.paddingBottom) scr.style.paddingBottom = '';
     } catch (e) {}
   }
-  function later() { setTimeout(fix, 120); setTimeout(fix, 420); setTimeout(fix, 800); }
+  function later() { setTimeout(clean, 120); setTimeout(clean, 500); }
   window.addEventListener('hashchange', later);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
   else later();
-  window.__chromeFix = fix;
+  window.__chromeFix = clean;
 })();
