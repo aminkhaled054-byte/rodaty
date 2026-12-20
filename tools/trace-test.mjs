@@ -30,6 +30,7 @@ const count = () => page.evaluate(() => window.__g.__count());
 let st = await state();
 const n = await count();
 await page.screenshot({ path: 'test-artifacts/guided-start-360x745.png' }).catch(() => {});
+
 check('ب: مسارين (البطن + النقطة)', n === 2, { strokes: n, st });
 check('ب: البداية من غير تقدّم', st.progress === 0 && st.si === 0, st);
 
@@ -77,12 +78,29 @@ st = await state();
 check('دوسة على النقطة بتكمّلها', st.si === 2, st);
 check('الحرف اكتمل: ١٠٠٪ + نجاح', st.won === true && st.progress === 100, st);
 check('onDone اتسجل', (await page.evaluate(() => document.body.getAttribute('data-done'))) === '1');
+
+/* ===== العلامات: الهمزة في «أ» والنقطتين في «ت» والتلاتة في «ث» ===== */
+for (const [ch, wantStrokes] of [['أ', 2], ['ت', 3], ['ث', 4], ['ؤ', 4], ['ئ', 4]]) {
+  await page.goto(BASE + '/tracedemo.html?letter=' + encodeURIComponent(ch) + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction('!!window.__g && !!window.__g.__state', { timeout: 10000 });
+  await sleep(400);
+  const cnt2 = await page.evaluate(() => window.__g.__count());
+  const lens = await page.evaluate(() => { const g = window.__g; return g.__demo(); });
+  const marks = lens.filter(x => x === 'dot' || Number(String(x).split('/')[1]) < 22).length;
+  check('علامة «' + ch + '» ضربة مستقلة في المسار', cnt2 >= 2 && marks >= 1, { ch, cnt2, lens, marks });
+  await page.screenshot({ path: 'test-artifacts/guided-' + ch.charCodeAt(0) + '-360x745.png' }).catch(() => {});
+}
 await page.screenshot({ path: 'test-artifacts/guided-360x745.png' }).catch(() => {});
 
 /* لقطة لحرف جديد في بدايته */
 await page.evaluate(() => document.getElementById('next').click());
 await sleep(500);
 await page.screenshot({ path: 'test-artifacts/guided-start-360x745.png' }).catch(() => {});
+
+/* رجوع لـ«ب» عشان باقي الفحوصات اللي بتحسب على صفحة الحرف الأول */
+await page.goto(BASE + '/tracedemo.html?letter=' + encodeURIComponent('ب') + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
+await page.waitForFunction('!!window.__g && !!window.__g.__state', { timeout: 10000 });
+await sleep(400);
 
 /* ===== كل الأرقام ٠–٩: لازم كل رقم يكتمل ١٠٠٪ بالسحب على مساره ===== */
 const digits = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
@@ -95,7 +113,8 @@ for (const d of digits) {
   if (!cnt) { check('الرقم ' + d + ': فيه مسار', false, { cnt }); continue; }
   for (let k = 0; k < cnt; k++) {
     const sp = await page.evaluate(k2 => window.__g.__pts(k2), k);
-    if (sp.length === 1) { await page.mouse.move(sp[0][0], sp[0][1]); await page.mouse.down(); await page.mouse.up(); await sleep(90); continue; }
+    const isMark = await page.evaluate(k2 => window.__g.__mark(k2), k);
+    if (sp.length === 1 || isMark) { const mid = sp[Math.floor(sp.length / 2)]; await page.mouse.move(mid[0], mid[1]); await page.mouse.down(); await page.mouse.up(); await sleep(110); continue; }
     await page.mouse.move(sp[0][0], sp[0][1]); await page.mouse.down();
     for (const pt of sp) await page.mouse.move(pt[0], pt[1], { steps: 1 });
     await page.mouse.up(); await sleep(90);

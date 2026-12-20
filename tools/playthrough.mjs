@@ -177,12 +177,14 @@ for (const [book, idx] of LESSONS) {
         const n = g.__count();
         const all = [];
         for (let k = 0; k < n; k++) all.push(g.__pts(k));
-        return { n: n, pts: all, st: g.__state() };
+        const marks = all.map((_, k) => !!(g.__mark && g.__mark(k)));
+        return { n: n, pts: all, marks: marks, st: g.__state() };
       });
       if (guided) {
         check(`${tag}: الوضع المُوجَّه موجود (${guided.n} ضربة)`, guided.n >= 1, guided.st);
-        for (const stroke of guided.pts) {
-          if (stroke.length === 1) { await page.mouse.move(stroke[0][0], stroke[0][1]); await page.mouse.down(); await page.mouse.up(); await sleep(120); continue; }
+        for (let si = 0; si < guided.pts.length; si++) {
+          const stroke = guided.pts[si];
+          if (stroke.length === 1 || guided.marks[si]) { const mid = stroke[Math.floor(stroke.length / 2)]; await page.mouse.move(mid[0], mid[1]); await page.mouse.down(); await page.mouse.up(); await sleep(120); continue; }
           await page.mouse.move(stroke[0][0], stroke[0][1]); await page.mouse.down();
           for (const pt of stroke) await page.mouse.move(pt[0], pt[1], { steps: 1 });
           await page.mouse.up(); await sleep(120);
@@ -383,6 +385,17 @@ for (const [book, idx] of LESSONS) {
       /* المايك لازم يقفل بعد المحاولة — ممنوع يفضل شغال في الخلفية */
       const micOpen = await page.evaluate(() => !!(window.Mic && Mic.active && Mic.active()));
       check(`${tag}: المايك اتقفل بعد المحاولة`, micOpen === false, { micOpen });
+      /* بعد النجاح بثانيتين: المايك مقفول ومفيش عنصر معلّق تحته */
+      await sleep(2000);
+      const closed = await page.evaluate(`(() => { ${VIS}
+        const live = host.querySelector('.mic-live'), sec = host.querySelector('.mic-sec'), send = host.querySelector('.mic-send');
+        const vis2 = e => !!e && e.offsetParent !== null;
+        return { active: !!(window.AudioRec && AudioRec.active && AudioRec.active()),
+          listening: !!host.querySelector('.mic-round.is-listening'),
+          liveShown: vis2(live), secShown: vis2(sec), sendShown: vis2(send) };
+      })()`);
+      check(`${tag}: المايك اتقفل بعد النجاح ومفيش عنصر معلّق`, closed.active === false && !closed.listening && !closed.liveShown && !closed.secShown && !closed.sendShown, closed);
+      await page.screenshot({ path: path.join(OUT, tag + '-mic-closed.png') }).catch(() => {});
       await page.screenshot({ path: path.join(OUT, tag + '-mic-ok.png') }).catch(() => {});
       await page.evaluate(() => { window.__srSay = null; });
     }

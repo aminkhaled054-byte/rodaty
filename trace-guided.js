@@ -11,7 +11,7 @@
   var GRAB = 19, ADV = 20, RELEASE = 33, LOOKAHEAD = 12, DONE_REM = 4;
   var DOT_R = 19, DOT_TRAVEL = 4, DOT_MS = 600;
   var HINT_MS = 4000;
-  var COLORS = ['#FF4A2E', '#00B39B', '#7A4DFF', '#FFC300', '#1F7BFF', '#1FB84C'];
+  var COLORS = ['#00B39B', '#1FB84C', '#1F7BFF', '#0F4D34', '#C9A227', '#00A3A3'];
 
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -174,6 +174,20 @@
       /* المسار كله: قناة فاتحة + حافة */
       strokes.forEach(function (s, k) {
         if (s.dot) return;
+        /* علامة قصيرة (همزة/نقطة/شدة): دايرة واضحة بدل خط رفيع */
+        if (s.len < 22) {
+          var mc = u2p(s.pts[Math.floor(s.pts.length / 2)]);
+          var mr = Math.max(8, kFit * 9);
+          var mdone = k < si;
+          ctx.beginPath(); ctx.arc(mc[0], mc[1], mr, 0, Math.PI * 2);
+          ctx.fillStyle = mdone ? color : '#FFEAC8'; ctx.fill();
+          ctx.lineWidth = Math.max(2.5, kFit * 2); ctx.strokeStyle = mdone ? '#fff' : '#E8CFA9'; ctx.stroke();
+          if (!mdone && k === si) {
+            ctx.beginPath(); ctx.arc(mc[0], mc[1], mr * 1.45, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(31,184,76,.35)'; ctx.lineWidth = Math.max(2, kFit * 1.6); ctx.stroke();
+          }
+          return;
+        }
         var p0 = u2p(s.pts[0]);
         ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
         for (var i = 1; i < s.pts.length; i++) { var p = u2p(s.pts[i]); ctx.lineTo(p[0], p[1]); }
@@ -202,7 +216,7 @@
         if (k > si) return;   /* النقطة بتظهر لما يبقى دورها */
         var c = u2p(s.dot);
         var done = k < si;
-        var rr = Math.max(6, kFit * 8);
+        var rr = Math.max(7, kFit * 9);
         ctx.beginPath(); ctx.arc(c[0], c[1], rr, 0, Math.PI * 2);
         ctx.fillStyle = done ? color : 'rgba(31,184,76,.18)'; ctx.fill();
         ctx.lineWidth = Math.max(2, kFit * 1.4); ctx.strokeStyle = done ? '#fff' : '#1FB84C'; ctx.stroke();
@@ -211,6 +225,15 @@
       if (!won && si < strokes.length) {
         var st = strokes[si];
         var cur = st.dot ? u2p(st.dot) : u2p(st.pts[idx]);
+        /* العلامة القصيرة (همزة/مدّة): السهم فوقها مش فوقها بالحرف — عشان شكلها يبان */
+        var isMarkStroke = !st.dot && st.len < 22;
+        if (isMarkStroke) {
+          var xs = st.pts.map(function (q) { return u2p(q)[0]; });
+          var ys = st.pts.map(function (q) { return u2p(q)[1]; });
+          var mcx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
+          var mtop = Math.min.apply(null, ys);
+          cur = [mcx, mtop - Math.max(10, kFit * 12)];
+        }
         var pulse = 1 + 0.14 * Math.sin(Date.now() / 260);
         var rBase = Math.max(6, kFit * 7);
         ctx.beginPath(); ctx.arc(cur[0], cur[1], rBase * 1.55 * pulse, 0, Math.PI * 2);
@@ -221,7 +244,7 @@
         /* سهم الاتجاه */
         if (!st.dot && st.pts.length > 2) {
           var a = u2p(st.pts[Math.min(st.pts.length - 1, idx + 2)]);
-          var ang = Math.atan2(a[1] - cur[1], a[0] - cur[0]);
+          var ang = isMarkStroke ? Math.PI / 2 : Math.atan2(a[1] - cur[1], a[0] - cur[0]);
           if (isFinite(ang)) {
             ctx.save(); ctx.translate(cur[0] + Math.cos(ang) * rBase * 0.2, cur[1] + Math.sin(ang) * rBase * 0.2); ctx.rotate(ang);
             var ar = Math.max(5, kFit * 5);
@@ -305,8 +328,8 @@
       var st = strokes[si];
       var cur = st.dot ? u2p(st.dot) : u2p(st.pts[idx]);
       if (unit(Math.sqrt(Math.pow(cur[0] - p[0], 2) + Math.pow(cur[1] - p[1], 2))) <= GRAB) {
-        /* النقطة بتتحسب دوسة واحدة بس — السحب عبرها ما بيكمّلهاش */
-        if (st.dot) { dotPending = true; return; }
+        /* النقطة والعلامة القصيرة (همزة/شدة): دوسة واحدة بس — السحب عبرها ما بيكمّلهم */
+        if (st.dot || st.len < 22) { dotPending = true; return; }
         grab = true; lastPt = p;
         if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
       } else {
@@ -374,6 +397,7 @@
       return s.pts.map(function (p) { return wrap.__pt(p); });
     };
     wrap.__count = function () { return strokes.length; };
+    wrap.__mark = function (k) { var st = strokes[k]; return !!(st && (st.dot || st.len < 22)); };
     armHint();
     return wrap;
   }
