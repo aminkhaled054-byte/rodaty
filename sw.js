@@ -31,7 +31,17 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
-  var isCode = /\.(js|css|html)$/.test(url.pathname) || req.mode === 'navigate';
+  /* ملفات النسخة لازم تتقرا من الشبكة دايمًا: لو اتخدمت من الكاش، الصفحة
+     بتشغّل كود قديم وبتقول رقم جديد — وكل قياس يبقى في الضلمة. */
+  var isVer = /\/version\.json$/.test(url.pathname) || /\/app-ver\.js$/.test(url.pathname);
+  if (isVer) {
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(function (res) {
+      try { var c2 = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, c2); }); } catch (err2) {}
+      return res;
+    }).catch(function () { return caches.match(req); }));
+    return;
+  }
+  var isCode = /\.(js|css|html|json)$/.test(url.pathname) || req.mode === 'navigate';
   /* network-first للكود والصفحة: الإصلاح يوصل على طول، والكاش بس لما النت يقطع */
   if (isCode) {
     e.respondWith(fetch(req).then(function (res) {
