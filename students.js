@@ -107,6 +107,18 @@
       var nm0 = String(st0.name || kp0.name || '').trim();
       if (nm0 && nm0 !== 'بَطَل') { set(NAME_KEY, nm0); set(ASKED_KEY, '1'); return; }
     } catch (e) {}
+    /* الشخصيات الجاهزة أسماء معروفة — مفيش سؤال اسم ولا حاجز على الدرس.
+       الاسم زينة، والهوية من preset أو profile.id. */
+    try {
+      var who0 = '';
+      try { who0 = (JSON.parse(localStorage.getItem('rodaty_kid') || 'null') || {}).who || ''; } catch (e1) {}
+      var PN = { hamza: 'حمزة', tasneem: 'تسنيم', sajda: 'سجدة' };
+      if (who0 && PN[who0]) {
+        set(NAME_KEY, PN[who0]); set(ASKED_KEY, '1');
+        try { if (window.App && App.state) App.state.name = PN[who0]; } catch (e2) {}
+        return;
+      }
+    } catch (e3) {}
     style();
     if (document.getElementById('stu-ov')) return;
     var ov = document.createElement('div');
@@ -119,11 +131,7 @@
     var l1 = document.createElement('div'); l1.className = 'stu-l'; l1.textContent = 'اسمك';
     var n = document.createElement('input'); n.className = 'stu-in'; n.type = 'text'; n.setAttribute('aria-label', 'اسمك');
     box.appendChild(l1); box.appendChild(n);
-
-    var l2 = document.createElement('div'); l2.className = 'stu-l'; l2.textContent = 'رقم الموبايل (اختياري)';
-    var ph = document.createElement('input'); ph.className = 'stu-in'; ph.type = 'tel'; ph.inputMode = 'tel'; ph.setAttribute('aria-label', 'رقم الموبايل اختياري');
-    if (phone()) ph.value = phone();
-    box.appendChild(l2); box.appendChild(ph);
+    /* خانة الموبايل اتشالت: تطبيق أطفال مش مكان لجمع أرقام. */
 
     var err = document.createElement('div'); err.className = 'stu-err'; box.appendChild(err);
     var go = document.createElement('button'); go.className = 'btn coral wide stu-go'; go.type = 'button'; go.textContent = 'يلا نبدأ';
