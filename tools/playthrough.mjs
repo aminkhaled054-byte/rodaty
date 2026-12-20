@@ -107,9 +107,17 @@ try {
   const cacheVer = mSw ? mSw[1] : null;
   let jsonVer = null;
   try { jsonVer = JSON.parse(fs.readFileSync('version.json', 'utf8')).ver; } catch (eJ) { jsonVer = null; }
-  await sleep(400);
-  const metaVer = await page.evaluate(() => { const e = document.querySelector('meta[name="app-ver"]'); return e ? e.getAttribute('content') : null; });
-  const appVer = await page.evaluate(() => window.APP_VER || null);
+  /* الصفحة بتنقّل نفسها (#/welcome) أول ما تفتح — فبنعيد المحاولة بدل ما الفحص
+     يقع بـ«Execution context was destroyed» */
+  let metaVer = null, appVer = null;
+  for (let t = 0; t < 4; t++) {
+    await sleep(t === 0 ? 400 : 500);
+    try {
+      metaVer = await page.evaluate(() => { const e = document.querySelector('meta[name="app-ver"]'); return e ? e.getAttribute('content') : null; });
+      appVer = await page.evaluate(() => window.APP_VER || null);
+      if (metaVer && appVer) break;
+    } catch (eNav) { metaVer = null; appVer = null; }
+  }
   check('رقم النسخة مصدر واحد (sw = version.json = meta = APP_VER)',
     !!cacheVer && cacheVer === jsonVer && cacheVer === metaVer && cacheVer === appVer,
     { sw: cacheVer, json: jsonVer, meta: metaVer, appVer });

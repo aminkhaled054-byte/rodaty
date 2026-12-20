@@ -1324,9 +1324,16 @@ document.addEventListener('DOMContentLoaded', App.init);
     } catch (e) {}
     return false;
   }
+  var AT = 'hamza.sw.reloadedAt';
   function reloadOnce() {
     if (busy()) { setTimeout(reloadOnce, 15000); return; }
     try {
+      /* علامة زمنية مشتركة مع selfupdate.js: ريلود واحد كل ٣٠ ثانية بالكتير.
+         كان بيحصل ريلودين ورا بعض لأن visibilitychange بيمسح FLAG فالعلم بيرجع
+         يتفعّل تاني على نفس الـcontrollerchange. */
+      var last = +(sessionStorage.getItem(AT) || 0);
+      if (Date.now() - last < 30000) return;
+      sessionStorage.setItem(AT, String(Date.now()));
       if (sessionStorage.getItem(FLAG) === '1') return;
       sessionStorage.setItem(FLAG, '1');
     } catch (e) {}

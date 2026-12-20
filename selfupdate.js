@@ -19,12 +19,17 @@
     } catch (e) {}
     return false;
   }
+  /* حارس مشترك مع app.js: ريلود واحد كل ٣٠ ثانية بالكتير — مهما كان مين اللي
+     نادى الأول (app.js بيريلود على controllerchange قبلي). */
+  function recent() {
+    try { return (Date.now() - (+(sessionStorage.getItem('hamza.sw.reloadedAt') || 0))) < 30000; } catch (e) { return false; }
+  }
   function doReload(v) {
-    if (!v || marked(v)) return;
+    if (!v || marked(v) || recent()) return;
     if (busy()) { pending = v; return; }   /* بعد الدرس/اللعبة */
     mark(v);
     /* علامة app.js بتاع التحديث الذاتي كمان — عشان مايحصلش ريلودين متتاليين */
-    try { sessionStorage.setItem('hamza.sw.reloaded', '1'); } catch (e3) {}
+    try { sessionStorage.setItem('hamza.sw.reloaded', '1'); sessionStorage.setItem('hamza.sw.reloadedAt', String(Date.now())); } catch (e3) {}
     try { console.log('selfupd reload', v, 'from', ver()); } catch (e) {}
     try { location.reload(); } catch (e) {}
   }
