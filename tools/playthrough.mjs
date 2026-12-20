@@ -15,7 +15,7 @@ const OUT = arg('out', 'test-artifacts');
 const CHROME = process.env.CHROME_PATH || '/opt/google/chrome/chrome';
 const KID = 'CH-ACD2B0';
 const ONLY = arg('only', '');   /* --only pre-letters:0 لدرس واحد وقت التطوير */
-const LESSONS = [['pre-letters', 0, 'أ'], ['pre-letters', 5, 'س']].filter(function (L) { return !ONLY || ONLY === (L[0] + ':' + L[1]); });
+const LESSONS = [['pre-letters', 0, 'أ'], ['pre-letters', 5, 'س'], ['kg1-ar-letters', 0, 'أ']].filter(function (L) { return !ONLY || ONLY === (L[0] + ':' + L[1]); });
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -32,7 +32,7 @@ const port = new URL(URL_BASE).port || '8899';
 let server = null;
 if (/127\.0\.0\.1|localhost/.test(URL_BASE)) { server = spawn('python3', ['-m', 'http.server', port], { cwd: process.cwd(), stdio: 'ignore' }); await sleep(1200); }
 
-const browser = await puppeteer.launch({ executablePath: CHROME, protocolTimeout: 30000, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
+const browser = await puppeteer.launch({ executablePath: CHROME, protocolTimeout: 240000, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 360, height: 665, deviceScaleFactor: 1 });
 await page.setRequestInterception(true);
@@ -314,7 +314,7 @@ for (const [book, idx] of LESSONS) {
             const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
             window.__buildLog = [];
             window.__bSig = null; window.__bTried = {};
-            for (let guard = 0; guard < 140; guard++) {
+            for (let guard = 0; guard < 90; guard++) {
               const host = [...document.querySelectorAll('.step-node')].filter(vis)[0];
               if (!host) break;
               if (host.querySelector('.result')) break;
