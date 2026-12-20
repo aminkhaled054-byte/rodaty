@@ -1313,6 +1313,8 @@ const CURRICULUM = [
     mic.onclick = function (e) {
       e.preventDefault();
       if (mic.disabled) return;
+      /* المايك يفتح في هدوء: نسكّت أي صوت، بما فيه تكة الزرار */
+      try { if (window.SayNow) SayNow.stopAll(); } catch (eSil) {}
       mic.disabled = true;
       mic.classList.add('is-listening');
       wrap.classList.add('is-live');
@@ -2183,7 +2185,20 @@ const CURRICULUM = [
         if (!letterRetried) { letterRetried = true; playLetter(auto); return; }
         if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);
       }, 6000);
-      Voice.play(hitKey, { onEnd: function () {
+      /* قناة واحدة: نسكّت أي صوت شغّال، وبعدها نداء واحد للحرف (نفسه فيه الكلمة) */
+      var _played = false;
+      try {
+        _played = window.SayNow ? SayNow.sayNow(function () {
+          Voice.play(hitKey, { onEnd: function () {
+            audioDone = true; clearTimeout(guard);
+            listen.disabled = false;
+            listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
+            if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);
+            sayAlong.classList.add('is-now');
+          } });
+        }, { force: true }) : false;
+      } catch (eSN) {}
+      if (!_played) Voice.play(hitKey, { onEnd: function () {
         audioDone = true; clearTimeout(guard);
         listen.disabled = false;
         listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
@@ -2818,16 +2833,8 @@ const CURRICULUM = [
         storeKey: (window.stepsKey ? window.stepsKey(ls.id) : ('rodaty_steps_' + ls.id)),
         doneUpTo: (function () { try { return +((window.stepsGet ? window.stepsGet(ls.id) : localStorage.getItem('rodaty_steps_' + ls.id)) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
-          /* تلميح مسموع مرة واحدة عند دخول خطوة المايك — من دوسة الطفل نفسه، ومش هيتكرر */
-          try {
-            if (i === 1 && !window.__micHintSaid) {
-              var ua = navigator.userActivation;
-              if (!ua || ua.isActive) {
-                window.__micHintSaid = true;
-                setTimeout(function () { try { playLetter(true); } catch (eHL) {} }, 120);
-              }
-            }
-          } catch (eHS) {}
+          /* خطوة المايك مابتنطقش حاجة خالص — التسجيل هو الفعل */
+          try { if (i === 1 && window.SayNow) SayNow.stopAll(); } catch (eHS) {}
           window.__inTestStep = (i === 4);
           if (i === 4) { try { testBox.__mount(); } catch (e) {} }
           if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();

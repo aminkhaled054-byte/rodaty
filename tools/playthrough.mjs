@@ -57,7 +57,15 @@ await page.evaluateOnNewDocument(() => {
     window.__audioTrace = [];
     try {
       var OA0 = window.Audio;
-      window.Audio = new Proxy(OA0, { construct: function (t, args) { try { window.__audioTrace.push({ src: 'new Audio ' + String(args[0] || ''), t: Date.now() }); } catch (e) {} return new t(...args); } });
+      /* بنسجّل التشغيل الفعلي (play) مش مجرد إنشاء عنصر — الأصوات بتتحمّل مسبقًا */
+      window.Audio = new Proxy(OA0, { construct: function (t, args) {
+        var elp = new t(...args);
+        try {
+          var op = elp.play.bind(elp);
+          elp.play = function () { try { window.__audioTrace.push({ src: 'play ' + String(elp.src || args[0] || ''), t: Date.now() }); } catch (e) {} return op(); };
+        } catch (e2) {}
+        return elp;
+      } });
     } catch (eA0) {}
     localStorage.clear();
     try { localStorage.setItem('rodaty.srv.guest', '1'); localStorage.setItem('hamza.student.name', 'حمزة'); localStorage.setItem('hamza.student.asked', '1'); } catch (e) {}
@@ -118,6 +126,12 @@ for (const [book, idx] of LESSONS) {
     if (n > 0) break;
     await sleep(600);
   }
+  /* قناة الصوت الواحدة: عند دخول الدرس نداء واحد بس */
+  await sleep(1800);
+  /* تكات الواجهة (assets/sfx/ui-*) مش محتوى صوتي — بنستثنيها */
+  const entryAudio = await page.evaluate(() => (window.__audioTrace || []).filter(a => !/assets\/sfx\/ui-/.test(a.src)));
+  check(`${book}${idx}: نداء صوت واحد عند دخول الدرس`, entryAudio.length <= 1, { entryAudio });
+  await page.evaluate(() => { window.__audioTrace = []; });
   await sleep(600);
   const where = await page.evaluate(() => ({ hash: location.hash, nodes: document.querySelectorAll('.step-node').length, entry: !!document.getElementById('kid-entry'), body: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 80) }));
   console.log('WHERE ' + JSON.stringify(where));
@@ -259,11 +273,21 @@ for (const [book, idx] of LESSONS) {
       await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
       /* صورة لحالة التسجيل نفسها (والتشخيص الحي ظاهر) قبل ما الرد يوصل */
       /* التلميح المسموع: اتنطق مرة واحدة عند دخول الخطوة (قبل المايك) */
-      const hintPlays = await page.evaluate(() => (window.__audioTrace || []).filter(a => /Voice\.play|new Audio/.test(a.src)));
+      const hintPlays = await page.evaluate(() => (window.__audioTrace || []).filter(a => /^play |Voice\.play/.test(a.src)));
       check(`${tag}: التلميح المسموع اتنطق مرة واحدة قبل المايك`, hintPlays.length <= 1, { hintPlays });
+      /* قفل ٤٠٠ مللي: نداء تاني في نفس اللحظة بيترفض */
+      const lockTest = await page.evaluate(() => {
+        if (!window.SayNow) return null;
+        window.__sayNoGesture = true;   /* بنقيس القفل من غير دوسة */
+        const a = SayNow.sayNow(function () {});
+        const b = SayNow.sayNow(function () {});
+        window.__sayNoGesture = false;
+        return { first: a, second: b };
+      });
+      check(`${tag}: قفل ٤٠٠ مللي بيمنع النداء المتكرر`, !!lockTest && lockTest.first === true && lockTest.second === false, lockTest);
       /* المصفوفة لازم تفضل فاضية بعد دوسة المايك */
       await sleep(500);
-      const audioAtMic = await page.evaluate(() => (window.__audioTrace || []).slice());
+      const audioAtMic = await page.evaluate(() => (window.__audioTrace || []).filter(a => !/assets\/sfx\/ui-/.test(a.src)));
       check(`${tag}: مفيش صوت بيتشغّل من دوسة المايك`, audioAtMic.length === 0, { audioAtMic });
       /* بداية التسجيل مش لحظية (فيه انتظار ٣٠٠ms لسكوت الصوت) — بنستنى لحد ٤ ثواني */
       let recDiag = null;
