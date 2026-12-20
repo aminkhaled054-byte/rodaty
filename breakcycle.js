@@ -16,6 +16,12 @@
     try { return JSON.parse(localStorage.getItem('rodaty_family') || '{}') || {}; }
     catch (e) { return {}; }
   }
+  /* أقل مدة راحة قبل ما زرار الطفل يظهر (افتراضي ٦٠ ثانية) */
+  function minRestMs() {
+    var v = +fam().breakMinSecs;
+    if (!(v >= 20 && v <= 600)) v = 60;
+    return v * 1000;
+  }
   function breakMs() {
     var m = fam().breakMinutes;
     if (m === 0 || m === '0') return 0;           /* مقفول من لوحة الأهل */
@@ -76,6 +82,9 @@
       '.eye-break .eb-count{font-size:44px;font-weight:900;color:#E2582B;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:1px}' +
       '.eye-break .eb-bar{height:14px;border-radius:99px;background:#F1DCC2;overflow:hidden;margin:12px 2px 4px}' +
       '.eye-break .eb-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#FFB74D,#FF8A65);transition:width .95s linear}' +
+      '.eye-break .eb-go{display:none;margin-top:16px;border:0;border-radius:18px;padding:14px 22px;font-family:inherit;' +
+      'font-size:17px;font-weight:900;color:#143F33;background:linear-gradient(180deg,#F7C948 0%,#E9A62B 100%);' +
+      'box-shadow:0 6px 14px rgba(233,166,43,.35);cursor:pointer}' +
       '.eye-break .eb-btn{display:none;margin-top:18px;border:0;border-radius:18px;padding:15px 24px;font-family:inherit;' +
       'font-size:19px;font-weight:800;color:#fff;background:#FF8A65;box-shadow:0 6px 0 #E06A47;cursor:pointer}' +
       '.eye-break .eb-note{margin-top:14px;font-size:14px;color:#B39A85}' +
@@ -100,6 +109,7 @@
         '<div class="eb-count"></div>' +
         '<div class="eb-bar"><i></i></div>' +
         '<div class="eb-time"></div>' +
+        '<button class="eb-go" type="button">عينيك ارتاحت؟ نكمّل</button>' +
         '<button class="eb-btn" type="button">يلا نتفرج على فيديوهات عالم حمزة 🎬</button>' +
         '<div class="eb-note">الشاشة بترتاح شوية — العب بعد كده</div>' +
         '<button class="eb-parent" type="button">للأهل</button>' +
@@ -112,6 +122,11 @@
     btnEl = box.querySelector('.eb-btn');
     noteEl = box.querySelector('.eb-note');
     btnEl.onclick = function () { goVideos(); };
+    /* الطفل مش لازم يستنى الـ١٥ دقيقة كاملة: بعد راحة دنيا (٦٠ ثانية افتراضيًا،
+       قابلة للتغيير من لوحة الأهل breakMinSecs) بيظهر زرار يكمل بيه بنفسه.
+       قبل كده كان مفيش أي طريق للطفل غير بوابة الأهل — يعني مقفول. */
+    var goEl = box.querySelector('.eb-go');
+    if (goEl) goEl.onclick = function () { try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (eT) {} openNow(); };
     var pbtn = box.querySelector('.eb-parent');
     if (pbtn) pbtn.onclick = function () { askParent(openNow); };
   }
@@ -142,6 +157,14 @@
       btnEl.style.display = 'none';
       timeEl.style.display = '';
       noteEl.style.display = '';
+      /* بعد الراحة الدنيا: زرار للطفل */
+      try {
+        var goB = box.querySelector('.eb-go');
+        if (goB) {
+          var elapsed = span - left;
+          goB.style.display = (elapsed >= minRestMs()) ? 'inline-block' : 'none';
+        }
+      } catch (eGb) {}
     } else {
       titleEl.textContent = 'عينيك ارتاحت؟';
       countEl.textContent = '';
