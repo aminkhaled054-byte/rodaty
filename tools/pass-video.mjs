@@ -56,10 +56,25 @@ async function step4(){
       const pics=[...document.querySelectorAll('.ge-pic')].filter(b=>b.offsetParent&&b.isConnected);
       if(document.querySelector('.cel-overlay')) return {act:'celeb'};
       if(bs.length){ const t=(window.__lessonGame||{}).target; const hit=bs.find(b=>(b.getAttribute('data-letter')||b.textContent.trim())===t)||bs[0]; hit.click(); return {act:'balloon'}; }
-      if(opts.length){ const tg=(document.querySelector('.ge-host[data-target]')||{}).getAttribute?document.querySelector('.ge-host[data-target]').getAttribute('data-target'):null; const hit=(tg&&opts.find(o=>(o.textContent||'').trim()===tg))||opts[0]; hit.click(); return {act:'opt'}; }
-      if(pics.length){ try{pics[0].click();}catch(e){} return {act:'pic'}; }
+      if(opts.length){
+        const h=document.querySelector('.ge-host[data-target]'); const tg=h?h.getAttribute('data-target'):null;
+        const hasPic=opts.some(o=>!!o.querySelector('img'));
+        let hit=null;
+        if(hasPic){
+          /* جولة صور: الصح = الصورة اللي كلمتها بتبدأ بحرف السؤال */
+          const bl=(c)=>(window.baseLetter?window.baseLetter(c):c);
+          const wantKeys=(window.WORD_KEY?Object.keys(window.WORD_KEY).filter(L=>bl(L)===bl(tg)).map(L=>window.WORD_KEY[L]):[]);
+          hit=opts.find(o=>{const im=o.querySelector('img'); if(!im) return false; const m=(im.getAttribute('src')||'').match(/word-([a-z0-9]+)-600/); return !!(m&&wantKeys.indexOf(m[1])>=0);});
+        } else {
+          hit=opts.find(o=>(o.textContent||'').trim()===tg);
+        }
+        hit=hit||opts[0]; hit.click();
+        return {act:'opt'};
+      }
+      if(pics.length){ const h=document.querySelector('.ge-host[data-target]'); const t=h?h.getAttribute('data-target'):null; const want=(t&&window.wordImg)?window.wordImg(t):null; const hit=(want&&pics.find(p=>{const im=p.querySelector('img'); return im&&im.getAttribute('src')===want;}))||pics[0]; try{hit.click();}catch(e){} return {act:'pic'}; }
       return {act:'none'};
     });
+    if(r.dbg) console.log('OPTDBG '+JSON.stringify(r.dbg));
     if(r.act==='celeb') return 'celeb';
     if(r.act==='none'){ await sleep(1200); if(await page.evaluate(()=>!!document.querySelector('.cel-overlay'))) return 'celeb'; }
     await sleep(1500);

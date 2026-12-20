@@ -2678,9 +2678,14 @@ const CURRICULUM = [
         window.__lessonGame = { kind: 'balloons', target: ch };
         var pool = [ch];
         try {
+          /* المشتتات لازم تكون حروف مختلفة فعلاً عن الهدف — «ا» جنب «أ» بيبانوا نفس الحرف للطفل */
+          var _bl = function (c) {
+            try { if (typeof baseLetter === 'function') return baseLetter(c); } catch (eBL) {}
+            return String(c || '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627');
+          };
           (typeof PRE_LETTERS !== 'undefined' ? PRE_LETTERS : []).forEach(function (PL) {
             if (pool.length >= 3) return;
-            if (PL[0] !== ch) pool.push(PL[0]);
+            if (_bl(PL[0]) !== _bl(ch) && pool.every(function (x) { return _bl(x) !== _bl(PL[0]); })) pool.push(PL[0]);
           });
         } catch (eP) {}
         var rounds = 3, r = 0;

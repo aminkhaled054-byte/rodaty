@@ -67,12 +67,14 @@ function compare(heard, target) {
     return prev[n];
   };
   const maxLev = 1;
+  /* مطابقة تقريبية محدودة: زيادة أو نقص حرف في آخر الكلمة بس — ممنوع استبدال في وسطها.
+     «اسد ا» و«اسدم» يعدّوا، لكن «اسل» أو «احمر» لأ. */
   for (const x of toks) {
-    if (Math.abs(x.length - t.length) <= maxLev && lev(x, t) <= maxLev) {
-      /* مطابقة تقريبية: فرق حرف واحد في كلمة من ٣ حروف أو أكتر = نفس الكلمة (نطق الطفل مش مثالي) */
-      if (t.length >= 3) return { ok: true, weak: true, near: false, heard: h, target: t };
-      return { ok: false, near: true, weak: true, heard: h, target: t };
-    }
+    if (t.length >= 3 && x.length === t.length + 1 && x.slice(0, t.length) === t) return { ok: true, weak: true, near: false, heard: h, target: t };
+    if (t.length >= 3 && x.length === t.length - 1 && t.slice(0, x.length) === x) return { ok: true, weak: true, near: false, heard: h, target: t };
+  }
+  for (const x of toks) {
+    if (Math.abs(x.length - t.length) <= maxLev && lev(x, t) <= maxLev) return { ok: false, near: true, weak: true, heard: h, target: t };
   }
   if (toks.indexOf(t) >= 0) return { ok: true, weak: false, heard: h, target: t };
   /* الكلمة الملزوقة بأداة تعريف: «الأسد» → «اسد» في الآخر */
