@@ -120,9 +120,19 @@
      كود في اللينك (?kid=) أو كود متخزن على الجهاز: الصف والاسم والقاعة بتيجي من السيرفر،
      والبروفايل القديم ما يغلبش الكود الجديد. */
   var SYNCED = 'rodaty.srv.synced';
+  /* الصف جاي من السيرفر بصيغ مختلفة ('KG1' / 'kg1' / اسم الفصل «كيجي ١») —
+     أي حاجة مش مفهومة كانت بتوقع الطفل على «تمهيدي». */
+  function normLevel(v) {
+    var s = String(v || '').toLowerCase().trim();
+    if (!s) return '';
+    if (/kg2|كيجي\s*٢|كيجي\s*2/.test(s)) return 'kg2';
+    if (/kg1|كيجي\s*١|كيجي\s*1/.test(s)) return 'kg1';
+    if (/pre|تمهيدي/.test(s)) return 'pre';
+    return '';
+  }
   function applyChild(ch, code) {
     if (!ch || !window.App || !App.state) return;
-    var lv = ch.level || 'pre';
+    var lv = normLevel(ch.level) || normLevel(ch.grade) || normLevel(ch.class_name) || 'pre';
     var nm = ch.name ? String(ch.name) : '';
     /* اسم الطفل من الكود بيتحفظ في بروفايل الطفل مرة واحدة — مفيش سؤال اسم في كل درس */
     try {

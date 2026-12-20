@@ -14,7 +14,20 @@
   }
   function remember(child, code) {
     var a = list().filter(function (k) { return k.code !== code; });
-    a.unshift({ code: code, name: child.name || 'طفل', level: child.level || 'pre', cls: child.class_name || '' });
+    /* نفس تطبيع kid-entry: الصف ممكن يجي 'KG1' أو من اسم الفصل «كيجي ١» */
+    var _lv = (function (v) {
+      var t = String(v || '').toLowerCase().trim();
+      if (/kg2|كيجي\s*٢|كيجي\s*2/.test(t)) return 'kg2';
+      if (/kg1|كيجي\s*١|كيجي\s*1/.test(t)) return 'kg1';
+      if (/pre|تمهيدي/.test(t)) return 'pre';
+      return '';
+    })(child.level) || (function (v) {
+      var t = String(v || '').toLowerCase().trim();
+      if (/kg2|كيجي\s*٢|كيجي\s*2/.test(t)) return 'kg2';
+      if (/kg1|كيجي\s*١|كيجي\s*1/.test(t)) return 'kg1';
+      return '';
+    })(child.class_name) || 'pre';
+    a.unshift({ code: code, name: child.name || 'طفل', level: _lv, cls: child.class_name || '' });
     saveList(a);
   }
   function applyLevel(lv) {
