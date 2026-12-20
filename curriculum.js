@@ -2283,7 +2283,7 @@ const CURRICULUM = [
         else { _modeBtn.setAttribute('data-mode', 'free'); _modeBtn.textContent = '👆 علّمني'; mountFree(); }
       };
       _modeBtn.setAttribute('data-mode', 'guided');
-      step2.appendChild(_modeBtn);
+      _padWrap.appendChild(_modeBtn);   /* جوه الكارت — مش تحته عشان ما يتقطعش */
     }
 
     /* أي رسم حقيقي بإيد الطفل بيفتح «التالي» — مش لازم يخلّص الخرز كله */

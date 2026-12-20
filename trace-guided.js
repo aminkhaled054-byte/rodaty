@@ -150,6 +150,27 @@
       fy = oy + (box - B.h * kFit) / 2 - B.y * kFit;
     }
     function u2p(p) { return [fx + p[0] * kFit, fy + p[1] * kFit]; }
+    /* تفتيح/تغميق لون — للعمق بتاع الحبر */
+    function shade(hex, amt) {
+      var h = hex.replace('#', '');
+      var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      if (amt >= 0) { r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt; }
+      else { r *= (1 + amt); g *= (1 + amt); b *= (1 + amt); }
+      function hx(v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }
+      return '#' + hx(r) + hx(g) + hx(b);
+    }
+    function inkPaint() {
+      var y0 = u2p([0, B.y])[1], y1 = u2p([0, B.y + B.h])[1];
+      var g = ctx.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, shade(color, 0.22)); g.addColorStop(0.5, color); g.addColorStop(1, shade(color, -0.16));
+      return g;
+    }
+    function lanePaint() {
+      var y0 = u2p([0, B.y])[1], y1 = u2p([0, B.y + B.h])[1];
+      var g = ctx.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, '#EFE2C9'); g.addColorStop(0.35, '#FFFCF4'); g.addColorStop(1, '#F7EEDD');
+      return g;
+    }
     function unit(px) { return px / kFit; }
     /* التسامحات نسبية من طول الضربة — مش ثابتة، عشان الحروف العريضة (س/ش/ص) تشتغل زي الضيقة */
     function gapOf(st) { return (st.len || 1) / Math.max(1, (st.pts ? st.pts.length : 1) - 1); }
@@ -166,7 +187,9 @@
       var headH = head.offsetHeight || 0, barH = bar.offsetHeight || 0;
       var foot = document.querySelector('.steps-foot');
       var limit = foot ? foot.getBoundingClientRect().top : window.innerHeight;
-      var avail = Math.floor(limit - wrapTop - headH - barH - 46);
+      var modeBtn = wrap.querySelector('.write-mode');
+      var modeH = modeBtn ? modeBtn.offsetHeight + 10 : 0;   /* زر «ارسم لوحدي» بيلزم مساحته */
+      var avail = Math.floor(limit - wrapTop - headH - barH - 46 - modeH);
       var side = Math.max(110, Math.min(r0.width || 300, avail || 300));
       if (Math.abs((parseFloat(stage.style.height) || 0) - side) > 1 || !stage.style.height) {
         stage.style.height = side + 'px';
@@ -225,13 +248,17 @@
         ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
         for (var i = 1; i < s.pts.length; i++) { var p = u2p(s.pts[i]); ctx.lineTo(p[0], p[1]); }
         ctx.lineWidth = lwEdge; ctx.strokeStyle = '#E0D2B8'; ctx.stroke();
-        ctx.lineWidth = lwS; ctx.strokeStyle = '#F6EEDD'; ctx.stroke();
+        ctx.lineWidth = lwS; ctx.strokeStyle = lanePaint(); ctx.stroke();
         /* اللي عدّى بيتلوّن */
         var upTo = (k < si) ? s.pts.length - 1 : (k === si ? idx : -1);
         if (upTo > 0) {
           ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
           for (var j = 1; j <= upTo; j++) { var q = u2p(s.pts[j]); ctx.lineTo(q[0], q[1]); }
-          ctx.lineWidth = lwInk; ctx.strokeStyle = color; ctx.stroke();
+          ctx.lineWidth = lwInk; ctx.strokeStyle = inkPaint(); ctx.stroke();
+          /* حافة غامقة رفيعة تحت الحبر — عمق من غير خط لمعة في النص */
+          ctx.save(); ctx.lineWidth = Math.max(1.2, lwInk * 0.10);
+          ctx.strokeStyle = 'rgba(90,50,30,.10)';
+          ctx.translate(0, lwInk * 0.40); ctx.stroke(); ctx.restore();
         }
         /* نقط صغيرة للباقي */
         if (k === si && !s.mark) {
@@ -294,10 +321,10 @@
         }
         if (!isFinite(ang)) ang = 0;
         ctx.save(); ctx.translate(cur[0], cur[1]); ctx.rotate(ang);
-        var arW = box * 0.071, arH = box * 0.079;   /* ٣٤×٣٨px من مربع ٢٤٠ */
+        var arW = box * 0.0778, arH = box * 0.080;   /* ٣٤×٣٨px من مربع ٢٤٠ = ١٤٪×١٦٪ */
         ctx.beginPath(); ctx.moveTo(arW, 0); ctx.lineTo(-arW * 0.8, -arH); ctx.lineTo(-arW * 0.8, arH); ctx.closePath();
         ctx.fillStyle = '#3FA34D'; ctx.fill();
-        ctx.lineWidth = Math.max(2, kFit * 1.7); ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke();
+        ctx.lineWidth = Math.max(1.6, box * 0.0167); ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke();
         ctx.restore();
       }
       /* شريط التقدم */
