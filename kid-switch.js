@@ -107,7 +107,18 @@
       setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
     } else {
       var kids = list(), cc = curCode();
-      if (!kids.length) { var e0 = document.createElement('div'); e0.className = 'ks-sub'; e0.style.cssText = 'text-align:right;margin:6px 0 10px'; e0.textContent = 'مفيش أطفال مسجلين على الجهاز لسه.'; card.appendChild(e0); }
+      /* الطفل اللي بيلعب دلوقتي مش بالضرورة اتضاف بكود — فممنوع الشيت يقول «مفيش أطفال» وهو شغّال */
+      var kid = null;
+      try { kid = (window.KidProfile && KidProfile.get) ? KidProfile.get() : null; } catch (eK) {}
+      var kidName = kid && (kid.name || kid.charName);
+      if (!kids.length && kidName) {
+        var meRow = document.createElement('div'); meRow.className = 'ks-row on';
+        var av = document.createElement('span'); av.className = 'ks-av'; av.textContent = (kidName || '؟').slice(0, 1);
+        var nm = document.createElement('span'); nm.className = 'ks-nm'; nm.textContent = kidName;
+        meRow.appendChild(av); meRow.appendChild(nm);
+        card.appendChild(meRow);
+      }
+      if (!kids.length && !kidName) { var e0 = document.createElement('div'); e0.className = 'ks-sub'; e0.style.cssText = 'text-align:right;margin:6px 0 10px'; e0.textContent = 'مفيش أطفال مسجلين على الجهاز لسه.'; card.appendChild(e0); }
       kids.forEach(function (k) {
         var row = document.createElement('button'); row.className = 'ks-row' + (k.code === cc ? ' on' : ''); row.type = 'button';
         var av = document.createElement('div'); av.className = 'ks-av'; av.textContent = (k.name || '?').trim().charAt(0);

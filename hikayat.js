@@ -92,7 +92,8 @@
   function art(box, story, idx, label) {
     var img = document.createElement('img');
     img.alt = ''; img.loading = 'lazy';
-    img.onerror = function () { img.remove(); var p = el('span', 'ph', label || 'مكان صورة الاستوديو'); box.appendChild(p); };
+    /* ممنوع نص placeholder على الشاشة: كان «مكان صورة الاستوديو» ٩px أبيض على أبيض (١.٠٢) */
+    img.onerror = function () { img.remove(); var p = el('span', 'ph', ''); p.setAttribute('aria-hidden', 'true'); box.appendChild(p); };
     img.src = ART + story + '/' + idx + '.webp';
     box.appendChild(img);
   }

@@ -1830,3 +1830,12 @@ body.in-lesson .letter-page.play-step .opts .opt{ font-family:inherit !important
 
 /* عنوان الدرس جوّه جملة RTL: اتجاهه معزول */
 .g-desc bdi, .g-desc bdi *{ unicode-bidi:plaintext !important; direction:auto !important }
+
+/* ===== التاب بار مايغطيش آخر محتوى أي شاشة =====
+   #tabs ثابت تحت (٥٦ + ١٦ + ٣ border) — المساحة دي كانت بتغطي آخر صف في
+   شهادتي/أرقامي/الدروس/حكايات. */
+body:not(.in-lesson) .screen{ padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important }
+
+/* اللوجو الشبحي في الهيرو (نص «عالم حمزة / تعلّم والعب» بـopacity .26 = تباين ١.٢١):
+   ممنوع يظهر؛ لوجو الحضانة (.has-img) بيفضل زي ما هو */
+.b2-logo:not(.has-img){ display:none !important }
