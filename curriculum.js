@@ -1479,6 +1479,15 @@ const CURRICULUM = [
           setTimeout(function () { if (!passed) { try { mic.click(); } catch (eR2) {} } }, 700);
           return;
         }
+        /* المايك هو اللي غلط: مفيش احتساب جولة، ومفيش «غلط» — نقول «مسمعتش» ونرجّع الطفل يحاول */
+        if (e2 === 'retry') {
+          showErr('مسمعتش الكلمة كويس — دوس المايك وقولها تاني بصوت أوضح.');
+          hint.textContent = 'دوس المايك وقول ' + labelText + ' تاني';
+          try { retry.style.display = ''; } catch (eRt) {}
+          try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (eRt2) {}
+          if (tries >= 2) { try { showSaid(); } catch (eRt3) {} }
+          return;
+        }
         if (e2 === 'silent') {
           showErr('مش سامع أي صوت — قرّب من المايك ودوس تاني.');
           hint.textContent = 'دوس المايك وقول ' + labelText + ' بصوت واضح';

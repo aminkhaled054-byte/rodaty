@@ -117,6 +117,36 @@ function engine() {
   return { bin, model, enabled: !!(bin && model && fs.existsSync(bin) && fs.existsSync(model)) };
 }
 
+/* ===== حكم «المايك هو اللي غلط» =====
+   قاعدة: التطبيق ما يقولش للطفل «غلط» لما التفريغ نفسه مش موثوق.
+   أي شك → retry (مش nomatch)، ومفيش احتساب جولة. */
+const UI_WORDS = ['الكلمه المطلوبه', 'حرف', 'فين', 'اسمع', 'اختار', 'جوله', 'قول', 'قل', 'الكلمه', 'اللي', 'فيها', 'ازاي'];
+function normalizeForUi(s) { return normalizeAr(s).replace(/\s+/g, ' ').trim(); }
+function dedupeRepeat(text) {
+  const w = normalizeForUi(text).split(' ').filter(Boolean);
+  if (w.length >= 4 && w.length % 2 === 0) {
+    const h = w.length / 2;
+    if (w.slice(0, h).join(' ') === w.slice(h).join(' ')) return { text: w.slice(0, h).join(' '), repeated: true };
+  }
+  /* «اسد ا اسد ا» — نفس الكلمة مرتين */
+  if (w.length >= 3) {
+    const half = Math.floor(w.length / 2);
+    const a = w.slice(0, half).join(' '), b = w.slice(half).join(' ');
+    if (a && b && a === b) return { text: a, repeated: true };
+  }
+  return { text: text, repeated: false };
+}
+function doubtReason(text, target) {
+  const n = normalizeForUi(text);
+  if (!n) return 'empty';
+  const words = n.split(' ').filter(Boolean);
+  if (words.length > 3) return 'too_long';
+  /* الهدف كلمة واحدة والتفريغ جملة من ٣ كلمات أو أكتر → مش إجابة الطفل، ده هلوسة/صدى */
+  try { if (words.length >= 3 && normalizeForUi(target).split(' ').filter(Boolean).length === 1) return 'too_long'; } catch (eTL) {}
+  for (const u of UI_WORDS) { const nu = normalizeForUi(u); if (nu && (n === nu || n.indexOf(nu) >= 0)) return 'ui_echo'; }
+  return null;
+}
+
 /* wav 16kHz mono 16-bit؟ */
 function isWav(buf) {
   return !!buf && buf.length > 44 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WAVE';
@@ -233,7 +263,7 @@ function remember(row) {
 
 /* ---------- الـroute ---------- */
 function mountAsr(app) {
-  const TIMEOUT = +(process.env.ASR_TIMEOUT_MS || 20000);
+  const TIMEOUT = +(process.env.ASR_TIMEOUT_MS || 6000);
   /* أقل مدة صوت حقيقية: مقطع أقصر من كده مش كلمة — بنرجّع too_short بدل ما نخمّن */
   const MIN_VOICED_MS = +(process.env.MIN_VOICED_MS || 150);
   const MAX_BYTES = 1024 * 1024;
@@ -315,7 +345,8 @@ function mountAsr(app) {
       sentMs: Math.max(0, Math.round(+body.sentMs || 0)),
       playBlocked: Math.max(0, Math.round(+body.playBlocked || 0)),
       mic: body.mic && typeof body.mic === 'object' ? body.mic : null,
-      gain: Math.round((+body.gain || 1) * 100) / 100
+      gain: Math.round((+body.gain || 1) * 100) / 100,
+      peak: Math.round((+body.peak || 0) * 1000) / 1000
     }, extra || {}));
     const b64 = typeof body.audio === 'string' ? body.audio.replace(/^data:[^,]*,/, '') : '';
     const target = typeof body.target === 'string' ? body.target : '';
@@ -378,9 +409,13 @@ function mountAsr(app) {
       const letter = t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').charAt(0);
       return 'الكلمة المطلوبة: ' + t + (letter ? ' (حرف ' + letter + ')' : '') + '.';
     })();
-    try { out = await runWhisperQueued(p, TIMEOUT, asrPrompt); } finally { try { fs.unlinkSync(p); } catch (e2) {} }
+    try {
+      out = await runWhisperQueued(p, TIMEOUT, asrPrompt);
+      /* مهلة ٦ ثواني: محاولة تانية بنفس الصوت قبل أي حكم */
+      if (out && out.error === 'timeout') out = await runWhisperQueued(p, TIMEOUT, asrPrompt);
+    } finally { try { fs.unlinkSync(p); } catch (e2) {} }
     const ms = Date.now() - t0;
-    if (out.error) { _log(200, { error: out.error, ms: ms }); remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: out.error }); return res.json({ ok: false, error: out.error, ms }); }
+    if (out.error) { _log(200, { error: 'retry', why: out.error, ms: ms }); return res.json({ ok: false, error: 'retry', why: out.error, ms }); }
     /* ECHO_GUARD_V1: whisper repeats the prompt back on non-speech. The words "الكلمة المطلوبة" and "حرف"
        exist only in our prompt, never in a child's answer, so their presence means it was an echo. */
     let text = out.text || '';
@@ -395,12 +430,17 @@ function mountAsr(app) {
         if (!rest) {
           _log(200, { error: 'echo', heard: text, ms: Date.now() - t0 });
           remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: Date.now() - t0, voicedMs: voicedMs, error: 'echo' });
-          return res.json({ ok: false, error: 'no-speech', why: 'echo', ms: Date.now() - t0 });
+          return res.json({ ok: false, error: 'retry', why: 'echo', ms: Date.now() - t0 });
         }
         text = rest;
       }
     }
-    if (!text) { _log(200, { error: 'no-speech', ms: ms }); remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: 'no-speech' }); return res.json({ ok: false, error: 'no-speech', text: '', ms }); }
+    if (!text) { _log(200, { error: 'retry', why: 'empty', ms: ms }); return res.json({ ok: false, error: 'retry', why: 'empty', text: '', ms }); }
+    /* التكرار من البَفر: خد أول جزء بس */
+    try { const d = dedupeRepeat(text); if (d.repeated) { text = d.text; } } catch (eDd) {}
+    /* شك في التفريغ → retry، مش غلط */
+    const doubt = doubtReason(text, target);
+    if (doubt) { _log(200, { error: 'retry', why: doubt, heard: text, ms: ms }); return res.json({ ok: false, error: 'retry', why: doubt, text: text, ms }); }
     const cmp = compare(text, target);
     let ok = cmp.ok, near = !!cmp.near;
     if (!ok) {
@@ -415,4 +455,4 @@ function mountAsr(app) {
   });
 }
 
-module.exports = { mountAsr, normalizeAr, cleanWhisper, compare, letterMatch, engine, isWav };
+module.exports = { mountAsr, normalizeAr, cleanWhisper, compare, letterMatch, engine, isWav, doubtReason, dedupeRepeat };
