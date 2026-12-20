@@ -1,0 +1,24 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9053, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:360,height:665,deviceScaleFactor:1});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2600);
+await page.evaluate(()=>{const i=document.querySelector('#kid-entry input'); if(i){i.value='حمزة';i.dispatchEvent(new Event('input',{bubbles:true}));} const b=[...document.querySelectorAll('#kid-entry button')].find(x=>x.textContent.trim()==='دخول'); if(b)b.click();});
+await sleep(1100);
+for(let g=0;g<3;g++){const c=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كمّل كضيف|كمّل|تخطى|من غير/.test((x.textContent||'').trim())&&x.offsetParent); if(b){b.click();return true;} return false;}); if(!c)break; await sleep(500);}
+await page.evaluate(()=>{try{App.go('#/dars/pre-letters/0')}catch(e){location.hash='#/dars/pre-letters/0'}});
+await sleep(2800);
+await page.evaluate(()=>{const d=document.querySelector('.step-dot[data-step="4"]'); if(d)d.click();});
+await sleep(2600);
+const m=async(tag)=>{const r=await page.evaluate(()=>{const vis=e=>!!e&&e.offsetParent!==null; const card=[...document.querySelectorAll('.step-card')].filter(vis)[0]; const next=[...document.querySelectorAll('button')].filter(b=>vis(b)&&/التالي/.test(b.textContent))[0]; return {h:Math.round(card.getBoundingClientRect().height), sh:card.scrollHeight, ch:card.clientHeight, clip:card.scrollHeight-card.clientHeight, nextTop:next?Math.round(next.getBoundingClientRect().top):null, cardBottom:Math.round(card.getBoundingClientRect().bottom)};}); console.log(tag, JSON.stringify(r));};
+await m('665-balloons');
+await page.evaluate(()=>{const vis=e=>!!e&&e.offsetParent!==null; const card=[...document.querySelectorAll('.step-card')].filter(vis)[0]; if(card.__jump) card.__jump(1);}); await sleep(2600);
+await m('665-find');
+await page.setViewport({width:360,height:695,deviceScaleFactor:1}); await sleep(1200); await m('695-find');
+await page.setViewport({width:360,height:745,deviceScaleFactor:1}); await sleep(1200); await m('745-find');
+await page.setViewport({width:320,height:695,deviceScaleFactor:1}); await sleep(1200); await m('320-find');
+await page.setViewport({width:412,height:695,deviceScaleFactor:1}); await sleep(1200); await m('412-find');
+await br.close(); srv.kill();

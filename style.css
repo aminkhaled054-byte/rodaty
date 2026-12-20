@@ -1,10 +1,10 @@
 /* عالم حمزة — تصميم مبهج للأطفال */
 :root{
-  --cream:#FFF7EC;
+  --cream:var(--c-fff7ec);
   --cream-2:#FDEFD9;
-  --card:#FFFFFF;
-  --ink:#4A3427;
-  --ink-soft:#8A7461;
+  --card:var(--c-ffffff);
+  --ink:var(--c-4a3427);
+  --ink-soft:var(--c-8a7461);
   --coral:#F2704F;
   --coral-d:#D2502F;
   --teal:#2FB3A6;
@@ -43,7 +43,7 @@ body{
   display:flex;align-items:center;gap:8px;
   padding:10px 14px;
   /* خلفية معتمة بالكامل: الكروت ما تبانش وهي بتزحلق تحت الهيدر */
-  background:#FFF7EC;
+  background:var(--c-fff7ec);
   box-shadow:0 1px 0 rgba(184,137,58,.18), 0 6px 14px rgba(90,70,40,.06);
 }
 #logo{
@@ -67,7 +67,7 @@ body{
   overflow:visible;
 }
 #star-counter svg{display:block;width:18px;height:18px;flex:0 0 auto}
-#star-count{line-height:1;font-size:19px;font-weight:900;min-width:26px;text-align:center;display:inline-block;letter-spacing:0;background:#FFF7EC;color:#5C3D00;border-radius:999px;padding:3px 7px}
+#star-count{line-height:1;font-size:19px;font-weight:900;min-width:26px;text-align:center;display:inline-block;letter-spacing:0;background:var(--c-fff7ec);color:#5C3D00;border-radius:999px;padding:3px 7px}
 .icon-btn{
   border:none;background:var(--card);color:var(--ink);
   width:44px;height:44px;border-radius:16px;font-size:20px;
@@ -112,7 +112,7 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
   background:var(--card);border-radius:var(--r);padding:18px 14px;
   box-shadow:var(--shadow);text-decoration:none;color:var(--ink);
   display:flex;flex-direction:column;align-items:center;gap:6px;
-  border:3px solid #fff;transition:transform .12s;
+  border:3px solid var(--c-ffffff);transition:transform .12s;
 }
 .tile:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
 .tile .t-emoji{font-size:40px;line-height:1}
@@ -131,7 +131,7 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
   aspect-ratio:1/1;border-radius:22px;background:var(--card);
   box-shadow:var(--shadow);display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-decoration:none;color:var(--ink);
-  border:3px solid #fff;position:relative;overflow:hidden;
+  border:3px solid var(--c-ffffff);position:relative;overflow:hidden;
 }
 .cell:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
 .cell .ch{font-size:34px;font-weight:900;line-height:1.1}
@@ -154,7 +154,7 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
 .btn{
   border:none;border-radius:20px;padding:14px 20px;font-size:17px;font-weight:800;
-  font-family:inherit;cursor:pointer;color:#fff;background:var(--coral);
+  font-family:inherit;cursor:pointer;color:var(--c-ffffff);background:var(--coral);
   box-shadow:0 5px 0 var(--coral-d);display:inline-flex;align-items:center;gap:8px;
 }
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--coral-d)}
@@ -168,7 +168,7 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
 .word-list{display:flex;flex-direction:column;gap:12px;margin-top:6px}
 .word-row{
   display:flex;align-items:center;gap:14px;background:var(--card);
-  border-radius:22px;padding:12px 16px;box-shadow:var(--shadow);border:3px solid #fff;
+  border-radius:22px;padding:12px 16px;box-shadow:var(--shadow);border:3px solid var(--c-ffffff);
 }
 .word-row .we{font-size:40px;line-height:1}
 .word-row .ww{font-size:22px;font-weight:900;flex:1}
@@ -178,7 +178,7 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
 .game-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .game-card{
   border-radius:26px;padding:16px 14px;text-decoration:none;color:var(--ink);
-  box-shadow:var(--shadow);border:3px solid #fff;display:flex;flex-direction:column;gap:4px;
+  box-shadow:var(--shadow);border:3px solid var(--c-ffffff);display:flex;flex-direction:column;gap:4px;
   background:var(--card);
 }
 .game-card:active{transform:translateY(4px)}
@@ -218,19 +218,19 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
   border:none;font-family:inherit;cursor:pointer;
   background:var(--card);border-radius:24px;padding:18px 8px;
   box-shadow:var(--shadow);font-size:32px;font-weight:900;color:var(--ink);
-  border:3px solid #fff;min-height:76px;
+  border:3px solid var(--c-ffffff);min-height:76px;
   display:grid;place-items:center;
 }
 .opt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
 .opt.correct{background:#CFF3DF;box-shadow:0 6px 0 #9BDCB8;animation:wiggle .4s}
-.opt.wrong{background:#FFD9D3;box-shadow:0 6px 0 #F3AFA2;opacity:.85}
+.opt.wrong{background:var(--c-ffd9d3);box-shadow:0 6px 0 #F3AFA2;opacity:.85}
 .opt.en{font-family:"Trebuchet MS",Verdana,sans-serif}
 
 /* ذاكرة */
 .mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .mem-card{
   aspect-ratio:1/1;border-radius:20px;border:none;cursor:pointer;
-  background:linear-gradient(150deg,#8E7CC3,#6B5AA0);color:#fff;
+  background:linear-gradient(150deg,#8E7CC3,#6B5AA0);color:var(--c-ffffff);
   font-size:34px;font-weight:900;display:grid;place-items:center;
   box-shadow:0 6px 0 #55467F;font-family:inherit;transition:transform .15s;
 }
@@ -279,18 +279,18 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
 .row .r-title{font-weight:800}
 .row .r-sub{font-size:13px;color:var(--ink-soft)}
 .switch{width:56px;height:32px;border-radius:999px;background:#E6D8C6;border:none;position:relative;cursor:pointer;flex:0 0 auto}
-.switch::after{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .18s}
+.switch::after{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:var(--c-ffffff);transition:transform .18s}
 .switch.on{background:var(--teal)}
 .switch.on::after{transform:translateX(-24px)}
 .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
 .pill{border:none;background:#F6EEE1;border-radius:999px;padding:9px 16px;font-family:inherit;font-weight:800;color:var(--ink);cursor:pointer}
-.pill.on{background:var(--coral);color:#fff}
+.pill.on{background:var(--coral);color:var(--c-ffffff)}
 .progress-bar{height:14px;border-radius:999px;background:#F1E4D2;overflow:hidden;margin-top:8px}
 .progress-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#7ED9C9);border-radius:999px;transition:width .4s}
 
 /* ---------- الشهادة ---------- */
 .cert{
-  background:linear-gradient(160deg,#FFF9EE,#FFF0D8);
+  background:linear-gradient(160deg,var(--c-fff9ee),#FFF0D8);
   border:6px double var(--sun);border-radius:28px;padding:22px 18px;text-align:center;
   box-shadow:var(--shadow-lg);
 }
@@ -313,13 +313,13 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
   padding:4px 8px;border-radius:16px;min-width:58px;
 }
 #tabs a .t-emoji{font-size:22px;line-height:1;transition:transform .15s}
-#tabs a.active{color:#0F766E}
+#tabs a.active{color:var(--c-0f766e)}
 #tabs a.active .t-emoji{transform:translateY(-3px) scale(1.14)}
 
 /* ---------- توست + كونفيتي ---------- */
 #toast{
   position:fixed;bottom:104px;left:50%;transform:translate(-50%,20px);
-  background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;
+  background:var(--ink);color:var(--c-ffffff);padding:12px 22px;border-radius:999px;
   font-weight:800;font-size:15px;opacity:0;pointer-events:none;transition:all .25s;z-index:60;
   max-width:88vw;text-align:center;
 }
@@ -348,18 +348,18 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
 /* KG2 — قريبًا */
 .tile.soon{background:#F6F1E9;box-shadow:0 6px 0 #E4D8C6;opacity:.92}
 .badge-soon{display:inline-block;background:#FFC53D;color:#6B4A00;font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px;margin-top:2px}
-.soon-card{background:linear-gradient(160deg,#FFF9EE,#FFF0D8);border:3px dashed #EEDCC3;border-radius:28px;padding:22px 18px;text-align:center;box-shadow:var(--shadow)}
+.soon-card{background:linear-gradient(160deg,var(--c-fff9ee),#FFF0D8);border:3px dashed #EEDCC3;border-radius:28px;padding:22px 18px;text-align:center;box-shadow:var(--shadow)}
 .soon-card .big{font-size:56px;line-height:1;animation:float 3s ease-in-out infinite}
 .soon-card h3{margin:10px 0 6px;font-size:20px}
 .soon-card p{margin:0;color:var(--ink-soft);font-size:15px;line-height:1.6}
 /* شعار «عالم حمزة» + سطر صغير تحته */
 #logo .logo-wrap{display:inline-flex;flex-direction:column;line-height:1.05;min-width:0}
-#logo .logo-sub{font-size:10.5px;font-weight:800;letter-spacing:0;color:#6A4C2F;margin-top:1px}
+#logo .logo-sub{font-size:10.5px;font-weight:800;letter-spacing:0;color:var(--c-6a4c2f);margin-top:1px}
 /* نص الصفحات القانونية */
-.legal-text{padding:14px 16px;font-size:15px;line-height:1.85;color:#4A3427;font-weight:600}
+.legal-text{padding:14px 16px;font-size:15px;line-height:1.85;color:var(--c-4a3427);font-weight:600}
 
 /* بطاقة قسم الحروف والحركات (games-hub) */
-.hub-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0f5132,#146c43);color:#fff;border-radius:18px;padding:14px 16px;margin:10px 0 18px;text-decoration:none;box-shadow:0 6px 18px rgba(15,81,50,.22)}
+.hub-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0f5132,#146c43);color:var(--c-ffffff);border-radius:18px;padding:14px 16px;margin:10px 0 18px;text-decoration:none;box-shadow:0 6px 18px rgba(15,81,50,.22)}
 .hub-card:active{transform:scale(.985)}
 .hub-card-emoji{font-size:30px;line-height:1}
 .hub-card-txt{display:flex;flex-direction:column;flex:1;min-width:0}
@@ -371,7 +371,7 @@ h2.section-title{font-size:19px;margin:22px 0 16px;font-weight:800;display:flex;
 .screen.home-compact{display:flex;flex-direction:column;min-height:calc(100vh - 64px - 76px);padding-bottom:8px}
 .screen.home-compact .hero{flex:1;display:flex;flex-direction:column;justify-content:center;margin-bottom:0}
 .home-play{margin-top:auto;margin-bottom:104px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 20px;border-radius:22px;
-  background:var(--green);color:#fff;font-weight:900;font-size:22px;text-decoration:none;box-shadow:0 8px 0 rgba(15,77,52,.35)}
+  background:var(--green);color:var(--c-ffffff);font-weight:900;font-size:22px;text-decoration:none;box-shadow:0 8px 0 rgba(15,77,52,.35)}
 .home-play:active{transform:translateY(2px);box-shadow:0 4px 0 rgba(15,77,52,.35)}
 
 /* شاشة الترحيب: نفس توزيع الفراغ (٦٠ فوق الزرار / ٦٠ تحته) */

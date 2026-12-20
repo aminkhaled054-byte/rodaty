@@ -1,0 +1,14 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9034, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:360,height:745,deviceScaleFactor:1});
+const errs=[];
+page.on('pageerror',e=>errs.push(String(e).slice(0,120)));
+page.on('console',m=>{ if(m.type()==='error') errs.push('console: '+m.text().slice(0,120)); });
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(3500);
+const st=await page.evaluate(()=>({hash:location.hash, txt:(document.body.innerText||'').slice(0,60).replace(/\s+/g,' '), sw:!!navigator.serviceWorker}));
+console.log(JSON.stringify({st, errs}));
+await br.close(); srv.kill();

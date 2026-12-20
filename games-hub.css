@@ -1,7 +1,7 @@
 /* أقسام الألعاب التعليمية — عالم حمزة */
 :root{
-  --ink:#12231C; --paper:#FFFDF6; --cream:#F6EEDC;
-  --green:#0E3B2E; --green2:#17594A; --gold:#C79E4E; --gold2:#E9C877;
+  --ink:#12231C; --paper:var(--c-fffdf6); --cream:#F6EEDC;
+  --green:var(--c-0e3b2e); --green2:#17594A; --gold:#C79E4E; --gold2:#E9C877;
   --coral:#FF6B4A; --sky:#3FA9F5; --violet:#8B5CF6; --mint:#2FBF9B;
   --r:18px; --shadow:0 10px 26px rgba(14,59,46,.16);
 }
@@ -9,18 +9,18 @@
 html,body{margin:0;padding:0}
 body{
   font-family:'AppArabic','Segoe UI',Tahoma,system-ui,sans-serif;
-  background:radial-gradient(1200px 600px at 50% -10%,#17594A 0%,#0E3B2E 55%,#08251C 100%);
+  background:radial-gradient(1200px 600px at 50% -10%,#17594A 0%,var(--c-0e3b2e) 55%,#08251C 100%);
   color:var(--ink); min-height:100vh; padding-bottom:calc(18px + env(safe-area-inset-bottom));
 }
 .gh-top{
   position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
   padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
-  background:rgba(8,37,28,.92);backdrop-filter:blur(8px);color:#F6F1E4;
+  background:rgba(8,37,28,.92);backdrop-filter:blur(8px);color:var(--c-f6f1e4);
 }
 .gh-top h1{font-size:16px;margin:0;flex:1;text-align:center;font-weight:700}
 .gh-back{
   width:38px;height:38px;border-radius:12px;display:grid;place-items:center;text-decoration:none;
-  background:rgba(255,255,255,.12);color:#F6F1E4;font-size:17px;transform:scaleX(-1)
+  background:rgba(255,255,255,.12);color:var(--c-f6f1e4);font-size:17px;transform:scaleX(-1)
 }
 .gh-stars{font-size:13px;background:rgba(255,255,255,.10);padding:6px 10px;border-radius:999px;white-space:nowrap}
 
@@ -28,7 +28,7 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
 
 /* ===== شاشة الأقسام ===== */
 .gh-hero{
-  background:linear-gradient(160deg,#FFFDF6,#F6EEDC);border-radius:22px;padding:16px 16px 14px;
+  background:linear-gradient(160deg,var(--c-fffdf6),#F6EEDC);border-radius:22px;padding:16px 16px 14px;
   box-shadow:var(--shadow);margin-bottom:14px
 }
 .gh-hero h2{margin:0 0 4px;font-size:19px;color:var(--green);display:flex;align-items:center;gap:8px}
@@ -57,7 +57,7 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
 }
 .gh-lesson .l-num{
   width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
-  background:linear-gradient(160deg,var(--green2),var(--green));color:#F6F1E4;font-weight:700;font-size:15px
+  background:linear-gradient(160deg,var(--green2),var(--green));color:var(--c-f6f1e4);font-weight:700;font-size:15px
 }
 .gh-lesson .l-body{flex:1;min-width:0}
 .gh-lesson .l-title{display:block;font-size:15px;font-weight:700;color:var(--green);margin-bottom:2px}
@@ -81,8 +81,8 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
 .gh-game[data-soon="1"]{opacity:.62}
 
 /* ===== شاشة اللعب (بالونات) ===== */
-.play{position:fixed;inset:0;background:linear-gradient(180deg,#BFE9FF 0%,#E8F7FF 45%,#FFFDF6 100%);display:flex;flex-direction:column;z-index:40}
-.play-top{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#0E3B2E}
+.play{position:fixed;inset:0;background:linear-gradient(180deg,#BFE9FF 0%,#E8F7FF 45%,var(--c-fffdf6) 100%);display:flex;flex-direction:column;z-index:40}
+.play-top{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:var(--c-0e3b2e)}
 .play-top .p-close{width:36px;height:36px;border-radius:11px;border:0;background:rgba(14,59,46,.10);font-size:16px;cursor:pointer}
 .play-top .p-round{flex:1;text-align:center;font-size:14px;font-weight:700}
 .play-top .p-score{font-size:13px;font-weight:700;background:rgba(199,158,78,.22);padding:5px 9px;border-radius:999px}
@@ -115,11 +115,11 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
 .result-card .r-line{font-size:19px;font-weight:700;color:#20463A;margin-bottom:14px;line-height:1.7}
 .result-card .r-btns{display:flex;gap:8px}
 .result-card button{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;cursor:pointer}
-.result-card .r-again{background:linear-gradient(160deg,#17594A,#0E3B2E);color:#F6F1E4}
+.result-card .r-again{background:linear-gradient(160deg,#17594A,var(--c-0e3b2e));color:var(--c-f6f1e4)}
 .result-card .r-back{background:rgba(14,59,46,.10);color:var(--green)}
 .gh-toast{
   position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;
-  background:rgba(14,59,46,.95);color:#F6F1E4;padding:10px 16px;border-radius:999px;font-size:13px;
+  background:rgba(14,59,46,.95);color:var(--c-f6f1e4);padding:10px 16px;border-radius:999px;font-size:13px;
   transition:all .25s ease;z-index:80;pointer-events:none
 }
 .gh-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -158,7 +158,7 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
 }
 .p-hear{
   border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;font-weight:700;
-  background:linear-gradient(160deg,#17594A,#0E3B2E);color:#F6F1E4;cursor:pointer;margin-inline-end:8px
+  background:linear-gradient(160deg,#17594A,var(--c-0e3b2e));color:var(--c-f6f1e4);cursor:pointer;margin-inline-end:8px
 }
 .p-hear:active{transform:scale(.97)}
 .ask-txt{display:inline-block;vertical-align:middle;font-size:15px}

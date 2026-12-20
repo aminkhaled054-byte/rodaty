@@ -1,8 +1,8 @@
-:root{--rv-ink:#2B2118;--rv-mut:#6B5B4B;--rv-cream:#FFF9EE;--rv-line:#E8D9BE;
---rv-clean:#0F766E;--rv-fixed:#2563EB;--rv-decide:#B45309;--rv-todo:#8A8A8A;--rv-gold:#C9A227}
+:root{--rv-ink:var(--c-2b2118);--rv-mut:#6B5B4B;--rv-cream:var(--c-fff9ee);--rv-line:#E8D9BE;
+--rv-clean:var(--c-0f766e);--rv-fixed:#2563EB;--rv-decide:#B45309;--rv-todo:#8A8A8A;--rv-gold:#C9A227}
 *{box-sizing:border-box}
 html,body{margin:0;background:#FBF5E9;color:var(--rv-ink);font-family:'AppArabic',system-ui,-apple-system,'Segoe UI',sans-serif}
-.rv-head{padding:14px 14px 8px;background:linear-gradient(180deg,#FFFDF7,#FBF5E9)}
+.rv-head{padding:14px 14px 8px;background:linear-gradient(180deg,var(--c-fffdf7),#FBF5E9)}
 .rv-head h1{margin:0;font-size:20px;font-weight:800}
 .rv-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--rv-mut);font-weight:700}
 .rv-stats b{color:var(--rv-ink)}
@@ -11,17 +11,17 @@ html,body{margin:0;background:#FBF5E9;color:var(--rv-ink);font-family:'AppArabic
 .rv-sel select{flex:1;min-height:40px;border:1.5px solid var(--rv-line);border-radius:10px;background:var(--rv-cream);color:var(--rv-ink);font:inherit;font-weight:800;padding:0 8px}
 .rv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-bottom:2px}
 .rv-chip{border:1.5px solid var(--rv-line);background:var(--rv-cream);color:var(--rv-mut);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap}
-.rv-chip.on{background:#2B2118;color:#fff;border-color:#2B2118}
-.rv-q{margin-top:8px;width:100%;min-height:42px;border:1.5px solid var(--rv-line);border-radius:10px;background:#fff;padding:0 10px;font:inherit;font-size:14px}
+.rv-chip.on{background:var(--c-2b2118);color:var(--c-ffffff);border-color:var(--c-2b2118)}
+.rv-q{margin-top:8px;width:100%;min-height:42px;border:1.5px solid var(--rv-line);border-radius:10px;background:var(--c-ffffff);padding:0 10px;font:inherit;font-size:14px}
 .rv-list{padding:10px 12px 60px;display:flex;flex-direction:column;gap:10px}
-.rv-card{background:#fff;border:1.5px solid var(--rv-line);border-radius:14px;padding:10px 12px}
+.rv-card{background:var(--c-ffffff);border:1.5px solid var(--rv-line);border-radius:14px;padding:10px 12px}
 .rv-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rv-title{font-size:15.5px;font-weight:800;flex:1;min-width:0}
 .rv-book{font-size:11.5px;color:var(--rv-mut);font-weight:700}
 .rv-badge{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;border:1.5px solid currentColor}
 .rv-badge.todo{color:var(--rv-todo)}.rv-badge.clean{color:var(--rv-clean)}
 .rv-badge.fixed{color:var(--rv-fixed)}.rv-badge.decision{color:var(--rv-decide)}
-.rv-badge.loading{color:#8A7F6B;opacity:.8}
+.rv-badge.loading{color:var(--c-8a7f6b);opacity:.8}
 .rv-note{font-size:12.5px;color:var(--rv-mut);margin-top:6px;line-height:1.6}
 .rv-q-row{border-top:1px dashed var(--rv-line);margin-top:8px;padding-top:8px}
 .rv-prompt{font-size:14px;font-weight:700;line-height:1.7}
@@ -38,7 +38,7 @@ html,body{margin:0;background:#FBF5E9;color:var(--rv-ink);font-family:'AppArabic
 
 .rv-tabs{display:flex;gap:8px;padding:10px 14px 0}
 .rv-tab{flex:1;min-height:44px;border:1.5px solid var(--rv-line);background:var(--rv-cream);color:var(--rv-mut);border-radius:12px;font:inherit;font-size:14.5px;font-weight:800}
-.rv-tab.on{background:#2B2118;color:#fff;border-color:#2B2118}
+.rv-tab.on{background:var(--c-2b2118);color:var(--c-ffffff);border-color:var(--c-2b2118)}
 .rv-report{padding:8px 14px 60px;font-size:14.5px;line-height:1.85}
 .rv-report h1{font-size:19px;margin:10px 0 6px}
 .rv-report h2{font-size:16.5px;margin:16px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--rv-line)}
@@ -51,7 +51,7 @@ html,body{margin:0;background:#FBF5E9;color:var(--rv-ink);font-family:'AppArabic
 .rv-report th{background:#F3EAD8;font-weight:800}
 .rv-report strong{color:#1F1A14}
 .rv-axis{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;border:1.5px solid currentColor}
-.rv-axis.match{color:#0F766E}.rv-axis.add{color:#2563EB}.rv-axis.ministry{color:#7C3AED}.rv-axis.none{color:#B45309}
+.rv-axis.match{color:var(--c-0f766e)}.rv-axis.add{color:#2563EB}.rv-axis.ministry{color:#7C3AED}.rv-axis.none{color:#B45309}
 
 [hidden]{display:none!important}
 .rv-by{font-size:11.5px;color:#8A7A62;margin:2px 0 6px;font-weight:700}

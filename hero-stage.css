@@ -2,13 +2,13 @@
 [data-hero3d]{position:relative;border-radius:34px;background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 55%,#FAF5E6 100%);overflow:hidden}
 .hs-balloon{
   position:absolute;top:12px;z-index:5;max-width:46%;
-  background:#FFFDF8;color:#1F2D24;border:1px solid #E4DCC6;border-radius:22px;
+  background:var(--c-fffdf8);color:#1F2D24;border:1px solid #E4DCC6;border-radius:22px;
   padding:6px 10px;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
   font-size:12px;font-weight:700;line-height:1.45;box-shadow:0 10px 22px rgba(8,37,28,.13);
   animation:hsPop .5s cubic-bezier(.2,1.3,.4,1) both;
 }
 .hs-balloon::after{
-  content:"";position:absolute;bottom:-7px;width:14px;height:14px;background:#FFFDF8;
+  content:"";position:absolute;bottom:-7px;width:14px;height:14px;background:var(--c-fffdf8);
   border-right:1px solid #E4DCC6;border-bottom:1px solid #E4DCC6;transform:rotate(45deg);
 }
 .hs-l{left:4%}.hs-l::after{left:22px}
@@ -18,14 +18,14 @@
 @media (prefers-reduced-motion: reduce){.hs-balloon{animation:none}}
 .hero-stage{width:100%;height:clamp(96px,calc(100vh - 520px),252px);align-self:stretch;min-height:0;overflow:hidden}
 .welcome .hero-stage{max-width:none}
-/* ===== الرئيسية على الهوية الخضراء #0F4D34 ===== */
+/* ===== الرئيسية على الهوية الخضراء var(--c-0f4d34) ===== */
 .screen.home{background:linear-gradient(180deg,#EAF4FD 0%,#F7FBFE 45%,#FAF5E6 100%)}
-.screen.home .wc-title,.screen.home .hero-inner h2{color:#0F4D34}
+.screen.home .wc-title,.screen.home .hero-inner h2{color:var(--c-0f4d34)}
 .screen.home .wc-sub,.screen.home .hero-inner p{color:#556459}
-.screen.home .btn.wc-play{background:#0F4D34;color:#FAF5E6;box-shadow:0 10px 22px rgba(15,77,52,.28)}
+.screen.home .btn.wc-play{background:var(--c-0f4d34);color:#FAF5E6;box-shadow:0 10px 22px rgba(15,77,52,.28)}
 .screen.home .btn.wc-play:active{transform:translateY(1px)}
-.screen.home .wc-who{color:#0F4D34;border-color:#B8893A}
-.screen.home .me-bar{background:#FFFDF8;border:1px solid #E4DCC6}
+.screen.home .wc-who{color:var(--c-0f4d34);border-color:#B8893A}
+.screen.home .me-bar{background:var(--c-fffdf8);border:1px solid #E4DCC6}
 
 /* ===== العرايس 2D فوق أرضية المشهد ===== */
 .hs-pup{position:absolute;z-index:2;pointer-events:none}
@@ -87,15 +87,15 @@
 .hs-balloon.on { opacity: 1 !important; animation: hsPop .45s cubic-bezier(.2,1.3,.4,1) both !important; }
 
 /* وش صاحب المرحلة على كارت المستوى */
-.lv-card .lvc-face { width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; background: #FFF3DC; display: grid; place-items: center; }
+.lv-card .lvc-face { width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; background: var(--c-fff3dc); display: grid; place-items: center; }
 .lv-card .lvc-face img { width: 40px; height: 40px; border-radius: 50%; display: block; }
 
 /* رأس المرحلة: صاحبها */
-.lv-owner { display: flex; align-items: center; gap: 10px; margin: 6px 0 8px; padding: 10px 12px; border-radius: 18px; background: #FFFDF8; border: 1px solid #F3E0C8; }
+.lv-owner { display: flex; align-items: center; gap: 10px; margin: 6px 0 8px; padding: 10px 12px; border-radius: 18px; background: var(--c-fffdf8); border: 1px solid var(--c-f3e0c8); }
 .lv-owner img { width: 52px; height: 52px; border-radius: 50%; flex: none; }
 .lvo-t { display: flex; flex-direction: column; gap: 1px; }
-.lvo-t b { font-size: 17px; font-weight: 900; color: #7A3E12; }
-.lvo-t small { font-size: 12px; color: #8A7461; }
+.lvo-t b { font-size: 17px; font-weight: 900; color: var(--c-7a3e12); }
+.lvo-t small { font-size: 12px; color: var(--c-8a7461); }
 
 /* كارت تحدي صاحب: أقصر شوية عشان الرئيسية تدخل كلها فوق التاب بار */
 .duelo-card{ padding:9px 12px !important; margin:8px 0 !important; }
@@ -117,8 +117,8 @@ body.home-mode { overflow: hidden; }
 /* كارت المرحلة تحت كل شخصية */
 .hs-tag {
   position: absolute; bottom: -26px; left: 50%; right: auto; transform: translateX(-50%);
-  background: #FFFFFF; border: 1.5px solid #0F766E; border-radius: 999px; padding: 3px 10px;
-  font-size: 12px; font-weight: 900; color: #0F766E; white-space: nowrap; z-index: 5;
+  background: var(--c-ffffff); border: 1.5px solid var(--c-0f766e); border-radius: 999px; padding: 3px 10px;
+  font-size: 12px; font-weight: 900; color: var(--c-0f766e); white-space: nowrap; z-index: 5;
   box-shadow: 0 2px 6px rgba(15, 118, 110, .18);
 }
 

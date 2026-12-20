@@ -6,8 +6,8 @@
 
 .game-q{
   font-size:19px; font-weight:900; text-align:center; color:var(--ink);
-  background:#fff; border-radius:20px; padding:12px 18px;
-  box-shadow:0 5px 0 var(--line); border:3px solid #fff;
+  background:var(--c-ffffff); border-radius:20px; padding:12px 18px;
+  box-shadow:0 5px 0 var(--line); border:3px solid var(--c-ffffff);
   animation:card-in .4s var(--ease-back) both;
 }
 
@@ -25,8 +25,8 @@
 .eq-row{
   display:flex; align-items:center; justify-content:center; gap:10px;
   direction:rtl; flex-wrap:wrap;
-  background:#fff; border-radius:26px; padding:18px 14px;
-  box-shadow:0 6px 0 var(--line); border:3px solid #fff;
+  background:var(--c-ffffff); border-radius:26px; padding:18px 14px;
+  box-shadow:0 6px 0 var(--line); border:3px solid var(--c-ffffff);
 }
 .eq-num{ font-size:46px; font-weight:900; color:var(--coral-d); min-width:56px; text-align:center }
 .eq-total{ color:var(--teal-d) }
@@ -35,7 +35,7 @@
   font-size:38px; font-weight:900; color:#C9BDAE;
   min-width:70px; height:70px; border-radius:18px;
   border:4px dashed #EEDCC3; display:grid; place-items:center;
-  background:#FFF9EE; transition:all .25s var(--ease-back);
+  background:var(--c-fff9ee); transition:all .25s var(--ease-back);
 }
 .eq-slot.filled{ color:var(--coral-d); border-style:solid; border-color:#F8CDBB; background:#FFE9DC }
 
@@ -45,8 +45,8 @@
 .tens-num{ font-size:58px; font-weight:900; color:var(--coral-d); line-height:1.1 }
 .tens-board{
   display:flex; gap:14px; width:100%; justify-content:center;
-  background:#fff; border-radius:26px; padding:14px 10px;
-  box-shadow:0 6px 0 var(--line); border:3px solid #fff;
+  background:var(--c-ffffff); border-radius:26px; padding:14px 10px;
+  box-shadow:0 6px 0 var(--line); border:3px solid var(--c-ffffff);
 }
 .tens-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; max-width:150px }
 .tens-col-title{ font-size:13px; font-weight:900; color:var(--ink-soft) }
@@ -93,7 +93,7 @@
 .mascot-band .band-mascot{ flex:0 0 auto; display:flex; align-items:center }
 .mascot-band .mascot{ width:56px; height:56px; animation:mascot-bob 2.6s ease-in-out infinite; transform-origin:50% 80% }
 .mascot-band .mascot-bubble{
-  background:#fff; border:3px solid var(--line); border-radius:18px 18px 18px 4px;
+  background:var(--c-ffffff); border:3px solid var(--line); border-radius:18px 18px 18px 4px;
   padding:8px 12px; font-size:14px; font-weight:800; color:var(--ink);
   box-shadow:0 4px 0 var(--line); max-width:230px; line-height:1.35;
   opacity:0; transform:translateY(4px) scale(.92); transition:all .22s var(--ease-back);
@@ -108,11 +108,11 @@ body:not(.game-mode){ padding-bottom:170px }
 /* شبكة إرشادية في عمود الآحاد والعشرات */
 .unit-ghost{
   width:26px; height:26px; border-radius:50%;
-  border:3px dashed #E4D6C0; background:#FFFDF8;
+  border:3px dashed #E4D6C0; background:var(--c-fffdf8);
 }
 .rod-ghost{
   width:14px; height:96px; border-radius:7px;
-  border:3px dashed #E4D6C0; background:#FFFDF8; flex:0 0 auto;
+  border:3px dashed #E4D6C0; background:var(--c-fffdf8); flex:0 0 auto;
 }
 
 /* شاشات قصيرة (٣٦٠×٦٤٠) — نخلي كل حاجة فوق الطية */
@@ -142,28 +142,28 @@ body.game-mode{ padding-bottom:14px }
 /* سطر الحساب تحت وردة «كام ناقص» */
 .flower-eq{ display:flex; align-items:center; justify-content:center; gap:8px;
   margin-top:6px; font-family:'AppArabic',Tajawal,Cairo,sans-serif; font-weight:900;
-  font-size:22px; color:#5B4636; }
+  font-size:22px; color:var(--c-5b4636); }
 .flower-eq .fe-q{ color:#E0651F; }
 .flower-eq .fe-tot{ color:#B36A00; }
 
 /* ---------- لعبة المنصّات «اجري واقفز» ---------- */
 .plat-wrap{ display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; padding:6px 0 12px }
 .plat-hud{ display:flex; align-items:center; gap:10px; width:100%; max-width:540px }
-.plat-title{ font-size:12px; font-weight:900; color:#8A7461; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:38% }
+.plat-title{ font-size:12px; font-weight:900; color:var(--c-8a7461); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:38% }
 .plat-count{ font-size:17px; font-weight:900; color:#3B2A20; white-space:nowrap; font-variant-numeric:tabular-nums }
 .plat-bar{ flex:1 1 auto; height:14px; border-radius:99px; background:#D8C1A2; overflow:hidden; min-width:60px; box-shadow:inset 0 1px 2px rgba(120,80,40,.28), 0 0 0 1px rgba(120,80,40,.12) }
-.plat-bar i{ display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#FFC83D,#FF8A3D,#F0331A); box-shadow:0 0 0 1px rgba(255,255,255,.4) inset; transition:width .25s ease }
-.plat-pause{ width:40px; height:40px; flex:0 0 auto; border-radius:50%; border:0; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.1); font-size:15px; cursor:pointer }
+.plat-bar i{ display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#FFC83D,#FF8A3D,var(--c-f0331a)); box-shadow:0 0 0 1px rgba(255,255,255,.4) inset; transition:width .25s ease }
+.plat-pause{ width:40px; height:40px; flex:0 0 auto; border-radius:50%; border:0; background:var(--c-ffffff); box-shadow:0 2px 6px rgba(0,0,0,.1); font-size:15px; cursor:pointer }
 .plat-stage{ position:relative; width:100%; max-width:540px; border-radius:22px; overflow:hidden; box-shadow:0 6px 18px rgba(120,80,40,.14); background:#FFF2CC }
 .plat-canvas{ display:block; width:100%; height:auto; touch-action:none }
-.plat-hint{ position:absolute; left:50%; top:14px; transform:translate(-50%,-10px); background:rgba(59,42,32,.84); color:#fff; padding:8px 14px; border-radius:99px; font-size:13px; font-weight:800; opacity:0; transition:opacity .22s, transform .22s; pointer-events:none; max-width:88%; text-align:center }
+.plat-hint{ position:absolute; left:50%; top:14px; transform:translate(-50%,-10px); background:rgba(59,42,32,.84); color:var(--c-ffffff); padding:8px 14px; border-radius:99px; font-size:13px; font-weight:800; opacity:0; transition:opacity .22s, transform .22s; pointer-events:none; max-width:88%; text-align:center }
 .plat-hint.is-on{ opacity:1; transform:translate(-50%,0) }
-.plat-jump{ width:100%; max-width:540px; height:52px; border:0; border-radius:18px; background:var(--coral,#F4796B); color:#fff; font-size:20px; font-weight:900; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.12); touch-action:none }
+.plat-jump{ width:100%; max-width:540px; height:52px; border:0; border-radius:18px; background:var(--coral,#F4796B); color:var(--c-ffffff); font-size:20px; font-weight:900; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.12); touch-action:none }
 .plat-jump:active{ transform:translateY(2px) }
 .plat-done{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; background:rgba(255,253,246,.96); text-align:center; padding:18px }
 .plat-done .big{ font-size:56px; line-height:1 }
 .plat-done h2{ margin:0; font-size:20px; font-weight:900; color:#3B2A20 }
-.plat-done p{ margin:0; font-size:13px; font-weight:700; color:#8A7461 }
+.plat-done p{ margin:0; font-size:13px; font-weight:700; color:var(--c-8a7461) }
 .plat-done-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px }
 
 /* شريط التشجيع ما يغطّيش شريط التقدم في اللعبة */
