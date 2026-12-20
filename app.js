@@ -339,9 +339,10 @@ var App = (function () {
        مفيش بروفايل خالص. rodaty_kid.who مفتاح على مستوى الجهاز وبيقدر يبقى
        قديم، فمش دليل هوية لوحده (نفس مشكلة state.name). */
     var c = '';
-    /* currentId من التخزين الأول (بيتحدّث مع تبديل الطفل) وبعدين الذاكرة */
-    try { c = String((JSON.parse(localStorage.getItem('rodaty_v2') || 'null') || {}).currentId || ''); } catch (eLS) {}
-    if (!c) { try { c = String(store.currentId || ''); } catch (e) {} }
+    /* مصدر واحد للهوية: البروفايل النشط في الذاكرة. التخزين احتياطي بس
+       (كان الأول فبقت السكوب تسبق البروفايل النشط جوّه الدرس). */
+    try { c = String(store.currentId || ''); } catch (e) {}
+    if (!c) { try { c = String((JSON.parse(localStorage.getItem('rodaty_v2') || 'null') || {}).currentId || ''); } catch (eLS) {} }
     if (!c) {
       try {
         var who = '';
