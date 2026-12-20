@@ -3480,8 +3480,11 @@ const CURRICULUM = [
       });
       Voice.loadIndex().then(function (ix) {
         if (!(lk.some(function (k) { return ix[k]; }))) {
+          /* مفيش كليب للدرس: الخطوة ما تتقفلش في وش الطفل — بنكمّلها على طول.
+             (كانت بتشيل الزرار وتسيب الخطوة مقفولة، فدرس رقم ٣ ما كانش بيتكمّل خالص) */
           all.style.display = 'none';
           if (stepsWrap && stepsWrap.__drop) stepsWrap.__drop(0);
+          try { goStep(1); } catch (eNoClip) {}
         } else if (!autoSpoken) {
           /* نطق تلقائي أول ما الدرس يفتح — الطفل مايحتاجش يدوس عشان يسمع */
           autoSpoken = true;
