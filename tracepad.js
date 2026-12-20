@@ -240,6 +240,28 @@
           try { cv.setAttribute('data-align', JSON.stringify({ gx: Math.round(gb.x), gy: Math.round(gb.y), gw: Math.round(gb.w), gh: Math.round(gb.h), sx: +sx.toFixed(3), sy: +sy.toFixed(3) })); } catch (eZ) {}
         }
       } catch (eA2) {}
+      /* لو محاذاة نص الـghost فشلت: نحاذي المسار على مستطيل حبر الحرف المقيس (data-maskbox) */
+      try {
+        if (true) {   /* مستطيل حبر الحرف المقيس أدق من مستطيل نص الـghost — بنحاذي عليه دايمًا */
+          var mb = (cv.getAttribute('data-maskbox') || '').split(',').map(Number);
+          if (mb.length === 4 && mb[2] > mb[0] && mb[3] > mb[1]) {
+            var px0 = 1e9, py0 = 1e9, px1 = -1e9, py1 = -1e9;
+            for (var qi = 0; qi < pts.length; qi++) {
+              if (pts[qi].x < px0) px0 = pts[qi].x;
+              if (pts[qi].y < py0) py0 = pts[qi].y;
+              if (pts[qi].x > px1) px1 = pts[qi].x;
+              if (pts[qi].y > py1) py1 = pts[qi].y;
+            }
+            var pw = Math.max(1, px1 - px0), ph = Math.max(1, py1 - py0);
+            var tx = (mb[2] - mb[0]) / pw, ty = (mb[3] - mb[1]) / ph;
+            for (var qj = 0; qj < pts.length; qj++) {
+              pts[qj].x = mb[0] + (pts[qj].x - px0) * tx;
+              pts[qj].y = mb[1] + (pts[qj].y - py0) * ty;
+            }
+            try { cv.setAttribute('data-align2', mb.join(',')); } catch (eZ2) {}
+          }
+        }
+      } catch (eA3) {}
       /* نقسّم المسار لمقاطع: القوس الأساسي + نقطة الحرف (زي «ب») كل واحد مسار لوحده */
       var segs = [], curSeg = [pts[0]];
       for (var pi = 1; pi < pts.length; pi++) {
@@ -275,6 +297,19 @@
         }
       }
       handle.x = beads[0].x; handle.y = beads[0].y;
+      /* بيليه مرشدة بتتحرك على مسار الحرف: بتورّي الطفل يبدأ منين ويروح فين.
+         بتختفي أول ما الطفل يحطّ صبعه على اللوحة. */
+      try {
+        if (beads.length > 2) {
+          if (!window.__tpBeadEl) { window.__tpBeadEl = el('div', 'tp-guide-bead'); box.appendChild(window.__tpBeadEl); }
+          var gEl = window.__tpBeadEl;
+          gEl.style.display = '';
+          var kf = beads.map(function (b) { return { transform: 'translate(' + Math.round(b.x) + 'px,' + Math.round(b.y) + 'px)' }; });
+          kf.push({ transform: 'translate(' + Math.round(beads[0].x) + 'px,' + Math.round(beads[0].y) + 'px)' });
+          try { if (window.__tpBeadAnim) window.__tpBeadAnim.cancel(); } catch (eC) {}
+          window.__tpBeadAnim = gEl.animate(kf, { duration: Math.max(2200, beads.length * 110), iterations: Infinity, easing: 'linear' });
+        }
+      } catch (eBead) {}
       try { cv.setAttribute('data-beads', String(beads.length)); cv.setAttribute('data-beadpos', JSON.stringify(beads.map(function(b){return [Math.round(b.x),Math.round(b.y)];}))); cv.setAttribute('data-path', String(path.length)); } catch (eB) {}
     }
 
@@ -372,6 +407,8 @@
       if (won) return;
       won = true;
       head.textContent = 'برافو! كتبتها بإيدك';
+      /* المدح مسموع مع الكلمة المكتوبة — صوت مسجّل، مش نغمة بس */
+      try { if (window.Voice && Voice.play) Voice.play('praise-generic-2', {}); } catch (eV) {}
       try { wrap.classList.add('tp-won'); } catch (e) {}
       try { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); } catch (e0) {}
       try { if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win(); } catch (e3) {}
@@ -471,9 +508,19 @@
       ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.strokeStyle = 'rgba(233,166,43,.9)';
       makeRing();
+      /* مسار الحرف (والبيليه المرشدة) في وضع التغطية كمان — كان بيتبني بس في الوضع القديم */
+      try { buildPath(); } catch (eBP) {}
+    }
+
+    function hideGuideBead() {
+      try {
+        if (window.__tpBeadAnim) { window.__tpBeadAnim.cancel(); window.__tpBeadAnim = null; }
+        if (window.__tpBeadEl) window.__tpBeadEl.style.display = 'none';
+      } catch (eH) {}
     }
 
     function strokeTo(x, y, first) {
+      hideGuideBead();
       if (first) { lastX = x; lastY = y; }
       ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke();
       inkCtx2.beginPath(); inkCtx2.moveTo(lastX, lastY); inkCtx2.lineTo(x, y); inkCtx2.stroke();
