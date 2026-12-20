@@ -30,7 +30,13 @@ for (const t of texts) {
   const id = idOf(t);
   const mp3 = path.join(SND, id + '.mp3');
   if (src) {
-    const cand = ['.wav', '.mp3', '.m4a', '.ogg'].map(ext => path.join(src, id + ext)).find(p => fs.existsSync(p));
+    /* الملف ممكن يكون <id>.wav أو <id>-<hash>.wav (زي مرفقات الشات) */
+    let cand = null;
+    try {
+      const files = fs.readdirSync(src);
+      const hit = files.find(f => /^(\.wav|\.mp3|\.m4a|\.ogg)$/i.test(path.extname(f)) && (f === id + path.extname(f) || f.startsWith(id + '-')));
+      if (hit) cand = path.join(src, hit);
+    } catch (e) {}
     if (!cand) { missing.push(id + '  ' + t); continue; }
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', cand, '-ac', '1', '-ar', '44100', '-b:a', '128k', mp3]);
     converted++;
