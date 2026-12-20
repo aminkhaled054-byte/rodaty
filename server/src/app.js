@@ -414,7 +414,7 @@ function makeApp(store) {
       const c = await store.createClass({ nursery_id: req.me.nursery, name: String(name), level });
       return res.status(201).json({ class: c });
     } catch (e) {
-      if (e.code === 'DUP') return res.status(409).json({ error: 'duplicate_name' });
+      if (e && (e.code === 'DUP' || e.code === '23505')) return res.status(409).json({ error: 'duplicate_name' });
       throw e;
     }
   });

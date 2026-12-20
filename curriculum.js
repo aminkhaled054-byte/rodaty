@@ -1107,6 +1107,13 @@ const CURRICULUM = [
     live.appendChild(sec);
     var err = el('div', 'mic-err', '');
     err.style.display = 'none';
+    /* سطر تشخيص للمرحلة التجريبية: بيفضل ظاهر تحت المايك ويقول آخر كود رجع من التعرّف */
+    var last = el('div', 'mic-last', 'آخر نتيجة: —');
+    last.setAttribute('dir', 'ltr');
+    function setLast(code) {
+      try { last.textContent = 'آخر نتيجة: ' + String(code || '—'); } catch (e) {}
+      try { window.__micLast = String(code || ''); } catch (e2) {}
+    }
     /* صندوق الكلام المسموع: بيكتب اللي الطفل بيقوله لحظة بلحظة (interim) وبعده النهائي */
     /* سطر تشخيص صغير: كود خطأ التعرّف الفعلي + حالة إذن المايك */
     var diag = el('div', 'mic-diag', '');
@@ -1248,6 +1255,7 @@ const CURRICULUM = [
          نجمة على محاولة ما اتسمعتش. البديل الوحيد هو «قلتها ✓» وبيعدّي من غير نجمة. */
       setTimeout(function () {
         if (passed) return;
+        setLast('timeout');
         if (!(window.Mic && Mic.srAvailable && Mic.srAvailable())) {
           showErr('المتصفح ده مش بيدعم التعرّف على الكلام — دوس «قلتها ✓» ونكمّل.');
           showSaid();
@@ -1265,6 +1273,7 @@ const CURRICULUM = [
         stopLive();
         mic.disabled = false;
         mic.classList.remove('is-listening');
+        setLast((res && (res.ok ? 'ok' : (res.error || 'nomatch'))) || 'nomatch');
         if (window.Mic && Mic.hasRecording && Mic.hasRecording()) { selfPlay.style.display = ''; }
         if (res && res.ok) {
           passed = true;
@@ -1283,6 +1292,7 @@ const CURRICULUM = [
         }
         var e2 = (res && res.error) || 'nomatch';
         if (e2 === 'insecure') {
+          setLast('insecure');
           showErr('الموقع لازم يفتح بـhttps عشان المايك يشتغل — افتح نفس اللينك بـhttps.');
           showSaid();
           hint.textContent = 'المايك محتاج https';
@@ -1345,6 +1355,7 @@ const CURRICULUM = [
     /* الترتيب: التعليمة/السبب فوق، وبعدها المايك — عشان أي رسالة تبان فوق الزرار ومش تحته */
     wrap.appendChild(hint);
     wrap.appendChild(err);
+    wrap.appendChild(last);
     wrap.appendChild(mic);
     wrap.appendChild(live);
     wrap.appendChild(heardBox);

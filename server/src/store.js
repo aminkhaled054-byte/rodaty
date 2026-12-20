@@ -249,7 +249,9 @@ function pgStore(pool) {
       return q('insert into users(email,name,salt,hash) values($1,$2,$3,$4) returning *', [email, name || '', p.salt, p.hash]).then(r => r[0]);
     },
     nursery: (id) => q('select * from nurseries where id=$1', [id]).then(r => r[0] || null),
-    createNursery: ({ name, code }) => q('insert into nurseries(name,code) values($1,$2) returning *', [name, code]).then(r => r[0]),
+    createNursery: ({ name, code }) => q('insert into nurseries(name,code) values($1,$2) returning *', [name, code])
+      .then(r => r[0])
+      .catch(e => { if (e && (e.code === '23505' || /duplicate key/i.test(String(e.message || '')))) throw Object.assign(new Error('duplicate'), { code: 'DUP' }); throw e; }),
     staffOf: (userId) => q('select * from staff where user_id=$1', [userId]),
     addStaff: async (row) => {
       const base = { user_id: row.user_id, nursery_id: row.nursery_id, role: row.role, class_id: row.class_id || null, name: row.name || '' };
@@ -283,7 +285,11 @@ function pgStore(pool) {
     setStaffPerms: (id, perms) => q('update staff set permissions=$2::jsonb where id=$1 returning *', [id, JSON.stringify(perms || {})]).then(r => r[0] || null),
     setStaffPin: (id, pinHash) => q('update staff set pin_hash=$2 where id=$1 returning *', [id, pinHash]).then(r => r[0] || null),
     classes: (nurseryId) => q('select * from classes where nursery_id=$1 order by name', [nurseryId]),
-    createClass: ({ nursery_id, name, level }) => q('insert into classes(nursery_id,name,level) values($1,$2,$3) returning *', [nursery_id, name, level || 'pre']).then(r => r[0]),
+    createClass: ({ nursery_id, name, level }) => q('insert into classes(nursery_id,name,level) values($1,$2,$3) returning *', [nursery_id, name, level || 'pre'])
+      .then(r => r[0])
+      /* قيد الاسم الفريد على (nursery_id,name): لازم يوصل للراوت كـDUP (409) مش 500.
+         قبل كده pg بيرمي 23505 وبيطلع للهاندلر العام → «السيرفر مش متاح». */
+      .catch(e => { if (e && (e.code === '23505' || /duplicate key/i.test(String(e.message || '')))) throw Object.assign(new Error('duplicate'), { code: 'DUP' }); throw e; }),
     updateNursery: (id, patch) => q(`update nurseries set name=coalesce($2,name), code=coalesce($3,code),
         vacation_from = case when $4::boolean then $5::date else vacation_from end,
         vacation_to   = case when $4::boolean then $6::date else vacation_to end,
