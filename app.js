@@ -375,8 +375,11 @@ var App = (function () {
       for (var i = 0; i < profs.length; i++) {
         var p = profs[i]; if (!p || !p.id) continue;
         var k = 'rodaty_stars_' + p.id;
-        var cur = +(localStorage.getItem(k) || 0) || 0;
-        var want = Math.max(cur, +(p.stars || 0) || 0);
+        var rawK = localStorage.getItem(k);
+        var cur = +(rawK || 0) || 0;
+        /* لو المفتاح موجود فهو الحقيقة. السجل بيتكتب منه ومابيرفعوش —
+           (مالك كان سجله ٣١ ومفتاحه ١، والترحيل كان بيرفع المفتاح لـ٣١). */
+        var want = (rawK === null) ? Math.max(0, +(p.stars || 0) || 0) : cur;
         if (want > cur) { try { localStorage.setItem(k, String(want)); } catch (e1) {} }
         if (want > 0) anyHad = true;
       }
@@ -387,8 +390,27 @@ var App = (function () {
       try { localStorage.setItem('rodaty_scope_migrated_v1', '1'); } catch (e3) {}
     } catch (e) {}
   }
+  /* السجل بيتبع المفتاح: لو المفتاح موجود، هو الحقيقة والسجل بيتكتب منه.
+     (مالك كان سجله ٣١ ومفتاحه ١ — رقم قديم من جلسة سابقة.) */
+  function starsReconcile() {
+    try {
+      var profs = (store && store.profiles) || [];
+      var changed = false;
+      for (var i = 0; i < profs.length; i++) {
+        var pr = profs[i]; if (!pr || !pr.id) continue;
+        var raw = localStorage.getItem('rodaty_stars_' + pr.id);
+        if (raw === null) continue;
+        var v = +raw; if (!isFinite(v) || v < 0) continue;
+        if (+(pr.stars || 0) !== v) { pr.stars = v; changed = true; }
+      }
+      if (changed) { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e1) {} }
+    } catch (e) {}
+  }
+  window.starsReconcile = starsReconcile;
+
   function starsLoad() {
     starsMigrateOnce();
+    starsReconcile();
     state.stars = 0;                     /* تصفير قبل القراءة — مفيش حمل من الطفل السابق */
     try {
       var k = starsKey();
