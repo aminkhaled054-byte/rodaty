@@ -55,8 +55,8 @@ async function step4(){
       const opts=[...document.querySelectorAll('.opt')].filter(b=>b.offsetParent&&!b.disabled);
       const pics=[...document.querySelectorAll('.ge-pic')].filter(b=>b.offsetParent&&b.isConnected);
       if(document.querySelector('.cel-overlay')) return {act:'celeb'};
-      if(bs.length){ const hit=bs.find(b=>b.querySelector('svg'))||bs[0]; hit.click(); return {act:'balloon'}; }
-      if(opts.length){ const hit=opts.find(o=>(o.textContent||'').trim()==='أ')||opts[0]; hit.click(); return {act:'opt'}; }
+      if(bs.length){ const t=(window.__lessonGame||{}).target; const hit=bs.find(b=>(b.getAttribute('data-letter')||b.textContent.trim())===t)||bs[0]; hit.click(); return {act:'balloon'}; }
+      if(opts.length){ const tg=(document.querySelector('.ge-host[data-target]')||{}).getAttribute?document.querySelector('.ge-host[data-target]').getAttribute('data-target'):null; const hit=(tg&&opts.find(o=>(o.textContent||'').trim()===tg))||opts[0]; hit.click(); return {act:'opt'}; }
       if(pics.length){ try{pics[0].click();}catch(e){} return {act:'pic'}; }
       return {act:'none'};
     });

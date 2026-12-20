@@ -2569,6 +2569,12 @@ const CURRICULUM = [
                 try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eC4b) {}
                 try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } catch (eC3b) {}
                 try { var _ft = stepsWrap && stepsWrap.__foot; if (_ft) _ft.style.display = 'none'; } catch (eFt) {}
+                /* كارت الاحتفال بيرجّع زرار الفوتر عند القفل — نأكّد الإخفاء بعده */
+                setTimeout(function () {
+                  try { var _ft2 = stepsWrap && stepsWrap.__foot; if (_ft2) _ft2.style.display = 'none'; } catch (eFt2) {}
+                  try { var _nx2 = document.querySelector('.steps-foot .steps-next'); if (_nx2) _nx2.style.display = 'none'; } catch (eNx2) {}
+                  try { var _lk2 = document.querySelector('.steps-lock'); if (_lk2) _lk2.style.display = 'none'; } catch (eLk2) {}
+                }, 60);
                 var _tot = (window.App && App.state && App.state.stars) || 0;
                 host.innerHTML = '';
                 var sm = el('div', 'lesson-sum');

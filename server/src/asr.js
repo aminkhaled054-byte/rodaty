@@ -42,7 +42,15 @@ function compare(heard, target) {
   const t = normalizeAr(target);
   if (!h || !t) return { ok: false, weak: false, heard: h, target: t };
   if (h === t) return { ok: true, weak: false, heard: h, target: t };
-  const toks = h.split(' ');
+  /* «اسد ا» — whisper بيسيب حرف مفرد في الآخر. مش جزء من الكلمة، فبيتشال قبل المقارنة. */
+  let hh = h;
+  try {
+    const parts = h.split(' ').filter(Boolean);
+    while (parts.length > 1 && parts[parts.length - 1].length === 1) parts.pop();
+    hh = parts.join(' ');
+  } catch (eT) {}
+  if (hh === t) return { ok: true, weak: false, heard: h, target: t };
+  const toks = hh.split(' ').filter(Boolean);
   const lev = (a, b) => {
     const m = a.length, n = b.length;
     if (!m) return n; if (!n) return m;
@@ -60,7 +68,11 @@ function compare(heard, target) {
   };
   const maxLev = 1;
   for (const x of toks) {
-    if (Math.abs(x.length - t.length) <= maxLev && lev(x, t) <= maxLev) return { ok: false, near: true, weak: true, heard: h, target: t };
+    if (Math.abs(x.length - t.length) <= maxLev && lev(x, t) <= maxLev) {
+      /* مطابقة تقريبية: فرق حرف واحد في كلمة من ٣ حروف أو أكتر = نفس الكلمة (نطق الطفل مش مثالي) */
+      if (t.length >= 3) return { ok: true, weak: true, near: false, heard: h, target: t };
+      return { ok: false, near: true, weak: true, heard: h, target: t };
+    }
   }
   if (toks.indexOf(t) >= 0) return { ok: true, weak: false, heard: h, target: t };
   /* الكلمة الملزوقة بأداة تعريف: «الأسد» → «اسد» في الآخر */
@@ -288,6 +300,9 @@ function mountAsr(app) {
   app.post('/api/asr', async (req, res) => {
     const tStart = Date.now();
     const body = req.body || {};
+    /* صوت أكتر من ١.٥ ثانية مش سكوت: ممنوع نرجع silent من غير محاولة تحويل */
+    const voicedMsIn = Math.max(0, Math.round(+body.voicedMs || 0));
+    const FORCE_TRY = voicedMsIn > 1500;
     const _log = (status, extra) => asrLog(Object.assign({
       ts: new Date().toISOString(), ua: String(req.headers['user-agent'] || '').slice(0, 80),
       tookMs: Date.now() - tStart, status: status,
@@ -329,14 +344,17 @@ function mountAsr(app) {
         pcmRms = n ? Math.sqrt(sum / n) : 0;
         pcmZcr = n ? zc / n : 0;
         const MIN_ZCR = +(process.env.ASR_MIN_ZCR || 0.012);
-        if (pcmRms > 0 && pcmRms >= MIN_RMS && pcmZcr > 0 && pcmZcr < MIN_ZCR) {
+        if (pcmRms > 0 && pcmRms >= MIN_RMS && pcmZcr > 0 && pcmZcr < MIN_ZCR && !FORCE_TRY) {
           _log(200, { error: 'silent', why: 'tone', rms: +pcmRms.toFixed(4), zcr: +pcmZcr.toFixed(4) });
           return res.json({ ok: false, error: 'silent', why: 'tone', rms: +pcmRms.toFixed(4) });
         }
       }
     } catch (eR) {}
     const MIN_RMS = +(process.env.ASR_MIN_RMS || 0.008);
-    if (pcmRms > 0 && pcmRms < MIN_RMS) { _log(200, { error: 'silent', rms: +pcmRms.toFixed(4) }); return res.json({ ok: false, error: 'silent', rms: +pcmRms.toFixed(4) }); }
+    if (pcmRms > 0 && pcmRms < MIN_RMS) {
+      if (!FORCE_TRY) { _log(200, { error: 'silent', rms: +pcmRms.toFixed(4) }); return res.json({ ok: false, error: 'silent', rms: +pcmRms.toFixed(4) }); }
+      _log(200, { error: null, why: 'forced_try_low_rms', rms: +pcmRms.toFixed(4), voicedMs: voicedMsIn });
+    }
 
     const voicedMs = Math.max(0, Math.round(+body.voicedMs || 0));
     /* owner 2026-12-20 11:54: a fifth of a second is not a word - answer fast instead of guessing. */
