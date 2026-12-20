@@ -86,8 +86,9 @@ let rvLog=[];
 for(let q=0;q<5;q++){
   const r=await page.evaluate(()=>{
     if(document.querySelector('.cel-overlay')) return 'celeb';
-    const o=[...document.querySelectorAll('.quiz-o')].filter(x=>x.offsetParent&&!x.disabled);
-    if(o.length){ const hit=o.find(x=>/أَلِف|ألف/.test(x.textContent||''))||o[0]; hit.click(); return 'quiz:'+(hit.textContent||'').trim(); }
+    const card=[...document.querySelectorAll('.quiz-q')].filter(x=>x.offsetParent)[0];
+    if(card){ const ans=card.getAttribute('data-answer'); const o=[...card.querySelectorAll('.quiz-o')].filter(x=>x.offsetParent);
+      if(o.length){ const hit=o.find(x=>(x.textContent||'').trim()===ans)||o[0]; hit.click(); return 'quiz:'+(hit.textContent||'').trim(); } }
     const r2=[...document.querySelectorAll('.rv-opt')].filter(x=>x.offsetParent);
     if(r2.length){ const hit=r2.find(x=>(x.textContent||'').trim()==='أ')||r2[0]; hit.click(); return 'rv:'+(hit.textContent||'').trim(); }
     return 'none';
@@ -95,6 +96,13 @@ for(let q=0;q<5;q++){
   rvLog.push(r);
   if(r==='celeb') break;
   await sleep(1900);
+}
+/* «كمّل» في كارت نهاية الاختبار */
+for(let k=0;k<3;k++){
+  const c=await page.evaluate(()=>{const b=[...document.querySelectorAll('.celeb-go')].find(x=>x.offsetParent); if(b){b.click(); return true;} return false;});
+  if(!c) break;
+  await sleep(2200);
+  if(await dot()!==5) break;
 }
 log.push('step5 '+rvLog.join(' > '));
 await sleep(1200);

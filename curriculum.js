@@ -2564,7 +2564,28 @@ const CURRICULUM = [
             if (window.Celebrate) {
               try { if (window.App && App.addStars && _tStars > 0) App.addStars(_tStars); } catch (eAs2) {}
               _setCounter(_tStars);
-              Celebrate.win({ host: host, stars: 0, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح', onNext: function () { try { if (window.App && App.refreshStars) App.refreshStars(); } catch (eRS) {} if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } });
+              var _sum = function () {
+                /* كارت فاضي بعد «كمّل» = فراغ ميت. ملخص الدرس: الحرف + النجوم + فعل واحد */
+                try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eC4b) {}
+                try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } catch (eC3b) {}
+                try { var _ft = stepsWrap && stepsWrap.__foot; if (_ft) _ft.style.display = 'none'; } catch (eFt) {}
+                var _tot = (window.App && App.state && App.state.stars) || 0;
+                host.innerHTML = '';
+                var sm = el('div', 'lesson-sum');
+                sm.appendChild(el('div', 'sum-letter', String(ch)));
+                sm.appendChild(el('div', 'sum-t', 'خلصت درس حرف ' + (({ 'أ': 'الألف' })[ch] || ch)));
+                sm.appendChild(el('div', 'sum-stars', 'نجومك: ' + arN(_tot)));
+                var goN = el('button', 'btn sun wide sum-go', 'كمّل للدرس اللي بعده');
+                goN.type = 'button';
+                goN.onclick = function (ev) {
+                  ev.preventDefault();
+                  try { var _nx = document.querySelector('.steps-foot .steps-next'); if (_nx) _nx.click(); } catch (eNx) {}
+                };
+                sm.appendChild(goN);
+                host.appendChild(sm);
+                try { var _dot = document.querySelector('.step-dot.is-on'); if (_dot) _dot.classList.add('is-done'); } catch (eD) {}
+              };
+              Celebrate.win({ host: host, stars: 0, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح', onNext: function () { try { if (window.App && App.refreshStars) App.refreshStars(); } catch (eRS) {} _sum(); } });
               try { if (navigator.vibrate) navigator.vibrate(30); } catch (eV) {}
               return;
             }
@@ -2710,6 +2731,9 @@ const CURRICULUM = [
         '\u0623': ['M60 8 C46 6 40 14 52 18 L62 26', 'M52 34 L52 94']
       };
       function letterGlyph(ch) {
+        /* الحرف في البالون يتكتب بخط التطبيق زي باقي الشاشة — الرسم اليدوي بـSVG
+           طلع شكله «ـأ» ملزوق ومختلف عن الحروف التانية جنبه */
+        return document.createTextNode(String(ch));
         var paths = BALLOON_PATHS[ch];
         if (!paths) return document.createTextNode(ch);
         var ns = 'http://www.w3.org/2000/svg';
@@ -2964,6 +2988,11 @@ const CURRICULUM = [
           /* هوك للاختبار: نقفز للعبة معينة من غير ما نلعب اللي قبلها */
           try { playBox.__jump = function (n) { idxG = Math.max(0, Math.min(preSeq.length - 1, +n || 0)); host.innerHTML = ''; runOne(); }; } catch (eJp) {}
           prog.textContent = 'لعبة ' + (App.arNum ? App.arNum(idxG + 1) : String(idxG + 1)) + ' من ' + (App.arNum ? App.arNum(preSeq.length) : '3');
+          /* سطر «فاضل: …» لازم يقول اللعبة اللي الطفل فيها دلوقتي، مش «العب اللعبتين» وهو في التانية */
+          try {
+            playBox.dataset.todo = (idxG === 0) ? 'العب اللعبتين' : ('خلّص اللعبة ' + (App.arNum ? App.arNum(idxG + 1) : String(idxG + 1)));
+            if (stepsWrap && stepsWrap.__refresh) stepsWrap.__refresh();
+          } catch (eTd) {}
           host.innerHTML = '';
           var pending = false;
           var nextOne = function () {
