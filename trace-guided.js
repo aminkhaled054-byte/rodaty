@@ -146,6 +146,13 @@
     }
     function u2p(p) { return [fx + p[0] * kFit, fy + p[1] * kFit]; }
     function unit(px) { return px / kFit; }
+    /* التسامحات نسبية من طول الضربة — مش ثابتة، عشان الحروف العريضة (س/ش/ص) تشتغل زي الضيقة */
+    function gapOf(st) { return (st.len || 1) / Math.max(1, (st.pts ? st.pts.length : 1) - 1); }
+    function tolGrab(st) { return Math.max(GRAB, (st.len || 0) * 0.15, gapOf(st) * 1.5); }
+    function tolAdv(st) { return Math.max(ADV, (st.len || 0) * 0.12, gapOf(st) * 1.5); }
+    function tolRel(st) { return Math.max(RELEASE, (st.len || 0) * 0.25, gapOf(st) * 2.5); }
+    function tolDone(st) { return Math.max(DONE_REM, (st.len || 0) * 0.04); }
+    function tolLook(st) { return Math.max(LOOKAHEAD, (st.len || 0) / Math.max(1, (st.pts ? st.pts.length : 1) - 1) * 3); }
 
     function fit() {
       var r = stage.getBoundingClientRect();
@@ -194,17 +201,19 @@
           return;
         }
         var p0 = u2p(s.pts[0]);
+        /* العلامة (همزة/مدّة) بتترسم أرفع من الحرف — عشان تبان خطاف مش بلوك */
+        var lwS = s.mark ? Math.max(5, lw * 0.42) : lw;
         ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
         for (var i = 1; i < s.pts.length; i++) { var p = u2p(s.pts[i]); ctx.lineTo(p[0], p[1]); }
-        ctx.lineWidth = lw + Math.max(2, kFit * (LANE_EDGE - LANE) * 2);
+        ctx.lineWidth = lwS + Math.max(2, kFit * (LANE_EDGE - LANE) * 2);
         ctx.strokeStyle = '#E8CFA9'; ctx.stroke();
-        ctx.lineWidth = lw; ctx.strokeStyle = '#FFEAC8'; ctx.stroke();
+        ctx.lineWidth = lwS; ctx.strokeStyle = '#FFEAC8'; ctx.stroke();
         /* اللي عدّى بيتلوّن */
         var upTo = (k < si) ? s.pts.length - 1 : (k === si ? idx : -1);
         if (upTo > 0) {
           ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
           for (var j = 1; j <= upTo; j++) { var q = u2p(s.pts[j]); ctx.lineTo(q[0], q[1]); }
-          ctx.lineWidth = lw; ctx.strokeStyle = color; ctx.stroke();
+          ctx.lineWidth = lwS; ctx.strokeStyle = color; ctx.stroke();
         }
         /* نقط صغيرة للباقي */
         if (k >= si) {
@@ -308,10 +317,11 @@
     function best(qx, qy) {
       var st = strokes[si];
       if (!st || st.dot) return null;
-      var cum = st.cum, lim = cum[idx] + LOOKAHEAD;
+      var cum = st.cum, lim = cum[idx] + tolLook(st);
       var bi = idx, bd = 1e9;
       for (var i = idx; i < st.pts.length; i++) {
-        if (cum[i] > lim) break;
+        /* بنسمح دايمًا بالنقط الـ٨ اللي بعدنا حتى لو المسافة كبيرة (حروف شاطر متباعدة النقط) */
+        if (cum[i] > lim && i > idx + 8) break;
         var p = u2p(st.pts[i]);
         var dd = Math.abs(p[0] - qx) + Math.abs(p[1] - qy);
         if (dd < bd) { bd = dd; bi = i; }
@@ -332,7 +342,7 @@
       downAt = Date.now(); downPt = p; travelled = 0; dotPending = false;
       var st = strokes[si];
       var cur = st.dot ? u2p(st.dot) : u2p(st.pts[idx]);
-      if (unit(Math.sqrt(Math.pow(cur[0] - p[0], 2) + Math.pow(cur[1] - p[1], 2))) <= GRAB) {
+      if (unit(Math.sqrt(Math.pow(cur[0] - p[0], 2) + Math.pow(cur[1] - p[1], 2))) <= tolGrab(st)) {
         /* النقطة والعلامة القصيرة (همزة/شدة): دوسة واحدة بس — السحب عبرها ما بيكمّلهم */
         if (st.dot || st.mark || st.len < 22) { dotPending = true; return; }
         grab = true; lastPt = p;
@@ -361,11 +371,11 @@
         var q = [lastPt[0] + dx * k / n, lastPt[1] + dy * k / n];
         var b = best(q[0], q[1]);
         if (!b) break;
-        if (b.dist > RELEASE) { grab = false; draw(); return; }
-        if (b.dist > ADV) continue;
+        if (b.dist > tolRel(strokes[si])) { grab = false; draw(); return; }
+        if (b.dist > tolAdv(strokes[si])) continue;
         var st = strokes[si];
         if (b.i > idx) idx = b.i;
-        if (st.len - st.cum[idx] <= DONE_REM) { lastPt = p; completeStroke(); return; }
+        if (st.len - st.cum[idx] <= tolDone(st)) { lastPt = p; completeStroke(); return; }
       }
       lastPt = p;
       draw();

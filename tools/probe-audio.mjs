@@ -1,0 +1,11 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','8920'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1000);
+const b=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],protocolTimeout:60000});
+const p=await b.newPage();
+p.on('pageerror',e=>console.log('PAGEERROR '+e.message.slice(0,200)));
+await p.goto('http://127.0.0.1:8920/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'});
+await sleep(3000);
+console.log(JSON.stringify(await p.evaluate(()=>({bus: typeof window.AudioBus, n: window.AudioBus?window.AudioBus.count():null, script: !!document.querySelector('script[src*="audio-bus"]')}))));
+await b.close(); srv.kill();
