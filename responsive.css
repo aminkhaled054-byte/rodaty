@@ -1505,3 +1505,6 @@ body.in-lesson .letter-page.play-step .opts{ width:100% !important }
   body.in-lesson .letter-page.play-step .prompt .btn{ min-height:38px !important; font-size:13px !important }
   body.in-lesson .letter-page.play-step .step-h{ font-size:15px !important; margin:0 !important }
 }
+
+/* زرار «⋯» بتاع خيارات المايك مش للطفل — بيبان في خطوة النطق كصندوق فاضي */
+body.in-lesson .mic-more-btn{ display:none !important }
