@@ -373,7 +373,9 @@ var Game = (function () {
       var others = pickN(LP.all.filter(function (x) { return x.ch !== L.ch; }), n - 1);
       var opts = shuffle(others.concat([L]));
       var p = el('div', 'prompt');
-      p.appendChild(el('div', 'big-emoji', W.e));
+      var _wimg = wordImg(L.ch);
+      if (_wimg) { var _pi = el('div', 'prompt-pic'); _pi.innerHTML = '<img class="word-pic" src="' + _wimg + '" alt="">'; p.appendChild(_pi); }
+      else p.appendChild(el('div', 'big-emoji', W.e));
       p.appendChild(el('div', 'q', 'إيه أول حرف في «' + W.w + '»؟'));
       var spk = el('button', 'btn sun sm', '🔊 اسمع الكلمة');
       spk.type = 'button';

@@ -9,7 +9,8 @@ import { spawn } from 'child_process';
 import puppeteer from '/tmp/wardtest/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const URL_BASE = arg('url', 'http://127.0.0.1:8899');
+const URL_BASE = process.env.BASE_URL || arg('url', 'http://127.0.0.1:8899');
+console.log('BASE_URL = ' + URL_BASE);
 const OUT = arg('out', 'test-artifacts');
 const CHROME = process.env.CHROME_PATH || '/opt/google/chrome/chrome';
 const KID = 'CH-ACD2B0';
@@ -27,8 +28,8 @@ function check(name, ok, detail) {
 fs.mkdirSync(OUT, { recursive: true });
 
 const port = new URL(URL_BASE).port || '8899';
-const server = spawn('python3', ['-m', 'http.server', port], { cwd: process.cwd(), stdio: 'ignore' });
-await sleep(1200);
+let server = null;
+if (/127\.0\.0\.1|localhost/.test(URL_BASE)) { server = spawn('python3', ['-m', 'http.server', port], { cwd: process.cwd(), stdio: 'ignore' }); await sleep(1200); }
 
 const browser = await puppeteer.launch({ executablePath: CHROME, protocolTimeout: 30000, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
 const page = await browser.newPage();
@@ -45,6 +46,7 @@ page.on('request', r => {
 await page.evaluateOnNewDocument(() => {
   try {
     localStorage.clear();
+    try { localStorage.setItem('rodaty.srv.guest', '1'); localStorage.setItem('hamza.student.name', 'حمزة'); localStorage.setItem('hamza.student.asked', '1'); } catch (e) {}
     window.__aud = [];
     const now = () => Math.round(performance.now());
     const play = HTMLMediaElement.prototype.play;
@@ -62,13 +64,32 @@ await page.evaluate((k) => {
   const i = document.querySelector('#kid-entry input'); if (i) { i.value = k; i.dispatchEvent(new Event('input', { bubbles: true })); }
   const b = [...document.querySelectorAll('#kid-entry button')].find(x => x.textContent.trim() === 'دخول'); if (b) b.click();
 }, KID);
-await sleep(3200);
+await sleep(1500);
+/* شاشة «مين بيلعب؟» / «اختار شخصيتك»: كمّل كضيف */
+for (let g = 0; g < 3; g++) {
+  const clicked = await page.evaluate(() => {
+    const b = [...document.querySelectorAll('button')].find(x => /كمّل كضيف|كمّل|تخطى|من غير/.test((x.textContent || '').trim()) && x.offsetParent);
+    if (b) { b.click(); return (b.textContent || '').trim(); }
+    return null;
+  });
+  if (!clicked) break;
+  console.log('gate: ' + clicked);
+  await sleep(1200);
+}
+await sleep(1500);
 
 const VIS = `const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0; const host = [...document.querySelectorAll('.step-node')].filter(vis)[0];`;
 
 for (const [book, idx] of LESSONS) {
   await page.evaluate((r) => { try { App.go(r); } catch (e) { location.hash = r; } }, `#/dars/${book}/${idx}`);
-  await sleep(1600);
+  for (let w = 0; w < 12; w++) {
+    const n = await page.evaluate(() => document.querySelectorAll('.step-node').length);
+    if (n > 0) break;
+    await sleep(600);
+  }
+  await sleep(600);
+  const where = await page.evaluate(() => ({ hash: location.hash, nodes: document.querySelectorAll('.step-node').length, entry: !!document.getElementById('kid-entry'), body: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 80) }));
+  console.log('WHERE ' + JSON.stringify(where));
   for (let step = 0; step < 5; step++) {
     if (step > 0) await page.evaluate(() => { window.__aud = []; });
     await page.evaluate((n) => { const w = document.querySelector('.steps'); if (w && w.__show) w.__show(n); }, step);
@@ -88,10 +109,30 @@ for (const [book, idx] of LESSONS) {
     const tag = `${book}${idx}-s${step}`;
     check(`${tag}: كارت واحد ظاهر`, m.shown === 1, { shown: m.shown, of: m.nodes });
     check(`${tag}: زر التالي جوّه الشاشة`, !!m.next && m.next.inView, m.next);
+    const emoTxt = await page.evaluate(() => {
+      const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
+      const host = [...document.querySelectorAll('.step-node')].filter(vis)[0];
+      if (!host) return [];
+      const emo = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+      const out = [];
+      host.querySelectorAll('*').forEach(el => { if (el.children.length === 0 && emo.test(el.textContent || '')) out.push((el.textContent || '').trim().slice(0, 24)); });
+      return out;
+    });
+    check(`${tag}: مفيش إيموجي في أي نص`, emoTxt.length === 0, emoTxt);
     if (step === 0) check(`${tag}: خطوة «اسمع» فيها صوت`, m.aud.some(a => a.ev === 'play' && !/^ui-/.test(a.src)), { n: m.aud.length });
     if (step === 2) {
       check(`${tag}: مسار الكتابة موجود`, Number(m.beads) > 0, { beads: m.beads });
       check(`${tag}: البيليه جوّه الحبر`, m.beadInside === true, { beadInside: m.beadInside });
+      /* رسم حقيقي: خط عمودي على اللوحة، وبعدها نقيس التغطية */
+      const box = await page.evaluate(() => { const c = document.querySelector('.tp-canvas'); if (!c) return null; const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+      if (box) {
+        const cx = box.x + box.w / 2, y0 = box.y + box.h * 0.2, y1 = box.y + box.h * 0.8;
+        await page.mouse.move(cx, y0); await page.mouse.down();
+        for (let i = 1; i <= 12; i++) { await page.mouse.move(cx, y0 + (y1 - y0) * i / 12); await sleep(18); }
+        await page.mouse.up(); await sleep(500);
+        const cov = await page.evaluate(() => { const r = document.querySelector('.tp-ring'); return r ? r.getAttribute('data-cov') : null; });
+        check(`${tag}: الرسم سجّل حبر وتقدّم`, cov != null && Number(cov) > 0, { cov });
+      }
     }
     await page.screenshot({ path: path.join(OUT, tag + '.png') }).catch(() => {});
 
@@ -171,7 +212,7 @@ for (const [book, idx] of LESSONS) {
   }
 }
 await browser.close();
-server.kill();
+if (server) server.kill();
 const report = { at: new Date().toISOString(), url: URL_BASE, failures, checks: results.length, results };
 fs.writeFileSync(path.join(OUT, 'playthrough.json'), JSON.stringify(report, null, 1));
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${results.length} فحص، ${failures} فشل.`);

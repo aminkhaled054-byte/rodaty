@@ -1124,7 +1124,8 @@ const CURRICULUM = [
       if (window.Mic && Mic.playLast && Mic.playLast()) { hint.textContent = 'اسمع نفسك 🎧'; return; }
       hint.textContent = 'لسه مفيش تسجيل — دوس المايك الأول';
     };
-    var said = el('button', 'btn ghost sm mic-said', 'قلتها ✓');
+    var said = el('button', 'btn ghost sm mic-said', 'قلتها');
+    try { said.innerHTML = (window.SVGI ? SVGI('test', 15) : '') + ' قلتها'; } catch (eSd) {}
     said.type = 'button';
     said.style.display = 'none';
     /* «جرّب تاني»: لما المايك يرفض أو ما يسمعش — الطفل يدوس ويحاول من غير ما يفضل واقف */
@@ -1763,7 +1764,7 @@ const CURRICULUM = [
       add('✍️ اتتبّع ' + App.arNum(g.traceNum), 'teal', function () { location.hash = '#/trace/num/' + g.traceNum; });
     }
     if (g.find && g.find.answer && (g.find.choices || []).length) {
-      add('👂 اسمع واختار', 'sun', function () {
+      add((window.SVGI ? SVGI('sound', 17) : '') + ' اسمع واختار', 'sun', function () {
         window.__lessonGame = { kind: 'find', data: g.find, back: back };
         location.hash = '#/game/find';
       });
@@ -2144,7 +2145,22 @@ const CURRICULUM = [
         testBox.__built = true;
         var qs = [];
         try { qs = (window.Tests && Tests.byLesson) ? Tests.byLesson(ls.id) : []; } catch (e0) {}
-        qs = qs.filter(function (q) { return q && q.type === 'choice' && q.options && q.options.length && q.answer != null; }).slice(0, 3);
+        qs = qs.filter(function (q) { return q && q.type === 'choice' && q.options && q.options.length && q.answer != null; });
+        /* ممنوع نفس سؤال اللعبة يتكرر في المراجعة — نقص أي سؤال نصه زي نص سؤال اللعبة */
+        try {
+          var _gFind = ls.game && ls.game.find;
+          if (_gFind && _gFind.answer) {
+            var _gq = 'فين حرف «' + _gFind.answer + '»؟';
+            var _gword = (window.LETTER_WORDS || {})[_gFind.answer];
+            var _gq2 = _gword ? String(_gword.w) : '';
+            var _kept = qs.filter(function (q) {
+              var pr = String(q.prompt || q.q || '').replace(/\s+/g, ' ').trim();
+              return pr !== _gq && (!_gq2 || pr !== _gq2);
+            });
+            if (_kept.length) qs = _kept;
+          }
+        } catch (eQF) {}
+        qs = qs.slice(0, 3);
         var arN = function (n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); };
         /* الزرار القديم بتاع الاختبار مالوش لازمة والأسئلة بقت جوه الخطوة */
         try { var _old = document.querySelector('.dh-test'); if (_old) _old.style.display = 'none'; } catch (e9) {}
@@ -2311,7 +2327,7 @@ const CURRICULUM = [
           }
         } catch (eM) {}
         var top = el('div', 'play-top');
-        top.appendChild(el('div', 'round', '🔗 وصّل الحرف بالكلمة'));
+        top.appendChild(el('div', 'round', (window.SVGI ? SVGI('letters', 16) : '') + ' وصّل الحرف بالكلمة'));
         host.appendChild(top);
         var grid = el('div', 'match-grid');
         var colL = el('div', 'match-col');
@@ -3742,7 +3758,7 @@ const CURRICULUM = [
       host.classList.add('say-pulse');
       var hint = document.createElement('div');
       hint.className = 'say-hint';
-      hint.textContent = 'دوس تاني عشان تسمع 👆';
+      hint.textContent = 'دوس تاني عشان تسمع';
       if (host.parentNode) host.parentNode.insertBefore(hint, host.nextSibling);
     }
     setTimeout(function () {

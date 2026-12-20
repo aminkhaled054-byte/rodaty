@@ -1,8 +1,8 @@
 {
- "at": "2026-12-20T02:58:55.587Z",
+ "at": "2026-12-20T03:05:53.516Z",
  "url": "http://127.0.0.1:8899",
  "failures": 0,
- "checks": 44,
+ "checks": 52,
  "results": [
   {
    "name": "pre-letters0-s0: كارت واحد ظاهر",
@@ -23,10 +23,15 @@
    }
   },
   {
+   "name": "pre-letters0-s0: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
    "name": "pre-letters0-s0: خطوة «اسمع» فيها صوت",
    "ok": true,
    "detail": {
-    "n": 10
+    "n": 9
    }
   },
   {
@@ -48,6 +53,11 @@
    }
   },
   {
+   "name": "pre-letters0-s1: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
    "name": "pre-letters0-s2: كارت واحد ظاهر",
    "ok": true,
    "detail": {
@@ -66,6 +76,11 @@
    }
   },
   {
+   "name": "pre-letters0-s2: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
    "name": "pre-letters0-s2: مسار الكتابة موجود",
    "ok": true,
    "detail": {
@@ -77,6 +92,13 @@
    "ok": true,
    "detail": {
     "beadInside": true
+   }
+  },
+  {
+   "name": "pre-letters0-s2: الرسم سجّل حبر وتقدّم",
+   "ok": true,
+   "detail": {
+    "cov": "71"
    }
   },
   {
@@ -96,6 +118,11 @@
     "inView": true,
     "gap": 6
    }
+  },
+  {
+   "name": "pre-letters0-s3: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
   },
   {
    "name": "pre-letters0-s3: «وصّل» كلماتها صور حقيقية",
@@ -143,28 +170,12 @@
    }
   },
   {
+   "name": "pre-letters0-s4: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
    "name": "pre-letters0-s4: سؤال 1 مش مكرر",
-   "ok": true,
-   "detail": {
-    "q": "فين حرف «أ»؟",
-    "opts": [
-     "ب",
-     "د",
-     "أ"
-    ]
-   }
-  },
-  {
-   "name": "pre-letters0-s4: سؤال 1 مفيش إيموجي",
-   "ok": true,
-   "detail": [
-    "ب",
-    "د",
-    "أ"
-   ]
-  },
-  {
-   "name": "pre-letters0-s4: سؤال 2 مش مكرر",
    "ok": true,
    "detail": {
     "q": "إيه اسم الحرف ده: «أ»؟",
@@ -176,7 +187,7 @@
    }
   },
   {
-   "name": "pre-letters0-s4: سؤال 2 مفيش إيموجي",
+   "name": "pre-letters0-s4: سؤال 1 مفيش إيموجي",
    "ok": true,
    "detail": [
     "أَلِف",
@@ -185,7 +196,7 @@
    ]
   },
   {
-   "name": "pre-letters0-s4: سؤال 3 مش مكرر",
+   "name": "pre-letters0-s4: سؤال 2 مش مكرر",
    "ok": true,
    "detail": {
     "q": "الكلمة اللي فيها حرف «أ» إيه؟",
@@ -197,7 +208,7 @@
    }
   },
   {
-   "name": "pre-letters0-s4: سؤال 3 مفيش إيموجي",
+   "name": "pre-letters0-s4: سؤال 2 مفيش إيموجي",
    "ok": true,
    "detail": [
     "دَجَاجَة",
@@ -224,10 +235,15 @@
    }
   },
   {
+   "name": "pre-letters5-s0: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
    "name": "pre-letters5-s0: خطوة «اسمع» فيها صوت",
    "ok": true,
    "detail": {
-    "n": 14
+    "n": 11
    }
   },
   {
@@ -249,6 +265,11 @@
    }
   },
   {
+   "name": "pre-letters5-s1: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
    "name": "pre-letters5-s2: كارت واحد ظاهر",
    "ok": true,
    "detail": {
@@ -267,6 +288,11 @@
    }
   },
   {
+   "name": "pre-letters5-s2: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
    "name": "pre-letters5-s2: مسار الكتابة موجود",
    "ok": true,
    "detail": {
@@ -278,6 +304,13 @@
    "ok": true,
    "detail": {
     "beadInside": true
+   }
+  },
+  {
+   "name": "pre-letters5-s2: الرسم سجّل حبر وتقدّم",
+   "ok": true,
+   "detail": {
+    "cov": "24"
    }
   },
   {
@@ -297,6 +330,11 @@
     "inView": true,
     "gap": 6
    }
+  },
+  {
+   "name": "pre-letters5-s3: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
   },
   {
    "name": "pre-letters5-s3: «وصّل» كلماتها صور حقيقية",
@@ -344,28 +382,12 @@
    }
   },
   {
+   "name": "pre-letters5-s4: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
    "name": "pre-letters5-s4: سؤال 1 مش مكرر",
-   "ok": true,
-   "detail": {
-    "q": "فين حرف «س»؟",
-    "opts": [
-     "أ",
-     "ر",
-     "س"
-    ]
-   }
-  },
-  {
-   "name": "pre-letters5-s4: سؤال 1 مفيش إيموجي",
-   "ok": true,
-   "detail": [
-    "أ",
-    "ر",
-    "س"
-   ]
-  },
-  {
-   "name": "pre-letters5-s4: سؤال 2 مش مكرر",
    "ok": true,
    "detail": {
     "q": "إيه اسم الحرف ده: «س»؟",
@@ -377,7 +399,7 @@
    }
   },
   {
-   "name": "pre-letters5-s4: سؤال 2 مفيش إيموجي",
+   "name": "pre-letters5-s4: سؤال 1 مفيش إيموجي",
    "ok": true,
    "detail": [
     "أَلِف",
@@ -386,7 +408,7 @@
    ]
   },
   {
-   "name": "pre-letters5-s4: سؤال 3 مش مكرر",
+   "name": "pre-letters5-s4: سؤال 2 مش مكرر",
    "ok": true,
    "detail": {
     "q": "الكلمة اللي فيها حرف «س» إيه؟",
@@ -398,7 +420,7 @@
    }
   },
   {
-   "name": "pre-letters5-s4: سؤال 3 مفيش إيموجي",
+   "name": "pre-letters5-s4: سؤال 2 مفيش إيموجي",
    "ok": true,
    "detail": [
     "أَسَد",

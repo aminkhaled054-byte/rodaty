@@ -1123,3 +1123,7 @@ body.in-lesson .letter-page.mic-step .mic-wrap > * + *{ margin-top:8px !importan
 
 /* «وصّل الحرف بالكلمة»: صورة الكلمة بدل الإيموجي */
 .match-tile.match-word img.mw-pic{ width:64px; height:64px; object-fit:contain; display:block; margin:0 auto 2px; border-radius:10px }
+
+/* خطوة الألعاب: نفس المسافة الآمنة تحت زر التالي (كان بيلزق في آخر الشاشة) */
+body.in-lesson .letter-page.play-step .steps-foot,
+body.in-lesson .letter-page.play-step .steps-extra{ padding-bottom: calc(8px + var(--nav-safe)) !important; margin-bottom:0 !important }
