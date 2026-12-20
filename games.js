@@ -93,7 +93,9 @@ var Game = (function () {
         host.style.minHeight = '340px';
         var _nm = ((window.App && App.state && App.state.name) || 'بطل');
         var _win = ok >= 3;
-        Celebrate.win({ host: host, title: _win ? ('شاطر يا ' + _nm + '!') : 'محاولة حلوة يا ' + _nm,
+        /* نجمة واحدة لكل لعبة كاملة — كان الأوفيرلاي بيضيف ١ والدرس بيضيف عدد الجولات،
+           فالعدّاد كان بيقفز +٣/+٤ مرة واحدة */
+        Celebrate.win({ host: host, stars: 1, title: _win ? ('شاطر يا ' + _nm + '!') : 'محاولة حلوة يا ' + _nm,
           sub: ok > 0 ? ('جبت ' + arWordStatic(ok) + ' من ' + arWordStatic(TOTAL) + ' جولات') : 'خلصت اللعبة كلها',
           onNext: function () { if (onDone) onDone('next'); } });
         var _ov = document.querySelector('.cel-overlay');

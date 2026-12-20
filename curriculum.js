@@ -2580,7 +2580,8 @@ const CURRICULUM = [
           prog.textContent = '';
           try {
             if (window.Celebrate) {
-              try { if (window.App && App.addStars && _tStars > 0) App.addStars(_tStars); } catch (eAs2) {}
+              /* سقف نجمة واحدة لسلسلة الألعاب كلها — كانت بتضيف عدد الجولات مرة واحدة */
+              try { if (window.App && App.addStars && _tStars > 0) App.addStars(1); } catch (eAs2) {}
               _setCounter(_tStars);
               var _sum = function () {
                 /* كارت فاضي بعد «كمّل» = فراغ ميت. ملخص الدرس: الحرف + النجوم + فعل واحد */
@@ -3045,7 +3046,15 @@ const CURRICULUM = [
               if (window.Celebrate) {
                 starRow.style.display = 'none';
                 try { if (stepsWrap) stepsWrap.classList.add('is-starred'); } catch (eSt2) {}
-                Celebrate.win({ host: playBox, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'خلصت الألعاب · نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars), onNext: function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } });
+                Celebrate.win({ host: playBox, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'خلصت الألعاب · نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars), onNext: function () {
+                  /* بعد ما الأوفيرلاي يتقفل، الكارت مايفضلش فاضي: ملخص ثابت جواه */
+                  try {
+                    starRow.innerHTML = '<div class="play-star-t">خلصت الألعاب</div>' +
+                      '<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum((window.App && App.state && App.state.stars) || _stars) : _stars) + '</div>';
+                    starRow.style.display = '';
+                  } catch (eFill) {}
+                  if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
+                } });
                 window.__playSeq = false;
                 return;
               }
