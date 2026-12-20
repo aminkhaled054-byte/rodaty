@@ -6,17 +6,20 @@ import puppeteer from 'puppeteer-core';
 
 const CHROME = process.env.CHROME_PATH || '/opt/google/chrome/chrome';
 const PORT = 8913;
+/* BASE=https://... بيشغّل الاختبار على اللايف بدل الشجرة المحلية */
+const BASE = process.env.BASE || ('http://127.0.0.1:' + PORT);
+const LOCAL = !process.env.BASE;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const check = (n, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (d == null ? '' : ' · ' + JSON.stringify(d))); if (!ok) fails++; };
 
-const srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: process.cwd(), stdio: 'ignore' });
-await sleep(1200);
+let srv = null;
+if (LOCAL) { srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: process.cwd(), stdio: 'ignore' }); await sleep(1200); }
 const browser = await puppeteer.launch({ executablePath: CHROME, protocolTimeout: 120000,
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 360, height: 745, deviceScaleFactor: 2 });
-await page.goto('http://127.0.0.1:' + PORT + '/tracedemo.html?letter=' + encodeURIComponent('ب') + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
+await page.goto(BASE + '/tracedemo.html?letter=' + encodeURIComponent('ب') + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
 await page.waitForFunction('!!window.__g && !!window.__g.__state', { timeout: 15000 });
 await sleep(600);
 
@@ -85,7 +88,7 @@ await page.screenshot({ path: 'test-artifacts/guided-start-360x745.png' }).catch
 const digits = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 let digitsOk = 0;
 for (const d of digits) {
-  await page.goto('http://127.0.0.1:' + PORT + '/tracedemo.html?letter=' + encodeURIComponent(d) + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
+  await page.goto(BASE + '/tracedemo.html?letter=' + encodeURIComponent(d) + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction('!!window.__g && !!window.__g.__state', { timeout: 10000 });
   await sleep(350);
   const cnt = await page.evaluate(() => window.__g.__count());
@@ -102,12 +105,12 @@ for (const d of digits) {
   if (gs.won) digitsOk++;
 }
 check('كل الأرقام ٠–٩ اكتملت', digitsOk === 10, { digitsOk });
-await page.goto('http://127.0.0.1:' + PORT + '/tracedemo.html?letter=' + encodeURIComponent('٥') + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
+await page.goto(BASE + '/tracedemo.html?letter=' + encodeURIComponent('٥') + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
 await page.waitForFunction('!!window.__g', { timeout: 10000 });
 await sleep(400);
 await page.screenshot({ path: 'test-artifacts/guided-digit-5-360x745.png' }).catch(() => {});
 
 await browser.close();
-srv.kill();
+if (srv) srv.kill();
 console.log(fails ? ('FAIL — ' + fails + ' فشل') : 'PASS — الوضع المُوجَّه سليم');
 process.exit(fails ? 1 : 0);

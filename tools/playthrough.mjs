@@ -240,9 +240,21 @@ for (const [book, idx] of LESSONS) {
       const stars0 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
       await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
       /* صورة لحالة التسجيل نفسها (والتشخيص الحي ظاهر) قبل ما الرد يوصل */
-      await sleep(1100);
-      const recDiag = await page.evaluate(`(() => { ${VIS} const d = host.querySelector('.mic-diag'); return { text: d ? d.textContent : '', shown: !!d && d.offsetParent !== null, listening: !!host.querySelector('.mic-round.is-listening') }; })()`);
-      check(`${tag}: تشخيص حي وقت التسجيل (مستوى + صوت)`, recDiag.shown && /مستوى/.test(recDiag.text), recDiag);
+      /* بداية التسجيل مش لحظية (فيه انتظار ٣٠٠ms لسكوت الصوت) — بنستنى لحد ٤ ثواني */
+      let recDiag = null;
+      for (let w = 0; w < 20; w++) {
+        await sleep(200);
+        recDiag = await page.evaluate(`(() => { ${VIS}
+        const d = host.querySelector('.mic-diag');
+        const S = (window.AudioRec && window.AudioRec.state) || {};
+        return { text: d ? d.textContent : '', shown: !!d && d.offsetParent !== null, listening: !!host.querySelector('.mic-round.is-listening'),
+          micErr: window.__micLastError || '', hasMD: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+          ar: { busy: !!S.busy, startedAt: S.startedAt || 0, peak: +(S.peak || 0).toFixed(3), voicedMs: S.voicedMs || 0, stream: !!S.stream },
+          asr: (window.Asr && window.Asr.state) ? { ready: !!window.Asr.state.ready, checked: !!window.Asr.state.checked } : null };
+      })()`);
+        if (recDiag && recDiag.shown && /مستوى/.test(recDiag.text || '')) break;
+      }
+      check(`${tag}: تشخيص حي وقت التسجيل (مستوى + صوت)`, !!recDiag && recDiag.shown && /مستوى/.test(recDiag.text), recDiag);
       await page.screenshot({ path: path.join(OUT, tag + '-rec.png') }).catch(() => {});
       for (let t = 0; t < 40; t++) { await sleep(400); const h = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/جرّب تاني|مش سامعك|قربت/.test(h)) break; }
       const failState = await page.evaluate(`(() => { ${VIS} return { hint: (host.querySelector('.mic-hint') || {}).textContent || '', said: !!host.querySelector('.mic-said') && host.querySelector('.mic-said').offsetParent !== null, err: (host.querySelector('.mic-err') || {}).textContent || '', micErr: window.__micLastError || '', asrState: (window.AudioRec && window.AudioRec.state) ? { busy: !!window.AudioRec.state.busy, peak: +(window.AudioRec.state.peak || 0).toFixed(3), voicedMs: window.AudioRec.state.voicedMs || 0 } : null }; })()`);
