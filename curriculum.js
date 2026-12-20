@@ -1268,6 +1268,25 @@ const CURRICULUM = [
         bs[i].style.height = h + 'px';
       }
     }
+    /* سلسلة إغلاق واحدة: تتنفذ فور وصول أي نتيجة (نجاح/فشل) أو انتهاء المدة أو خروج */
+    function closeMic() {
+      try { if (window.AudioRec) AudioRec.stopAll(); } catch (e0) {}
+      try { if (liveTimer) { clearInterval(liveTimer); liveTimer = null; } } catch (e1) {}
+      try { if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; } } catch (e2) {}
+      try { if (window.__micWatch) { clearTimeout(window.__micWatch); window.__micWatch = null; } } catch (e3) {}
+      try { if (softTimer) { clearTimeout(softTimer); softTimer = null; } } catch (e4) {}
+      try { if (lateTimer) { clearTimeout(lateTimer); lateTimer = null; } } catch (e5) {}
+      try { mic.classList.remove('is-listening'); } catch (e6) {}
+      try { wrap.classList.remove('is-live'); } catch (e7) {}
+      try { setLevel(0); } catch (e8) {}
+      /* مفيش عنصر يفضل معلّق تحت المايك */
+      try { live.style.display = 'none'; } catch (e9) {}
+      try { sec.style.display = 'none'; } catch (e10) {}
+      try { sendNow.style.display = 'none'; } catch (e11) {}
+      try { mic.disabled = false; } catch (e12) {}
+    }
+    var softTimer = null, lateTimer = null;
+
     function stopLive() {
       if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
       wrap.classList.remove('is-live');
@@ -1337,13 +1356,13 @@ const CURRICULUM = [
       saidTimer = setTimeout(showSaid, 3000);
       setTimeout(function () { if (said.style.display === 'none') showSaid(); }, 3200);
       /* ٦ ثواني من غير أي كلمة: نقول «مش سامع — دوس تاني» — والتقدم مفتوح برضه */
-      setTimeout(function () {
+      softTimer = setTimeout(function () {
         if (passed || heardVoice || heardBox.textContent) return;
         heardBox.style.display = ''; heardBox.textContent = 'دوس المايك تاني';
       }, 12000);
       /* مفيش نجاح تلقائي: لو التعرّف ما رجّعش نتيجة، بنقول «جرّب تاني» — الطفل مش بيكسب
          نجمة على محاولة ما اتسمعتش. البديل الوحيد هو «قلتها ✓» وبيعدّي من غير نجمة. */
-      setTimeout(function () {
+      lateTimer = setTimeout(function () {
         if (passed) return;
         setLast('timeout');
         if (!srvAsr() && !(window.Mic && Mic.srAvailable && Mic.srAvailable())) {
@@ -1380,12 +1399,8 @@ const CURRICULUM = [
         onHeard: function (t) { setHeard(t); setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
         onDiag: setDiag
       }).then(function (res) {
-        try { if (window.__micWatch) { clearTimeout(window.__micWatch); window.__micWatch = null; } } catch (eW) {}
-        try { if (window.AudioRec) AudioRec.stopAll(); } catch (eSA2) {}
+        closeMic();   /* المايك يقفل قبل ما «برافو» تظهر */
         micClosed(true);
-        stopLive();
-        mic.disabled = false;
-        mic.classList.remove('is-listening');
         setLast((res && (res.ok ? 'ok' : (res.error || 'nomatch'))) || 'nomatch');
         if (hasRec()) { selfPlay.style.display = ''; }
         try { if (res && res.heard && !res.ok) setHeard(res.heard); } catch (eHd) {}
@@ -1496,7 +1511,7 @@ const CURRICULUM = [
         if (tries >= 3) showSaid();
         retry.style.display = '';
       }).catch(function () {
-        stopLive(); mic.disabled = false; mic.classList.remove('is-listening');
+        closeMic();
         showErr('حصلت مشكلة في المايك — دوس «قلتها ✓» ونكمّل.');
         showSaid(); techFail(true);
       });
@@ -1531,6 +1546,7 @@ const CURRICULUM = [
     wrap.appendChild(cont);
     wrap.appendChild(sendNow);
     wrap.appendChild(diag);
+    wrap.__closeMic = closeMic;   /* للخروج من الخطوة أو التنقّل أثناء التسجيل */
     /* العنوان لازم يبان: لو المحتوى أطول من المساحة، نرجّع التمرير لأول الخطوة */
     try {
       setTimeout(function () {
@@ -2938,6 +2954,8 @@ const CURRICULUM = [
         onStep: function (i) {
           /* خطوة المايك مابتنطقش حاجة خالص — التسجيل هو الفعل */
           try { if (i === 1 && window.SayNow) SayNow.stopAll(); } catch (eHS) {}
+          /* أي تنقّل: نقفل المايك فورًا */
+          try { if (i !== 1 && micWrapL && micWrapL.__closeMic) micWrapL.__closeMic(); } catch (eCM) {}
           window.__inTestStep = (i === 4);
           if (i === 4) { try { testBox.__mount(); } catch (e) {} }
           if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();
