@@ -7,11 +7,11 @@
   'use strict';
 
   var U = 100;                 /* مربع الوحدات */
-  var LANE = 12, LANE_EDGE = 13.5;
+  var LANE = 12.5, LANE_EDGE = 14.6;   /* زي شاطر: لين ٣٠px وحافة ٣٥px في مربع ٢٤٠ */
   var GRAB = 19, ADV = 20, RELEASE = 33, LOOKAHEAD = 12, DONE_REM = 4;
   var DOT_R = 19, DOT_TRAVEL = 4, DOT_MS = 600;
   var HINT_MS = 4000;
-  var COLORS = ['#00B39B', '#1FB84C', '#1F7BFF', '#0F4D34', '#C9A227', '#00A3A3'];
+  var COLORS = ['#D97B5A', '#5A9BD9', '#7FA65A', '#C98A3F', '#8A6FB0', '#3FA34D'];   /* حبر شاطر #D97B5A أول واحد */
 
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -117,7 +117,9 @@
     var dpr = 1, S = 0, box = 0, ox = 0, oy = 0;
     var si = 0, idx = 0, grab = false, hinted = false, won = false;
     var lastPt = null, downAt = 0, downPt = null, travelled = 0, hintTimer = null, dotPending = false;
-    var color = COLORS[(opts.guide || '').charCodeAt(0) % COLORS.length];
+    var ALEF_FAMILY = 'اأإآٱ';
+    var gch0 = (opts.guide || '');
+    var color = ALEF_FAMILY.indexOf(gch0) >= 0 ? '#D97B5A' : COLORS[gch0.charCodeAt(0) % COLORS.length];
     /* الهمزة/المدّة = آخر ضربة في الحروف دي، وبتتاخد بدوسة زي النقطة (مش سحب) */
     try {
       var _HM = '\u0623\u0625\u0622\u0624\u0626';
@@ -184,6 +186,7 @@
         } catch (eG) {}
       }
       var lw = Math.max(6, kFit * LANE);
+      var lwInk = lw * 0.8;   /* حبر شاطر ٢٤px من لين ٣٠px */
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       /* المسار كله: قناة فاتحة + حافة */
       strokes.forEach(function (s, k) {
@@ -208,21 +211,26 @@
         ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
         for (var i = 1; i < s.pts.length; i++) { var p = u2p(s.pts[i]); ctx.lineTo(p[0], p[1]); }
         ctx.lineWidth = lwS + Math.max(2, kFit * (LANE_EDGE - LANE) * 2);
-        ctx.strokeStyle = '#E8CFA9'; ctx.stroke();
-        ctx.lineWidth = lwS; ctx.strokeStyle = '#FFEAC8'; ctx.stroke();
+        ctx.strokeStyle = '#E0D2B8'; ctx.stroke();
+        ctx.lineWidth = lwS * 0.8; ctx.strokeStyle = '#F6EEDD'; ctx.stroke();
         /* اللي عدّى بيتلوّن */
         var upTo = (k < si) ? s.pts.length - 1 : (k === si ? idx : -1);
         if (upTo > 0) {
           ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
           for (var j = 1; j <= upTo; j++) { var q = u2p(s.pts[j]); ctx.lineTo(q[0], q[1]); }
-          ctx.lineWidth = lwS; ctx.strokeStyle = color; ctx.stroke();
+          ctx.lineWidth = lwS * 0.8; ctx.strokeStyle = color; ctx.stroke();
         }
         /* نقط صغيرة للباقي */
-        if (k >= si) {
-          ctx.fillStyle = 'rgba(120,100,70,.45)';
-          for (var m = (k === si ? idx + 1 : 1); m < s.pts.length; m += 4) {
-            var pp = u2p(s.pts[m]);
-            ctx.beginPath(); ctx.arc(pp[0], pp[1], Math.max(1.2, kFit * 0.8), 0, Math.PI * 2); ctx.fill();
+        if (k === si) {
+          /* تلميح المسار الباقي زي شاطر: ٤px #9C8B70 منقّط */
+          var rest = [];
+          for (var m = (k === si ? idx + 1 : 1); m < s.pts.length; m++) rest.push(u2p(s.pts[m]));
+          if (rest.length > 1) {
+            ctx.save();
+            ctx.beginPath(); ctx.moveTo(rest[0][0], rest[0][1]);
+            for (var m2 = 1; m2 < rest.length; m2++) ctx.lineTo(rest[m2][0], rest[m2][1]);
+            ctx.setLineDash([2, 11]); ctx.lineWidth = 4; ctx.strokeStyle = '#9C8B70';
+            ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
           }
         }
       });
@@ -250,25 +258,28 @@
           var mtop = Math.min.apply(null, ys);
           cur = [mcx, mtop - Math.max(10, kFit * 12)];
         }
-        var pulse = 1 + 0.14 * Math.sin(Date.now() / 260);
-        var rBase = Math.max(6, kFit * 7);
-        ctx.beginPath(); ctx.arc(cur[0], cur[1], rBase * 1.55 * pulse, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(31,184,76,.28)'; ctx.lineWidth = Math.max(2, kFit * 1.2); ctx.stroke();
+        /* حلقة البداية زي شاطر: r=30px شفافة، بدون نبض (مفيش حركة لوحدها) */
+        var rBase = Math.max(6, kFit * 12.5);
         ctx.beginPath(); ctx.arc(cur[0], cur[1], rBase, 0, Math.PI * 2);
-        ctx.fillStyle = '#1FB84C'; ctx.fill();
-        ctx.lineWidth = Math.max(2, kFit * 1.2); ctx.strokeStyle = '#fff'; ctx.stroke();
-        /* سهم الاتجاه */
-        if (!st.dot && st.pts.length > 2) {
-          var a = u2p(st.pts[Math.min(st.pts.length - 1, idx + 2)]);
-          var ang = isMarkStroke ? Math.PI / 2 : Math.atan2(a[1] - cur[1], a[0] - cur[0]);
-          if (isFinite(ang)) {
-            ctx.save(); ctx.translate(cur[0] + Math.cos(ang) * rBase * 0.2, cur[1] + Math.sin(ang) * rBase * 0.2); ctx.rotate(ang);
-            var ar = Math.max(5, kFit * 5);
-            ctx.beginPath(); ctx.moveTo(ar, 0); ctx.lineTo(-ar * 0.55, -ar * 0.6); ctx.lineTo(-ar * 0.55, ar * 0.6); ctx.closePath();
-            ctx.fillStyle = '#fff'; ctx.fill();
-            ctx.restore();
-          }
+        ctx.strokeStyle = 'rgba(63,163,77,.45)'; ctx.lineWidth = Math.max(2, kFit * 2); ctx.stroke();
+        /* سهم الاتجاه: ٣٤×٣٨px أخضر #3FA34D بحافة بيضا ٤px */
+        var ang = 0;
+        if (!st.dot && st.pts.length > 1) {
+          /* اتجاه السهم = من النقطة الحالية للنقطة اللي بعدها (الخط المستقيم ممكن يكون نقطتين بس) */
+          var j2 = Math.min(st.pts.length - 1, idx + 2);
+          if (j2 === idx) j2 = Math.min(st.pts.length - 1, idx + 1);
+          var a = u2p(st.pts[j2]);
+          var dx0 = a[0] - cur[0], dy0 = a[1] - cur[1];
+          if (Math.abs(dx0) < 0.5 && Math.abs(dy0) < 0.5) { var a2 = u2p(st.pts[st.pts.length - 1]); dx0 = a2[0] - cur[0]; dy0 = a2[1] - cur[1]; }
+          ang = isMarkStroke ? Math.PI / 2 : Math.atan2(dy0, dx0);
         }
+        if (!isFinite(ang)) ang = 0;
+        ctx.save(); ctx.translate(cur[0], cur[1]); ctx.rotate(ang);
+        var arW = kFit * 7.1, arH = kFit * 7.9;   /* ٣٤×٣٨px في مربع ٢٤٠ */
+        ctx.beginPath(); ctx.moveTo(arW, 0); ctx.lineTo(-arW * 0.8, -arH); ctx.lineTo(-arW * 0.8, arH); ctx.closePath();
+        ctx.fillStyle = '#3FA34D'; ctx.fill();
+        ctx.lineWidth = Math.max(2, kFit * 1.7); ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke();
+        ctx.restore();
       }
       /* شريط التقدم */
       var doneW = 0;
@@ -312,7 +323,7 @@
 
     function armHint() {
       if (hintTimer) clearTimeout(hintTimer);
-      hintTimer = setTimeout(function () { if (!grab && !won) sayHint(); }, HINT_MS);
+      hintTimer = null;   /* شاطر مفيش عندها تلميح تلقائي — سكوت */
     }
 
     /* أقرب نقطة على المسار في نافذة [idx .. cum+lookahead] */
