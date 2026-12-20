@@ -1,8 +1,8 @@
 {
- "at": "2026-12-20T03:05:53.516Z",
+ "at": "2026-12-20T03:08:08.473Z",
  "url": "http://127.0.0.1:8899",
  "failures": 0,
- "checks": 52,
+ "checks": 54,
  "results": [
   {
    "name": "pre-letters0-s0: كارت واحد ظاهر",
@@ -28,10 +28,12 @@
    "detail": []
   },
   {
-   "name": "pre-letters0-s0: خطوة «اسمع» فيها صوت",
+   "name": "pre-letters0-s0: صوت مطلوب في الخطوة",
    "ok": true,
    "detail": {
-    "n": 9
+    "plays": [
+     "pre-let-0.mp3"
+    ]
    }
   },
   {
@@ -175,6 +177,15 @@
    "detail": []
   },
   {
+   "name": "pre-letters0-s4: صوت مطلوب في الخطوة",
+   "ok": true,
+   "detail": {
+    "plays": [
+     "question-4089db190c.mp3"
+    ]
+   }
+  },
+  {
    "name": "pre-letters0-s4: سؤال 1 مش مكرر",
    "ok": true,
    "detail": {
@@ -240,10 +251,15 @@
    "detail": []
   },
   {
-   "name": "pre-letters5-s0: خطوة «اسمع» فيها صوت",
+   "name": "pre-letters5-s0: صوت مطلوب في الخطوة",
    "ok": true,
    "detail": {
-    "n": 11
+    "plays": [
+     "question-4089db190c.mp3",
+     "question-a23ec29c08.mp3",
+     "question-2f15a91632.mp3",
+     "pre-let-4.mp3"
+    ]
    }
   },
   {
@@ -385,6 +401,15 @@
    "name": "pre-letters5-s4: مفيش إيموجي في أي نص",
    "ok": true,
    "detail": []
+  },
+  {
+   "name": "pre-letters5-s4: صوت مطلوب في الخطوة",
+   "ok": true,
+   "detail": {
+    "plays": [
+     "question-23bcb4e83b.mp3"
+    ]
+   }
   },
   {
    "name": "pre-letters5-s4: سؤال 1 مش مكرر",

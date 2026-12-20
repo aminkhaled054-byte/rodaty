@@ -119,7 +119,9 @@ for (const [book, idx] of LESSONS) {
       return out;
     });
     check(`${tag}: مفيش إيموجي في أي نص`, emoTxt.length === 0, emoTxt);
-    if (step === 0) check(`${tag}: خطوة «اسمع» فيها صوت`, m.aud.some(a => a.ev === 'play' && !/^ui-/.test(a.src)), { n: m.aud.length });
+    const realPlays = m.aud.filter(a => a.ev === 'play' && !/^ui-/.test(a.src));
+    if (step === 0 || step === 4) check(`${tag}: صوت مطلوب في الخطوة`, realPlays.length > 0, { plays: realPlays.map(a => a.src) });
+    else console.log('  صوت في الخطوة ' + step + ': ' + realPlays.length);
     if (step === 2) {
       check(`${tag}: مسار الكتابة موجود`, Number(m.beads) > 0, { beads: m.beads });
       check(`${tag}: البيليه جوّه الحبر`, m.beadInside === true, { beadInside: m.beadInside });
@@ -150,9 +152,11 @@ for (const [book, idx] of LESSONS) {
         check(`${tag}: «وصّل» كلماتها صور حقيقية`, tiles.pairs > 0 && tiles.imgs === tiles.pairs, tiles);
         check(`${tag}: «وصّل» مفيش إيموجي`, tiles.emoji === 0 && tiles.letterEmoji === 0, tiles);
         for (let pi = 0; pi < tiles.pairs; pi++) {
-          await page.evaluate(`(() => { ${VIS} const l = host.querySelector('.match-letter[data-pair="${pi}"]'); if (l) l.click(); })()`).catch(() => {});
+          await page.evaluate(`(() => { ${VIS} const l = host.querySelector('.match-letter[data-pair="${pi}"]');
+            if (l) { ['pointerdown','pointerup','click'].forEach(t => l.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true }))); l.click(); } })()`).catch(() => {});
           await sleep(280);
-          await page.evaluate(`(() => { ${VIS} const w = host.querySelector('.match-word[data-pair="${pi}"]'); if (w) w.click(); })()`).catch(() => {});
+          await page.evaluate(`(() => { ${VIS} const w = host.querySelector('.match-word[data-pair="${pi}"]');
+            if (w) { ['pointerdown','pointerup','click'].forEach(t => w.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true }))); w.click(); } })()`).catch(() => {});
           await sleep(480);
         }
         const dn = await page.evaluate(`(() => { ${VIS} return { ok: host ? host.querySelectorAll('.match-tile.is-ok').length : 0 }; })()`);

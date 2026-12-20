@@ -1049,6 +1049,30 @@ const CURRICULUM = [
     }, true);
   } catch (eDbg) {}
 
+
+  /* صوت السؤال: بنك «النص → الكليب» (all-required.json) وإلا كليب الحرف */
+  function askClipFor(text, letter) {
+    try {
+      var want = String(text || '').replace(/\s+/g, ' ').trim();
+      var play = function (k) {
+        if (k && window.Voice) { try { Voice.play(k, {}); return true; } catch (e) {} }
+        if (letter && window.Voice && Voice.letterKey) { try { Voice.play(Voice.letterKey(letter), {}); return true; } catch (e) {} }
+        return false;
+      };
+      if (window.__FINDQ) return play(window.__FINDQ[want]);
+      fetch('assets/sounds/all-required.json?v=' + (window.ASSET_V || '1'))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var m = {};
+          ((j && j.items) || []).forEach(function (it) { if (it && it.text && it.id) m[String(it.text).trim()] = it.id; });
+          window.__FINDQ = m;
+          play(m[want]);
+        }).catch(function () { window.__FINDQ = {}; play(null); });
+      return true;
+    } catch (e) { return false; }
+  }
+  window.__askClipFor = askClipFor;
+
   /* ---------- كارت «كرّر ورايا» الموحّد ---------- */
   function micCard(targets, labelText, ariaLabel, onCorrect) {
     function arNum2(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
@@ -2249,6 +2273,8 @@ const CURRICULUM = [
         function showQ(i) {
           host.innerHTML = '';
           var q = qs[i];
+          /* صوت السؤال لازم يتطلب في خطوة المراجعة زي أي خطوة */
+          setTimeout(function () { try { window.__askClipFor(String(q.prompt || ''), ch); } catch (eQ) {} }, 300);
           prog.innerHTML = '<span class="qz-n">سؤال ' + arN(i + 1) + ' من ' + arN(qs.length) + '</span><span class="qz-dots">' +
             qs.map(function (_, k) { return '<i class="' + (k < i ? 'on' : (k === i ? 'cur' : '')) + '"></i>'; }).join('') + '</span>';
           var card = el('div', 'quiz-q');
