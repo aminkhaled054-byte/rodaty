@@ -164,15 +164,17 @@
       ]);
       return verP.then(function (ver) {
         if (ver && typeof ver.ok === 'boolean') {
-          /* نطاقات القبول (بعد false accept حقيقي: «أسمعه» اتقبلت ضد «أسد» بـdist 0.1962):
-             dist < 0.10 → قبول واثق فوري · 0.10–0.45 → whisper هو الحكم · > 0.45 → رفض فوري */
+          /* نطاقات مبنية على قياس المراجع:
+             صح: 0.0602 (واطي) · 0.1288 (تأخير) · 0.1397 (سكوت)
+             غلط: 0.3537 (بطة) · false accept: «أسمعه» 0.1962
+             → <0.18 قبول فوري · 0.18–0.30 whisper · >0.30 رفض فوري */
           var _d0 = (typeof ver.dist === 'number') ? ver.dist : null;
-          if (ver.ok === true && _d0 !== null && _d0 < 0.10) {
+          if (ver.ok === true && _d0 !== null && _d0 < 0.18) {
             early = true;
             return { ok: true, heard: '', text: '', gate: 'verify-confident', error: null, msg: '',
               dist: _d0, threshold: (typeof ver.threshold === 'number') ? ver.threshold : null, asrOk: null, ms: ver.ms };
           }
-          if (ver.ok === true && (_d0 === null || _d0 >= 0.10)) {
+          if (ver.ok === true && (_d0 === null || _d0 >= 0.18)) {
             /* مطابقة مش مؤكدة → whisper يقول الكلمة الأخيرة */
             early = true;
             return Promise.race([
@@ -190,7 +192,7 @@
             });
           }
           early = true;
-          if (_d0 !== null && _d0 > 0.45) {
+          if (_d0 !== null && _d0 > 0.30) {
             var _e = ver.error || 'far';
             return { ok: false, heard: '', text: '', gate: 'verify', error: _e,
               msg: (_e === 'too_short') ? 'قرب من الميك وقولها تاني' : 'مش سامع الكلمة صح — جرّب تاني',
