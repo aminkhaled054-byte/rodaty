@@ -2181,7 +2181,7 @@ const CURRICULUM = [
     /* صورة الدرس بتظهر مرة واحدة بس في رأس الشاشة (الهيرو) — كارت «اسمع» بيعرض
        الحرف/الرقم الكبير، عشان الصورة ما تتكررش مرتين على نفس الشاشة. */
 
-    var listen = el('button', 'btn ghost sm say-again', '🔊 اسمع تاني');
+    var listen = el('button', 'btn ghost sm say-again'); listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
     listen.type = 'button';
     listen.style.display = 'none';
     var keys = [ls.id, 'dars-' + ls.id];
@@ -2196,7 +2196,7 @@ const CURRICULUM = [
     function playLetter(auto) {
       if (!hitKey || listen.disabled) return;
       listen.disabled = true;
-      if (!auto) listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
+      if (!auto) listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
       if (window.Sound) Sound.unlock();
       /* شبكة أمان: إعادة محاولة صامتة مرة واحدة، وبعدها الخطوة تتفتح —
          مفيش أي نص خطأ بيظهر للطفل. */
@@ -2204,7 +2204,7 @@ const CURRICULUM = [
       var guard = setTimeout(function () {
         if (audioDone) return;
         listen.disabled = false;
-        listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
+        listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
         if (!letterRetried) { letterRetried = true; playLetter(auto); return; }
         if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);
       }, 6000);
@@ -2215,7 +2215,7 @@ const CURRICULUM = [
           Voice.play(hitKey, { onEnd: function () {
             audioDone = true; clearTimeout(guard);
             listen.disabled = false;
-            listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
+            listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
             if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);
             sayAlong.classList.add('is-now');
           } });
@@ -2224,7 +2224,7 @@ const CURRICULUM = [
       if (!_played) Voice.play(hitKey, { onEnd: function () {
         audioDone = true; clearTimeout(guard);
         listen.disabled = false;
-        listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
+        listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
         if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);   /* نجمة لو الطفل هو اللي داس */
         sayAlong.classList.add('is-now');
       } });
@@ -2242,7 +2242,7 @@ const CURRICULUM = [
           return;
         }
         listen.style.display = '';
-        listen.innerHTML = '<span class="sa-ar">↻</span> اسمع تاني';
+        listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
         listen.onclick = function (e) {
           e.preventDefault();
           playLetter(false);

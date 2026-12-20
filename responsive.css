@@ -1431,3 +1431,9 @@ body.in-lesson .letter-page.play-step .step-node.step-card{ margin:auto !importa
 
 /* حرف البالون بمسارات SVG — مش بخط */
 body.in-lesson .letter-page.play-step .balloon .letter-svg{ width:60% !important; height:60% !important; color:#FFFCF4 !important; display:block !important }
+
+/* أيقونة «اسمع تاني» SVG — الحرف «↻» كان بيطلع «...» في خط بديل */
+body.in-lesson .say-again .sa-ico{ vertical-align:-3px; margin-inline-end:6px; display:inline-block }
+/* الفراغ الميت في كل خطوات الدرس: المحتوى يتوسّط في المساحة المتاحة */
+body.in-lesson .letter-page .steps-body{ flex:1 1 auto !important; display:flex !important; flex-direction:column !important }
+body.in-lesson .letter-page .step-node.step-card{ margin-top:auto !important; margin-bottom:auto !important }
