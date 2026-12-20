@@ -190,6 +190,7 @@
     next.onclick = function (e) {
       e.preventDefault();
       if (!done[cur]) { refresh(); return; }        /* مفيش تخطي: لازم شرط الخطوة */
+      try { wrap.__touched = true; } catch (eT) {}
       if (cur < steps.length - 1) { show(cur + 1); return; }
       if (opts.onLast) opts.onLast();               /* آخر خطوة: الطفل هو اللي بيخلّص بنفسه */
     };
@@ -238,6 +239,9 @@
       });
       /* R4: منمسكش الرقم — نمسك نفس عقدة الخطوة الحالية وندوّر عليها بعد الإضافة.
          قبل كده كانت الإضافة قبل الخطوة الحالية بتزقّ الرقم وتنطّ الطفل خطوات لقدام. */
+      /* الطفل لسه مابدأش: أول تركيب لازم يبدأ من خطوة ١ — الخطوات اللي
+         بتتحقن قبل الخطوة الحالية كانت بتزحزح الرقم لـ٣ والطفل يشوف نص الدرس. */
+      if (!wrap.__touched) { cur = 0; show(0); return; }
       var keep = prevNode;
       if (keep) {
         var at2 = -1;
