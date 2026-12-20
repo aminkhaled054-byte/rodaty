@@ -163,12 +163,34 @@
         new Promise(function (r) { setTimeout(function () { r({ timeout: true }); }, 2500); })
       ]);
       return verP.then(function (ver) {
-        if (ver && typeof ver.ok === 'boolean' && ver.ok === false) {
+        if (ver && typeof ver.ok === 'boolean') {
+          /* نطاقات القبول (بعد false accept حقيقي: «أسمعه» اتقبلت ضد «أسد» بـdist 0.1962):
+             dist < 0.10 → قبول واثق فوري · 0.10–0.45 → whisper هو الحكم · > 0.45 → رفض فوري */
+          var _d0 = (typeof ver.dist === 'number') ? ver.dist : null;
+          if (ver.ok === true && _d0 !== null && _d0 < 0.10) {
+            early = true;
+            return { ok: true, heard: '', text: '', gate: 'verify-confident', error: null, msg: '',
+              dist: _d0, threshold: (typeof ver.threshold === 'number') ? ver.threshold : null, asrOk: null, ms: ver.ms };
+          }
+          if (ver.ok === true && (_d0 === null || _d0 >= 0.10)) {
+            /* مطابقة مش مؤكدة → whisper يقول الكلمة الأخيرة */
+            early = true;
+            return Promise.race([
+              asrSettled,
+              new Promise(function (r) { setTimeout(function () { r(null); }, 6000); })
+            ]).then(function (asr) {
+              if (asr && asr.ok) {
+                return { ok: true, heard: asr.text || asr.heard || '', text: asr.text || asr.heard || '',
+                  gate: 'whisper', error: null, msg: '', dist: _d0,
+                  threshold: (typeof ver.threshold === 'number') ? ver.threshold : null, asrOk: true, ms: asr.ms };
+              }
+              return { ok: false, heard: '', text: '', gate: 'verify', error: 'far',
+                msg: 'مش سامع الكلمة صح — جرّب تاني', dist: _d0,
+                threshold: (typeof ver.threshold === 'number') ? ver.threshold : null, asrOk: null, ms: ver.ms };
+            });
+          }
           early = true;
-          /* رفض واثق (فارق كبير): مفيش داعي نستنى whisper — الطفل مش هيستنى ٦ ثواني.
-             النطاق الحدودي بس هو اللي بنستنى فيه حكم التعرّف. */
-          var _d = (typeof ver.dist === 'number') ? ver.dist : null;
-          if (_d !== null && _d > 0.45) {
+          if (_d0 !== null && _d0 > 0.45) {
             var _e = ver.error || 'far';
             return { ok: false, heard: '', text: '', gate: 'verify', error: _e,
               msg: (_e === 'too_short') ? 'قرب من الميك وقولها تاني' : 'مش سامع الكلمة صح — جرّب تاني',
