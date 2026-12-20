@@ -515,7 +515,7 @@ for (const [book, idx] of LESSONS) {
             for (let t = 0; t < 12; t++) {
               clicked = await page.evaluate((t2) => {
                 const bs = [...document.querySelectorAll('.balloon')];
-                const b = bs.find(x => (x.textContent || '').trim() === t2 && !x.classList.contains('is-done'));
+                const b = bs.find(x => (x.getAttribute('data-letter') || (x.textContent || '').trim()) === t2 && !x.classList.contains('is-done'));
                 if (b) { b.click(); return true; }
                 return false;
               }, tgt);

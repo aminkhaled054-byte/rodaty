@@ -1,0 +1,25 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9016, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1000);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:360,height:745,deviceScaleFactor:1});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2800);
+await page.evaluate(()=>{const i=document.querySelector('#kid-entry input'); if(i){i.value='حمزة';i.dispatchEvent(new Event('input',{bubbles:true}));} const b=[...document.querySelectorAll('#kid-entry button')].find(x=>x.textContent.trim()==='دخول'); if(b)b.click();});
+await sleep(1200);
+for(let g=0;g<3;g++){const c=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كمّل كضيف|كمّل|تخطى|من غير/.test((x.textContent||'').trim())&&x.offsetParent); if(b){b.click();return true;} return false;}); if(!c)break; await sleep(600);}
+await page.evaluate(()=>{try{App.go('#/dars/pre-letters/0')}catch(e){location.hash='#/dars/pre-letters/0'}});
+await sleep(2800);
+await page.evaluate(()=>{const d=document.querySelector('.step-dot[data-step="5"]'); if(d)d.click();});
+await sleep(2400);
+const snap=()=>page.evaluate(()=>{const n=[...document.querySelectorAll('.steps-next')].filter(x=>x.offsetParent)[0]; const l=[...document.querySelectorAll('.steps-lock')].filter(x=>x.offsetParent)[0]; return {txt:n?n.textContent.trim():null, disabled:n?n.disabled:null, bg:n?getComputedStyle(n).backgroundColor:null, lock:l?l.textContent.trim():null};});
+const s0=await snap();
+await page.evaluate(()=>{const c=[...document.querySelectorAll('.quiz-q')].filter(x=>x.offsetParent)[0];const a=c.getAttribute('data-answer');[...c.querySelectorAll('.quiz-o')].forEach(o=>{if(o.textContent.trim()===a)o.click();});});
+await sleep(1500);
+const s1=await snap();
+await page.evaluate(()=>{const c=[...document.querySelectorAll('.quiz-q')].filter(x=>x.offsetParent)[0];const a=c.getAttribute('data-answer');[...c.querySelectorAll('.quiz-o')].forEach(o=>{if(o.textContent.trim()===a)o.click();});});
+await sleep(1500);
+const s2=await snap();
+console.log(JSON.stringify({before:s0, afterQ1:s1, afterLast:s2}));
+await br.close(); srv.kill();

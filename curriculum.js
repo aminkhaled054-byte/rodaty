@@ -2681,7 +2681,7 @@ const CURRICULUM = [
           field.innerHTML = '';
           head.textContent = 'فين حرف «' + ch + '»؟';
           opts.forEach(function (L, k) {
-            var b = el('button', 'balloon'); b.appendChild(letterGlyph(String(L)));
+            var b = el('button', 'balloon'); b.setAttribute('data-letter', String(L)); b.setAttribute('aria-label', String(L)); b.appendChild(letterGlyph(String(L)));
             b.type = 'button';
             b.style.background = COLORS[k % COLORS.length];
             b.style.animationDelay = (k * 0.4) + 's';
