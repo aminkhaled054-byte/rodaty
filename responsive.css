@@ -1808,3 +1808,10 @@ body.in-lesson .letter-page.play-step .opts .opt{ font-family:inherit !important
   body.in-lesson .letter-page.play-step .opt{ height:min(14vh,84px) !important }
   body.in-lesson .letter-page.play-step .prompt .q{ font-size:15px !important; margin:0 0 2px !important }
 }
+
+/* ٣٦٠×٦٦٥ (مقاس التشغيل): الكارت كان بيتقص ١٠px — بنقلّل ارتفاع كروت الخيار شوية */
+@media (max-height:700px){
+  body.in-lesson .letter-page.play-step .step-node.step-card{ min-height:360px !important }
+  body.in-lesson .letter-page.play-step .opt{ height:min(19vh,118px) !important }
+  body.in-lesson .letter-page.play-step .balloon{ height:min(50vw,30vh) !important; max-height:190px !important }
+}
