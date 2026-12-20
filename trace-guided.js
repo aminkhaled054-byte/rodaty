@@ -1,0 +1,336 @@
+/* عالم حمزة — الوضع المُوجَّه لتتبّع الحرف (زي شاطر، بهويتنا).
+   الطفل بيمسك سهم أخضر من أول الخطوة ويمشي وراه. تقدّم للأمام بس، تسامح واسع،
+   مفيش فشل ولا أحمر ولا تصفير. النجمة والاحتفال في الآخر.
+   البيانات: نفس جدول STROKES بتاع letter-trace.js في مربع ١٠٠×١٠٠ (بيتصدّر كـwindow.LT_STROKES).
+   مفيش صوت مولّد: أصوات التطبيق المسجّلة بس. */
+(function () {
+  'use strict';
+
+  var U = 100;                 /* مربع الوحدات */
+  var LANE = 12, LANE_EDGE = 13.5;
+  var GRAB = 19, ADV = 20, RELEASE = 33, LOOKAHEAD = 12, DONE_REM = 4;
+  var DOT_R = 19, DOT_TRAVEL = 4, DOT_MS = 600;
+  var HINT_MS = 4000;
+  var COLORS = ['#FF4A2E', '#00B39B', '#7A4DFF', '#FFC300', '#1F7BFF', '#1FB84C'];
+
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function d2(a, b) { var dx = a[0] - b[0], dy = a[1] - b[1]; return Math.sqrt(dx * dx + dy * dy); }
+
+  /* يدمج المقاطع المتصلة في نفس الخط في ضربة واحدة فيزيائية (زي «د»: قوس + خط + خط) */
+  function mergeStrokes(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (!s || !s.length) continue;
+      var isDot = s.length <= 2 && d2(s[0], s[s.length - 1]) < 0.6;
+      if (isDot) { out.push({ dot: s[0] }); continue; }
+      var pts = s.slice();
+      /* لو المقطع اللي قبله مش نقطة وبيوصل بيه — نلزقهم */
+      if (out.length && !out[out.length - 1].dot && d2(out[out.length - 1].pts[out[out.length - 1].pts.length - 1], pts[0]) <= 3) {
+        out[out.length - 1].pts = out[out.length - 1].pts.concat(pts.slice(1));
+      } else {
+        out.push({ pts: pts });
+      }
+    }
+    return out;
+  }
+
+  /* يحوّل نقاط المسار لجدول مسافات تراكمية */
+  function prep(strokes) {
+    strokes.forEach(function (s) {
+      if (s.dot) { s.len = 14; s.cum = [0, 14]; return; }
+      var cum = [0];
+      for (var i = 1; i < s.pts.length; i++) cum.push(cum[i - 1] + d2(s.pts[i], s.pts[i - 1]));
+      s.cum = cum; s.len = cum[cum.length - 1] || 1;
+    });
+    return strokes;
+  }
+
+  function GuidedTrace(opts) {
+    opts = opts || {};
+    var table = window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {};
+    var raw = table[opts.guide] || null;
+    var wrap = el('div', 'gt-card');
+    if (!raw) {
+      wrap.appendChild(el('div', 'gt-missing', 'مفيش بيانات للرسم ده'));
+      return wrap;
+    }
+    var strokes = prep(mergeStrokes(raw));
+    var totalW = strokes.reduce(function (a, s) { return a + s.len; }, 0);
+
+    var bar = el('div', 'gt-bar');
+    var barFill = el('i', 'gt-bar-fill');
+    bar.appendChild(barFill);
+    var stage = el('div', 'gt-stage');
+    var cv = document.createElement('canvas');
+    cv.className = 'gt-canvas';
+    cv.setAttribute('data-testid', 'guidedCanvas');
+    stage.appendChild(cv);
+    var head = el('div', 'gt-head', opts.title || 'علّم الحرف بإيدك');
+    wrap.appendChild(head);
+    wrap.appendChild(stage);
+    wrap.appendChild(bar);
+
+    var ctx = cv.getContext('2d');
+    var dpr = 1, S = 0, box = 0, ox = 0, oy = 0;
+    var si = 0, idx = 0, grab = false, hinted = false, won = false;
+    var lastPt = null, downAt = 0, downPt = null, travelled = 0, hintTimer = null, dotPending = false;
+    var color = COLORS[(opts.guide || '').charCodeAt(0) % COLORS.length];
+
+    /* حدود الحرف كلها — بنكبّر ونوسّط عشان الحرف يملأ الصندوق بدل ما يبقى صغير على جنب */
+    var B = (function () {
+      var mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9;
+      strokes.forEach(function (s2) {
+        var arr = s2.dot ? [s2.dot] : s2.pts;
+        arr.forEach(function (p2) {
+          if (p2[0] < mnx) mnx = p2[0]; if (p2[0] > mxx) mxx = p2[0];
+          if (p2[1] < mny) mny = p2[1]; if (p2[1] > mxy) mxy = p2[1];
+        });
+      });
+      if (mnx > mxx) return { x: 0, y: 0, w: U, h: U };
+      var w = Math.max(1, mxx - mnx), h = Math.max(1, mxy - mny);
+      return { x: mnx, y: mny, w: w, h: h };
+    })();
+    var kFit = 1, fx = 0, fy = 0;
+    function computeFit() {
+      /* هامش ١٢٪ حوالين الحرف، ونسبة واحدة عشان الشكل ما يتلوّاش */
+      var pad = 0.12;
+      kFit = Math.min(box * (1 - pad * 2) / B.w, box * (1 - pad * 2) / B.h);
+      fx = ox + (box - B.w * kFit) / 2 - B.x * kFit;
+      fy = oy + (box - B.h * kFit) / 2 - B.y * kFit;
+    }
+    function u2p(p) { return [fx + p[0] * kFit, fy + p[1] * kFit]; }
+    function unit(px) { return px / kFit; }
+
+    function fit() {
+      var r = stage.getBoundingClientRect();
+      dpr = Math.max(2, window.devicePixelRatio || 1);
+      S = Math.min(r.width, r.height) || 300;
+      box = S * 0.72;
+      ox = (r.width - box) / 2; oy = (r.height - box) / 2;
+      computeFit();
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
+      draw();
+    }
+
+    function draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      var lw = Math.max(6, kFit * LANE);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      /* المسار كله: قناة فاتحة + حافة */
+      strokes.forEach(function (s, k) {
+        if (s.dot) return;
+        var p0 = u2p(s.pts[0]);
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+        for (var i = 1; i < s.pts.length; i++) { var p = u2p(s.pts[i]); ctx.lineTo(p[0], p[1]); }
+        ctx.lineWidth = lw + Math.max(2, kFit * (LANE_EDGE - LANE) * 2);
+        ctx.strokeStyle = '#E8CFA9'; ctx.stroke();
+        ctx.lineWidth = lw; ctx.strokeStyle = '#FFEAC8'; ctx.stroke();
+        /* اللي عدّى بيتلوّن */
+        var upTo = (k < si) ? s.pts.length - 1 : (k === si ? idx : -1);
+        if (upTo > 0) {
+          ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+          for (var j = 1; j <= upTo; j++) { var q = u2p(s.pts[j]); ctx.lineTo(q[0], q[1]); }
+          ctx.lineWidth = lw; ctx.strokeStyle = color; ctx.stroke();
+        }
+        /* نقط صغيرة للباقي */
+        if (k >= si) {
+          ctx.fillStyle = 'rgba(120,100,70,.45)';
+          for (var m = (k === si ? idx + 1 : 1); m < s.pts.length; m += 4) {
+            var pp = u2p(s.pts[m]);
+            ctx.beginPath(); ctx.arc(pp[0], pp[1], Math.max(1.2, kFit * 0.8), 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      });
+      /* النقط (نقطة الحرف) */
+      strokes.forEach(function (s, k) {
+        if (!s.dot) return;
+        if (k > si) return;   /* النقطة بتظهر لما يبقى دورها */
+        var c = u2p(s.dot);
+        var done = k < si;
+        var rr = Math.max(6, kFit * 8);
+        ctx.beginPath(); ctx.arc(c[0], c[1], rr, 0, Math.PI * 2);
+        ctx.fillStyle = done ? color : 'rgba(31,184,76,.18)'; ctx.fill();
+        ctx.lineWidth = Math.max(2, kFit * 1.4); ctx.strokeStyle = done ? '#fff' : '#1FB84C'; ctx.stroke();
+      });
+      /* السهم + دايرة البداية */
+      if (!won && si < strokes.length) {
+        var st = strokes[si];
+        var cur = st.dot ? u2p(st.dot) : u2p(st.pts[idx]);
+        var pulse = 1 + 0.14 * Math.sin(Date.now() / 260);
+        var rBase = Math.max(6, kFit * 7);
+        ctx.beginPath(); ctx.arc(cur[0], cur[1], rBase * 1.55 * pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(31,184,76,.28)'; ctx.lineWidth = Math.max(2, kFit * 1.2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cur[0], cur[1], rBase, 0, Math.PI * 2);
+        ctx.fillStyle = '#1FB84C'; ctx.fill();
+        ctx.lineWidth = Math.max(2, kFit * 1.2); ctx.strokeStyle = '#fff'; ctx.stroke();
+        /* سهم الاتجاه */
+        if (!st.dot && st.pts.length > 2) {
+          var a = u2p(st.pts[Math.min(st.pts.length - 1, idx + 2)]);
+          var ang = Math.atan2(a[1] - cur[1], a[0] - cur[0]);
+          if (isFinite(ang)) {
+            ctx.save(); ctx.translate(cur[0] + Math.cos(ang) * rBase * 0.2, cur[1] + Math.sin(ang) * rBase * 0.2); ctx.rotate(ang);
+            var ar = Math.max(5, kFit * 5);
+            ctx.beginPath(); ctx.moveTo(ar, 0); ctx.lineTo(-ar * 0.55, -ar * 0.6); ctx.lineTo(-ar * 0.55, ar * 0.6); ctx.closePath();
+            ctx.fillStyle = '#fff'; ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+      /* شريط التقدم */
+      var doneW = 0;
+      for (var k2 = 0; k2 < strokes.length; k2++) {
+        if (k2 < si) doneW += strokes[k2].len;
+        else if (k2 === si) doneW += strokes[k2].cum ? strokes[k2].cum[idx] : 0;
+      }
+      var pct = Math.max(0, Math.min(100, Math.round(doneW / totalW * 100)));
+      barFill.style.width = pct + '%';
+      try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
+    }
+
+    function tick() { try { if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (e) {} }
+
+    function completeStroke() {
+      tick();
+      si++; idx = 0;
+      if (si >= strokes.length) return finishLetter();
+      draw();
+      armHint();
+    }
+
+    function finishLetter() {
+      if (won) return;
+      won = true; grab = false;
+      draw();
+      try { wrap.classList.add('gt-won'); } catch (e) {}
+      try { if (window.App && App.confetti) App.confetti(24); } catch (e1) {}
+      try { if (window.App && App.addStars) App.addStars(1); } catch (e2) {}
+      try { if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win(); } catch (e3) {}
+      try { if (window.Praise && Praise.show) Praise.show(); } catch (e4) {}
+      try { if (typeof opts.onDone === 'function') opts.onDone(); } catch (e5) {}
+      head.textContent = 'برافو! كتبت الحرف';
+    }
+
+    function sayHint() {
+      if (hinted) return;
+      hinted = true;
+      try { if (window.Voice && Voice.play) Voice.play('praise-generic-2', {}); } catch (e) {}
+    }
+
+    function armHint() {
+      if (hintTimer) clearTimeout(hintTimer);
+      hintTimer = setTimeout(function () { if (!grab && !won) sayHint(); }, HINT_MS);
+    }
+
+    /* أقرب نقطة على المسار في نافذة [idx .. cum+lookahead] */
+    function best(qx, qy) {
+      var st = strokes[si];
+      if (!st || st.dot) return null;
+      var cum = st.cum, lim = cum[idx] + LOOKAHEAD;
+      var bi = idx, bd = 1e9;
+      for (var i = idx; i < st.pts.length; i++) {
+        if (cum[i] > lim) break;
+        var p = u2p(st.pts[i]);
+        var dd = Math.abs(p[0] - qx) + Math.abs(p[1] - qy);
+        if (dd < bd) { bd = dd; bi = i; }
+      }
+      return { i: bi, dist: unit(Math.sqrt(Math.pow(u2p(st.pts[bi])[0] - qx, 2) + Math.pow(u2p(st.pts[bi])[1] - qy, 2))) };
+    }
+
+    function pos(e) {
+      var r = cv.getBoundingClientRect();
+      var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+      return [t.clientX - r.left, t.clientY - r.top];
+    }
+
+    function down(e) {
+      if (won) return;
+      e.preventDefault();
+      var p = pos(e);
+      downAt = Date.now(); downPt = p; travelled = 0; dotPending = false;
+      var st = strokes[si];
+      var cur = st.dot ? u2p(st.dot) : u2p(st.pts[idx]);
+      if (unit(Math.sqrt(Math.pow(cur[0] - p[0], 2) + Math.pow(cur[1] - p[1], 2))) <= GRAB) {
+        /* النقطة بتتحسب دوسة واحدة بس — السحب عبرها ما بيكمّلهاش */
+        if (st.dot) { dotPending = true; return; }
+        grab = true; lastPt = p;
+        if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+      } else {
+        sayHint();
+      }
+    }
+
+    function move(e) {
+      if (won) return;
+      if (dotPending) {
+        var pd = pos(e);
+        if (Math.sqrt(Math.pow(pd[0] - downPt[0], 2) + Math.pow(pd[1] - downPt[1], 2)) > DOT_TRAVEL * kFit) dotPending = false;
+        return;
+      }
+      if (!grab) return;
+      e.preventDefault();
+      var p = pos(e);
+      /* استيفاء كل ٣ وحدات — عشان السحب السريع ما يقطعش المنحنى */
+      var stepPx = Math.max(2, 3 * kFit);
+      var dx = p[0] - lastPt[0], dy = p[1] - lastPt[1];
+      var len = Math.sqrt(dx * dx + dy * dy);
+      var n = Math.max(1, Math.ceil(len / stepPx));
+      for (var k = 1; k <= n; k++) {
+        var q = [lastPt[0] + dx * k / n, lastPt[1] + dy * k / n];
+        var b = best(q[0], q[1]);
+        if (!b) break;
+        if (b.dist > RELEASE) { grab = false; draw(); return; }
+        if (b.dist > ADV) continue;
+        var st = strokes[si];
+        if (b.i > idx) idx = b.i;
+        if (st.len - st.cum[idx] <= DONE_REM) { lastPt = p; completeStroke(); return; }
+      }
+      lastPt = p;
+      draw();
+    }
+
+    function up(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (dotPending) {
+        dotPending = false;
+        var dur = Date.now() - downAt;
+        if (dur <= DOT_MS) { completeStroke(); return; }
+      }
+      grab = false; draw();
+      armHint();
+    }
+
+    cv.addEventListener('pointerdown', down, { passive: false });
+    cv.addEventListener('pointermove', move, { passive: false });
+    cv.addEventListener('pointerup', up, { passive: false });
+    cv.addEventListener('pointercancel', up, { passive: false });
+
+    try { if (window.ResizeObserver) new ResizeObserver(fit).observe(stage); } catch (eR) {}
+    setTimeout(fit, 30); setTimeout(fit, 200);
+    window.addEventListener('resize', function () { setTimeout(fit, 60); });
+
+    /* واجهة الاختبار */
+    wrap.__state = function () { return { si: si, idx: idx, won: won, grab: grab, progress: +cv.getAttribute('data-progress') || 0, strokes: strokes.length, totalW: totalW }; };
+    wrap.__demo = function () { return strokes.map(function (s) { return s.dot ? 'dot' : s.pts.length + 'pts/' + Math.round(s.len); }); };
+    /* مساعدات للاختبار: إحداثيات الشاشة لنقاط المسار */
+    wrap.__pt = function (u) { var r = cv.getBoundingClientRect(); var p = u2p(u); return [r.left + p[0], r.top + p[1]]; };
+    wrap.__pts = function (k) {
+      var s = strokes[k]; if (!s) return [];
+      if (s.dot) return [wrap.__pt(s.dot)];
+      return s.pts.map(function (p) { return wrap.__pt(p); });
+    };
+    wrap.__count = function () { return strokes.length; };
+    armHint();
+    return wrap;
+  }
+
+  window.GuidedTrace = GuidedTrace;
+  window.GuidedData = { mergeStrokes: mergeStrokes, prep: prep };
+})();

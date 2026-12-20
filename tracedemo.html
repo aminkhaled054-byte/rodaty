@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-ver" content="demo">
+<title>تتبّع الحرف — وضع موجّه</title>
+<style>
+  :root{ --cream:#FFF8EC; --line:#E8CFA9; --teal:#00B39B; --sun:#FFC300; }
+  *{ box-sizing:border-box }
+  body{ margin:0; background:var(--cream); font-family:"Noto Naskh Arabic","Tajawal",system-ui,sans-serif; color:#26534B }
+  .page{ max-width:520px; margin:0 auto; padding:10px 12px 20px }
+  .gt-card{ background:#fff; border-radius:26px; box-shadow:0 6px 0 var(--line); padding:10px 12px 12px; display:flex; flex-direction:column; gap:8px }
+  .gt-head{ text-align:center; font-weight:900; font-size:17px; color:#26534B }
+  .gt-stage{ position:relative; width:100%; height:min(56vh,420px); min-height:260px }
+  .gt-canvas{ position:absolute; inset:0; touch-action:none; display:block }
+  .gt-bar{ height:14px; border-radius:999px; background:var(--line); overflow:hidden }
+  .gt-bar-fill{ display:block; height:100%; width:0; background:var(--teal); border-radius:999px; transition:width .12s linear }
+  .gt-won .gt-head{ color:#0F4D34 }
+  .gt-missing{ text-align:center; padding:20px; color:#B55531 }
+  .row{ display:flex; gap:8px; justify-content:center; margin-top:10px }
+  button{ font-family:inherit; font-weight:900; border-radius:14px; border:1.5px solid var(--line); background:#fff; padding:8px 14px; font-size:15px }
+</style>
+</head>
+<body>
+<div class="page">
+  <div id="host"></div>
+  <div class="row">
+    <button id="prev">الحرف السابق</button>
+    <button id="next">حرف جديد</button>
+  </div>
+</div>
+<script>
+  /* حاجة بسيطة عشان letter-trace.js يحمّل من غير التطبيق الكامل (بيصدّر جدول المسارات) */
+  window.App = window.App || { el: function (t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }, arNum: function (n) { return String(n); }, Screens: {} };
+</script>
+<script src="letter-trace.js?v=1"></script>
+<script src="trace-guided.js?v=1"></script>
+<script>
+  var LETTERS = ['أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+  var q = /[?&]letter=([^&]+)/.exec(location.search);
+  var want = q ? decodeURIComponent(q[1]) : '';
+  var i = Math.max(0, LETTERS.indexOf(want));
+  function render(){
+    var host = document.getElementById('host');
+    host.innerHTML = '';
+    var g = GuidedTrace({ guide: LETTERS[i], title: 'علّم الحرف بإيدك', onDone: function(){ document.body.setAttribute('data-done','1'); } });
+    host.appendChild(g);
+    window.__g = g;
+  }
+  document.getElementById('next').onclick = function(){ i = (i+1) % LETTERS.length; render(); };
+  document.getElementById('prev').onclick = function(){ i = (i-1+LETTERS.length) % LETTERS.length; render(); };
+  render();
+</script>
+</body>
+</html>

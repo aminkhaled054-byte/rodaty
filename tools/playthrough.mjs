@@ -151,6 +151,27 @@ for (const [book, idx] of LESSONS) {
     if (step === 0 || step === 4) check(`${tag}: صوت مطلوب في الخطوة`, realPlays.length > 0, { plays: realPlays.map(a => a.src) });
     else console.log('  صوت في الخطوة ' + step + ': ' + realPlays.length);
     if (step === 2) {
+      /* الوضع المُوجَّه: بنمشي على المسار الحقيقي بإيدنا */
+      const guided = await page.evaluate(() => {
+        const g = document.querySelector('.gt-card');
+        if (!g || !g.__count) return null;
+        const n = g.__count();
+        const all = [];
+        for (let k = 0; k < n; k++) all.push(g.__pts(k));
+        return { n: n, pts: all, st: g.__state() };
+      });
+      if (guided) {
+        check(`${tag}: الوضع المُوجَّه موجود (${guided.n} ضربة)`, guided.n >= 1, guided.st);
+        for (const stroke of guided.pts) {
+          if (stroke.length === 1) { await page.mouse.move(stroke[0][0], stroke[0][1]); await page.mouse.down(); await page.mouse.up(); await sleep(120); continue; }
+          await page.mouse.move(stroke[0][0], stroke[0][1]); await page.mouse.down();
+          for (const pt of stroke) await page.mouse.move(pt[0], pt[1], { steps: 1 });
+          await page.mouse.up(); await sleep(120);
+        }
+        await sleep(300);
+        const gst = await page.evaluate(() => { const g = document.querySelector('.gt-card'); return g && g.__state ? g.__state() : null; });
+        check(`${tag}: التتبّع الموجّه كمّل الحرف (١٠٠٪)`, !!gst && gst.won === true && gst.progress === 100, gst);
+      } else {
       check(`${tag}: مسار الكتابة موجود`, Number(m.beads) > 0, { beads: m.beads });
       check(`${tag}: البيليه جوّه الحبر`, m.beadInside === true, { beadInside: m.beadInside });
       /* رسم حقيقي: نخطّط على مستطيل حبر الحرف كله، وبعدها نقيس التغطية */
@@ -169,6 +190,7 @@ for (const [book, idx] of LESSONS) {
         const cov = await page.evaluate(() => { const r = document.querySelector('.tp-ring'); const c = document.querySelector('.tp-canvas'); return { ring: r ? r.getAttribute('data-cov') : null, cv: c ? c.getAttribute('data-cov') : null }; });
         check(`${tag}: الرسم سجّل حبر وتقدّم`, cov.ring != null && Number(cov.ring) > 0, cov);
         check(`${tag}: التغطية وصلت حد النجاح (٥٠٪)`, Number(cov.cv) >= 50, cov);
+      }
       }
     }
     await page.screenshot({ path: path.join(OUT, tag + '.png') }).catch(() => {});
@@ -224,6 +246,13 @@ for (const [book, idx] of LESSONS) {
       await page.screenshot({ path: path.join(OUT, tag + '-rec.png') }).catch(() => {});
       for (let t = 0; t < 40; t++) { await sleep(400); const h = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/جرّب تاني|مش سامعك|قربت/.test(h)) break; }
       const failState = await page.evaluate(`(() => { ${VIS} return { hint: (host.querySelector('.mic-hint') || {}).textContent || '', said: !!host.querySelector('.mic-said') && host.querySelector('.mic-said').offsetParent !== null, err: (host.querySelector('.mic-err') || {}).textContent || '', micErr: window.__micLastError || '', asrState: (window.AudioRec && window.AudioRec.state) ? { busy: !!window.AudioRec.state.busy, peak: +(window.AudioRec.state.peak || 0).toFixed(3), voicedMs: window.AudioRec.state.voicedMs || 0 } : null }; })()`);
+      /* رقم النسخة لازم يبقى أول سطر في لوحة ⋯ */
+      await page.evaluate(`(() => { ${VIS} const b = host.querySelector('.mic-more-btn'); if (b) b.click(); })()`).catch(() => {});
+      await sleep(200);
+      const verTxt = await page.evaluate(`(() => { ${VIS} const v = host.querySelector('.mic-more-row .mic-ver'); return v ? (v.textContent || '').trim() : ''; })()`);
+      check(`${tag}: رقم النسخة ظاهر في لوحة ⋯`, /نسخة\s*v\S+/.test(verTxt), { verTxt });
+      await page.evaluate(`(() => { ${VIS} const b = host.querySelector('.mic-more-btn'); if (b) b.click(); })()`).catch(() => {});
+      await sleep(150);
       /* «قلتها ✓» بقت جوّه قائمة ⋯ — بنفتحها ونقيس، وبعدين نقفلها */
       await page.evaluate(`(() => { ${VIS} const b = host.querySelector('.mic-more-btn'); if (b) b.click(); })()`).catch(() => {});
       await sleep(250);

@@ -144,6 +144,8 @@ function remember(row) {
 /* ---------- الـroute ---------- */
 function mountAsr(app) {
   const TIMEOUT = +(process.env.ASR_TIMEOUT_MS || 20000);
+  /* أقل مدة صوت حقيقية: مقطع أقصر من كده مش كلمة — بنرجّع too_short بدل ما نخمّن */
+  const MIN_VOICED_MS = +(process.env.MIN_VOICED_MS || 150);
   const MAX_BYTES = 1024 * 1024;
 
   /* صحة المحرّك — الواجهة بتسأل مرة واحدة وتقرر: سيرفر ولا Web Speech */
@@ -205,6 +207,10 @@ function mountAsr(app) {
     if (!engine().enabled) { _log(200, { error: 'engine' }); return res.json({ ok: false, error: 'engine' }); }
 
     const voicedMs = Math.max(0, Math.round(+body.voicedMs || 0));
+    if (voicedMs > 0 && voicedMs < MIN_VOICED_MS) {
+      _log(200, { error: 'too_short' });
+      return res.json({ ok: false, error: 'too_short', voicedMs: voicedMs, min: MIN_VOICED_MS });
+    }
     const accept = Array.isArray(body.accept) ? body.accept.filter(x => typeof x === 'string') : [];
     const p = tmpFile('.wav');
     const t0 = Date.now();

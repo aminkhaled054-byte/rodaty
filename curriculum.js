@@ -1515,6 +1515,10 @@ const CURRICULUM = [
     moreBtn.setAttribute('aria-label', 'خيارات أكتر');
     var moreRow = el('div', 'mic-more-row');
     moreRow.style.display = 'none';
+    /* أهم سطر في اللوحة: رقم النسخة اللي الموبايل شغّال عليها */
+    var verLine = el('div', 'mic-ver', '');
+    try { verLine.textContent = 'نسخة ' + appVer(); } catch (eV) { verLine.textContent = 'نسخة v?'; }
+    moreRow.appendChild(verLine);
     moreRow.appendChild(said);
     moreRow.appendChild(selfPlay);
     moreBtn.onclick = function (e) {
@@ -2219,13 +2223,37 @@ const CURRICULUM = [
     /* ---------- خطوة ٢: اكتب بإيدك ---------- */
     var step2 = el('div', 'step-card');
     step2.appendChild(el('div', 'step-h', '٢) اكتب'));
-    if (window.TracePad) {
-      /* خطوة الكتابة هي التالتة في الترتيب الجديد — لازم تتقدّم للي بعدها (٤) */
-      var _tpSrc = null;
-      try { _tpSrc = (window.letterImg ? window.letterImg(ch) : null) || (typeof letterSrc !== 'undefined' ? letterSrc : null) || null; } catch (eSrc) {}
-      step2.appendChild(TracePad({ guide: ch, guideSrc: _tpSrc, title: '✍️ اكتب بإيدك', note: 'اكتب الحرف بإيدك',
-        onWin: function () { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (eW) {} },
-        onDone: function () { goStep(3); } }));
+    /* الوضع المُوجَّه (زي شاطر) افتراضيًا، والرسم الحر بتاعنا جنبه بمفتاح */
+    var _padWrap = el('div', 'write-wrap');
+    step2.appendChild(_padWrap);
+    var _tpSrc = null;
+    try { _tpSrc = (window.letterImg ? window.letterImg(ch) : null) || (typeof letterSrc !== 'undefined' ? letterSrc : null) || null; } catch (eSrc) {}
+    var _wonWrite = function () { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (eW) {} };
+    function mountFree() {
+      _padWrap.innerHTML = '';
+      if (!window.TracePad) return;
+      _padWrap.appendChild(TracePad({ guide: ch, guideSrc: _tpSrc, title: '✍️ اكتب بإيدك', note: 'اكتب الحرف بإيدك',
+        onWin: _wonWrite, onDone: function () { goStep(3); } }));
+    }
+    function mountGuided() {
+      _padWrap.innerHTML = '';
+      if (!window.GuidedTrace) return mountFree();
+      _padWrap.appendChild(GuidedTrace({ guide: ch, title: 'علّم الحرف بإيدك',
+        onDone: function () { _wonWrite(); setTimeout(function () { try { goStep(3); } catch (e) {} }, 1200); } }));
+    }
+    var _hasGuided = false;
+    try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); _hasGuided = !!_tb[ch]; } catch (eHG) {}
+    if (_hasGuided) mountGuided(); else mountFree();
+    if (window.TracePad && window.GuidedTrace && _hasGuided) {
+      var _modeBtn = el('button', 'btn ghost sm write-mode', '✍️ ارسم لوحدي');
+      _modeBtn.type = 'button';
+      _modeBtn.onclick = function (e) {
+        e.preventDefault();
+        if (_modeBtn.getAttribute('data-mode') === 'free') { _modeBtn.setAttribute('data-mode', 'guided'); _modeBtn.textContent = '✍️ ارسم لوحدي'; mountGuided(); }
+        else { _modeBtn.setAttribute('data-mode', 'free'); _modeBtn.textContent = '👆 علّمني'; mountFree(); }
+      };
+      _modeBtn.setAttribute('data-mode', 'guided');
+      step2.appendChild(_modeBtn);
     }
 
     /* أي رسم حقيقي بإيد الطفل بيفتح «التالي» — مش لازم يخلّص الخرز كله */
