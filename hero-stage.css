@@ -4,7 +4,7 @@
   position:absolute;top:12px;z-index:5;max-width:46%;
   background:var(--c-ffffff);color:var(--c-1f2d24);border:1px solid var(--c-eadfc9);border-radius:22px;
   padding:6px 10px;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
-  font-size:12px;font-weight:700;line-height:1.45;box-shadow:0 10px 22px rgba(8,37,28,.13);
+  font-size: var(--fs-12);font-weight:700;line-height:1.45;box-shadow:0 10px 22px rgba(8,37,28,.13);
   animation:hsPop .5s cubic-bezier(.2,1.3,.4,1) both;
 }
 .hs-balloon::after{
@@ -56,14 +56,14 @@
   border-radius:12px !important;
   gap:6px !important;
 }
-.me-bar .mb-av{ font-size:16px !important; }
-.me-bar .mb-name{ font-size:14px !important; }
+.me-bar .mb-av{ font-size: var(--fs-16) !important; }
+.me-bar .mb-name{ font-size: var(--fs-14) !important; }
 .me-bar .mb-stars{ display:none !important; }   /* العدّاد المكرر: بنسيب اللي في الهيدر */
 
 .screen.home .hero{ padding-top:0 !important; padding-bottom:4px !important; }
 .screen.home .hero-inner{ min-height:56px !important; }
-.screen.home .hero h2{ font-size:20px !important; margin:0 0 2px !important; }
-.screen.home .hero p{ font-size:14px !important; }
+.screen.home .hero h2{ font-size: var(--fs-20) !important; margin:0 0 2px !important; }
+.screen.home .hero p{ font-size: var(--fs-14) !important; }
 /* التاب بار ثابت ارتفاعه ٧٢ بكسل — الرئيسية تاخد مساحة تحته عشان آخر كارت يبان كامل */
 .screen.home{ padding-bottom:calc(10px + env(safe-area-inset-bottom)) !important; }
 
@@ -75,12 +75,12 @@
 
 /* ===== الرئيسية تدخل في ٦٧٠ بكسل (طلب أمين) ===== */
 .screen.home .hero-inner{ min-height:44px !important; }
-.screen.home .hero h2{ font-size:18px !important; margin:0 0 1px !important; }
-.screen.home .hero p{ font-size:13px !important; }
+.screen.home .hero h2{ font-size: var(--fs-18) !important; margin:0 0 1px !important; }
+.screen.home .hero p{ font-size: var(--fs-13) !important; }
 .home-quick{ grid-template-columns:repeat(4,1fr) !important; gap:7px !important; margin:8px 0 10px !important; }
 .home-quick .hq{ min-height:88px !important; padding:8px 3px 7px !important; border-width:2px !important; border-radius:14px !important; }
-.home-quick .hq-e{ width:38px !important; height:38px !important; font-size:21px !important; border-radius:12px !important; }
-.home-quick .hq-t{ font-size:11.5px !important; }
+.home-quick .hq-e{ width:38px !important; height:38px !important; font-size: var(--fs-21) !important; border-radius:12px !important; }
+.home-quick .hq-t{ font-size: var(--fs-11_5) !important; }
 
 /* فقاعة واحدة بس: مفيش فقاعات افتراضيًا، والظهور بأنيميشن البوب */
 .hs-balloon { opacity: 0 !important; animation: none !important; }
@@ -94,14 +94,14 @@
 .lv-owner { display: flex; align-items: center; gap: 10px; margin: 6px 0 8px; padding: 10px 12px; border-radius: 18px; background: var(--c-ffffff); border: 1px solid var(--c-f3e0c8); }
 .lv-owner img { width: 52px; height: 52px; border-radius: 50%; flex: none; }
 .lvo-t { display: flex; flex-direction: column; gap: 1px; }
-.lvo-t b { font-size: 17px; font-weight: 900; color: var(--c-7a3e12); }
-.lvo-t small { font-size: 12px; color: var(--c-8a7461); }
+.lvo-t b { font-size: var(--fs-17); font-weight: 900; color: var(--c-7a3e12); }
+.lvo-t small { font-size: var(--fs-12); color: var(--c-8a7461); }
 
 /* كارت تحدي صاحب: أقصر شوية عشان الرئيسية تدخل كلها فوق التاب بار */
 .duelo-card{ padding:9px 12px !important; margin:8px 0 !important; }
-.duelo-card .dc-em{ font-size:26px !important; }
-.duelo-card .dc-t{ font-size:14px !important; }
-.duelo-card .dc-go{ padding:7px 13px !important; font-size:12px !important; }
+.duelo-card .dc-em{ font-size: var(--fs-26) !important; }
+.duelo-card .dc-t{ font-size: var(--fs-14) !important; }
+.duelo-card .dc-go{ padding:7px 13px !important; font-size: var(--fs-12) !important; }
 .screen.home .who{ margin-top:6px !important; }
 
 /* الرئيسية من غير سكرول: مفيش حشو زيادة تحت */
@@ -118,7 +118,7 @@ body.home-mode { overflow: hidden; }
 .hs-tag {
   position: absolute; bottom: -26px; left: 50%; right: auto; transform: translateX(-50%);
   background: var(--c-ffffff); border: 1.5px solid var(--c-0f766e); border-radius: 999px; padding: 3px 10px;
-  font-size: 12px; font-weight: 900; color: var(--c-0f766e); white-space: nowrap; z-index: 5;
+  font-size: var(--fs-12); font-weight: 900; color: var(--c-0f766e); white-space: nowrap; z-index: 5;
   box-shadow: 0 2px 6px rgba(15, 118, 110, .18);
 }
 
@@ -134,15 +134,15 @@ body.home-mode { overflow: hidden; }
 
 /* موبايلات قصيرة (٧٢٠×١٢٨٠ و٧٢٠×١٤٤٠): نضغط البلوكات عشان الرئيسية تفضل شاشة واحدة */
 @media (max-height: 780px) {
-  body.home-mode .hero-inner h2 { font-size: 20px !important; margin: 0 !important; }
+  body.home-mode .hero-inner h2 { font-size: var(--fs-20) !important; margin: 0 !important; }
   body.home-mode .hero-inner p { display: none !important; }
   body.home-mode .hero { padding-top: 6px !important; }
   body.home-mode .play-now { padding-top: 6px !important; padding-bottom: 6px !important; margin-top: 10px !important; }
-  body.home-mode .play-now .pn-t { font-size: 20px !important; }
-  body.home-mode .play-now .pn-sub { font-size: 11px !important; }
+  body.home-mode .play-now .pn-t { font-size: var(--fs-20) !important; }
+  body.home-mode .play-now .pn-sub { font-size: var(--fs-11) !important; }
   body.home-mode .home-quick { margin-top: 8px !important; }
   body.home-mode .home-quick .hq { padding: 6px 3px !important; gap: 2px !important; }
-  body.home-mode .home-quick .hq-e { font-size: 19px !important; }
+  body.home-mode .home-quick .hq-e { font-size: var(--fs-19) !important; }
   body.home-mode .who { margin-top: 8px !important; padding: 5px 10px !important; }
   body.home-mode .duelo-card { margin-top: 8px !important; padding: 6px 10px !important; }
 }
