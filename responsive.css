@@ -1842,3 +1842,14 @@ body:not(.in-lesson) .screen{ padding-bottom: calc(88px + env(safe-area-inset-bo
 
 /* رسالة «جرّب تاني» في البالونات: لازم تبان، مش سطر عادي بيمر */
 .balloon-head.is-try{ color:#B55531 !important; font-weight:900 !important }
+
+/* ===== لوحة «اكتب الرقم» في دروس الأرقام (dars-num) =====
+   كل قواعد .tp-box كانت متقيّدة بصفحة الحروف (body.in-lesson .letter-page.writing-step)،
+   ففي دروس الأرقام الصندوق كان ارتفاعه 0 والكانفس بياخد مقاسه الافتراضي 1200×600
+   ويطلع برّه الشاشة (x=-874) — فمفيش رقم يتتبّع. ده بيقيس مساحة الخطوة الفعلية. */
+.dars-num .step-card .tp-box{ position:relative !important; width:100% !important; height:120px !important; min-height:120px !important; overflow:hidden !important }
+.dars-num .step-card .tp-canvas,
+.dars-num .step-card .tp-beads{ position:absolute !important; top:0 !important; left:0 !important; width:100% !important; height:100% !important }
+.dars-num .step-card .tp-ghost{ position:absolute !important; inset:0 !important; display:flex !important; align-items:center !important; justify-content:center !important; line-height:1 !important }
+.dars-num .step-card .tp-note{ display:none !important }
+.dars-num .step-card .tp-card{ margin:0 !important; padding:6px 8px !important; background:transparent !important; border:0 !important; box-shadow:none !important }
