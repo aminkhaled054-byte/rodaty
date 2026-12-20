@@ -1282,6 +1282,13 @@ const CURRICULUM = [
           return;
         }
         var e2 = (res && res.error) || 'nomatch';
+        if (e2 === 'insecure') {
+          showErr('الموقع لازم يفتح بـhttps عشان المايك يشتغل — افتح نفس اللينك بـhttps.');
+          showSaid();
+          hint.textContent = 'المايك محتاج https';
+          retry.style.display = 'none';
+          return;
+        }
         if (e2 === 'not-allowed') {
           window.__micBlocked = true;
           showErr('المايك مقفول. من إعدادات المتصفح اسمح للموقع بالمايك وبعدها دوس المايك تاني — أو دوس «قلتها ✓».');

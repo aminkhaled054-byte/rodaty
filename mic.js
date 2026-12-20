@@ -163,10 +163,21 @@ const Mic = (function () {
     actx = null;
   }
 
+  /* المايك مفتوح دلوقتي؟ (بنسأله بعد كل محاولة عشان نتأكد إن الستريم اتقفل) */
+  function active() {
+    try { return !!(stream && stream.getTracks && stream.getTracks().some(function (t) { return t.readyState === 'live'; })); } catch (e) { return false; }
+  }
+
   function listen(ch, opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
       if (busy) return resolve({ ok: false, error: 'busy' });
+      /* الموقع لازم https (أو localhost) — غير كده المتصفح مش هيدّي مايك أصلًا */
+      try {
+        if (window.isSecureContext === false && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+          return resolve({ ok: false, error: 'insecure' });
+        }
+      } catch (eSec) {}
       busy = true;
       var done = false, heard = '', gotVoice = false, lastVoice = Date.now(), t0 = Date.now();
       var SILENCE = opts.silence || 3200;      /* ٣٫٢ ثانية سكوت بعد آخر صوت */
@@ -293,6 +304,7 @@ const Mic = (function () {
           if (now - t0 >= CAP) finish({ ok: false, error: gotVoice ? 'nomatch' : 'no-speech', heard: heard.trim() });
         }, 150);
       }).catch(function (err) {
+        stopAudio();
         var n = (err && err.name) || '';
         try { if (opts.onDiag) opts.onDiag('getUserMedia=' + (n || 'unknown')); } catch (eD2) {}
         try { window.__micLastError = n + ' | ' + String(err && err.message || err).slice(0, 120); } catch (eX) {}
@@ -305,6 +317,7 @@ const Mic = (function () {
   }
 
   return { supported: supported, srAvailable: srAvailable, listen: listen, matches: matches, norm: norm, variantsFor: variantsFor,
-    playLast: playLast, hasRecording: function () { return !!Mic._url; } };
+    playLast: playLast, hasRecording: function () { return !!Mic._url; }, active: active,
+    stopAll: function () { try { stopAudio(); stopRec(); } catch (e) {} } };
 })();
 window.Mic = Mic;

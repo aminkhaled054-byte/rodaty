@@ -200,6 +200,9 @@ for (const [book, idx] of LESSONS) {
       const stars2 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
       check(`${tag}: نطق صح بيقول «برافو»`, /برافو/.test(okHint), { okHint });
       check(`${tag}: نطق صح بياخد نجمة`, stars2 > stars1, { stars1, stars2 });
+      /* المايك لازم يقفل بعد المحاولة — ممنوع يفضل شغال في الخلفية */
+      const micOpen = await page.evaluate(() => !!(window.Mic && Mic.active && Mic.active()));
+      check(`${tag}: المايك اتقفل بعد المحاولة`, micOpen === false, { micOpen });
       await page.screenshot({ path: path.join(OUT, tag + '-mic-ok.png') }).catch(() => {});
       await page.evaluate(() => { window.__srSay = null; });
     }
