@@ -1419,7 +1419,7 @@ const CURRICULUM = [
         var lp = wrap.closest ? wrap.closest('.letter-page') : null;
         if (lp) lp.classList.add('is-mic-ok');
         /* «التالي» يظهر بعد النجاح — بنأكّده على الزرار نفسه كمان */
-        var nx = document.querySelector('.steps-foot .steps-next');
+        var nx = (wrap && wrap.closest ? wrap.closest('.letter-page') : null) ? (wrap.closest('.letter-page').querySelector('.steps-next') || document.querySelector('.steps-foot .steps-next')) : document.querySelector('.steps-foot .steps-next');
         if (nx) nx.style.visibility = 'visible';
       } catch (eOk) {}
       if (onCorrect) setTimeout(function () { onCorrect(); }, 1100);
@@ -2974,7 +2974,8 @@ const CURRICULUM = [
       var stepList = isPre
         ? [
             { node: step1, todo: 'اسمع الحرف' },
-            { node: step3, todo: 'انطق الحرف بصوتك' },
+            /* خطوة النطق مش إجبارية: «التالي» مفتوح دايمًا والنجمة للحكم الصح بس */
+            { node: step3, todo: 'انطق الحرف بصوتك', done: true },
             { node: step2, todo: 'اكتب الحرف بإيدك' },
             { node: playBox, todo: 'العب التلات ألعاب' },
             { node: testBox, todo: 'جاوب سؤال المراجعة' }

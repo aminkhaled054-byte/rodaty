@@ -1288,9 +1288,8 @@ body.in-lesson .letter-page.mic-step .mic-more-btn{ order:9; min-width:38px; hei
 body.in-lesson .letter-page.mic-step .mic-more-row{ order:10; display:none; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap }
 body.in-lesson .letter-page.mic-step .mic-more-row .mic-said,
 body.in-lesson .letter-page.mic-step .mic-more-row .mic-self{ height:30px !important; min-height:30px !important; font-size:12px !important }
-/* «التالي» مخفي في الحالة الهادية وبيظهر بعد النجاح بس */
-body.in-lesson .letter-page.mic-step .steps-next{ visibility:hidden }
-body.in-lesson .letter-page.mic-step .letter-page.is-mic-ok .steps-next,
+/* «التالي» ظاهر دايمًا في خطوة النطق — الطفل مش إجباري يقول. النجمة بس على الحكم الصح */
+body.in-lesson .letter-page.mic-step .steps-next{ visibility:visible }
 body.in-lesson .letter-page.mic-step.is-mic-ok .steps-next,
 body.in-lesson .letter-page.is-mic-ok .steps-next{ visibility:visible }
 /* سطر واحد بس للحالة: «آخر نتيجة» بيتشال من الشاشة الرئيسية */
