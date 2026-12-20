@@ -1074,42 +1074,12 @@ body.in-lesson .letter-page .steps-foot{
   body.in-lesson .letter-page .step-h{ margin-top:0 !important }
 }
 
-/* ===== خطوة «اسمع»: الكارت بياخد المساحة الفاضية — مفيش فراغ ومفيش قص ===== */
-body.in-lesson .letter-page.listen-step .steps-body{
-  display:flex !important; flex-direction:column !important;
-}
-body.in-lesson .letter-page.listen-step .steps-body .step-node{
-  flex:1 1 auto !important; display:flex !important; flex-direction:column !important;
-  min-height:0 !important; margin-bottom:6px !important;
-}
-body.in-lesson .letter-page.listen-step .steps-body .step-node .say-along{
-  flex:1 1 auto !important; height:auto !important; max-height:none !important; min-height:120px !important;
-}
-body.in-lesson .letter-page.listen-step .steps-body .step-node .say-along .sa-pic{
-  height:auto !important; min-height:0 !important; max-height:none !important;
-}
-body.in-lesson .letter-page.listen-step .steps-body .step-node .say-along .sa-pic img,
-body.in-lesson .letter-page.listen-step .steps-body .step-node .say-along .sa-pic img.scene-img{
-  height:100% !important; max-height:100% !important; object-fit:contain !important; object-position:50% 50% !important;
-}
-
-/* ===== شاشات قصيرة (موبايل بشريط متصفح ظاهر ≈ 560px) ===== */
-@media (max-height:600px){
-  body.in-lesson .letter-page .steps-dots{ padding-top:6px !important; height:auto !important; min-height:0 !important }
-  body.in-lesson .letter-page .steps-body{ padding-bottom: calc(52px + 8px + env(safe-area-inset-bottom, 0px)) !important }
-  body.in-lesson .letter-page .steps-extra .say-again{
-    min-height:50px !important; height:50px !important; font-size:18px !important;
-  }
-  body.in-lesson .letter-page .steps-extra .say-again .sa-ar{ font-size:20px !important }
-}
-
 /* ===== شريط تنقل أندرويد (Chrome) بيعمل فوق الصفحة لما viewport-fit=cover،
    وenv(safe-area-inset-bottom) بيرجع 0 في وضع المتصفح — بنحجز مساحة ثابتة.
    جوه التطبيق (standalone) بنستخدم القيمة الحقيقية. ===== */
 :root{ --nav-safe: 56px }
 @media (display-mode: standalone){ :root{ --nav-safe: env(safe-area-inset-bottom, 0px) } }
 body.in-lesson .letter-page .steps-foot{ padding-bottom: calc(8px + var(--nav-safe)) !important; margin-bottom: 0 !important }
-body.in-lesson .letter-page .steps-body{ padding-bottom: 12px !important }
 
 /* ===== صندوق الكلام المسموع + مسار الكتابة البديل ===== */
 .mic-heard{ display:flex; align-items:center; justify-content:center; margin:8px auto 0; max-width:min(300px, 86vw); min-height:30px;
