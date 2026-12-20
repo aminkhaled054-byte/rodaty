@@ -304,9 +304,12 @@ for (const [book, idx] of LESSONS) {
           ar: { busy: !!S.busy, startedAt: S.startedAt || 0, peak: +(S.peak || 0).toFixed(3), voicedMs: S.voicedMs || 0, stream: !!S.stream },
           asr: (window.Asr && window.Asr.state) ? { ready: !!window.Asr.state.ready, checked: !!window.Asr.state.checked } : null };
       })()`);
-        if (recDiag && recDiag.shown && /مستوى/.test(recDiag.text || '')) break;
+        if (recDiag && !recDiag.shown && (recDiag.ar.peak > 0.01 || recDiag.ar.voicedMs > 0)) break;
       }
-      check(`${tag}: تشخيص حي وقت التسجيل (مستوى + صوت)`, !!recDiag && recDiag.shown && /مستوى/.test(recDiag.text), recDiag);
+      /* سطر التشخيص ممنوع على شاشة الطفل — الفحص بقى يتأكد إن الميكروفون بيقرا صوت فعلاً
+         وإن التشخيص مش ظاهر، بدل ما يطلب السطر اللي اتشال. */
+      check(`${tag}: الميكروفون بيقرا صوت · مفيش تشخيص على شاشة الطفل`,
+        !!recDiag && recDiag.shown === false && (recDiag.ar.peak > 0.01 || recDiag.ar.voicedMs > 0), recDiag);
       await page.screenshot({ path: path.join(OUT, tag + '-rec.png') }).catch(() => {});
       for (let t = 0; t < 40; t++) { await sleep(400); const h = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/جرّب تاني|مش سامعك|قربت/.test(h)) break; }
       const failState = await page.evaluate(`(() => { ${VIS} return { hint: (host.querySelector('.mic-hint') || {}).textContent || '', said: !!host.querySelector('.mic-said') && host.querySelector('.mic-said').offsetParent !== null, err: (host.querySelector('.mic-err') || {}).textContent || '', micErr: window.__micLastError || '', asrState: (window.AudioRec && window.AudioRec.state) ? { busy: !!window.AudioRec.state.busy, peak: +(window.AudioRec.state.peak || 0).toFixed(3), voicedMs: window.AudioRec.state.voicedMs || 0 } : null }; })()`);

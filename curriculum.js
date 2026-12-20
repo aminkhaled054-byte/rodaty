@@ -3451,32 +3451,35 @@ const CURRICULUM = [
       var _mn = /(?:^|-)num-(\d\d)$/.exec(String(ls.id));
       if (_mn) { lk.push('ar-num-l' + _mn[1], 'dars-ar-num-l' + _mn[1]); }
       /* حارس خطوة السماع — عشان الطفل مايقفش في أول خطوة لو الصوت مش شغال:
-         ١) مفيش تقدّم في الصوت خلال ٦ ثواني من الدوسة → الخطوة تتفتح على طول.
-         ٢) الصوت بدأ وبعدين وقف → نستنى لحد ٣٠ ثانية. */
+         الخطوة بتكمّل على نهاية الصوت أو وقوعه، وأي حالة تانية بتكمّل بعد ٨ ثواني. */
       function _listenStuck() {
         return !stepsWrap || !stepsWrap.__done || !stepsWrap.__done(0);
       }
-      var _lgStart = setTimeout(function () {
+      /* خطوة «اسمع» ما تقفلش على الطفل أبدًا: أي دوسة بتسيب حارس ٨ ثواني،
+         والصوت لو خلص أو وقع الخطوة بتكمّل على طول. */
+      function _listenDone(why) {
         if (!_listenStuck()) return;
-        try { console.log('listen_nostart', ls.id, '6s'); } catch (e) {}
+        try { console.log('listen_done', ls.id, why); } catch (e) {}
         goStep(1);
-      }, 6000);
+      }
+      var _lgStart = setTimeout(function () { _listenDone('mount-8s'); }, 8000);
       var _lgStall = null;
+      function _pickKey(ix) {
+        for (var i = 0; i < lk.length; i++) { if (ix[lk[i]]) return lk[i]; }
+        return null;
+      }
       all.addEventListener('click', function () {
-        if (_lgStart) clearTimeout(_lgStart);
-        if (_lgStall) clearTimeout(_lgStall);
-        _lgStart = setTimeout(function () {
-          var a = window.__voiceAudio;
-          var moved = !!(a && a.currentTime > 0.2);
-          if (!_listenStuck() || moved) return;
-          try { console.log('listen_nostart', ls.id, '6s'); } catch (e) {}
-          goStep(1);
-        }, 6000);
-        _lgStall = setTimeout(function () {
-          if (!_listenStuck()) return;
-          try { console.log('listen_timeout', ls.id, '30s'); } catch (e) {}
-          goStep(1);
-        }, 30000);
+        if (_lgStart) { clearTimeout(_lgStart); _lgStart = null; }
+        if (_lgStall) { clearTimeout(_lgStall); _lgStall = null; }
+        /* حارس نهائي: ٨ ثواني من الدوسة والخطوة تكمّل، مهما حصل في الصوت */
+        _lgStall = setTimeout(function () { _listenDone('tap-8s'); }, 8000);
+        if (!window.Voice) { _listenDone('no-voice'); return; }
+        Voice.loadIndex().then(function (ix) {
+          var key = _pickKey(ix);
+          if (!key) { _listenDone('no-clip'); return; }
+          var p = Voice.play(key, { onEnd: function () { _listenDone('ended'); } });
+          if (p && p.catch) p.catch(function () { _listenDone('error'); });
+        }).catch(function () { _listenDone('index-error'); });
       });
       Voice.loadIndex().then(function (ix) {
         if (!(lk.some(function (k) { return ix[k]; }))) {
