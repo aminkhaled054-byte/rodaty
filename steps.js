@@ -121,6 +121,8 @@
        بيستخدمها مسار نجاح المايك ومسار «كمّل من غير المايك» */
     wrap.__finish = function () { done[steps.length - 1] = true; refresh(); };
     function show(i) {
+      /* قناة صوت واحدة: أي صوت من الخطوة اللي فاتت بيتوقف قبل ما الجديدة تبدأ */
+      try { if (window.AudioBus) AudioBus.stopAll(); } catch (eAB) {}
       cur = i;
       steps.forEach(function (st, k) { st.node.style.display = (k === i) ? '' : 'none'; });
       dots.forEach(function (d, k) {
