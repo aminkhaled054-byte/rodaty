@@ -38,6 +38,16 @@
     var o = ch ? { who: ch.id, name: full }
                : { who: 'custom', img: String(imgData || ''), name: full };
     try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {}
+    /* اختيار شخصية = تبديل الطفل: البروفايل القديم مايفضلش هو السكوب.
+       لو الشخصية ليها بروفايل (preset-<id>) بنستخدمه، وإلا نفضّي currentId
+       عشان childScope ترجع preset-<who> بدل بروفايل طفل تاني. */
+    try {
+      var st = JSON.parse(localStorage.getItem('rodaty_v2') || 'null') || {};
+      var want = 'preset-' + String(o.who || '').toLowerCase();
+      var hasProf = (st.profiles || []).some(function (q) { return q && q.id === want; });
+      if (hasProf) { st.currentId = want; localStorage.setItem('rodaty_v2', JSON.stringify(st)); }
+      else if (st.currentId) { st.currentId = null; localStorage.setItem('rodaty_v2', JSON.stringify(st)); }
+    } catch (eCS) {}
     if (window.PlayerVoice && PlayerVoice.set) { try { PlayerVoice.set(o.who === 'custom' ? 'hamza' : o.who); } catch (e) {} }
     document.dispatchEvent(new CustomEvent('kidchange', { detail: o }));
     return get();

@@ -307,18 +307,15 @@ var App = (function () {
   /* childScope = معرّف البروفايل الثابت (p…). ممنوع الاسم: الاسم بيتغيّر،
      والعربي كان بيتمسح فيرجع 'guest' مشترك لكل الأطفال. */
   function childScope() {
+    /* الترتيب الصح: البروفايل النشط (store.currentId) الأول — ده اللي بيتغيّر
+       فعلاً لما تبدّل الطفل من لوحة الأبوين. الشخصية الجاهزة (preset-*) بس لو
+       مفيش بروفايل خالص. rodaty_kid.who مفتاح على مستوى الجهاز وبيقدر يبقى
+       قديم، فمش دليل هوية لوحده (نفس مشكلة state.name). */
     var c = '';
-    /* الشخصية المختارة على الجهاز (rodaty_kid.who) هي الطفل الحالي — بتتغيّر
-       مع كل تبديل، وهي المسار الحقيقي لحمزة/تسنيم/سجدة. البروفايل بعده. */
-    try {
-      var who0 = '';
-      try { who0 = (JSON.parse(localStorage.getItem('rodaty_kid') || 'null') || {}).who || ''; } catch (e0) {}
-      if (who0) c = 'preset-' + String(who0).toLowerCase().replace(/[^a-z0-9-]/g, '');
-    } catch (eW) {}
+    /* currentId من التخزين الأول (بيتحدّث مع تبديل الطفل) وبعدين الذاكرة */
+    try { c = String((JSON.parse(localStorage.getItem('rodaty_v2') || 'null') || {}).currentId || ''); } catch (eLS) {}
     if (!c) { try { c = String(store.currentId || ''); } catch (e) {} }
     if (!c) {
-      /* الشخصيات الجاهزة (حمزة · تسنيم · سجدة) أطفال حقيقيين ومالهمش بروفايل
-         في بعض المسارات، فبياخدوا معرّف ثابت من مفتاح الشخصية. */
       try {
         var who = '';
         try { who = (JSON.parse(localStorage.getItem('rodaty_kid') || 'null') || {}).who || ''; } catch (e1) {}
@@ -1337,6 +1334,9 @@ var App = (function () {
         return;
       }
       /* قفل الدوس بعد التنقّل: دوسة واحدة ماتنزلش على تايل في الشاشة الجديدة. */
+      /* أي تنقّل بيوقف كل صوت شغال — كليب الدرس كان بيكمّل على الرئيسية
+         وعلى اللعبة وعلى صفحة السورة بعد الخروج. */
+      try { if (window.AudioBus && AudioBus.stopAll) AudioBus.stopAll(); } catch (eAB) {}
       window.__navLockUntil = Date.now() + 280;
       if (window.__clearAutoNext) { try { window.__clearAutoNext(); } catch (e) {} }
       if (window.Sound && Sound.ui) Sound.ui('nav');
