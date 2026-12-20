@@ -442,7 +442,9 @@ var App = (function () {
   /* حارس السكوب: ممنوع كتابة على مفتاح طفل غير النشط. */
   function scopeGuardKey(k) {
     try {
-      var id = String((store && store.currentId) || '');
+      /* الهوية النشطة هي __sid (هوية الجلسة) — مش store.currentId اللي
+         بيقدر يتأخر أو يبقى قديم، وده كان بيخلي الكتابة تترمي في صمت. */
+      var id = String(window.__sid || (store && store.currentId) || '');
       if (!id) return true;
       if (!/^rodaty_(stars|daily)_/.test(k)) return true;
       var part = String(k).replace(/^rodaty_(stars|daily)_/, '').split('__')[0];
