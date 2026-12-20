@@ -126,12 +126,17 @@
     c.__armed = true;
     try { c.dataset.noAuto = '1'; } catch (eNA) {}   /* مفيش إتمام تلقائي بعد ٤٥٠ms */
     var fired = false, guard = null, spoke = false;
-    function idx() { return [].slice.call(document.querySelectorAll('.step-card')).indexOf(c); }
+    /* تشخيص للقياس من برّه: window.__word — بيقول إيه اللي حصل في الخطوة دي */
+    var _w = window.__word = { armed: 1, spoke: 0, done: 0, why: '', idx: -1, visible: false, voice: !!window.Voice, keys: '' };
+    /* الفهرس جوّه الـwrap بتاع الدرس — مش في الصفحة كلها: لو فيه أكتر من حاوية
+       خطوات، الرقم يطلع برّه المدى و__complete بيرجع من غير ما يفتح حاجة. */
+    function idx() { return [].slice.call(wrap.querySelectorAll('.step-card')).indexOf(c); }
     function finish(why) {
       if (fired) return;
       fired = true;
       if (guard) { clearTimeout(guard); guard = null; }
       var i = idx();
+      _w.done = 1; _w.why = why; _w.idx = i;
       try { if (i >= 0 && wrap.__complete) wrap.__complete(i, true); } catch (e) {}
       try { console.log('word_done', ls.id, why); } catch (e2) {}
     }
@@ -149,12 +154,14 @@
       var end = function () { try { onEnd && onEnd(); } catch (e) {} };
       if (!window.Voice) { end(); return; }
       Voice.loadIndex().then(function () { return Voice.pick(keys()); }).then(function (k) {
+        try { _w.keys = String(k || 'none'); } catch (eK) {}
         if (!k) { setTimeout(end, 2400); return; }   /* مفيش كليب: وقت يتفرّج على الصورة */
         var p = Voice.play(k, { onEnd: end });
         if (p && p.catch) p.catch(end);
       }).catch(end);
     }
     function speak() {
+      _w.spoke = 1; _w.visible = true;
       if (spoke || fired) return;
       spoke = true;
       if (!guard) guard = setTimeout(function () { finish('guard-8s'); }, 8000);

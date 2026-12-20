@@ -84,6 +84,8 @@ var Game = (function () {
   }
   function result(host, key, ok, onDone) {
     lockNext(false);
+    var doneCalled = false;
+    var fire = function (why) { doneCalled = true; if (onDone) onDone(why); };
     /* ممنوع فجوة بيضا: كارت النتيجة يتركّب قبل ما محتوى اللعبة يتفش.
        قبل كده كان host.innerHTML='' الأول، فلو Celebrate اتأخر (أو فشل) الطفل يشوف
        صندوق فاضي لثواني. دلوقتي: نركّب، نتأكد إنه ظهر، وبعدها نفضّي. */
@@ -97,7 +99,7 @@ var Game = (function () {
            فالعدّاد كان بيقفز +٣/+٤ مرة واحدة */
         Celebrate.win({ host: host, stars: 1, title: _win ? ('شاطر يا ' + _nm + '!') : 'محاولة حلوة يا ' + _nm,
           sub: ok > 0 ? ('جبت ' + arWordStatic(ok) + ' من ' + arWordStatic(TOTAL) + ' جولات') : 'خلصت اللعبة كلها',
-          onNext: function () { if (onDone) onDone('next'); } });
+          onNext: function () { fire('next'); } });
         var _ov = document.querySelector('.cel-overlay');
         if (_ov) {
           try {
@@ -107,11 +109,28 @@ var Game = (function () {
             host.style.height = '0';
             host.style.overflow = 'hidden';
           } catch (eClr) {}
+          /* حارس السباق: لو الأوفيرلاي اختفى قبل ما الطفل يدوس «كمّل» (أو ماظهرش
+             أصلًا) الكارت كان بيفضل فاضي و«التالي» مقفول للأبد. بعد ١.٥ ثانية:
+             مفيش أوفيرلاي + الكارت فاضي + onDone ماتناداتش → نرسم كارت النتيجة. */
+          setTimeout(function () {
+            try {
+              if (doneCalled) return;
+              if (document.querySelector('.cel-overlay')) return;
+              if (String(host.innerHTML || '').trim() !== '') return;
+              host.style.height = '';
+              host.style.overflow = '';
+              host.style.minHeight = '';
+              drawBox();
+            } catch (eRace) {}
+          }, 1500);
           return;
         }
         /* شبكة أمان: مفيش كارت نتيجة؟ نرسم الكارت العادي فورًا بدل الفراغ */
       }
     } catch (eRes) {}
+    drawBox();
+
+    function drawBox() {
     try { host.innerHTML = ''; } catch (eClr2) {}
     var box = el('div', 'result');
     var win = ok >= 3;
@@ -134,7 +153,7 @@ var Game = (function () {
       var cont = el('button', 'btn sun wide play-cont', 'كمّل ←');
       cont.type = 'button';
       /* مفيش صوت للزرار — الصوت الوحيد اللي بيتشغّل هو صوت اللي انتقل ليه */
-      cont.onclick = function (e) { e.preventDefault(); if (onDone) onDone('next'); };
+      cont.onclick = function (e) { e.preventDefault(); fire('next'); };
       box.appendChild(cont);
     }
     if (!window.__playSeq) {
@@ -142,10 +161,10 @@ var Game = (function () {
       row.style.display = 'flex'; row.style.gap = '10px'; row.style.justifyContent = 'center'; row.style.flexWrap = 'wrap';
       var again = el('button', 'btn teal', 'العب تاني');
       again.type = 'button';
-      again.onclick = function () { Sound.sfx.tap(); if (onDone) onDone('again'); };
+      again.onclick = function () { Sound.sfx.tap(); fire('again'); };
       var back = el('button', 'btn ghost', 'كل الألعاب');
       back.type = 'button';
-      back.onclick = function () { Sound.sfx.tap(); if (onDone) onDone('back'); };
+      back.onclick = function () { Sound.sfx.tap(); fire('back'); };
       row.appendChild(again);
       /* جوّه الدرس: مفيش «كل الألعاب» — زرارين بس */
       var inLesson = false;
@@ -168,6 +187,7 @@ var Game = (function () {
       App.save();
     }
     if (win) { Sound.sfx.win(); if (window.App) App.confetti(28); } else { Sound.sfx.pop(); }
+    }
   }
 
   function flash(host, text, ok) {
