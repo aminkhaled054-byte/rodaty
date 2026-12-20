@@ -1,7 +1,7 @@
 /* ===== عرايس 2D (شيت أمين) ===== */
 .pp{position:relative;display:block;transform-origin:50% 100%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pp-cv{position:absolute;left:0;top:0;display:block;pointer-events:auto;user-select:none;-webkit-user-drag:none}
-.pp:focus-visible{outline:2px solid #B8893A;outline-offset:4px;border-radius:12px}
+.pp:focus-visible{outline:2px solid var(--c-b8893a);outline-offset:4px;border-radius:12px}
 
 /* ===== داخل الألعاب: العروسة فوق الكانفس ===== */
 .game-pup{position:fixed;z-index:4;pointer-events:none}

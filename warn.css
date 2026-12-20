@@ -11,8 +11,8 @@
 .warn-card{
   pointer-events:auto;
   display:flex; align-items:center; gap:10px;
-  background:#F7EEDD; color:var(--c-b55531);
-  border:2px solid #E3C89C; border-radius:16px;
+  background:var(--c-f6f1e4); color:var(--c-b55531);
+  border:2px solid var(--c-e7cba0); border-radius:16px;
   padding:11px 13px;
   font-family:inherit; font-size:15px; font-weight:800; line-height:1.45;
   text-align:right; direction:rtl;
@@ -34,19 +34,19 @@
   flex:0 0 auto; background:none; border:0; color:var(--c-b55531); font-size:22px; line-height:1;
   padding:4px 6px; cursor:pointer; font-family:inherit;
 }
-.warn-card.ok{ background:var(--c-0f766e); border-color:#0B5A54; box-shadow:0 10px 26px rgba(6,70,64,.28); }
+.warn-card.ok{ background:var(--c-0f766e); border-color:var(--c-0b5a54); box-shadow:0 10px 26px rgba(6,70,64,.28); }
 .warn-card.ok .warn-btn{ background:var(--c-ffffff); color:var(--c-0f766e); }
 
 /* الحقل الغلط */
 .warn-bad, .warn-bad:focus{
-  border-color:#D93025 !important;
-  background:#FFF6F5 !important;
+  border-color:var(--c-d8362a) !important;
+  background:var(--c-fffdf6) !important;
   box-shadow:0 0 0 3px rgba(217,48,37,.20) !important;
   outline:none !important;
 }
 .warn-f-msg{
   display:flex; align-items:center; gap:6px;
-  color:#B42318; font-family:inherit; font-size:13px; font-weight:800;
+  color:var(--c-b92812); font-family:inherit; font-size:13px; font-weight:800;
   margin:5px 2px 0; line-height:1.4; text-align:right; direction:rtl;
 }
 .warn-f-msg .warn-ic{ font-size:14px; }
@@ -54,7 +54,7 @@
 /* رسالة جوه كارت (حفظ/تحميل) */
 .warn-inline{
   display:flex; align-items:center; gap:6px;
-  color:#B42318; font-family:inherit; font-size:13.5px; font-weight:800;
+  color:var(--c-b92812); font-family:inherit; font-size:13.5px; font-weight:800;
   margin:6px 0; line-height:1.45; text-align:right; direction:rtl;
 }
 .warn-inline.ok{ color:var(--c-0f766e); }
