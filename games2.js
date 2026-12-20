@@ -28,9 +28,14 @@
       st.seen['W' + W.bare] = 1;
       var letters = W.bare.split('');
       var p = el('div', 'prompt');
-      var _bw = wordImg(W.bare.charAt(0));
+      /* صورة الكلمة بس لو الكلمة هي كلمة الحرف نفسها — غير كده الصورة هتكون غلط
+         (صورة الحرف بتاعة «بَطَّة» مش هتصلح لكلمة «بَيْت»)، فبنكتب الكلمة نص */
+      var _canon = (window.LETTER_WORDS || {})[W.bare.charAt(0)];
+      var _isCanon = !!(_canon && String(_canon.w || '').replace(/[\u064B-\u0652]/g, '') === W.bare);
+      var _bw = _isCanon ? wordImg(W.bare.charAt(0)) : null;
       if (_bw) { var _bp = el('div', 'prompt-pic'); _bp.innerHTML = '<img class="word-pic" src="' + _bw + '" alt="">'; p.appendChild(_bp); }
-      else if (W.e && String(W.e).indexOf('<svg') === 0) { var _bp2 = el('div', 'prompt-pic'); _bp2.innerHTML = W.e; p.appendChild(_bp2); }
+      else if (_isCanon && W.e && String(W.e).indexOf('<svg') === 0) { var _bp2 = el('div', 'prompt-pic'); _bp2.innerHTML = W.e; p.appendChild(_bp2); }
+      else p.appendChild(el('div', 'q build-word', W.w));
       p.appendChild(el('div', 'q', 'رتّب الحروف وابني الكلمة'));
       var spk = el('button', 'btn sun sm', (window.SVGI ? SVGI('sound', 16) : '') + ' اسمع');
       spk.type = 'button';

@@ -1186,3 +1186,15 @@ body.in-lesson .letter-page.play-step .result .stars,
 body.in-lesson .letter-page.play-step .result .result-stars{ margin:3px 0 !important; gap:2px !important }
 body.in-lesson .letter-page.play-step .result .rstar{ font-size:17px !important; line-height:1 !important }
 body.in-lesson .letter-page.play-step .result .play-cont{ height:46px !important; min-height:46px !important; font-size:15px !important; margin:6px 0 0 !important; flex:0 0 auto !important }
+
+/* خطوة اللعب — «وصّل»: كارت مدمج عشان مايعملش سكرول (كان 419 مقابل 398) */
+body.in-lesson .letter-page.play-step .match-tile{ min-height:36px !important; padding:1px 5px !important }
+body.in-lesson .letter-page.play-step .match-letter{ font-size:30px !important }
+body.in-lesson .letter-page.play-step .match-word .mw-w{ font-size:10.5px !important }
+body.in-lesson .letter-page.play-step .match-grid{ gap:4px !important; margin:2px auto 0 !important }
+body.in-lesson .letter-page.play-step .match-col{ gap:4px !important }
+body.in-lesson .letter-page.play-step .match-tile{ min-height:33px !important }
+body.in-lesson .letter-page.play-step .match-grid{ gap:3px !important }
+body.in-lesson .letter-page.play-step .build-word{ font-size:19px !important; font-weight:900 !important; margin:2px 0 !important }
+body.in-lesson .letter-page.play-step .match-letter{ font-size:26px !important; line-height:1 !important }
+body.in-lesson .letter-page.play-step .match-tile{ padding:0 5px !important; min-height:30px !important }

@@ -92,7 +92,9 @@ for (const [book, idx] of LESSONS) {
   const where = await page.evaluate(() => ({ hash: location.hash, nodes: document.querySelectorAll('.step-node').length, entry: !!document.getElementById('kid-entry'), body: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 80) }));
   console.log('WHERE ' + JSON.stringify(where));
   for (let step = 0; step < 5; step++) {
-    if (step > 0) await page.evaluate(() => { window.__aud = []; });
+    /* لو «التالي» قدّم الخطوة قبلي، الصوت بتاعها اتشغّل خلاص — ممنوع نصفّره */
+    const curDot = await page.evaluate(() => { const d = document.querySelector('.step-dot.is-on'); return d ? +d.getAttribute('data-step') : null; });
+    if (step > 0 && curDot !== step + 1) await page.evaluate(() => { window.__aud = []; });
     await page.evaluate((n) => { const w = document.querySelector('.steps'); if (w && w.__show) w.__show(n); }, step);
     await sleep(step === 0 ? 2200 : 1000);
     const m = await page.evaluate(`(() => { ${VIS}
@@ -147,6 +149,7 @@ for (const [book, idx] of LESSONS) {
     await page.screenshot({ path: path.join(OUT, tag + '.png') }).catch(() => {});
 
     /* ---------- «التالي» الحقيقي: نفتحه بشرط الخطوة، ندوسه، ونتأكد إنه قدّم ---------- */
+    const doAdvance = async () => {
     const readNext = () => page.evaluate(`(() => { ${VIS}
       const nx = document.querySelector('.steps-foot .steps-next');
       if (!nx) return { none: true, disabled: true };
@@ -187,6 +190,8 @@ for (const [book, idx] of LESSONS) {
         await page.screenshot({ path: path.join(OUT, 'done.png') }).catch(() => {});
       }
     }
+    };
+    if (step !== 3) await doAdvance();
 
     /* ---------- خطوة اللعب: التلات ألعاب بالترتيب (وصّل · اسمع واختار · ابني الكلمة) ---------- */
     if (step === 3) {
@@ -222,6 +227,20 @@ for (const [book, idx] of LESSONS) {
         });
         return { btnTop: Math.round(r.top), bad: bad.slice(0, 4), n: bad.length }; })()`);
       const seenFind = new Set(), seenBuild = new Set();
+      /* الشكل: طفل ٥ سنين مش هيعمل سكرول جوّه كارت — لازم كل حاجة في شاشة واحدة */
+      const fit = () => page.evaluate(`(() => { ${VIS}
+        const body = document.querySelector('.steps-body');
+        const out = [];
+        if (host) [...host.querySelectorAll('.pool-btn,.slot,.opt,.steps-next,.prompt .btn.sun,.play-cont')].forEach(el => {
+          if (!vis(el)) return;
+          const r = el.getBoundingClientRect();
+          if (r.bottom > innerHeight + 1 || r.top < 0) out.push({ cls: (el.className || '').toString().slice(0, 18), bottom: Math.round(r.bottom) });
+        });
+        return { scrollH: body ? body.scrollHeight : null, clientH: body ? body.clientHeight : null,
+          needScroll: body ? body.scrollHeight > body.clientHeight + 4 : null,
+          poolVisible: host ? [...host.querySelectorAll('.pool-btn')].filter(vis).length : 0,
+          slotsVisible: host ? [...host.querySelectorAll('.slot')].filter(vis).length : 0,
+          outside: out.slice(0, 4) }; })()`);
       const roundNo = () => page.evaluate(`(() => { const r = document.querySelector('.round bdi'); return r ? r.textContent.trim() : ''; })()`);
       const waitRound = async (before, n) => { for (let t = 0; t < (n || 16); t++) { await sleep(260); const x = await roundNo(); if (x !== before) return x; } return before; };
       for (let gi = 1; gi <= 3; gi++) {
@@ -234,6 +253,10 @@ for (const [book, idx] of LESSONS) {
         check(`${gtag}: التالي جوّه الشاشة أثناء اللعب (${g0.kind})`, !!nR && nR.inView && nR.gap >= 8, nR);
         const ov0 = await overlap();
         check(`${gtag}: مفيش عنصر تفاعلي متداخل مع شريط التالي`, !!ov0 && ov0.n === 0, ov0);
+        const f0 = await fit();
+        check(`${gtag}: صفر سكرول جوّه الكارت`, f0.needScroll === false, f0);
+        check(`${gtag}: مفيش عنصر تفاعلي برّه الشاشة`, f0.outside.length === 0, f0);
+        if (g0.kind === 'build') check(`${gtag}: حروف السحب كلها ظاهرة`, f0.poolVisible > 0, f0);
         if (g0.kind === 'match') {
           const tiles = await page.evaluate(`(() => { ${VIS}
             const words = [...host.querySelectorAll('.match-word')];
@@ -253,7 +276,11 @@ for (const [book, idx] of LESSONS) {
           }
           const dn = await page.evaluate(`(() => { ${VIS} return { ok: host ? host.querySelectorAll('.match-tile.is-ok').length : 0 }; })()`);
           check(`${gtag}: «وصّل» اتلعبت كل الأزواج`, tiles.pairs > 0 && dn.ok >= tiles.pairs, dn);
-          for (let t = 0; t < 20; t++) { const g2 = await gstate(); if (g2.kind === 'result') break; await sleep(250); }
+          for (let t = 0; t < 24; t++) {
+            const has = await page.evaluate(`(() => !!document.querySelector('.play-cont') || !![...document.querySelectorAll('.step-node')].filter(el => el && getComputedStyle(el).display !== 'none').map(el => el.querySelector('.result')).filter(Boolean).length)()`);
+            if (has) break;
+            await sleep(250);
+          }
         } else if (g0.kind === 'find') {
           for (let rr = 0; rr < 5; rr++) {
             const rd = await page.evaluate(`(() => { ${VIS} if (!host) return null;
@@ -268,6 +295,8 @@ for (const [book, idx] of LESSONS) {
             seenFind.add(key);
             check(`${gtag}: «اسمع واختار» جولة ${rr + 1} مفيش إيموجي`, !EMOJI.test((rd.q || '') + ' ' + rd.opts.join(' ')), { q: rd.q, opts: rd.opts });
             if (rd.imgs.some(Boolean)) check(`${gtag}: «اسمع واختار» جولة ${rr + 1} خياراتها صور حقيقية`, rd.imgs.filter(Boolean).every(x => /word-/.test(x)), rd.imgs);
+            const promptImg = await page.evaluate(`(() => { ${VIS} return !!(host && host.querySelector('.prompt-pic img, .big-emoji')); })()`);
+            if (rd.imgs.some(Boolean)) check(`${gtag}: جولة صور الكارت نص بس (مفيش صورة إجابة)`, promptImg === false, { promptImg });
             const pick = rd.target && rd.opts.includes(rd.target) ? rd.target : rd.opts[0];
             await page.evaluate((p2) => {
               const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
@@ -278,44 +307,60 @@ for (const [book, idx] of LESSONS) {
             await waitRound(await roundNo());
           }
         } else {
-          for (let rr = 0; rr < 5; rr++) {
-            const rd = await page.evaluate(`(() => { ${VIS} if (!host) return null;
-              const img = host.querySelector('.prompt-pic img');
+          /* «ابني الكلمة»: نلعبها من جوّه الصفحة (حلقة واحدة) — القراءة والدوس
+             في نفس السياق، فمفيش تأخير يخلّي الجولة تتغيّر تحت إيدنا */
+          await page.evaluate(async () => {
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
+            window.__buildLog = [];
+            window.__bSig = null; window.__bTried = {};
+            for (let guard = 0; guard < 140; guard++) {
+              const host = [...document.querySelectorAll('.step-node')].filter(vis)[0];
+              if (!host) break;
+              if (host.querySelector('.result')) break;
               const slots = [...host.querySelectorAll('.slot')];
-              const pool = [...host.querySelectorAll('.pool-btn')].map(b => (b.textContent || '').trim()).sort().join('');
-              return { word: img ? (img.getAttribute('src') || '').split('/').pop() : null, slots: slots.length, pool,
-                filled: slots.filter(s => s.classList.contains('filled')).length,
-                emoji: EMOJI_T.test((host.querySelector('.prompt') || {}).textContent || '') }; })()`.replace('EMOJI_T', EMOJI.toString())).catch(() => null);
-            if (!rd || !rd.slots) break;
-            const wkey = rd.word || ('slots:' + rd.pool);
-            check(`${gtag}: «ابني الكلمة» جولة ${rr + 1} كلمة مختلفة`, !seenBuild.has(wkey), { word: rd.word, seen: [...seenBuild] });
-            seenBuild.add(wkey);
-            check(`${gtag}: «ابني الكلمة» جولة ${rr + 1} مفيش إيموجي`, rd.emoji === false, { word: rd.word });
-            for (let pos = 0; pos < rd.slots; pos++) {
-              for (let at = 0; at < 5; at++) {
-                const res2 = await page.evaluate(`(() => { ${VIS}
-                  if (!host) return 'nohost';
-                  const slots = [...host.querySelectorAll('.slot')];
-                  if (!slots[${pos}] || slots[${pos}].classList.contains('filled')) return 'done';
-                  const b = [...host.querySelectorAll('.pool-btn')].filter(x => !x.classList.contains('used') && !x.classList.contains('is-wrong'))[0];
-                  if (!b) return 'none';
-                  b.click(); return 'clicked'; })()`).catch(() => 'none');
-                await sleep(820);
-                if (res2 !== 'clicked') break;
+              if (!slots.length) { await sleep(200); continue; }
+              const pool = [...host.querySelectorAll('.pool-btn')];
+              const sig = pool.map(x => (x.textContent || '').trim()).sort().join('') + '/' + slots.length;
+              if (window.__bSig !== sig) {
+                window.__bSig = sig; window.__bTried = {};
+                const img = host.querySelector('.prompt-pic img');
+                window.__buildLog.push({ sig, slots: slots.length, img: img ? (img.getAttribute('src') || '').split('/').pop() : null,
+                  emoji: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test((host.querySelector('.prompt') || {}).textContent || '') });
               }
+              const pos = slots.findIndex(x => !x.classList.contains('filled'));
+              if (pos < 0) { await sleep(260); continue; }
+              const tried = window.__bTried[pos] = window.__bTried[pos] || [];
+              const b = [...host.querySelectorAll('.pool-btn')].filter(x => !x.classList.contains('used') && !x.classList.contains('is-wrong') && tried.indexOf((x.textContent || '').trim()) < 0)[0];
+              if (!b) { await sleep(260); continue; }
+              tried.push((b.textContent || '').trim());
+              b.click();
+              await sleep(760);
             }
-            const doneB = await page.evaluate(`(() => { ${VIS} const s = [...host.querySelectorAll('.slot')]; return { filled: s.filter(x => x.classList.contains('filled')).length, slots: s.length }; })()`);
-            check(`${gtag}: «ابني الكلمة» جولة ${rr + 1} اتبنت`, doneB.slots > 0 && doneB.filled === doneB.slots, doneB);
-            await waitRound(await roundNo(), 12);
-          }
+          });
+          const bl = await page.evaluate(() => window.__buildLog || []);
+          const sigs = bl.map(x => x.sig);
+          check(`${gtag}: «ابني الكلمة» ${bl.length} جولة`, bl.length >= 3, sigs);
+          check(`${gtag}: «ابني الكلمة» كل جولة كلمة مختلفة`, new Set(sigs).size === sigs.length, sigs);
+          check(`${gtag}: «ابني الكلمة» مفيش إيموجي`, bl.every(x => x.emoji === false), bl.map(x => x.emoji));
+          const bres = await page.evaluate(`(() => { ${VIS} if (!host) return null; const s = [...host.querySelectorAll('.slot')]; return { filled: s.filter(x => x.classList.contains('filled')).length, slots: s.length, result: !!host.querySelector('.result') }; })()`);
+          check(`${gtag}: «ابني الكلمة» خلصت لشاشة النتيجة`, !!bres && bres.result, bres);
         }
         let gR = { kind: 'wait' };
-        for (let t = 0; t < 20; t++) { gR = await gstate(); if (gR.kind === 'result') break; await sleep(400); }
-        check(`${gtag}: شاشة نتيجة اللعبة ${gi}`, gR.kind === 'result', gR);
+        for (let t = 0; t < 20; t++) { gR = await gstate(); if (gR.kind === 'result' || gR.kind !== g0.kind) break; await sleep(400); }
+        /* «وصّل» بتنقل للعبة اللي بعدها من غير شاشة نتيجة — النتيجة مطلوبة للألعاب اللي بعدها بس */
+        if (g0.kind === 'match') check(`${gtag}: «وصّل» خلصت وانتقلت`, gR.kind !== 'match', gR);
+        else check(`${gtag}: شاشة نتيجة اللعبة ${gi}`, gR.kind === 'result', gR);
         nR = await nextRect();
         check(`${gtag}: التالي جوّه الشاشة على شاشة النتيجة`, !!nR && nR.inView && nR.gap >= 8, nR);
         const ovR = await overlap();
         check(`${gtag}: شاشة النتيجة مفيش تداخل مع التالي`, !!ovR && ovR.n === 0, ovR);
+        const fR = await fit();
+        check(`${gtag}: كارت النتيجة صفر سكرول`, fR.needScroll === false, fR);
+        if (g0.kind !== 'match') {
+          const cont = await page.evaluate(`(() => { const c = document.querySelector('.play-cont'); if (!c) return null; const r = c.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), full: r.top >= 0 && r.bottom <= innerHeight + 1 }; })()`);
+          check(`${gtag}: زر «كمّل» ظاهر كامل`, !!cont && cont.full, cont);
+        }
         await page.screenshot({ path: path.join(OUT, gtag + '-result.png') }).catch(() => {});
         await page.evaluate(`(() => { const b = document.querySelector('.play-cont'); if (b) b.click(); })()`).catch(() => {});
         await sleep(1000);
@@ -330,6 +375,7 @@ for (const [book, idx] of LESSONS) {
       const nEnd = await nextRect();
       check(`${tag}: التالي جوّه الشاشة بعد التلات ألعاب`, !!nEnd && nEnd.inView && nEnd.gap >= 8, nEnd);
       await page.screenshot({ path: path.join(OUT, tag + '-after-games.png') }).catch(() => {});
+      await doAdvance();
     }
 
     /* ---------- خطوة المراجعة ---------- */
