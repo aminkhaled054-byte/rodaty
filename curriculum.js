@@ -2605,8 +2605,68 @@ const CURRICULUM = [
         } catch (eP) {}
         return { l: chx, w: '', e: '🔤' };
       }
-      function matchGame(host, onDone) {
+      /* ===== لعبة ١: البالونات — يتعرّف على شكل الحرف ===== */
+      function balloonGame(host, onDone) {
         host.innerHTML = '';
+        window.__lessonGame = { kind: 'balloons', target: ch };
+        var pool = [ch];
+        try {
+          (typeof PRE_LETTERS !== 'undefined' ? PRE_LETTERS : []).forEach(function (PL) {
+            if (pool.length >= 3) return;
+            if (PL[0] !== ch) pool.push(PL[0]);
+          });
+        } catch (eP) {}
+        var rounds = 3, r = 0;
+        var head = el('div', 'balloon-head', '');
+        var field = el('div', 'balloon-field');
+        host.appendChild(head); host.appendChild(field);
+        var COLORS = ['#00B39B', '#FFC300', '#7A4DFF'];
+
+        function sayLetter() {
+          try {
+            var lk = (window.Voice && Voice.letterKey) ? Voice.letterKey(ch) : null;
+            if (!lk) return;
+            if (window.SayNow) SayNow.sayNow(function () { Voice.play(lk, {}); }, { force: true });
+            else Voice.play(lk, {});
+          } catch (eS) {}
+        }
+
+        function round() {
+          if (r >= rounds) { window.__lessonGame = null; try { if (onDone) onDone(); } catch (e0) {} return; }
+          r++;
+          var n = (r === 1) ? 2 : 3;      /* أول جولة بالونتين، وبعدها ٣ */
+          var opts = [ch];
+          for (var i = 0; i < pool.length && opts.length < n; i++) if (opts.indexOf(pool[i]) < 0) opts.push(pool[i]);
+          opts = opts.slice().sort(function () { return Math.random() - 0.5; });
+          field.innerHTML = '';
+          head.textContent = 'فين حرف «' + ch + '»؟';
+          opts.forEach(function (L, k) {
+            var b = el('button', 'balloon', String(L));
+            b.type = 'button';
+            b.style.background = COLORS[k % COLORS.length];
+            b.style.animationDelay = (k * 0.4) + 's';
+            b.onclick = function (e) {
+              e.preventDefault();
+              if (b.classList.contains('is-done')) return;
+              if (L === ch) {
+                b.classList.add('is-done');
+                try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e1) {}
+                head.textContent = 'برافو! ده حرف «' + ch + '»';
+                setTimeout(round, 800);
+              } else {
+                b.classList.add('is-shake');
+                setTimeout(function () { b.classList.remove('is-shake'); }, 500);
+              }
+            };
+            field.appendChild(b);
+          });
+          sayLetter();
+        }
+        setTimeout(round, 250);
+      }
+
+      function matchGame(host, onDone) {
+        host.innerHTML = '';   /* كل جولة بتبدأ نضيفة: السهم القديم بيتمسح مع الـDOM */
         var pairs = [prePairOf(ch)];
         var others = (ls.game && ls.game.find && ls.game.find.choices) || [];
         others.forEach(function (c2) {
@@ -2636,6 +2696,40 @@ const CURRICULUM = [
         var colW = el('div', 'match-col');
         grid.appendChild(colL); grid.appendChild(colW);
         host.appendChild(grid);
+        /* طبقة السهم: SVG فوق اللعبة، مسارها من مستطيل العنصرين — فيت أي مقاس */
+        var SVGNS = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(SVGNS, 'svg');
+        svg.setAttribute('class', 'match-arrow-layer');
+        svg.setAttribute('aria-hidden', 'true');
+        host.appendChild(svg);
+        function clearArrow() { while (svg.firstChild) svg.removeChild(svg.firstChild); svg.setAttribute('data-arrows', '0'); }
+        function drawArrow(fromEl, toEl) {
+          try {
+            var hr = host.getBoundingClientRect(), a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+            var x1 = a.left - hr.left, y1 = a.top - hr.top + a.height / 2;
+            var x2 = b.right - hr.left, y2 = b.top - hr.top + b.height / 2;
+            var mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - Math.min(46, Math.abs(y1 - y2) * 0.35 + 18);
+            var d = 'M' + x1 + ' ' + y1 + ' Q' + mx + ' ' + my + ' ' + x2 + ' ' + y2;
+            var p = document.createElementNS(SVGNS, 'path');
+            p.setAttribute('d', d);
+            p.setAttribute('class', 'match-arrow');
+            svg.appendChild(p);
+            var len = 0;
+            try { len = p.getTotalLength(); } catch (eL) { len = 200; }
+            p.style.strokeDasharray = len + ' ' + len;
+            p.style.strokeDashoffset = String(len);
+            /* حركة رسم السهم */
+            try {
+              p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+            } catch (eA) { p.style.strokeDashoffset = '0'; }
+            /* رأس السهم */
+            var head = document.createElementNS(SVGNS, 'circle');
+            head.setAttribute('cx', String(x2)); head.setAttribute('cy', String(y2)); head.setAttribute('r', '5');
+            head.setAttribute('class', 'match-arrow-head');
+            svg.appendChild(head);
+            svg.setAttribute('data-arrows', String(svg.querySelectorAll('path').length));
+          } catch (eD) {}
+        }
         var need = pairs.length, got = 0, sel = null;
         var shuffled = pairs.slice().sort(function () { return Math.random() - 0.5; });
         pairs.forEach(function (p, k) {
@@ -2670,13 +2764,21 @@ const CURRICULUM = [
               sel.classList.remove('is-sel');
               sel.classList.add('is-ok');
               b.classList.add('is-ok');
+              drawArrow(sel, b);
+              /* المكافأة الصوتية بعد السهم: الحرف مرة واحدة من القناة الواحدة */
+              try {
+                var _pi = +b.getAttribute('data-pair');
+                var _pr = pairs[_pi] || pairs[0] || {};
+                var _lk2 = (window.Voice && Voice.letterKey) ? Voice.letterKey(_pr.l || ch) : null;
+                if (_lk2 && window.SayNow) SayNow.sayNow(function () { Voice.play(_lk2, {}); }, { force: true });
+              } catch (eSay2) {}
               sel = null; got++;
               try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
               if (got >= need) setTimeout(onDone, 650);
             } else {
+              /* غلط: رجّة خفيفة بس — مفيش سهم ومفيش صوت فشل */
               b.classList.add('is-try');
               sel.classList.add('is-try');
-              try { if (window.Sound && Sound.sfx && Sound.sfx.bad) Sound.sfx.bad(); } catch (e3) {}
               setTimeout(function () {
                 b.classList.remove('is-try');
                 if (sel) sel.classList.remove('is-try');
@@ -2703,7 +2805,9 @@ const CURRICULUM = [
           _dragSrc = null;
         });
       } catch (eDrag) {}
-      var preSeq = ['match', 'find', 'build'];
+      /* ترتيب الصعوبة: تعرّف على الحرف (بالونات) ← وصل الحرف بالكلمة ← الباقي */
+      /* التمهيدي: تعرّف على الحرف بس — مفيش بناء كلمة ولا تهجئة ولا عمودين */
+      var preSeq = ['balloons', 'find'];
       playBox.__mount = function () {
         if (playBox.__seq) return;
         playBox.__seq = true;
@@ -2722,7 +2826,7 @@ const CURRICULUM = [
             host.innerHTML = '';
             var _stars = (window.App && App.state && App.state.stars) || 0;
             starRow.innerHTML = '<div class="play-star-big">' + (window.SVGI ? SVGI('star', 40) : '') + '</div>' +
-              '<div class="play-star-t">خلصت التلات ألعاب</div>' +
+              '<div class="play-star-t">خلصت الألعاب</div>' +
               '<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars) + '</div>';
             starRow.style.display = '';
             try { var _sw = playBox.closest ? playBox.closest('.steps') : null; if (_sw) _sw.classList.add('is-starred'); } catch (eSt) {}
@@ -2768,6 +2872,7 @@ const CURRICULUM = [
             }, 300);
           };
           try {
+            if (key === 'balloons') { balloonGame(host, nextOne); watch(); return; }
             if (key === 'match') { matchGame(host, nextOne); watch(); return; }
             if (key === 'find') {
               /* جولات الصور: كلمة كل حرف + إيموجي — من نفس الكتاب */
@@ -2822,10 +2927,8 @@ const CURRICULUM = [
         var _hs = playBox.querySelectorAll('.step-h');
         for (var _hi = _hs.length - 1; _hi > 0; _hi--) { if (_hs[_hi].parentNode) _hs[_hi].parentNode.removeChild(_hs[_hi]); }
       }
-      /* أي فتح للدرس يبدأ من أول خطوة — حتى لو حاجة تانية حاولت تنطّ لخطوة الحرف */
-      setTimeout(function () {
-        try { if (stepsWrap && stepsWrap.__show) stepsWrap.__show(0); } catch (eS0) {}
-      }, 120);
+      /* البداية من أول خطوة مضمونة جوّه LessonSteps نفسها (startAt = 0) —
+         مؤقّت هنا كان بيرجّع الطفل لأول خطوة بعد ما يكون اتنقل، فمنع الألعاب من الظهور. */
       stepsWrap = LessonSteps({ steps: stepList,
         /* التمهيدي: خطوتين (كلمة+صورة وصفحة الكتاب) بيتضافوا بعد البناء —
            بنحجز مكانهم في المؤشر عشان يبان ٧ من أول فريم */

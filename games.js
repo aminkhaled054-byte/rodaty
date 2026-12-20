@@ -219,10 +219,9 @@ var Game = (function () {
           var w = (window.LETTER_WORDS || {})[c];
           return !!(w && w.w && window.Voice && Voice.wordKey && (Voice.has ? Voice.has(Voice.wordKey(w.w)) : true));
         };
-        if (st.i > 0 || st.seen['L' + baseLetter(target.ch)] || (_picWanted && !_ok(target.ch))) {
-          var _cands = pool.map(function (x) { return x.ch; }).filter(_ok);
-          if (_cands.length) target = { ch: _cands[randInt(0, _cands.length - 1)] };
-        }
+        /* الهدف عمره ما يتغيّر: في درس حرف واحد كل الجولات عن حرف الدرس نفسه.
+           المشتتات بس هي اللي بتتغير — قبل كده كانت الجولات التانية بتسحب حرف عشوائي
+           فظهرت «دجاجة» في درس الألف. */
         st.seen['L' + baseLetter(target.ch)] = 1;
       }
       /* الصوت بيتحمّل قبل ما الاختيارات تظهر — عشان يبدأ مع ظهورها مش بعده */

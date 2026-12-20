@@ -428,6 +428,7 @@ for (const [book, idx] of LESSONS) {
         return { h: Math.round(r.height), bottom: Math.round(r.bottom), gap: Math.round(innerHeight - r.bottom), inView: r.bottom <= innerHeight + 1 }; })()`);
       const gstate = () => page.evaluate(`(() => { ${VIS} if (!host) return { kind: 'none' };
         if (host.querySelector('.result')) return { kind: 'result' };
+        if (host.querySelector('.balloon-field')) return { kind: 'balloons' };
         if (host.querySelector('.match-grid')) return { kind: 'match' };
         if (host.querySelector('.letter-pool')) return { kind: 'build' };
         if (host.querySelector('.opts')) return { kind: 'find' };
@@ -469,12 +470,44 @@ for (const [book, idx] of LESSONS) {
           outside: out.slice(0, 4) }; })()`);
       const roundNo = () => page.evaluate(`(() => { const r = document.querySelector('.round bdi'); return r ? r.textContent.trim() : ''; })()`);
       const waitRound = async (before, n) => { for (let t = 0; t < (n || 16); t++) { await sleep(260); const x = await roundNo(); if (x !== before) return x; } return before; };
-      for (let gi = 1; gi <= 3; gi++) {
+      for (let gi = 1; gi <= 2; gi++) {
         const gtag = `${tag}-g${gi}`;
         let g0 = { kind: 'wait' };
         for (let t = 0; t < 24; t++) { g0 = await gstate(); if (!['wait', 'none'].includes(g0.kind)) break; await sleep(400); }
-        check(`${gtag}: اللعبة ${gi} ظهرت`, ['match', 'find', 'build'].includes(g0.kind), g0);
-        if (!['match', 'find', 'build'].includes(g0.kind)) break;
+        if (['wait', 'none'].includes(g0.kind)) {
+          g0.diag = await page.evaluate(() => {
+            const pb = document.querySelector('.step-node .ge-host') || document.querySelector('.ge-host');
+            const box = document.querySelector('.play-box') || (pb && pb.parentNode);
+            return { hasHost: !!pb, hostKids: pb ? pb.children.length : -1, prog: (document.querySelector('.play-seq') || {}).textContent || '',
+              seqFlag: !!(box && box.__seq), lg: window.__lessonGame || null,
+              stepNodes: [...document.querySelectorAll('.step-node')].filter(e => e.offsetParent).length };
+          });
+        }
+        check(`${gtag}: اللعبة ${gi} ظهرت`, ['balloons', 'match', 'find', 'build'].includes(g0.kind), g0);
+        if (!['balloons', 'match', 'find', 'build'].includes(g0.kind)) break;
+        if (g0.kind === 'balloons') {
+          /* لعبة البالونات: نضرب البالونة الصح ٣ جولات */
+          const tgt = await page.evaluate(() => (window.__lessonGame || {}).target || '');
+          let okRounds = 0;
+          for (let rr = 0; rr < 3; rr++) {
+            let clicked = false;
+            for (let t = 0; t < 12; t++) {
+              clicked = await page.evaluate((t2) => {
+                const bs = [...document.querySelectorAll('.balloon')];
+                const b = bs.find(x => (x.textContent || '').trim() === t2 && !x.classList.contains('is-done'));
+                if (b) { b.click(); return true; }
+                return false;
+              }, tgt);
+              if (clicked) break;
+              await sleep(300);
+            }
+            if (clicked) okRounds++;
+            await sleep(900);
+          }
+          check(`${gtag}: البالونات اتلعبت (${okRounds}/3 جولات)`, okRounds === 3, { tgt, okRounds });
+          for (let t = 0; t < 12; t++) { await sleep(400); const g = await gstate(); if (g.kind !== 'balloons') break; }
+          continue;
+        }
         let nR = await nextRect();
         check(`${gtag}: التالي جوّه الشاشة أثناء اللعب (${g0.kind})`, !!nR && nR.inView && nR.gap >= 8, nR);
         const ov0 = await overlap();
@@ -516,9 +549,13 @@ for (const [book, idx] of LESSONS) {
                 imgs: btns.map(b => (b.querySelector('img') || {}).getAttribute ? (b.querySelector('img').getAttribute('src') || '') : ''),
                 target: host.getAttribute('data-target') }; })()`).catch(() => null);
             if (!rd || !rd.opts.length) break;
-            const key = (rd.q || '') + '|' + rd.opts.slice().sort().join(',');
-            check(`${gtag}: «اسمع واختار» جولة ${rr + 1} مش مكررة`, !seenFind.has(key), { q: rd.q, opts: rd.opts });
-            seenFind.add(key);
+            /* القاعدة الملزمة: هدف كل جولة من حرف الدرس نفسه (التكرار مسموح ومقصود) */
+            const norm = t => String(t || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').trim();
+            const mq = /«(.+?)»/.exec(rd.q || '');
+            const qLetter = norm(mq ? mq[1] : rd.q).charAt(0);
+            const lessonLetter = norm(LESSONS.find(L => L[0] === book && L[1] === idx)[2] || '').charAt(0);
+            check(`${gtag}: «اسمع واختار» جولة ${rr + 1} هدفها من حرف الدرس`, qLetter === lessonLetter, { q: rd.q, qLetter, lessonLetter });
+            seenFind.add((rd.q || '') + '|' + rd.opts.slice().sort().join(','));
             check(`${gtag}: «اسمع واختار» جولة ${rr + 1} مفيش إيموجي`, !EMOJI.test((rd.q || '') + ' ' + rd.opts.join(' ')), { q: rd.q, opts: rd.opts });
             if (rd.imgs.some(Boolean)) check(`${gtag}: «اسمع واختار» جولة ${rr + 1} خياراتها صور حقيقية`, rd.imgs.filter(Boolean).every(x => /word-/.test(x)), rd.imgs);
             const promptImg = await page.evaluate(`(() => { ${VIS} return !!(host && host.querySelector('.prompt-pic img, .big-emoji')); })()`);
