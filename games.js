@@ -1,5 +1,12 @@
 /* عالم حمزة — الألعاب الثمانية */
 
+/* صوت واحد في المرة: نشغّل ونستنى «انتهى الصوت» (أو سقف زمني) وبعدها نكمّل */
+function voiceThen(playFn, capMs, cb) {
+  var done = false, t = setTimeout(function () { if (!done) { done = true; cb(); } }, capMs || 2500);
+  function end() { if (done) return; done = true; clearTimeout(t); cb(); }
+  try { playFn(end); } catch (e) { end(); }
+}
+
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function pickN(arr, n) { return shuffle(arr).slice(0, n); }
 function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
@@ -173,6 +180,16 @@ var Game = (function () {
       /* درس أرقام (إنجليزي): بنك أرقام لكل الجولات، مش جولة واحدة */
       var LGnum = (LG && LG.kind === 'find' && LG.data && LG.data.numPool && LG.data.numPool.length) ? LG.data.numPool : null;
       var target = useLG ? { ch: LG.data.answer } : (LGnum ? { ch: LGnum[randInt(0, LGnum.length - 1)] } : pool[randInt(0, pool.length - 1)]);
+      /* ممنوع نفس السؤال يتكرر: الجولة الأولى حرف الدرس، وبعدها حروف تانية لسه ما جاتش */
+      if (useLG && !LGnum) {
+        st.seen = st.seen || {};
+        var _k0 = 'L' + baseLetter(target.ch);
+        if (st.i > 0 || st.seen[_k0]) {
+          var _cands = pool.map(function (x) { return x.ch; }).filter(function (c) { return !st.seen['L' + baseLetter(c)]; });
+          if (_cands.length) target = { ch: _cands[randInt(0, _cands.length - 1)] };
+        }
+        st.seen['L' + baseLetter(target.ch)] = 1;
+      }
       /* الصوت بيتحمّل قبل ما الاختيارات تظهر — عشان يبدأ مع ظهورها مش بعده */
       var lk = (window.Voice && Voice.letterKey) ? Voice.letterKey(target.ch) : null;
       var built = false;
@@ -199,7 +216,9 @@ var Game = (function () {
       var isNum = !!LGnum || /^\d+$/.test(String((LG && LG.data && LG.data.answer) || ''));
       /* جولة صور: الصوت بيسأل عن كلمة والاختيارات صور (مسموح) — عمرها ما تسأل عن كلمة والاختيارات حروف */
       var AW = (LG && (LG.altWords || (LG.data && LG.data.altWords))) || [];
-      var picRound = !!(useLG && AW.length >= 3 && (st.i % 2 === 1));
+      /* جولات الصور متوقفة لحد ما تتولد كليبات «فين صورة …؟» —
+         السؤال المكتوب والصوت لازم يكونوا نفس الحاجة بالحرف */
+      var picRound = false;
       var tgtWord = null;
       if (picRound) {
         var cands = AW.filter(function (w) { return baseLetter(w.ch) === baseLetter(target.ch); });
@@ -210,18 +229,40 @@ var Game = (function () {
         'غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء' };
       var nmL = ARNAME[baseLetter(target.ch)] || ('حرف ' + target.ch);
       p.appendChild(el('div', 'q', isNum ? 'اسمع الرقم واضغط عليه'
-        : (picRound ? ('فين صورة ' + tgtWord.w + '؟') : ('فين حرف ' + nmL + '؟'))));
+        : (picRound ? ('فين صورة ' + tgtWord.w + '؟') : ('فين حرف «' + target.ch + '»؟'))));
+      /* سؤال حرف = حروف بس: مفيش صورة كلمة جوه سؤال الحرف */
       var W = (window.LETTER_WORDS || {})[target.ch];
-      if (W) {
+      if (W && picRound) {
         var pic = el('div', 'prompt-pic');
         if (W.svg) { pic.innerHTML = W.svg; } else { pic.textContent = W.e || ''; }
         p.appendChild(pic);
       }
+      /* خريطة نص السؤال → مفتاح الكليب (assets/sounds/all-required.json) */
+      function findQKey(ch, cb) {
+        var want = 'فين حرف «' + ch + '»؟';
+        if (window.__FINDQ) return cb(window.__FINDQ[want] || null);
+        var done = function (m) { window.__FINDQ = m || {}; cb(window.__FINDQ[want] || null); };
+        try {
+          fetch('assets/sounds/all-required.json?v=' + (window.ASSET_V || '1'))
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              var m = {};
+              ((j && j.items) || []).forEach(function (it) { if (it && it.text && it.id) m[String(it.text).trim()] = it.id; });
+              done(m);
+            }).catch(function () { done({}); });
+        } catch (e) { done({}); }
+      }
+      function askQuestion(ch, fallbackLetter) {
+        findQKey(ch, function (k) {
+          if (k && window.Voice) { try { Voice.play(k); return; } catch (e) {} }
+          if (window.Voice && Voice.letterKey(fallbackLetter || ch)) Voice.play(Voice.letterKey(fallbackLetter || ch));
+        });
+      }
       var spk = el('button', 'btn sun', '🔊 اسمع تاني');
       spk.type = 'button';
       spk.onclick = function () {
-        /* صوت الحرف بس — الصوت بتاع الكلمة كان بيسأل عن صورة مش موجودة */
         if (LGnum && window.Voice && Voice.play) { try { Voice.play('num-' + target.ch); return; } catch (e) {} }
+        if (!isNum) { askQuestion(target.ch); return; }
         if (window.Voice && Voice.letterKey(target.ch)) { Voice.play(Voice.letterKey(target.ch)); }
       };
 
@@ -242,7 +283,12 @@ var Game = (function () {
             if (okp) { st.ok++; host.__ok = (host.__ok || 0) + 1; }
             Array.prototype.forEach.call(gridP.children, function (c) { c.disabled = true; });
             st.i++;
-            setTimeout(round, okp ? 900 : 1500);
+            if (okp) {
+              voiceThen(function (end) {
+                if (window.Voice && window.Voice.wordKey && tgtWord.w) Voice.play(Voice.wordKey(tgtWord.w), { onEnd: end });
+                else end();
+              }, 2500, round);
+            } else setTimeout(round, 1500);
           };
           gridP.appendChild(b);
         });
@@ -261,20 +307,27 @@ var Game = (function () {
           if (b.disabled) return;
           var ok = L.ch === target.ch;
           mark(b, ok, host);
-          if (ok) { st.ok++; host.__ok = (host.__ok || 0) + 1; Sound.sfx.good(); if (window.Voice) Voice.play(Voice.letterKey(target.ch)); }
+          if (ok) { st.ok++; host.__ok = (host.__ok || 0) + 1; Sound.sfx.good(); }
           else { Sound.sfx.softWrong(); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
-          setTimeout(round, ok ? 900 : 1500);
+          if (ok) {
+            /* التشجيع/الحرف بيتسمع لآخره، وبعدها الجولة اللي بعدها — مفيش قطع */
+            voiceThen(function (end) {
+              if (window.Voice && Voice.letterKey(target.ch)) Voice.play(Voice.letterKey(target.ch), { onEnd: end });
+              else end();
+            }, 2500, round);
+          } else setTimeout(round, 1500);
         };
         grid.appendChild(b);
       });
       host.setAttribute('data-target', target.ch);
       host.appendChild(grid);
       /* نفس لحظة ظهور الاختيارات: بعد الـpaint بمجرد ما المتصفح يرسمها */
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
+      setTimeout(function () {
+        if (!isNum) { askQuestion(target.ch); return; }
         if (window.Voice && Voice.letterKey(target.ch)) Voice.play(Voice.letterKey(target.ch));
-      }); });
+      }, 500);
       }
       if (lk && window.Voice && Voice.warm) { Voice.warm(lk).then(build); setTimeout(build, 1200); }
       else build();
