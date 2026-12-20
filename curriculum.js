@@ -1627,6 +1627,11 @@ const CURRICULUM = [
       var sw = host.querySelector('.steps');
       if (sw && sw.__finish) sw.__finish();
     }
+    /* ممنوع نجمة قبل آخر خطوة: كانت بتتدي عند إتمام خطوة ١. */
+    try {
+      var _swq = host && host.querySelector ? host.querySelector('.steps') : null;
+      if (_swq && _swq.__cur && _swq.__len && _swq.__cur() < _swq.__len() - 1) return;
+    } catch (eSW) {}
     if (btn && btn.__done) return;      /* مرة واحدة بس لكل فتحة درس */
     if (btn) btn.__done = true;
     /* الإنجاز كله من نقطة واحدة — مفيش نجمة تانية لو الدرس متعلّم */
@@ -3553,7 +3558,10 @@ const CURRICULUM = [
         if (!_listenStuck()) return;
         /* ممنوع تعدية خطوة السماع من غير ما الصوت يتشغّل فعلاً — فتح الدرس
            مش فعل، والمؤقّت مش دليل. */
-        if (!_playedOnce && why !== 'no-clip' && why !== 'no-voice') return;
+        /* الصوت فشل أو علّق: ممنوع طريق مسدود — الخطوة تتفتح، بس من غير
+           أي نجمة (النجمة مصدرها نهاية الدرس بفعل الطفل). */
+        if (!_playedOnce && why !== 'no-clip' && why !== 'no-voice' &&
+            why !== 'error' && why !== 'play-failed' && why !== 'tap-8s') return;
         try { console.log('listen_done', ls.id, why); } catch (e) {}
         goStep(1);
       }
@@ -3574,7 +3582,8 @@ const CURRICULUM = [
           var key = _pickKey(ix);
           if (!key) { _listenDone('no-clip'); return; }
           var p = Voice.play(key, { onStart: function () { _playedOnce = true; }, onEnd: function () { _listenDone('ended'); } });
-          if (p && p.catch) p.catch(function () { _listenDone('error'); });
+          if (p && p.catch) p.catch(function () { _listenDone('play-failed'); });
+          if (p && p.then) p.then(function (ok) { if (ok === false) _listenDone('play-failed'); });
         }).catch(function () { _listenDone('index-error'); });
       });
       Voice.loadIndex().then(function (ix) {

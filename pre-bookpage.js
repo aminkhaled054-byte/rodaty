@@ -192,9 +192,11 @@
       /* النجمة لفعل من الطفل بس — الإتمام التلقائي (خطوة مفيهاش مهمة) مابيديش نجمة */
       if (first && !auto && i >= 0 && i < count) {
         earned[i] = true;
-        try { if (window.App && App.addStars) App.addStars(1); } catch (e) {}
+        /* مفيش نجمة لكل خطوة: نجمة الدرس مصدرها awardDone عند نهاية الدرس.
+           السطر ده كان بيدي نجمة عند إتمام خطوة ١ (اسمع) — الطفل ياخد درس
+           كامل وهو مالعملش حاجة. النقطة بتفضل تتعلم كعلامة تقدم بس. */
         var dots = [].slice.call(wrap.querySelectorAll('.step-dot'));
-        if (dots[i]) { dots[i].classList.add('is-star'); dots[i].setAttribute('title', 'نجمة'); }
+        if (dots[i]) { dots[i].classList.add('is-star'); dots[i].setAttribute('title', 'خطوة'); }
       }
       if (i >= count - 1) finish(wrap, bookId, idx, Object.keys(earned).length);
     };

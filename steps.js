@@ -157,6 +157,8 @@
     /* إتمام الخطوة الأخيرة من غير ما نغيّر الخطوة المعروضة:
        بيستخدمها مسار نجاح المايك ومسار «كمّل من غير المايك» */
     wrap.__finish = function () { done[steps.length - 1] = true; refresh(); };
+    wrap.__cur = function () { return cur; };
+    wrap.__len = function () { return steps.length; };
     function show(i) {
       /* قناة صوت واحدة: أي صوت من الخطوة اللي فاتت بيتوقف قبل ما الجديدة تبدأ */
       try { if (window.AudioBus) AudioBus.stopAll(); } catch (eAB) {}
