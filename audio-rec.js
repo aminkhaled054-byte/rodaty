@@ -122,7 +122,10 @@
             /* أول ~٣٠٠ms بنقيسهم كأرضية ضجيج المكان (مروحة/شارع/تكييف) */
             if (S.noise === null || S.frames < 20) S.noise = (S.noise === null) ? rms : Math.min(S.noise, rms);
             if (S.frames === 20) S.threshold = Math.max(0.012, Math.min(0.08, (S.noise || 0.01) * 3 + 0.008));
-            if (rms > (S.threshold || 0.02)) { S.voicedMs += 16; S.lastVoiceAt = Date.now(); }
+            /* «فيه صوت» نسبة من أعلى مستوى اتسجل، مش عتبة ثابتة: إشارة واطية (أندرويد)
+               كانت بتتحسب سكوت كامل (voicedMs=0) وهي فيها كلام. */
+            var _gate = Math.max(0.01, (S.peak || 0) * 0.15);
+            if (rms >= _gate) { S.voicedMs += 16; S.lastVoiceAt = Date.now(); }
             if (S.onLevel) { try { S.onLevel(Math.min(1, rms * 4)); } catch (eL) {} }
             S.raf = requestAnimationFrame(loop);
           })();
