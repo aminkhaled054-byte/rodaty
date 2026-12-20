@@ -2012,6 +2012,10 @@ const CURRICULUM = [
       }
     })();
 
+    /* الألعاب بتحتاج بيانات الدرس (زي كلمات السورة للذاكرة) — بنثبّتها على الدرس
+       نفسه. قبل كده كانت بتتحسب في متغير محلي وبتضيع، فأي مسار تاني (خطوات الدرس)
+       ماكانش يلاقيها وكان بيرجع لكروت الحروف. */
+    try { ls.game = g; } catch (eLG2) {}
     var box = el('div', 'lesson-games');
     box.appendChild(el('div', 'lg-h', 'العب الدرس'));
     var row = el('div', 'lg-row');
@@ -3703,6 +3707,12 @@ const CURRICULUM = [
         box.__mount = function () {
           if (mounted) return;
           mounted = true;
+          /* الألعاب اللي بتحتاج بيانات الدرس (كلمات السورة للذاكرة) كانت بتاخدها من
+             زرار اللعبة بس — من مسار الخطوات ماكانش فيه __lessonGame، فذاكرة السورة
+             كانت بترجع لكروت الحروف. بنحطها هنا قبل التشغيل. */
+          try {
+            if (gm.key === 'memWords' && ls.game && ls.game.verse) window.__lessonGame = { kind: 'verse', data: ls.game.verse };
+          } catch (eLG) {}
           try { window.startGame(gm.key, h, function () { finishCard(box); }); } catch (e) {}
         };
         box.__mountKey = gm.key;

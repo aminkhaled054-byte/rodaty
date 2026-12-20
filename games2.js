@@ -186,10 +186,12 @@
       var grid = el('div', 'opts four');
       var shown = shuffle(seq);
       var nextIdx = 0;
+      try { (window.__ord = window.__ord || { taps: [], expect: [], rounds: 0 }).expect.push(seq.map(function (x) { return x.key; }).join(',')); } catch (eOd2) {}
       shown.forEach(function (item) {
         var b = el('button', 'opt', item.label);
         b.type = 'button';
         b.onclick = function () {
+          try { (window.__ord = window.__ord || { taps: [], expect: [], rounds: 0 }).taps.push(item.key); } catch (eOd) {}
           if (b.disabled) return;
           if (item.key === seq[nextIdx].key) {
             b.classList.add('correct');
