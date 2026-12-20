@@ -577,6 +577,8 @@
       ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.strokeStyle = 'rgba(233,166,43,.9)';
       makeRing();
+      /* الماسك بيتحسب قبل ما الدايرة تتولد — فمكانها بيتظبط هنا بعد التوليد */
+      placeRing();
       /* مسار الحرف (والبيليه المرشدة) في وضع التغطية كمان — كان بيتبني بس في الوضع القديم */
       try { buildPath(); } catch (eBP) {}
     }
