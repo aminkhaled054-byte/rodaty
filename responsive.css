@@ -1892,3 +1892,52 @@ body:not(.in-lesson) .screen{ padding-bottom: calc(88px + env(safe-area-inset-bo
    DIV.steps-lock، فمفيش لعبة بتتقدّم). السطر ده نص إرشادي مش زرار — مفيش ليه
    لازمة يمسك لمس أصلًا. */
 .steps-lock{ pointer-events:none !important }
+
+/* ===== بند ١١ — نظام مقاسات التابلت: عرض واحد بيقرأ منه كل حاجة =====
+   قبل كده كان فيه ٣ أنظمة عرض مختلفة: #app من responsive/theme، و#topbar بيحسب
+   padding بنفسه، و#tabs بـmax-width:100%. النتيجة: الهيدر أضيق من الكارت تحته
+   بـ٢٠٣px على ١٠٢٤. دلوقتي الكل بياخد --app-max، والهيدر والكارت بنفس الـpadding. */
+:root{ --app-max: 560px; --app-pad: 16px; }
+@media (min-width:768px){ :root{ --app-max: min(92vw, 780px); } }
+@media (min-width:1024px){ :root{ --app-max: min(94vw, 1020px); } }
+@media (min-width:1280px){ :root{ --app-max: 1040px; } }
+
+#app, #tabs, #topbar{
+  max-width: var(--app-max) !important;
+  width: 100% !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+}
+#tabs{ left: 0; right: 0; }
+#topbar{ padding-inline: var(--app-pad) !important; }
+
+@media (min-width:768px){
+  /* المحتوى والهيدر على نفس الخط بالظبط */
+  #app{ padding-inline: var(--app-pad) !important; }
+  /* التاب بار: العناصر بتتقسم بالتساوي على عرض المحتوى */
+  #tabs > *{ flex: 1 1 0 !important; min-width: 0 !important; }
+  /* شبكات التابلت: ٤ أعمدة بدل ٣ */
+  .grid.num{ grid-template-columns: repeat(4, 1fr) !important; }
+  .sg-grid--lv{ grid-template-columns: repeat(4, 1fr) !important; }
+  /* كارت الترحيب: ارتفاع تابلت مش شريط عريض قصير */
+  .b2-band{ height: clamp(200px, 34vh, 320px) !important; }
+  .b2-kids{ padding-bottom: 36px; }
+  /* الكابشن جوّه الكارت، والأطفال فوقه */
+  .b2-banner{ position: relative; }
+  .b2-caprow{
+    position: absolute !important;
+    left: 0; right: 0;
+    top: calc(clamp(200px, 34vh, 320px) - 40px) !important;
+    margin: 0 !important;
+    z-index: 6;
+  }
+}
+
+/* التابلت الرأسي: البلوكات كانت بتتفرّق بـspace-between فيبقى فيه فراغ ميّت
+   كبير بين الكارت وكارت الطفل. على التابلت بتتوسّط بمسافة ثابتة. */
+@media (min-width:768px){
+  #app > .screen.home.b2{
+    justify-content: center !important;
+    gap: 16px !important;
+  }
+}
