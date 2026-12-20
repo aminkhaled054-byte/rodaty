@@ -1480,9 +1480,12 @@ const CURRICULUM = [
           return;
         }
         /* المايك هو اللي غلط: مفيش احتساب جولة، ومفيش «غلط» — نقول «مسمعتش» ونرجّع الطفل يحاول */
-        if (e2 === 'retry') {
+        /* near = السيرفر شاف الكلمة قريبة بس مش مطابقة (weak) — نفس مسار retry بالحرف:
+           مفيش «غلط»، مفيش احتساب جولة، والطفل يعيد. */
+        if (e2 === 'retry' || e2 === 'near') {
+          var hv = (res && res.heard) ? String(res.heard).trim() : '';
           showErr('مسمعتش الكلمة كويس — دوس المايك وقولها تاني بصوت أوضح.');
-          hint.textContent = 'دوس المايك وقول ' + labelText + ' تاني';
+          hint.textContent = hv ? ('سمعت «' + hv + '» — جرّب تاني') : ('دوس المايك وقول ' + labelText + ' تاني');
           try { retry.style.display = ''; } catch (eRt) {}
           try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (eRt2) {}
           if (tries >= 2) { try { showSaid(); } catch (eRt3) {} }

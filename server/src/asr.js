@@ -38,8 +38,13 @@ function cleanWhisper(raw) {
 /* مقارنة: مطابقة تامة، أو الكلمة موجودة ككلمة كاملة في اللي اتسمع.
    لحرف واحد: كلمة بتبدأ بالحرف بتُقبل (الطفل بيقول اسم الحرف أو صوته) بس بترجع weak. */
 function compare(heard, target) {
-  const h = normalizeAr(heard);
-  const t = normalizeAr(target);
+  /* التطبيع الكامل قبل أي مقارنة: التشكيل/الهمزات (normalizeAr) + إزالة التكرار
+     (dedupeRepeat). قبل كده كانت إزالة التكرار بتحصل في الراوت بس، فأي نداء
+     مباشر لـcompare («اسد ا اسد ا») كان بيرجع near/weak بدل ok. */
+  let h = normalizeAr(heard);
+  let t = normalizeAr(target);
+  try { const dh = dedupeRepeat(h); if (dh && dh.repeated) h = dh.text; } catch (eDH) {}
+  try { const dt = dedupeRepeat(t); if (dt && dt.repeated) t = dt.text; } catch (eDT) {}
   if (!h || !t) return { ok: false, weak: false, heard: h, target: t };
   if (h === t) return { ok: true, weak: false, heard: h, target: t };
   /* «اسد ا» — whisper بيسيب حرف مفرد في الآخر. مش جزء من الكلمة، فبيتشال قبل المقارنة. */
@@ -137,7 +142,9 @@ function dedupeRepeat(text) {
   return { text: text, repeated: false };
 }
 function doubtReason(text, target) {
-  const n = normalizeForUi(text);
+  /* نفس التطبيع اللي في compare: نزيل التكرار الأول، وإلا «اسد ا اسد ا» تتحسب too_long */
+  let n = normalizeForUi(text);
+  try { const d = dedupeRepeat(n); if (d && d.repeated) n = normalizeForUi(d.text); } catch (eDD) {}
   if (!n) return 'empty';
   const words = n.split(' ').filter(Boolean);
   if (words.length > 3) return 'too_long';
