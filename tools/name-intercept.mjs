@@ -27,6 +27,13 @@ const typed = await page.evaluate(()=>{
   return 'no-button';
 });
 await sleep(3000);
+const probe=await page.evaluate(()=>{
+  const e=document.getElementById('kid-entry');
+  return {exists:!!e, txt:e?(e.innerText||'').replace(/\s+/g,' ').slice(0,120):null, inputs:e?e.querySelectorAll('input').length:0,
+    hash:location.hash, guest:(function(){try{return !!localStorage.getItem('hamza.guest')}catch(x){return 'x'}})(), name:(window.App&&App.state)?App.state.name:null,
+    prof:(function(){try{return !!(window.KidProfile&&KidProfile.has&&KidProfile.has())}catch(x){return 'x'}})()};
+});
+console.log('PROBE '+JSON.stringify(probe));
 const st=await page.evaluate(()=>{
   const nm=(window.App&&App.state)?App.state.name:null;
   const prof=(window.KidProfile&&KidProfile.get)?KidProfile.get('name'):null;

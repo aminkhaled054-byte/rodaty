@@ -2022,3 +2022,44 @@ body.in-lesson .writing-step .steps-body,
   --bal-b-fill:#DCCFF3; --bal-b-line:#8A6BC4; --bal-b-ink:#2C1E4D;
   --bal-c-fill:#D5DAE2; --bal-c-line:#8A97A8; --bal-c-ink:#1F2833;
 }
+
+/* ==========================================================================
+   عقد الهوية البصرية للألعاب — مكان واحد. أي لعبة تاخد من هنا، مش من عندها.
+   ========================================================================== */
+:root{
+  /* كارت واحد */
+  --ui-radius:18px;
+  --ui-border-w:2px;
+  --ui-border:var(--line);          /* #D3A45E */
+  --ui-shadow:0 4px 0 var(--line-2);
+  --ui-pad:12px;
+  /* مكوّن الاختيار الواحد: عائلة ألوان A/B/C */
+  --opt-radius:16px;
+  --opt-min-h:92px;
+  --opt-a-bg:#E8F0FE; --opt-a-line:#7BA7D7; --opt-a-ink:#1F3F6B;
+  --opt-b-bg:#EFE9FA; --opt-b-line:#A48BD1; --opt-b-ink:#3B2A63;
+  --opt-c-bg:#EEF0F3; --opt-c-line:#B9C0CB; --opt-c-ink:#2F3A45;
+  /* حالات واحدة */
+  --ok-bg:#BFE8D8; --ok-line:#0F766E; --ok-ink:#0F4D34;
+  --err-bg:#FBEFD9; --err-line:#B55531; --err-ink:#B55531;
+  /* سلم الخطوط */
+  --fs-title:19px; --fs-prompt:17px; --fs-label:14px;
+  /* حركة */
+  --fx-shake:300ms; --fx-swell:340ms; --fx-round:900ms;
+}
+/* الكارت المشترك */
+.game-card{ background:var(--card); border:var(--ui-border-w) solid var(--ui-border);
+  border-radius:var(--ui-radius); box-shadow:var(--ui-shadow); padding:var(--ui-pad); box-sizing:border-box }
+/* الخيار المشترك */
+.game-opt{ border:var(--ui-border-w) solid var(--opt-c-line); border-radius:var(--opt-radius);
+  min-height:var(--opt-min-h); background:var(--opt-c-bg); color:var(--opt-c-ink);
+  font-weight:900; box-shadow:0 4px 0 var(--opt-c-line) }
+.game-opt.is-a{ background:var(--opt-a-bg); border-color:var(--opt-a-line); color:var(--opt-a-ink); box-shadow:0 4px 0 var(--opt-a-line) }
+.game-opt.is-b{ background:var(--opt-b-bg); border-color:var(--opt-b-line); color:var(--opt-b-ink); box-shadow:0 4px 0 var(--opt-b-line) }
+.game-opt.is-c{ background:var(--opt-c-bg); border-color:var(--opt-c-line); color:var(--opt-c-ink); box-shadow:0 4px 0 var(--opt-c-line) }
+.game-opt.is-ok{ background:var(--ok-bg) !important; border-color:var(--ok-line) !important; color:var(--ok-ink) !important; box-shadow:0 4px 0 var(--ok-line) !important }
+.game-opt.is-try{ background:var(--err-bg) !important; border-color:var(--err-line) !important; color:var(--err-ink) !important; box-shadow:0 4px 0 var(--err-line) !important; animation:gfxShake var(--fx-shake) ease-in-out }
+/* عناوين واحدة */
+.game-title{ font-size:var(--fs-title); font-weight:900; color:var(--ink) }
+.game-prompt{ font-size:var(--fs-prompt); font-weight:800; color:var(--ink) }
+.game-label{ font-size:var(--fs-label); font-weight:700; color:var(--ink-soft) }
