@@ -3705,11 +3705,18 @@ const CURRICULUM = [
     if (rt) {
       /* «قلتها» بتسجّل إن الطفل قال بس — مش بتنهي الدرس. قبل كده كانت
          بتنادي doneBtn.click() فالطفل يخلص الدرس بتلوين ناقص. */
-      micWrapG = micCard(rt.targets, rt.label, rt.aria, function () {
+      /* خطوة «اتكلم + لوّن» فيها نشاطين: المايك واللون. الخطوة مابتخلصش
+         غير لما الاتنين يتحققوا. */
+      var playGate = { mic: false, pad: false };
+      var gateTry = function () {
         try {
+          if (!(playGate.mic && playGate.pad)) return;
           var _c = stepsWrap && stepsWrap.__cur ? stepsWrap.__cur() : 0;
           if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(_c);
-        } catch (eMC) {}
+        } catch (eGT) {}
+      };
+      micWrapG = micCard(rt.targets, rt.label, rt.aria, function () {
+        playGate.mic = true; gateTry();
       });
       stepPlay.appendChild(micWrapG);
       skipWrapG = micSkipBtn(function () {
@@ -3758,7 +3765,12 @@ const CURRICULUM = [
         var nmS = ms[1].trim();
         shp = /دَايْرَة/.test(nmS) ? 'circle' : /مُرَبَّع/.test(nmS) ? 'square' : /مُثَلَّث/.test(nmS) ? 'triangle' : 'star';
       }
-      stepPlay.insertBefore(ColorPad({ target: tgt, shape: shp }), stepPlay.firstChild);
+      var _padEl = ColorPad({ target: tgt, shape: shp });
+      stepPlay.insertBefore(_padEl, stepPlay.firstChild);
+      try {
+        _padEl.addEventListener('colorpad:ok', function () { playGate.pad = true; gateTry(); });
+        if (_padEl.dataset && _padEl.dataset.satisfied === '1') playGate.pad = true;
+      } catch (ePG) {}
     }
 
     var key = 'dars_' + ls.id;

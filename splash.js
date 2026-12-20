@@ -3,7 +3,7 @@
   'use strict';
   if (window.__hzSplash) return;
   window.__hzSplash = true;
-  var SPLASH_MS = 2500;
+  var SPLASH_MS = 1800;
   var el = document.createElement('div');
   el.id = 'hz-splash';
   el.setAttribute('role', 'presentation');
@@ -22,8 +22,10 @@
   function finish() {
     if (done) return; done = true;
     if (timer) clearTimeout(timer);
+    /* التلاشي كان ٤٢٠ مللي والسبلاش فوق الدرس بشفافية = شاشتين مع بعض.
+       دلوقتي بيتشال من الـDOM فورًا (≤٣٠٠ مللي كحد أقصى للحركة). */
     el.classList.add('is-out');
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 420);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
     try { document.removeEventListener('pointerdown', onFirst, true); document.removeEventListener('keydown', onFirst, true); } catch (e) {}
   }
   function playWelcome() {
