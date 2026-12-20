@@ -17,14 +17,15 @@ for(let i=0;i<7;i++){
   await page.evaluate((i)=>{const w=document.querySelector('.steps'); try{w.__complete(i)}catch(e){}},i);
   await sleep(250);
   const q=await page.evaluate(()=>{const c=[...document.querySelectorAll('.step-card')].find(x=>x.offsetParent!==null); return c?(c.textContent||''):'';});
+  console.log('step'+i, q.slice(0,30));
   if(/رتّب كلمات|رتّب الآية/.test(q)) break;
   if(!await click('.steps-next')) break; await sleep(700);
 }
 await sleep(900);
 const m=await page.evaluate(()=>{
   const TASH=/[\u064B-\u0652\u0670]/;
-  const btns=[...document.querySelectorAll('.verse-w')].filter(b=>b.offsetParent!==null).map(b=>({t:b.textContent.trim(), tash:TASH.test(b.textContent)}));
-  return {q:(document.querySelector('.q')||{}).textContent||'', btns, withTash:btns.filter(b=>b.tash).length, total:btns.length};
+  const btns=[...document.querySelectorAll('.verse-w')].filter(b=>b.offsetParent!==null).map(b=>({t:b.textContent.trim(), tash:TASH.test(b.textContent), span:!!b.querySelector('.verse-t'), iso:b.querySelector('.verse-t')?getComputedStyle(b.querySelector('.verse-t')).unicodeBidi:null}));
+  return {q:(document.querySelector('.q')||{}).textContent||'', btns, withTash:btns.filter(b=>b.tash).length, total:btns.length, spans:btns.filter(b=>b.span).length};
 });
 console.log('VERSE', JSON.stringify(m));
 await page.screenshot({path:'/tmp/verse.png'});

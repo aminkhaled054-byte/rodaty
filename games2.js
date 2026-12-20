@@ -421,14 +421,16 @@
       host.appendChild(grid);
       var next = 0;
       shuffle(words.map(function (w, k) { return { w: w, k: k }; })).forEach(function (it) {
-        var b = el('button', 'opt verse-w', it.w);
+        /* التشكيل بيتحط في <span> معزول — النص المكشوف كان بيتكسر في RTL
+           (الحركات بتتقري في مكان غلط أو تختفي) */
+        var b = el('button', 'opt verse-w', '<span class="verse-t" style="unicode-bidi:isolate;direction:rtl;display:inline-block">' + it.w + '</span>');
         b.type = 'button';
         b.style.cssText = 'min-height:52px;padding:8px 14px;font-size:26px;line-height:1.5;font-family:inherit;border-radius:14px;border:3px solid #E9D3AE;background:#FFFDF8;box-shadow:0 3px 8px rgba(0,0,0,.08);direction:rtl';
         b.onclick = function () {
           if (b.disabled) return;
           if (it.k === next) {
             b.disabled = true; b.style.visibility = 'hidden';
-            var chip = el('span', 'verse-chip', it.w);
+            var chip = el('span', 'verse-chip', '<span class="verse-t" style="unicode-bidi:isolate;direction:rtl;display:inline-block">' + it.w + '</span>');
             chip.style.cssText = 'font-size:26px;line-height:1.5;background:#EAF6EF;border:3px solid #BFE3CE;border-radius:14px;padding:8px 14px;direction:rtl';
             line.appendChild(chip);
             if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop();
