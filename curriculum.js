@@ -1103,7 +1103,7 @@ const CURRICULUM = [
     var live = el('div', 'mic-live');
     var wave = el('div', 'mic-wave');
     for (var bi = 0; bi < 7; bi++) wave.appendChild(el('i'));
-    var sec = el('div', 'mic-sec', '٠ ثانية');
+    var sec = el('div', 'mic-sec', 'بسمعك…');
     live.appendChild(wave);
     live.appendChild(sec);
     var err = el('div', 'mic-err', '');
@@ -1129,6 +1129,15 @@ const CURRICULUM = [
     var diag = el('div', 'mic-diag', '');
     diag.style.display = 'none';
     var dp = { perm: '—', sr: '—', gum: '—', chars: '—' };
+    /* تشخيص حي وقت التسجيل: المستوى الحالي والصوت المتراكم — صغير لكن باين */
+    function liveDiag(v) {
+      try {
+        var S = (window.AudioRec && window.AudioRec.state) || {};
+        diag.style.display = 'block';
+        diag.setAttribute('dir', 'rtl');
+        diag.textContent = 'مستوى الصوت ' + (Math.round((v || 0) * 100) / 100) + ' · صوت ' + Math.round(S.voicedMs || 0) + 'ms';
+      } catch (e) {}
+    }
     function diagOn() {
       try {
         if (/[?&]debug=1\b/.test((location.search || '') + '&' + (location.hash || ''))) return true;
@@ -1250,7 +1259,9 @@ const CURRICULUM = [
     /* سؤال واحد للسيرفر: عنده تفريغ صوت (whisper) ولا لأ؟ الرد بييجي في الخلفية،
        والقرار وقت الدوس — عشان الصفحة ماتستناش أي حاجة عند التحميل. */
     try { if (window.Asr && Asr.check) Asr.check(); } catch (eAsr0) {}
-    function srvAsr() { try { return !!(window.Asr && Asr.usable && Asr.usable()); } catch (eAsr1) { return false; } }
+    /* مسار السيرفر هو الافتراضي لما يكون فيه AudioRec — حتى لو /api/asr/health لسه ما ردّش
+       أو قال false (كان بيرجع لـWeb Speech اللي مش شغال على موبايل أمين وبيعلّق للابد). */
+    function srvAsr() { try { return !!(window.Asr && window.AudioRec); } catch (eAsr1) { return false; } }
     /* المايك ظاهر دايمًا — لو مفيش تعرّف ولا سيرفر، الطفل يدوس ويشوف «قلتها ✓» */
     if ((!window.Mic || !Mic.supported()) && !srvAsr()) {
       hint.textContent = 'المتصفح ده مش بيدعم التعرّف على الكلام';
@@ -1281,11 +1292,13 @@ const CURRICULUM = [
       hint.textContent = 'ردّد مع حمزة — بيسمعك… قول ' + labelText;
       var t0 = Date.now();
       var passed = false;
-      sec.textContent = '٠ ثانية';
-      liveTimer = setInterval(function () { sec.textContent = arNum2(Math.floor((Date.now() - t0) / 1000)) + ' ثانية'; }, 250);
+      /* مفيش عدّاد ثواني: الطفل ممكن يفهمه كأنه لازم يستنى. بنقول «بسمعك…» وخلاص */
+      sec.textContent = 'بسمعك…';
+      liveTimer = null;
       if (window.Sound) Sound.unlock();
       /* المسار: سيرفرنا لو متاح، وإلا التعرّف بتاع المتصفح */
       var SRV_ASR = srvAsr();
+      var triedFallback = false;
       /* النطق الصح بيتشغّل قبل التسجيل — الطفل يسمع الموديل وبعدها يقول */
       var sayDelay = 0;
       try { if (typeof extra.say === 'function') { extra.say(); sayDelay = 900; } } catch (eSay) {}
@@ -1313,10 +1326,10 @@ const CURRICULUM = [
         hint.textContent = 'لسه ما سمعتكش — دوس المايك تاني وقول ' + labelText;
       }, 20000);
       heardVoice = false;
-      var listenFn = SRV_ASR ? function (t, o) { return window.Asr.listen(t, o); } : Mic.listen;
+      var listenFn = (SRV_ASR && !triedFallback) ? function (t, o) { return window.Asr.listen(t, o); } : Mic.listen;
       if (sayDelay) { setTimeout(function () { if (!passed) startListen(); }, sayDelay); } else startListen();
       function startListen() { listenFn(targets, {
-        onLevel: setLevel,
+        onLevel: function (v) { setLevel(v); liveDiag(v); },
         onHeard: function (t) { setHeard(t); setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
         onDiag: setDiag
       }).then(function (res) {
@@ -1325,6 +1338,7 @@ const CURRICULUM = [
         mic.classList.remove('is-listening');
         setLast((res && (res.ok ? 'ok' : (res.error || 'nomatch'))) || 'nomatch');
         if (hasRec()) { selfPlay.style.display = ''; }
+        try { if (res && res.heard && !res.ok) setHeard(res.heard); } catch (eHd) {}
         if (res && res.ok) {
           passed = true;
           hideSaid();
@@ -1401,6 +1415,13 @@ const CURRICULUM = [
         }
         if (e2 === 'engine' || e2 === 'network' || e2 === 'not-allowed' || e2 === 'no-device' || e2 === 'busy-device') {
           techFail(true);
+        }
+        /* التسجيل نفسه ما فتحش (جهاز/إذن): بنجرّب مسار المتصفح كملاذ أخير — وبيفشل بهدوء لو مش متاح */
+        if (SRV_ASR && (e2 === 'no-device' || e2 === 'busy-device' || e2 === 'gum-failed') && !triedFallback && window.Mic) {
+          triedFallback = true;
+          hint.textContent = 'بنجرّب طريقة تانية…';
+          setTimeout(function () { try { mic.click(); } catch (eFb) {} }, 300);
+          return;
         }
         if (e2 === 'no-speech' || !heardTxt) {
           showErr('مش سامعك — قرّب من المايك ودوس تاني.');

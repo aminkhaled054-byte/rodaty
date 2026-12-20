@@ -32,12 +32,14 @@
   var QUIET_MS = 400;     /* هدوء بعد الكلام = خلص */
 
   function recordUtterance(cb) {
-    var startedAt = 0, onsetAt = 0, stopped = false;
+    var startedAt = 0, onsetAt = 0, stopped = false, hard = 0;
     return window.AudioRec.start({ maxMs: CAP_MS, onLevel: cb.onLevel })
       .then(function (st) {
         if (!st.ok) return st;
         startedAt = Date.now();
         return new Promise(function (resolve) {
+          /* شبكة أمان: السقف بيتنفّذ حتى لو القياس بايظ أو الصفحة اتلخبطت */
+          hard = setTimeout(function () { if (!stopped) { stopped = true; clearInterval(tick); resolve('hard'); } }, CAP_MS + 150);
           var tick = setInterval(function () {
             if (stopped) return;
             var S = window.AudioRec.state;
@@ -45,11 +47,14 @@
             var voiced = (S.voicedMs || 0) >= 100;   /* ١٠٠ms صوت فعلي = بدأ يتكلم */
             if (!onsetAt && voiced) onsetAt = now;
             var quiet = onsetAt ? (now - (S.lastVoiceAt || now)) : 0;
-            if (onsetAt && quiet >= QUIET_MS) { stopped = true; clearInterval(tick); resolve('quiet'); return; }
-            if (now - startedAt >= CAP_MS) { stopped = true; clearInterval(tick); resolve('cap'); return; }
-            if (!onsetAt && now - startedAt >= ONSET_MS) { stopped = true; clearInterval(tick); resolve('silent'); return; }
+            if (onsetAt && quiet >= QUIET_MS) { stopped = true; clearInterval(tick); clearTimeout(hard); resolve('quiet'); return; }
+            if (now - startedAt >= CAP_MS) { stopped = true; clearInterval(tick); clearTimeout(hard); resolve('cap'); return; }
+            if (!onsetAt && now - startedAt >= ONSET_MS) { stopped = true; clearInterval(tick); clearTimeout(hard); resolve('silent'); return; }
           }, 60);
-        }).then(function (why) { return window.AudioRec.stop().then(function (r) { r.why = why; return r; }); });
+        }).then(function (why) {
+          clearTimeout(hard);
+          return window.AudioRec.stop().then(function (r) { r.why = why; return r; });
+        });
       });
   }
 
@@ -70,13 +75,12 @@
     return recordUtterance(cb).then(function (rec) {
       if (!rec || rec.ok === false) return rec;
       if (cb.onDiag) cb.onDiag('wav ' + Math.round((rec.wav || '').length / 1365) + 'kb · ' + Math.round(rec.ms) + 'ms · صوت ' + Math.round(rec.voicedMs) + 'ms');
-      /* تسجيل فاضي فعليًا (مفيش صوت خالص) = «مش سامعك» بسبب مختلف عن «ملقيتش الكلمة» */
-      if (!rec.wav || rec.voicedMs < 100 || rec.why === 'silent') {
-        return { ok: false, error: 'silent', heard: '', why: rec.why };
-      }
+      /* مفيش حكم على السكوت من الكلاينت: لو المقياس قرا صفر والسجل فيه صوت، السيرفر هو الحكم.
+         بنبعت إلا لو الملف نفسه فاضي/معدوم. */
+      if (!rec.wav) return { ok: false, error: 'silent', heard: '', why: rec.why };
       return fetch('/api/asr', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ audio: rec.wav, target: target, accept: accept })
+        body: JSON.stringify({ audio: rec.wav, target: target, accept: accept, voicedMs: Math.round(rec.voicedMs || 0) })
       }).then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (j) {
           if (!j) return { ok: false, error: 'network' };

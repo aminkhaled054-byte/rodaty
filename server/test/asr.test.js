@@ -158,3 +158,18 @@ test('health بيقول المحرّك جاهز ولا لأ', async () => {
   assert.equal(h.json.enabled, true);
   assert.equal(h.json.engine, 'whisper');
 });
+
+test('آخر ٢٠ محاولة في الذاكرة: بترجع من /api/asr/recent ومن غير صوت', async () => {
+  const ctx = await boot('echo "أسد"');
+  for (let i = 0; i < 3; i++) await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد', voicedMs: 640 });
+  const r = await ctx.get('/api/asr/recent');
+  assert.equal(r.status, 200);
+  assert.ok(r.json.count >= 3);
+  const row = r.json.recent[0];
+  assert.equal(row.target, 'أسد');
+  assert.equal(row.heard, 'أسد');
+  assert.equal(row.ok, true);
+  assert.equal(row.voicedMs, 640);
+  /* ممنوع أي صوت أو بيانات صوت في السجل */
+  assert.deepEqual(Object.keys(row).sort(), ['heard', 'ms', 'near', 'ok', 'target', 'ts', 'voicedMs'].sort());
+});

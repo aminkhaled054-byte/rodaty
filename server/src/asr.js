@@ -126,6 +126,15 @@ function runWhisper(wavPath, timeoutMs) {
   });
 }
 
+/* آخر ٢٠ محاولة — في الذاكرة بس، مفيش صوت ولا أسماء، وبتضيع مع أي restart */
+const RECENT = [];
+function remember(row) {
+  try {
+    RECENT.push(row);
+    while (RECENT.length > 20) RECENT.shift();
+  } catch (e) {}
+}
+
 /* ---------- الـroute ---------- */
 function mountAsr(app) {
   const TIMEOUT = +(process.env.ASR_TIMEOUT_MS || 20000);
@@ -136,6 +145,9 @@ function mountAsr(app) {
     const e = engine();
     res.json({ enabled: e.enabled, engine: e.enabled ? 'whisper' : null });
   });
+
+  /* تشخيص: اللي whisper سمعه فعلاً — من غير أي صوت محفوظ */
+  app.get('/api/asr/recent', (req, res) => res.json({ count: RECENT.length, recent: RECENT.slice().reverse() }));
 
   app.post('/api/asr', async (req, res) => {
     const body = req.body || {};
@@ -149,16 +161,17 @@ function mountAsr(app) {
     if (!isWav(buf)) return res.status(415).json({ ok: false, error: 'bad_audio', why: 'wav only' });
     if (!engine().enabled) return res.json({ ok: false, error: 'engine' });
 
+    const voicedMs = Math.max(0, Math.round(+body.voicedMs || 0));
+    const accept = Array.isArray(body.accept) ? body.accept.filter(x => typeof x === 'string') : [];
     const p = tmpFile('.wav');
     const t0 = Date.now();
     try { fs.writeFileSync(p, buf); } catch (e1) { return res.json({ ok: false, error: 'engine' }); }
     let out;
     try { out = await runWhisper(p, TIMEOUT); } finally { try { fs.unlinkSync(p); } catch (e2) {} }
     const ms = Date.now() - t0;
-    if (out.error) return res.json({ ok: false, error: out.error, ms });
+    if (out.error) { remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: out.error }); return res.json({ ok: false, error: out.error, ms }); }
     const text = out.text || '';
-    if (!text) return res.json({ ok: false, error: 'no-speech', text: '', ms });
-    const accept = Array.isArray(body.accept) ? body.accept.filter(x => typeof x === 'string') : [];
+    if (!text) { remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: 'no-speech' }); return res.json({ ok: false, error: 'no-speech', text: '', ms }); }
     const cmp = compare(text, target);
     let ok = cmp.ok, near = !!cmp.near;
     if (!ok) {
@@ -167,6 +180,7 @@ function mountAsr(app) {
         else { const c2 = compare(text, a); if (c2.ok) { ok = true; break; } if (c2.near) near = true; }
       }
     }
+    remember({ ts: new Date().toISOString(), target: target, heard: text, ok: ok, near: near, ms: ms, voicedMs: voicedMs });
     return res.json({ ok, near, weak: !!cmp.weak, text, heard: cmp.heard, target: cmp.target, ms });
   });
 }

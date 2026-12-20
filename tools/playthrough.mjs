@@ -21,6 +21,8 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const results = []; let failures = 0;
+/* رد السيرفر الوهمي لـ/api/asr: الاختبار بيحدد asrText/asrOK زي __srSay */
+let asrText = '', asrOK = false;
 function check(name, ok, detail) {
   results.push({ name, ok: !!ok, detail: detail == null ? null : detail });
   if (!ok) failures++;
@@ -41,6 +43,12 @@ page.on('request', r => {
   if (/sw\.js/.test(u)) return r.abort().catch(() => {});
   if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: CORS, body: '' }).catch(() => {});
   if (/child\/login/.test(u)) return r.respond({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ token: 't', child: { id: 'c9', name: 'حمزة', level: 'kg1', class_name: 'الفراشات' } }) }).catch(() => {});
+  if (/\/api\/asr\/health/.test(u)) return r.respond({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ enabled: true, engine: 'whisper' }) }).catch(() => {});
+  if (/\/api\/asr$/.test(u)) {
+    let t = '';
+    try { t = (JSON.parse(r.request().postData() || '{}') || {}).target || ''; } catch (e) {}
+    return r.respond({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ ok: !!asrOK, text: asrText, heard: asrText, target: t, ms: 120 }) }).catch(() => {});
+  }
   if (/\/api\//.test(u)) return r.respond({ status: 200, contentType: 'application/json', headers: CORS, body: '{}' }).catch(() => {});
   r.continue().catch(() => {});
 });
@@ -181,10 +189,16 @@ for (const [book, idx] of LESSONS) {
       /* ١) نطق غلط: لازم «جرّب تاني» والتالي يفضل مقفول ومفيش نجمة */
       const wrong = book === 'kg1-ar-letters' || book === 'pre-letters' ? 'زززز' : 'zzzz';
       await page.evaluate((w) => { window.__srSay = w; }, wrong);
+      asrText = wrong; asrOK = false;
       const stars0 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
       await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
+      /* صورة لحالة التسجيل نفسها (والتشخيص الحي ظاهر) قبل ما الرد يوصل */
+      await sleep(1100);
+      const recDiag = await page.evaluate(`(() => { ${VIS} const d = host.querySelector('.mic-diag'); return { text: d ? d.textContent : '', shown: !!d && d.offsetParent !== null, listening: !!host.querySelector('.mic-round.is-listening') }; })()`);
+      check(`${tag}: تشخيص حي وقت التسجيل (مستوى + صوت)`, recDiag.shown && /مستوى/.test(recDiag.text), recDiag);
+      await page.screenshot({ path: path.join(OUT, tag + '-rec.png') }).catch(() => {});
       for (let t = 0; t < 40; t++) { await sleep(400); const h = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/جرّب تاني|مش سامعك|قربت/.test(h)) break; }
-      const failState = await page.evaluate(`(() => { ${VIS} return { hint: (host.querySelector('.mic-hint') || {}).textContent || '', said: !!host.querySelector('.mic-said') && host.querySelector('.mic-said').offsetParent !== null, err: (host.querySelector('.mic-err') || {}).textContent || '' }; })()`);
+      const failState = await page.evaluate(`(() => { ${VIS} return { hint: (host.querySelector('.mic-hint') || {}).textContent || '', said: !!host.querySelector('.mic-said') && host.querySelector('.mic-said').offsetParent !== null, err: (host.querySelector('.mic-err') || {}).textContent || '', micErr: window.__micLastError || '', asrState: (window.AudioRec && window.AudioRec.state) ? { busy: !!window.AudioRec.state.busy, peak: +(window.AudioRec.state.peak || 0).toFixed(3), voicedMs: window.AudioRec.state.voicedMs || 0 } : null }; })()`);
       /* قياس هندسي لحالة الفشل: «قلتها ✓» لازم تبان كاملة ومتتقاطعش مع المايك أو «التالي» */
       const failGeo = await page.evaluate(`(() => { ${VIS}
         const R = s => { const e = host.querySelector(s); if (!e || e.offsetParent === null) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) }; };
@@ -214,6 +228,19 @@ for (const [book, idx] of LESSONS) {
         check(`${tag}@${vh}: «قلتها ✓» كاملة ومش متقاطعة`, !!g.said && !g.saidCut && !g.saidOnMic && !g.saidOnNext, g);
         await page.screenshot({ path: path.join(OUT, tag + '-mic-fail-' + vh + '.png') }).catch(() => {});
       }
+      /* تراكب عنوان الخطوة مع الكلمة الكبيرة — بنقيسه على ٣ عروض */
+      for (const vw of [320, 360, 412]) {
+        await page.setViewport({ width: vw, height: 695, deviceScaleFactor: 1 });
+        await sleep(400);
+        const g2 = await page.evaluate(`(() => { ${VIS}
+          const R = s => { const e = host.querySelector(s); if (!e || e.offsetParent === null) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) }; };
+          const head = R('.step-h'), word = R('.tr-word'), hint = R('.mic-hint');
+          const ov = (a, b) => !!a && !!b && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          return { vw: innerWidth, head, word, hint, headOnWord: ov(head, word), headClipped: !!head && head.h < 18, wordOnHint: ov(word, hint) };
+        })()`);
+        check(`${tag}@w${vw}: عنوان الخطوة مش فوق الكلمة الكبيرة`, !g2.headOnWord && !g2.headClipped, g2);
+        await page.screenshot({ path: path.join(OUT, tag + '-top-' + vw + '.png') }).catch(() => {});
+      }
       await page.setViewport({ width: 360, height: 665, deviceScaleFactor: 1 });
       await sleep(300);
       const stars1 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
@@ -225,6 +252,7 @@ for (const [book, idx] of LESSONS) {
       /* نستنى المايك يرجع يتفعّل بعد المحاولة الغلط */
       for (let t = 0; t < 30; t++) { const ready = await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); return !!m && !m.disabled; })()`); if (ready) break; await sleep(400); }
       await page.evaluate((w) => { window.__srSay = w; }, right);
+      asrText = right; asrOK = true;
       await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
       let okHint = '';
       for (let t = 0; t < 30; t++) { await sleep(400); okHint = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/برافو/.test(okHint)) break; }

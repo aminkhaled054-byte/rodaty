@@ -584,7 +584,7 @@ body.browse-mode #mascot-host{ display:none }
   display:flex; align-items:center; justify-content:center; transition:transform .12s ease, background .18s;
 }
 .mic-round:active{ transform:translateY(2px) }
-.mic-round.is-listening{ background:var(--coral); box-shadow:0 6px 0 var(--coral-d); animation:pulse 1s infinite }
+.mic-round.is-listening{ background:#2F7D6B; box-shadow:0 6px 0 #1F5A4C; animation:pulse 1s infinite }
 .mic-round.is-ok{ background:var(--teal); box-shadow:0 6px 0 var(--teal-d) }
 .mic-hint{ font-size:16px; font-weight:800; color:#8A7461 }
 @keyframes pulse{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.06) } }
