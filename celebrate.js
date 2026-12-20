@@ -5,8 +5,11 @@
 var Celebrate = (function () {
   function arNum(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
   function kidName() {
-    try { var n = ((window.App && App.state && App.state.name) || '').trim(); return n || 'بطل'; }
-    catch (e) { return 'بطل'; }
+    try {
+      var st = (window.App && App.state) || {};
+      var n = String(st.name || st.kidName || (st.kid && st.kid.name) || '').trim();
+      return n || 'بطل';
+    } catch (e) { return 'بطل'; }
   }
   function starSVG(s) {
     return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' +
@@ -81,6 +84,8 @@ var Celebrate = (function () {
     if (host.__celebDone) return host.__celebDone;
     host.__celebDone = true;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    /* المضيف ممكن يكون اتفرّغ (width=0) بعد ما اللعبة اتمسحت — الكارت لازم ياخد عرض الشاشة */
+    try { if (host.clientWidth < 240) host.style.width = '100%'; if (!host.clientHeight || host.clientHeight < 260) host.style.minHeight = '320px'; } catch (eW) {}
     hideNext();
 
     var card = document.createElement('div');
