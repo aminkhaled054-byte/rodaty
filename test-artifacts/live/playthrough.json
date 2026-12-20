@@ -1,0 +1,1267 @@
+{
+ "at": "2026-12-20T10:34:28.412Z",
+ "url": "https://hamza.187-127-85-232.sslip.io",
+ "failures": 0,
+ "checks": 109,
+ "results": [
+  {
+   "name": "pre-letters0-s0: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s0: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 597,
+    "inView": true,
+    "gap": 68
+   }
+  },
+  {
+   "name": "pre-letters0-s0: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "pre-letters0-s0: صوت مطلوب في الخطوة",
+   "ok": true,
+   "detail": {
+    "plays": [
+     "pre-let-0.mp3"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s0: زر التالي اتفتح بعد عمل الخطوة",
+   "ok": true,
+   "detail": {
+    "label": "التالي ←",
+    "lock": ""
+   }
+  },
+  {
+   "name": "pre-letters0-s0: «التالي» قدّم للخطوة 2",
+   "ok": true,
+   "detail": {
+    "dot": "2",
+    "hash": "#/dars/pre-letters/0"
+   }
+  },
+  {
+   "name": "pre-letters0-s1: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s1: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 570,
+    "inView": true,
+    "gap": 95
+   }
+  },
+  {
+   "name": "pre-letters0-s1: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "pre-letters0-s1: الحالة الهادية فيها مايك + زرار أساسي واحد (≤٣ أزرار ظاهرة)",
+   "ok": true,
+   "detail": {
+    "buttons": [
+     "mic-round mg-host|",
+     "btn ghost sm mic-more-btn|⋯"
+    ],
+    "textLines": [
+     "٢) انطق الحرف",
+     "دوس على المايك وقول أَسَد"
+    ],
+    "nextVisible": false
+   }
+  },
+  {
+   "name": "pre-letters0-s1: الحالة الهادية فيها سطرين نص بالكتير",
+   "ok": true,
+   "detail": {
+    "buttons": [
+     "mic-round mg-host|",
+     "btn ghost sm mic-more-btn|⋯"
+    ],
+    "textLines": [
+     "٢) انطق الحرف",
+     "دوس على المايك وقول أَسَد"
+    ],
+    "nextVisible": false
+   }
+  },
+  {
+   "name": "pre-letters0-s1: «التالي» مش ظاهر قبل النجاح",
+   "ok": true,
+   "detail": {
+    "buttons": [
+     "mic-round mg-host|",
+     "btn ghost sm mic-more-btn|⋯"
+    ],
+    "textLines": [
+     "٢) انطق الحرف",
+     "دوس على المايك وقول أَسَد"
+    ],
+    "nextVisible": false
+   }
+  },
+  {
+   "name": "pre-letters0-s1@745: العنوان والتعليمة مش متقاطعين ومش مقطوعين",
+   "ok": true,
+   "detail": {
+    "vh": 745,
+    "head": {
+     "top": 217,
+     "bottom": 237,
+     "h": 20
+    },
+    "word": {
+     "top": 247,
+     "bottom": 296,
+     "h": 49
+    },
+    "hint": {
+     "top": 320,
+     "bottom": 338,
+     "h": 18
+    },
+    "headOnWord": false,
+    "headClipped": false
+   }
+  },
+  {
+   "name": "pre-letters0-s1: تشخيص حي وقت التسجيل (مستوى + صوت)",
+   "ok": true,
+   "detail": {
+    "text": "نسخة v411 · مستوى الصوت 0 · صوت 0 ملي ثانية",
+    "shown": true,
+    "listening": true,
+    "micErr": "",
+    "hasMD": true,
+    "ar": {
+     "busy": true,
+     "startedAt": 1797762782058,
+     "peak": 0,
+     "voicedMs": 0,
+     "stream": true
+    },
+    "asr": {
+     "ready": true,
+     "checked": true
+    }
+   }
+  },
+  {
+   "name": "pre-letters0-s1: رقم النسخة ظاهر في لوحة ⋯",
+   "ok": true,
+   "detail": {
+    "verTxt": "نسخة v411"
+   }
+  },
+  {
+   "name": "pre-letters0-s1: «قلتها ✓» بتبان كاملة مش مقطوعة",
+   "ok": true,
+   "detail": {
+    "vh": 665,
+    "said": {
+     "top": 422,
+     "bottom": 452,
+     "h": 30,
+     "w": 132
+    },
+    "mic": {
+     "top": 327,
+     "bottom": 393,
+     "h": 66,
+     "w": 66
+    },
+    "err": {
+     "top": 398,
+     "bottom": 428,
+     "h": 30,
+     "w": 188
+    },
+    "next": {
+     "top": 514,
+     "bottom": 570,
+     "h": 56
+    },
+    "saidCut": false,
+    "saidOnMic": false,
+    "saidOnNext": false,
+    "saidOnErr": true,
+    "docH": 665
+   }
+  },
+  {
+   "name": "pre-letters0-s1: «قلتها ✓» مش فوق زرار المايك ولا «التالي»",
+   "ok": true,
+   "detail": {
+    "vh": 665,
+    "said": {
+     "top": 422,
+     "bottom": 452,
+     "h": 30,
+     "w": 132
+    },
+    "mic": {
+     "top": 327,
+     "bottom": 393,
+     "h": 66,
+     "w": 66
+    },
+    "err": {
+     "top": 398,
+     "bottom": 428,
+     "h": 30,
+     "w": 188
+    },
+    "next": {
+     "top": 514,
+     "bottom": 570,
+     "h": 56
+    },
+    "saidCut": false,
+    "saidOnMic": false,
+    "saidOnNext": false,
+    "saidOnErr": true,
+    "docH": 665
+   }
+  },
+  {
+   "name": "pre-letters0-s1@695: «قلتها ✓» كاملة ومش متقاطعة",
+   "ok": true,
+   "detail": {
+    "vh": 695,
+    "said": {
+     "top": 437,
+     "bottom": 467,
+     "h": 30,
+     "w": 132
+    },
+    "mic": {
+     "top": 342,
+     "bottom": 408,
+     "h": 66,
+     "w": 66
+    },
+    "err": {
+     "top": 413,
+     "bottom": 443,
+     "h": 30,
+     "w": 188
+    },
+    "next": {
+     "top": 544,
+     "bottom": 600
+    },
+    "saidCut": false,
+    "saidOnMic": false,
+    "saidOnNext": false,
+    "docH": 695
+   }
+  },
+  {
+   "name": "pre-letters0-s1@640: «قلتها ✓» كاملة ومش متقاطعة",
+   "ok": true,
+   "detail": {
+    "vh": 640,
+    "said": {
+     "top": 409,
+     "bottom": 439,
+     "h": 30,
+     "w": 132
+    },
+    "mic": {
+     "top": 314,
+     "bottom": 380,
+     "h": 66,
+     "w": 66
+    },
+    "err": {
+     "top": 385,
+     "bottom": 415,
+     "h": 30,
+     "w": 188
+    },
+    "next": {
+     "top": 489,
+     "bottom": 545
+    },
+    "saidCut": false,
+    "saidOnMic": false,
+    "saidOnNext": false,
+    "docH": 640
+   }
+  },
+  {
+   "name": "pre-letters0-s1@560: «قلتها ✓» كاملة ومش متقاطعة",
+   "ok": true,
+   "detail": {
+    "vh": 560,
+    "said": {
+     "top": 336,
+     "bottom": 366,
+     "h": 30,
+     "w": 132
+    },
+    "mic": {
+     "top": 271,
+     "bottom": 317,
+     "h": 46,
+     "w": 46
+    },
+    "err": {
+     "top": 319,
+     "bottom": 345,
+     "h": 26,
+     "w": 138
+    },
+    "next": {
+     "top": 409,
+     "bottom": 465
+    },
+    "saidCut": false,
+    "saidOnMic": false,
+    "saidOnNext": false,
+    "docH": 560
+   }
+  },
+  {
+   "name": "pre-letters0-s1@w320: عنوان الخطوة مش فوق الكلمة الكبيرة",
+   "ok": true,
+   "detail": {
+    "vw": 320,
+    "head": {
+     "top": 160,
+     "bottom": 181,
+     "h": 20,
+     "w": 188
+    },
+    "word": {
+     "top": 191,
+     "bottom": 240,
+     "h": 49,
+     "w": 42
+    },
+    "hint": {
+     "top": 264,
+     "bottom": 281,
+     "h": 18,
+     "w": 133
+    },
+    "headOnWord": false,
+    "headClipped": false,
+    "wordOnHint": false
+   }
+  },
+  {
+   "name": "pre-letters0-s1@w360: عنوان الخطوة مش فوق الكلمة الكبيرة",
+   "ok": true,
+   "detail": {
+    "vw": 360,
+    "head": {
+     "top": 160,
+     "bottom": 181,
+     "h": 20,
+     "w": 188
+    },
+    "word": {
+     "top": 191,
+     "bottom": 240,
+     "h": 49,
+     "w": 42
+    },
+    "hint": {
+     "top": 264,
+     "bottom": 281,
+     "h": 18,
+     "w": 133
+    },
+    "headOnWord": false,
+    "headClipped": false,
+    "wordOnHint": false
+   }
+  },
+  {
+   "name": "pre-letters0-s1@w412: عنوان الخطوة مش فوق الكلمة الكبيرة",
+   "ok": true,
+   "detail": {
+    "vw": 412,
+    "head": {
+     "top": 160,
+     "bottom": 181,
+     "h": 20,
+     "w": 188
+    },
+    "word": {
+     "top": 191,
+     "bottom": 240,
+     "h": 49,
+     "w": 42
+    },
+    "hint": {
+     "top": 264,
+     "bottom": 281,
+     "h": 18,
+     "w": 133
+    },
+    "headOnWord": false,
+    "headClipped": false,
+    "wordOnHint": false
+   }
+  },
+  {
+   "name": "pre-letters0-s1: نطق غلط بيقول «جرّب تاني»",
+   "ok": true,
+   "detail": {
+    "hint": "سمعت «زززز» — جرّب تاني",
+    "said": false,
+    "err": "قربت! جرّب تاني — قول أَسَد بالراحة.",
+    "micErr": "",
+    "asrState": {
+     "busy": false,
+     "peak": 0.421,
+     "voicedMs": 128
+    }
+   }
+  },
+  {
+   "name": "pre-letters0-s1: نطق غلط مبياخدش نجمة",
+   "ok": true,
+   "detail": {
+    "stars0": 0,
+    "stars1": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s1: نطق غلط مبيعدّيش الخطوة",
+   "ok": true,
+   "detail": {
+    "hint": "سمعت «زززز» — جرّب تاني",
+    "said": false,
+    "err": "قربت! جرّب تاني — قول أَسَد بالراحة.",
+    "micErr": "",
+    "asrState": {
+     "busy": false,
+     "peak": 0.421,
+     "voicedMs": 128
+    }
+   }
+  },
+  {
+   "name": "pre-letters0-s1: «التالي» بان بعد النجاح",
+   "ok": true,
+   "detail": {
+    "vis": "visible",
+    "disabled": true
+   }
+  },
+  {
+   "name": "pre-letters0-s1: نطق صح بيقول «برافو»",
+   "ok": true,
+   "detail": {
+    "okHint": "برافو! سمعتك"
+   }
+  },
+  {
+   "name": "pre-letters0-s1: نطق صح بياخد نجمة",
+   "ok": true,
+   "detail": {
+    "stars1": 0,
+    "stars2": 1
+   }
+  },
+  {
+   "name": "pre-letters0-s1: المايك اتقفل بعد المحاولة",
+   "ok": true,
+   "detail": {
+    "micOpen": false
+   }
+  },
+  {
+   "name": "pre-letters0-s1: زر التالي اتفتح بعد عمل الخطوة",
+   "ok": true,
+   "detail": {
+    "label": "التالي ←",
+    "lock": ""
+   }
+  },
+  {
+   "name": "pre-letters0-s1: «التالي» قدّم للخطوة 3",
+   "ok": true,
+   "detail": {
+    "dot": "3",
+    "hash": "#/dars/pre-letters/0"
+   }
+  },
+  {
+   "name": "pre-letters0-s2: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s2: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 570,
+    "inView": true,
+    "gap": 95
+   }
+  },
+  {
+   "name": "pre-letters0-s2: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "pre-letters0-s2: الوضع المُوجَّه موجود (2 ضربة)",
+   "ok": true,
+   "detail": {
+    "si": 0,
+    "idx": 0,
+    "won": false,
+    "grab": false,
+    "progress": 0,
+    "strokes": 2,
+    "totalW": 60
+   }
+  },
+  {
+   "name": "pre-letters0-s2: التتبّع الموجّه كمّل الحرف (١٠٠٪)",
+   "ok": true,
+   "detail": {
+    "si": 2,
+    "idx": 0,
+    "won": true,
+    "grab": false,
+    "progress": 100,
+    "strokes": 2,
+    "totalW": 60
+   }
+  },
+  {
+   "name": "pre-letters0-s2: زر التالي اتفتح بعد عمل الخطوة",
+   "ok": true,
+   "detail": {
+    "label": "التالي ←",
+    "lock": ""
+   }
+  },
+  {
+   "name": "pre-letters0-s2: «التالي» قدّم للخطوة 4",
+   "ok": true,
+   "detail": {
+    "dot": "4",
+    "hash": "#/dars/pre-letters/0"
+   }
+  },
+  {
+   "name": "pre-letters0-s3: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s3: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 48,
+    "bottom": 608,
+    "inView": true,
+    "gap": 57
+   }
+  },
+  {
+   "name": "pre-letters0-s3: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "pre-letters0-s3-g1: اللعبة 1 ظهرت",
+   "ok": true,
+   "detail": {
+    "kind": "match"
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: التالي جوّه الشاشة أثناء اللعب (match)",
+   "ok": true,
+   "detail": {
+    "h": 48,
+    "bottom": 608,
+    "gap": 57,
+    "inView": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: مفيش عنصر تفاعلي متداخل مع شريط التالي",
+   "ok": true,
+   "detail": {
+    "btnTop": 560,
+    "bad": [],
+    "n": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: صفر سكرول جوّه الكارت",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 0,
+    "slotsVisible": 0,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: مفيش عنصر تفاعلي برّه الشاشة",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 0,
+    "slotsVisible": 0,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: «وصّل» كلماتها صور حقيقية",
+   "ok": true,
+   "detail": {
+    "pairs": 3,
+    "imgs": 3,
+    "emoji": 0,
+    "letterEmoji": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: «وصّل» مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "pairs": 3,
+    "imgs": 3,
+    "emoji": 0,
+    "letterEmoji": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: «وصّل» اتلعبت كل الأزواج",
+   "ok": true,
+   "detail": {
+    "ok": 6
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: «وصّل» خلصت وانتقلت",
+   "ok": true,
+   "detail": {
+    "kind": "find"
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: التالي جوّه الشاشة على شاشة النتيجة",
+   "ok": true,
+   "detail": {
+    "h": 48,
+    "bottom": 608,
+    "gap": 57,
+    "inView": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: شاشة النتيجة مفيش تداخل مع التالي",
+   "ok": true,
+   "detail": {
+    "btnTop": 560,
+    "bad": [],
+    "n": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g1: كارت النتيجة صفر سكرول",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 0,
+    "slotsVisible": 0,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: اللعبة 2 ظهرت",
+   "ok": true,
+   "detail": {
+    "kind": "find"
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: التالي جوّه الشاشة أثناء اللعب (find)",
+   "ok": true,
+   "detail": {
+    "h": 48,
+    "bottom": 608,
+    "gap": 57,
+    "inView": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: مفيش عنصر تفاعلي متداخل مع شريط التالي",
+   "ok": true,
+   "detail": {
+    "btnTop": 560,
+    "bad": [],
+    "n": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: صفر سكرول جوّه الكارت",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 0,
+    "slotsVisible": 0,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: مفيش عنصر تفاعلي برّه الشاشة",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 0,
+    "slotsVisible": 0,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 1 مش مكررة",
+   "ok": true,
+   "detail": {
+    "q": "فين حرف «أ»؟",
+    "opts": [
+     "د",
+     "أ",
+     "ب"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 1 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "فين حرف «أ»؟",
+    "opts": [
+     "د",
+     "أ",
+     "ب"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 2 مش مكررة",
+   "ok": true,
+   "detail": {
+    "q": "تُفَّاح",
+    "opts": [
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 2 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "تُفَّاح",
+    "opts": [
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 2 خياراتها صور حقيقية",
+   "ok": true,
+   "detail": [
+    "assets/img/word-meem-600.webp",
+    "assets/img/word-taa-600.webp",
+    "assets/img/word-alef-600.webp"
+   ]
+  },
+  {
+   "name": "pre-letters0-s3-g2: جولة صور الكارت نص بس (مفيش صورة إجابة)",
+   "ok": true,
+   "detail": {
+    "promptImg": false
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 3 مش مكررة",
+   "ok": true,
+   "detail": {
+    "q": "فين حرف «ر»؟",
+    "opts": [
+     "أ",
+     "ر",
+     "ت"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 3 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "فين حرف «ر»؟",
+    "opts": [
+     "أ",
+     "ر",
+     "ت"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 4 مش مكررة",
+   "ok": true,
+   "detail": {
+    "q": "بَطَّة",
+    "opts": [
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 4 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "بَطَّة",
+    "opts": [
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 4 خياراتها صور حقيقية",
+   "ok": true,
+   "detail": [
+    "assets/img/word-meem-600.webp",
+    "assets/img/word-baa-600.webp",
+    "assets/img/word-alef-600.webp"
+   ]
+  },
+  {
+   "name": "pre-letters0-s3-g2: جولة صور الكارت نص بس (مفيش صورة إجابة)",
+   "ok": true,
+   "detail": {
+    "promptImg": false
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 5 مش مكررة",
+   "ok": true,
+   "detail": {
+    "q": "فين حرف «د»؟",
+    "opts": [
+     "ر",
+     "د",
+     "أ"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 5 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "فين حرف «د»؟",
+    "opts": [
+     "ر",
+     "د",
+     "أ"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: شاشة نتيجة اللعبة 2",
+   "ok": true,
+   "detail": {
+    "kind": "result"
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: التالي جوّه الشاشة على شاشة النتيجة",
+   "ok": true,
+   "detail": {
+    "h": 48,
+    "bottom": 608,
+    "gap": 57,
+    "inView": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: شاشة النتيجة مفيش تداخل مع التالي",
+   "ok": true,
+   "detail": {
+    "btnTop": 560,
+    "bad": [],
+    "n": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: كارت النتيجة صفر سكرول",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 0,
+    "slotsVisible": 0,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g2: زر «كمّل» ظاهر كامل",
+   "ok": true,
+   "detail": {
+    "top": 276,
+    "bottom": 322,
+    "h": 46,
+    "full": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: اللعبة 3 ظهرت",
+   "ok": true,
+   "detail": {
+    "kind": "build"
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: التالي جوّه الشاشة أثناء اللعب (build)",
+   "ok": true,
+   "detail": {
+    "h": 48,
+    "bottom": 608,
+    "gap": 57,
+    "inView": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: مفيش عنصر تفاعلي متداخل مع شريط التالي",
+   "ok": true,
+   "detail": {
+    "btnTop": 560,
+    "bad": [],
+    "n": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: صفر سكرول جوّه الكارت",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 3,
+    "slotsVisible": 3,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: مفيش عنصر تفاعلي برّه الشاشة",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 3,
+    "slotsVisible": 3,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: حروف السحب كلها ظاهرة",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 3,
+    "slotsVisible": 3,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: «ابني الكلمة» 5 جولة",
+   "ok": true,
+   "detail": [
+    "أدس/3",
+    "بخز/3",
+    "ةحلن/4",
+    "اةجدر/5",
+    "خرفو/4"
+   ]
+  },
+  {
+   "name": "pre-letters0-s3-g3: «ابني الكلمة» كل جولة كلمة مختلفة",
+   "ok": true,
+   "detail": [
+    "أدس/3",
+    "بخز/3",
+    "ةحلن/4",
+    "اةجدر/5",
+    "خرفو/4"
+   ]
+  },
+  {
+   "name": "pre-letters0-s3-g3: «ابني الكلمة» مفيش إيموجي",
+   "ok": true,
+   "detail": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "pre-letters0-s3-g3: «ابني الكلمة» خلصت لشاشة النتيجة",
+   "ok": true,
+   "detail": {
+    "filled": 0,
+    "slots": 0,
+    "result": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: شاشة نتيجة اللعبة 3",
+   "ok": true,
+   "detail": {
+    "kind": "result"
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: التالي جوّه الشاشة على شاشة النتيجة",
+   "ok": true,
+   "detail": {
+    "h": 48,
+    "bottom": 608,
+    "gap": 57,
+    "inView": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: شاشة النتيجة مفيش تداخل مع التالي",
+   "ok": true,
+   "detail": {
+    "btnTop": 560,
+    "bad": [],
+    "n": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: كارت النتيجة صفر سكرول",
+   "ok": true,
+   "detail": {
+    "scrollH": 398,
+    "clientH": 398,
+    "needScroll": false,
+    "poolVisible": 0,
+    "slotsVisible": 0,
+    "outside": []
+   }
+  },
+  {
+   "name": "pre-letters0-s3-g3: زر «كمّل» ظاهر كامل",
+   "ok": true,
+   "detail": {
+    "top": 332,
+    "bottom": 378,
+    "h": 46,
+    "full": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3: «خلصت التلات ألعاب» ظهرت",
+   "ok": true,
+   "detail": {
+    "starred": "خلصت التلات ألعابنجومك: ٨"
+   }
+  },
+  {
+   "name": "pre-letters0-s3: التالي جوّه الشاشة بعد التلات ألعاب",
+   "ok": true,
+   "detail": {
+    "h": 48,
+    "bottom": 639,
+    "gap": 26,
+    "inView": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3: زر التالي اتفتح بعد عمل الخطوة",
+   "ok": true,
+   "detail": {
+    "label": "التالي ←",
+    "lock": ""
+   }
+  },
+  {
+   "name": "pre-letters0-s3: «التالي» قدّم للخطوة 5",
+   "ok": true,
+   "detail": {
+    "dot": "5",
+    "hash": "#/dars/pre-letters/0"
+   }
+  },
+  {
+   "name": "pre-letters0-s4: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s4: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 562,
+    "inView": true,
+    "gap": 103
+   }
+  },
+  {
+   "name": "pre-letters0-s4: مفيش إيموجي في أي نص",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "pre-letters0-s4: صوت مطلوب في الخطوة",
+   "ok": true,
+   "detail": {
+    "plays": [
+     "pre-let-0.mp3",
+     "praise-generic-2.mp3",
+     "pre-let-0.mp3",
+     "pre-let-0.mp3",
+     "praise-generic-4.mp3",
+     "praise-generic-1.mp3",
+     "pre-let-0.mp3",
+     "praise-generic-2.mp3",
+     "question-a23ec29c08.mp3",
+     "word-%D8%AA%D9%81%D8%A7%D8%AD.mp3",
+     "question-1b25431ca2.mp3",
+     "word-%D8%A8%D8%B7%D8%A9.mp3",
+     "question-228cb7a2eb.mp3",
+     "praise-generic-3.mp3",
+     "praise-generic-1.mp3",
+     "question-4089db190c.mp3"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s4: سؤال المراجعة 1 مش مكرر",
+   "ok": true,
+   "detail": {
+    "q": "إيه اسم الحرف ده: «أ»؟",
+    "opts": [
+     "أَلِف",
+     "بَاء",
+     "دَال"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s4: سؤال المراجعة 1 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "إيه اسم الحرف ده: «أ»؟"
+   }
+  },
+  {
+   "name": "pre-letters0-s4: سؤال المراجعة 2 مش مكرر",
+   "ok": true,
+   "detail": {
+    "q": "الكلمة اللي فيها حرف «أ» إيه؟",
+    "opts": [
+     "دَجَاجَة",
+     "بَطَّة",
+     "أَسَد"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s4: سؤال المراجعة 2 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "الكلمة اللي فيها حرف «أ» إيه؟"
+   }
+  },
+  {
+   "name": "pre-letters0-s4: زر التالي اتفتح بعد عمل الخطوة",
+   "ok": true,
+   "detail": {
+    "label": "خلّص الدرس",
+    "lock": ""
+   }
+  },
+  {
+   "name": "النهاية: شاشة «برافو» ظهرت بعد خلّص الدرس",
+   "ok": true,
+   "detail": {
+    "hash": "#/done",
+    "txt": "برافو يا بَطَل! خلصت الدرس وكسبت نجمة برافو! نجومك: 9يلا نروح الرئيسية ←الرئيسية"
+   }
+  },
+  {
+   "name": "النهاية: نجوم ظاهرة ومفيش «٠ نجمة»",
+   "ok": true,
+   "detail": {
+    "stars": "نجومك: 9"
+   }
+  },
+  {
+   "name": "النهاية: مفيش إيموجي في نص الشاشة",
+   "ok": true,
+   "detail": {
+    "txt": "برافو يا بَطَل! خلصت الدرس وكسبت نجمة برافو! نجومك: 9يلا نروح الرئيسية ←الرئيسية"
+   }
+  }
+ ]
+}

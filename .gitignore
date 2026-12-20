@@ -1,4 +1,5 @@
 node_modules/
-package*.json
-assets/sounds/wav/
-test-artifacts/
+.DS_Store
+# استقبال الوكلاء: الملفات بتتدمج واحد واحد، مش بتترفع ككتلة
+content/tamhidi-incoming/*/*.tmp
+content/tamhidi-incoming/*/.cache/

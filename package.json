@@ -1,0 +1,11 @@
+{
+  "name": "rodaty-kg",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:play": "node tools/playthrough.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}
