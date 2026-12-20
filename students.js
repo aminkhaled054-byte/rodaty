@@ -147,6 +147,18 @@
     guest.onclick = function () { set(ASKED_KEY, '1'); close(); touch(); };
   }
 
+  /* نافذة الاسم طبقة ثابتة z-index 9000: لو فضلت مفتوحة فوق درس بتمنع الطفل
+     يرسم (بتاخد كل اللمسات). بنشيلها أول ما ندخل درس. */
+  try {
+    window.addEventListener('hashchange', function () {
+      try {
+        if ((location.hash || '').indexOf('#/dars/') !== 0) return;
+        var ovs = document.querySelectorAll('.stu-ov');
+        for (var i = 0; i < ovs.length; i++) { try { ovs[i].parentNode.removeChild(ovs[i]); } catch (e1) {} }
+      } catch (e2) {}
+    });
+  } catch (e3) {}
+
   window.Student = { id: id, name: name, phone: phone, touch: touch, ask: ask };
 
   /* أول ما التطبيق يجهز: حدّث آخر ظهور، واسأل لو لسه معرّفش نفسه */

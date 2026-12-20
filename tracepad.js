@@ -455,8 +455,14 @@
        مراقب حجم + محاولات قصيرة أول ٦ ثواني بيعيدوا التهيئة أول ما تبان. */
     try {
       var _trySetup = function () { try { if (cv.getBoundingClientRect().width > 0 && cv.width < 10) setup(); } catch (eTS) {} };
+      /* اللوحة بتتركّب وهي مخفية (كل الخطوات موجودة في الـDOM). أول ما تبان لازم
+         setup تشتغل تاني — من غير كده W=0 والمسار ما بيتبنيش والحبر ما بيتسجلش. */
+      try { cv.__tpSetup = setup; } catch (eExp) {}
+      /* الخط لازم يكون محمّل قبل ما نبني المسار من بكسلاته — من غير كده fillText
+         بيرسم فاضي والمسار يطلع نقطة واحدة والحبر ما بيتسجلش. */
+      try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { setup(); } catch (eF) {} }); } catch (eFr) {}
       if (window.ResizeObserver) { var _ro = new ResizeObserver(_trySetup); _ro.observe(cv); }
-      var _n = 0, _iv = setInterval(function () { _trySetup(); if (++_n > 24) clearInterval(_iv); }, 250);
+      var _n = 0, _iv = setInterval(function () { _trySetup(); if (++_n > 240) clearInterval(_iv); }, 250);
       window.addEventListener('resize', _trySetup);
       window.addEventListener('orientationchange', _trySetup);
     } catch (eRsz) {}

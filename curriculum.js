@@ -2098,7 +2098,12 @@ const CURRICULUM = [
     var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')] || null;
     var stepsWrap = null;
     try { window.__lessonId = ls.id; } catch (e0) {}
-    function goStep(i) { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1); if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
+    function goStep(i) {
+      if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1);
+      if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i);
+      /* لوحة الكتابة بتتركّب مخفية — أول ما خطوتها تبان بنعيد تهيئتها */
+      try { var _pc = document.querySelector('.step-card .tp-canvas'); if (_pc && _pc.__tpSetup) _pc.__tpSetup(); } catch (ePC) {}
+    }
 
     /* ---------- خطوة ١: اسمع ----------
        الحرف موجود في صورة الدرس اللي فوق، فمفيش كارت تاني بيعيده.
@@ -3446,7 +3451,12 @@ const CURRICULUM = [
     s.classList.add('dars-num');   /* درس رقم/حكاية: تخطيط مضغوط، صفر سكرول */
     /* ---------- خطوات الدرس: ١ اسمع · ٢ افهم · ٣ اكتب · ٤ العب واتكلم ---------- */
     var stepsWrap = null;
-    function goStep(i) { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1); if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i); }
+    function goStep(i) {
+      if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1);
+      if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i);
+      /* لوحة الكتابة بتتركّب مخفية — أول ما خطوتها تبان بنعيد تهيئتها */
+      try { var _pc = document.querySelector('.step-card .tp-canvas'); if (_pc && _pc.__tpSetup) _pc.__tpSetup(); } catch (ePC) {}
+    }
     var KEY_AR = ['\u0661', '\u0662', '\u0663', '\u0664', '\u0665'];
 
     /* ١) اسمع — بس لو فيه مقطع مسجّل للدرس */
