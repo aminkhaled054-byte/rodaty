@@ -842,6 +842,15 @@ const CURRICULUM = [
       var old = b.textContent;
       b.textContent = '🎤 اسمع… قول الحرف';
       if (window.Sound) Sound.unlock();
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          navigator.permissions.query({ name: 'microphone' }).then(function (st) {
+            setDiag('إذن المايك: ' + st.state + (window.Mic && Mic.srAvailable() ? ' · التعرّف متاح' : ' · التعرّف مش متاح'));
+          }).catch(function () { setDiag('إذن المايك: مش معروف' + (window.Mic && Mic.srAvailable() ? ' · التعرّف متاح' : ' · التعرّف مش متاح')); });
+        } else {
+          setDiag((window.Mic && Mic.srAvailable() ? 'التعرّف متاح' : 'التعرّف مش متاح') + ' · مفيش permissions API');
+        }
+      } catch (eDg) {}
       Mic.listen(ch).then(function (res) {
         b.disabled = false;
         if (res.ok) {
@@ -1046,6 +1055,10 @@ const CURRICULUM = [
     var err = el('div', 'mic-err', '');
     err.style.display = 'none';
     /* صندوق الكلام المسموع: بيكتب اللي الطفل بيقوله لحظة بلحظة (interim) وبعده النهائي */
+    /* سطر تشخيص صغير: كود خطأ التعرّف الفعلي + حالة إذن المايك */
+    var diag = el('div', 'mic-diag', '');
+    diag.style.display = 'none';
+    function setDiag(t) { var v = String(t || '').trim(); if (!v) return; diag.style.display = ''; diag.textContent = v; }
     var heardBox = el('div', 'mic-heard', '');
     heardBox.style.display = 'none';
     function setHeard(t) { var v = String(t || '').trim(); if (!v) return; heardBox.style.display = ''; heardBox.textContent = 'سمعتك: ' + v; }
@@ -1100,7 +1113,7 @@ const CURRICULUM = [
       typed.type = 'text'; typed.dir = 'auto'; typed.setAttribute('autocapitalize', 'off');
       typed.placeholder = 'اكتب اللي قلته (اختياري)';
       typed.oninput = function () { setHeard(typed.value); };
-      wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(err); wrap.appendChild(heardBox); wrap.appendChild(said); wrap.appendChild(typed);
+      wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(err); wrap.appendChild(heardBox); wrap.appendChild(said); wrap.appendChild(typed); wrap.appendChild(diag);
       return wrap;
     }
     mic.onclick = function (e) {
@@ -1137,7 +1150,8 @@ const CURRICULUM = [
       }, 3500);
       Mic.listen(targets, {
         onLevel: setLevel,
-        onHeard: function (t) { setHeard(t); }
+        onHeard: function (t) { setHeard(t); setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
+        onDiag: setDiag
       }).then(function (res) {
         stopLive();
         mic.disabled = false;
@@ -1200,6 +1214,7 @@ const CURRICULUM = [
     wrap.appendChild(heardBox);
     wrap.appendChild(said);
     wrap.appendChild(retry);
+    wrap.appendChild(diag);
     return wrap;
   }
 

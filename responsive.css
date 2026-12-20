@@ -1089,3 +1089,7 @@ body.in-lesson .letter-page .steps-foot{ padding-bottom: calc(8px + var(--nav-sa
   border:1.5px solid #E8D3AE; background:#FFFDF8; color:#0F4D34; font-family:inherit; font-size:15px; font-weight:700;
   text-align:center; padding:0 12px; box-sizing:border-box }
 .mic-typed::placeholder{ color:#8a7a63; font-weight:600 }
+
+/* سطر تشخيص المايك: كود الخطأ الفعلي + حالة الإذن (صغير، LTR) */
+.mic-diag{ margin:6px auto 0; max-width:min(320px,90vw); font-size:11.5px; line-height:1.35; color:#8a7a63;
+  text-align:center; direction:ltr; font-family:ui-monospace,monospace }

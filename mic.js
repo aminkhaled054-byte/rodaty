@@ -164,6 +164,7 @@ const Mic = (function () {
           };
           rec.onerror = function (ev) {
             var e = (ev && ev.error) || 'error';
+            try { if (opts.onDiag) opts.onDiag('SR.onerror=' + e); } catch (eD) {}
             if (e === 'no-speech' || e === 'aborted') return;   /* مش خطأ للطفل */
             if (e === 'not-allowed' || e === 'service-not-allowed') return srFail('not-allowed');
             if (e === 'language-not-supported' && langIdx < LANG_TRY.length - 1) { langIdx++; try { rec.abort(); } catch (eL) {} startSR(); return; }
@@ -235,6 +236,7 @@ const Mic = (function () {
         }, 150);
       }).catch(function (err) {
         var n = (err && err.name) || '';
+        try { if (opts.onDiag) opts.onDiag('getUserMedia=' + (n || 'unknown')); } catch (eD2) {}
         try { window.__micLastError = n + ' | ' + String(err && err.message || err).slice(0, 120); } catch (eX) {}
         var e = (n === 'NotAllowedError' || n === 'SecurityError') ? 'not-allowed'
           : (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') ? 'no-device'
