@@ -83,7 +83,7 @@
     var dpr = 1, W = 0, H = 0;
     var path = [];          /* نقاط المسار (بكسل الـCSS) */
     var beads = [];         /* نقاط الخرز على المسار */
-    var nextIdx = 0, won = false;
+    var nextIdx = 0, won = false, fired = false;
     var handle = { x: null, y: null };
     var ink = null;
 
@@ -596,7 +596,7 @@
     }
     var dragging = false;
     function begin(e) {
-      if (won) return;
+      /* بعد النجاح الطفل لسه يقدر يرسم — كان won بيقفل اللوحة للأبد */
       e.preventDefault();
       dragging = true;
       var p = pos(e);
@@ -604,7 +604,7 @@
       measure();
     }
     function move(e) {
-      if (!dragging || won) return;
+      if (!dragging) return;
       e.preventDefault();
       var p = pos(e);
       strokeTo(p.x, p.y, false);
@@ -616,7 +616,7 @@
       if (!dragging) return;
       dragging = false;
       var c = measure();
-      if (c >= THRESH) { try { success(); } catch (eS) {} }
+      if (c >= THRESH && !fired) { fired = true; won = true; try { success(); } catch (eS) {} }
     }
 
     cv.addEventListener('touchstart', begin, { passive: false });

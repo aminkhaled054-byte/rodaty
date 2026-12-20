@@ -95,6 +95,15 @@ var App = (function () {
     }
     store.sound = store.sound !== false;
     if (store.currentId && profileById(store.currentId)) loadProfile(store.currentId);
+    /* لو الصف ضاع (grade = null) ناخده من آخر مزامنة ناجحة مع السيرفر
+       — البيانات دي موجودة على الجهاز أصلاً (rodaty.srv.synced = "CODE|kg1") */
+    try {
+      if (!state.grade) {
+        var _syn = String(localStorage.getItem('rodaty.srv.synced') || '');
+        var _lv = (_syn.split('|')[1] || '').trim().toLowerCase();
+        if (/^(pre|kg1|kg2)$/.test(_lv)) { state.grade = _lv; state.curLevel = _lv; save(); }
+      }
+    } catch (eLv) {}
     Sound.setEnabled(store.sound);
     try { hydrateProgress(); } catch (eH) {}
   }
@@ -125,6 +134,16 @@ var App = (function () {
 
   function save() {
     var p = profileById(store.currentId);
+    if (!p) {
+      /* مفيش بروفايل/currentId؟ ننشئ واحد من الحالة الحالية.
+         قبل كده كل save كان no-op، فالدرجة والمستوى كانوا بيضيعوا مع أول load
+         والطفل كان بيقع على «تمهيدي» حتى وهو أونلاين. */
+      try {
+        p = mkProfile(state.name || 'بَطَل', state);
+        store.profiles.push(p);
+        store.currentId = p.id;
+      } catch (e0) { p = null; }
+    }
     if (p) {
       p.name = state.name; p.avatar = state.avatar; p.color = state.color;
       p.stars = state.stars; p.learned = state.learned; p.plays = state.plays;

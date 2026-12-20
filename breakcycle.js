@@ -66,9 +66,9 @@
   function build() {
     var css = document.createElement('style');
     css.textContent =
-      '.eye-break{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;' +
+      '.eye-break{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;' +
       'background:linear-gradient(180deg,#FFF3E2,#FDE7F0);padding:24px;text-align:center;direction:rtl;font-family:inherit}' +
-      '.eye-break .eb-card{background:#FFFDF8;border:2px solid #F3E0C8;border-radius:28px;padding:28px 22px;width:100%;' +
+      '.eye-break .eb-card{pointer-events:auto;background:#FFFDF8;border:2px solid #F3E0C8;border-radius:28px;padding:28px 22px;width:100%;' +
       'max-width:360px;box-shadow:0 18px 50px rgba(120,80,40,.18)}' +
       '.eye-break .eb-emoji{font-size:64px;line-height:1}' +
       '.eye-break .eb-title{font-size:22px;font-weight:800;color:#4A3427;margin-top:12px;line-height:1.6}' +
@@ -216,6 +216,8 @@
     if (st.until && !breakMs()) {                    /* الأهل قفلوا البريك وهو شغال */
       st.until = 0; st.span = 0; write(st); hide();
     }
+    /* جوه درس مفيش شاشة راحة عين: كانت طبقة ثابتة فوق كل حاجة وبتمنع الرسم */
+    try { if ((location.hash || '').indexOf('#/dars/') === 0 && !st.until) { st.secs = 0; return; } } catch (eD) {}
     if (st.until) { paint(); return; }               /* في بريك أو مستني «يلا نلعب» */
     if (document.visibilityState === 'visible') {
       st.secs += 1000;
