@@ -29,4 +29,15 @@ for(let i=0;i<20;i++){
   await page.screenshot({path:'/tmp/s4w/f'+String(i).padStart(2,'0')+'.png'});
   await sleep(500);
 }
+const geo=await page.evaluate(()=>{
+  const vis=e=>!!e&&e.offsetParent!==null;
+  const opts=[...document.querySelectorAll('.opt')].filter(vis);
+  const foot=[...document.querySelectorAll('.steps-foot')].filter(vis)[0];
+  const body=document.querySelector('.steps-body');
+  const r=e=>{const b=e.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:Math.round(b.height)}};
+  return {n:opts.length, opts:opts.map(r), foot:foot?r(foot):null,
+    gapToFoot: (opts.length&&foot)?Math.round(foot.getBoundingClientRect().top-opts[opts.length-1].getBoundingClientRect().bottom):null,
+    bodyH: body?Math.round(body.getBoundingClientRect().height):null, vh:innerHeight, scrollH:document.documentElement.scrollHeight};
+});
+console.log('GEO '+JSON.stringify(geo));
 await br.close(); srv.kill();

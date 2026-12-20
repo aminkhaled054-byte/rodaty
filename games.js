@@ -187,6 +187,11 @@ var Game = (function () {
   /* ---------- 1) اسمع واختار ---------- */
   function gameFind(host, onDone) {
     var st = { i: 0, ok: 0 };
+    /* آخر جولة: النتيجة تظهر في نفس الفريم — ممنوع انتظار ٩٠٠/١٥٠٠ms قبل كارت النتيجة */
+    function nextRound(delay) {
+      if (st.i >= TOTAL) { try { round(); } catch (eNR) {} return; }
+      setTimeout(round, delay);
+    }
     /* الحروف اللي دروسه غطّتها بس — والباقي بيكبر مع الدروس */
     /* الخيارات من حروف الدرس ده واللي قبله في نفس الكتاب — مش من الأبجدية كلها */
     function lessonLetters() {
@@ -352,7 +357,7 @@ var Game = (function () {
                 if (window.Voice && window.Voice.wordKey && tgtWord.w) Voice.play(Voice.wordKey(tgtWord.w), { onEnd: end });
                 else end();
               }, 2500, round);
-            } else setTimeout(round, 1500);
+            } else nextRound(1500);
           };
           gridP.appendChild(b);
         });
@@ -381,7 +386,7 @@ var Game = (function () {
               if (window.Voice && Voice.letterKey(target.ch)) Voice.play(Voice.letterKey(target.ch), { onEnd: end });
               else end();
             }, 2500, round);
-          } else setTimeout(round, 1500);
+          } else nextRound(1500);
         };
         grid.appendChild(b);
       });
@@ -435,7 +440,7 @@ var Game = (function () {
           else { Sound.say([{ t: W.w, lang: 'ar' }, { t: 'أَوِّل حَرْف ' + L.sound, lang: 'ar' }]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
-          setTimeout(round, ok ? 900 : 1600);
+          nextRound(ok ? 900 : 1600);
         };
         grid.appendChild(b);
       });
@@ -484,7 +489,7 @@ var Game = (function () {
           else { Say(['g-aldad', n]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
-          setTimeout(round, ok ? 900 : 1500);
+          nextRound(ok ? 900 : 1500);
         };
         grid.appendChild(b);
       });
@@ -537,7 +542,7 @@ var Game = (function () {
           else { Say(['g-egaba', sum]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
-          setTimeout(round, ok ? 900 : 1500);
+          nextRound(ok ? 900 : 1500);
         };
         grid.appendChild(btn);
       });

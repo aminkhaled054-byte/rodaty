@@ -2721,7 +2721,12 @@ const CURRICULUM = [
           opts.forEach(function (L, k) {
             var b = el('button', 'balloon'); b.setAttribute('data-letter', String(L)); b.setAttribute('aria-label', String(L)); b.appendChild(letterGlyph(String(L)));
             b.type = 'button';
-            b.style.background = COLORS[k % COLORS.length];
+            /* الحرف بلون الحبر الغامق مش أبيض — الأبيض على تلوين فاتح مش بيتقري */
+            try {
+              b.style.setProperty('background', COLORS[k % 3], 'important');
+              b.style.setProperty('border-color', LINES[k % 3], 'important');
+              b.style.setProperty('color', INKS[k % 3], 'important');
+            } catch (eCol) {}
             b.style.animationDelay = (k * 0.4) + 's';
             b.onclick = function (e) {
               e.preventDefault();
