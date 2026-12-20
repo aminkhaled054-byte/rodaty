@@ -1174,7 +1174,9 @@ const CURRICULUM = [
     var said = el('button', 'btn ghost sm mic-said', 'قلتها');
     try { said.innerHTML = (window.SVGI ? SVGI('test', 15) : '') + ' قلتها'; } catch (eSd) {}
     said.type = 'button';
-    said.style.display = 'none';
+    /* «قلتها ✓» ظاهر من أول لحظة — على موبايلات كتير التعرّف مش شغال خالص،
+       ومن غير الزرار ده الطفل بيتقفل عليه في الخطوة. مش بديل عن النجمة: من غيره مفيش نجمة. */
+    said.style.display = '';
     /* «جرّب تاني»: لما المايك يرفض أو ما يسمعش — الطفل يدوس ويحاول من غير ما يفضل واقف */
     var retry = el('button', 'btn teal sm mic-retry', 'جرّب تاني ↻');
     retry.type = 'button';
@@ -1182,7 +1184,8 @@ const CURRICULUM = [
     retry.onclick = function (e) { e.preventDefault(); retry.style.display = 'none'; mic.click(); };
     var saidTimer = null;
     function showSaid() { said.style.display = ''; }
-    function hideSaid() { if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; } said.style.display = 'none'; }
+    /* ممنوع يتخفي: الطفل محتاجه في أي لحظة (قرار أمين) */
+    function hideSaid() { if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; } said.style.display = ''; }
     function showErr(msg) { err.textContent = msg || ''; err.style.display = msg ? '' : 'none'; if (msg) { retry.style.display = ''; } else { retry.style.display = 'none'; } }
     function setLevel(v) {
       if (!heardVoice && (v || 0) > 0.02) { heardVoice = true; dp.gum = (dp.gum === '—' ? 'ok' : dp.gum); paintDiag(); }

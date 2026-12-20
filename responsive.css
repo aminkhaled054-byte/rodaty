@@ -1229,3 +1229,7 @@ body.in-lesson .letter-page.play-step .play-top{ gap:6px !important }
   /* الصورة توضيحية والكلمة نفسها مكتوبة تحت — على الشاشة القصيرة بنشيلها عشان «قلتها ✓» تبان كاملة */
   body.in-lesson .letter-page.mic-step .mic-pic { display: none !important }
 }
+
+/* خطوة المايك: الصورة التوضيحية بتتقص من فوق على مقاسات معينة — بنشيلها خلاص والكلمة نفسها مكتوبة.
+   (قرار: مفيش صورة مقطوعة؛ الكلمة «أَسَد» هي الموديل) */
+body.in-lesson .letter-page.mic-step .mic-pic { display: none !important }
