@@ -377,7 +377,7 @@ function mountAsr(app) {
     if (!engine().enabled) { _log(200, { error: 'engine' }); return res.json({ ok: false, error: 'engine' }); }
 
     /* ASR_PROMPT_V1: a silent / very quiet clip is "I can't hear you", not a wrong answer. */
-    let pcmRms = 0, pcmZcr = 0;
+    let pcmRms = 0, pcmZcr = 0, pcmPeak = 0, pcmOk = false;
     try {
       let off = 12, dataOff = -1, dataLen = 0;
       while (off + 8 <= buf.length) {
@@ -396,6 +396,14 @@ function mountAsr(app) {
         }
         pcmRms = n ? Math.sqrt(sum / n) : 0;
         pcmZcr = n ? zc / n : 0;
+        /* الذروة الحقيقية من الـPCM نفسه — مش الرقم اللي بيجي من العميل */
+        let pk = 0;
+        for (let i2 = dataOff; i2 + 1 < dataOff + dataLen; i2 += 2) {
+          const v2 = Math.abs(buf.readInt16LE(i2) / 32768);
+          if (v2 > pk) pk = v2;
+        }
+        pcmPeak = pk;
+        pcmOk = n > 0;
         const MIN_ZCR = +(process.env.ASR_MIN_ZCR || 0.012);
         if (pcmRms > 0 && pcmRms >= MIN_RMS && pcmZcr > 0 && pcmZcr < MIN_ZCR && !FORCE_TRY) {
           _log(200, { error: 'silent', why: 'tone', rms: +pcmRms.toFixed(4), zcr: +pcmZcr.toFixed(4) });
@@ -415,11 +423,13 @@ function mountAsr(app) {
        Gate on what was actually sent (sentMs); voicedMs stays in the log for information only. */
     /* بوابة طاقة قبل أي سؤال لـwhisper: تسجيل صامت = «مش سامعك»، مش نص متخيّل.
        (المراجع شاف whisper بيرجّع «أحب أكثر أكثر…» على الصامت والتطبيق عرضها للطفل) */
+    /* بوابة الذروة من الـPCM اللي السيرفر شايفه. `peak` الجاي من العميل بيتسجّل للمقارنة بس —
+       عميل بيقول peak=0 على صوت صامت كان بيعدّي وياخد نجمة على هلوسة whisper. */
     const peakIn = Math.max(0, +(body.peak || 0));
     const PEAK_MIN = +(process.env.ASR_MIN_PEAK || 0.02);
-    if (peakIn > 0 && peakIn < PEAK_MIN) {
-      _log(200, { error: 'silent', why: 'peak', peak: +peakIn.toFixed(3) });
-      return res.json({ ok: false, error: 'silent', why: 'peak', peak: +peakIn.toFixed(3) });
+    if (pcmOk && pcmPeak <= PEAK_MIN) {
+      _log(200, { error: 'silent', why: 'pcm_peak', peakSrv: +pcmPeak.toFixed(3), peak: +peakIn.toFixed(3) });
+      return res.json({ ok: false, error: 'silent', why: 'pcm_peak', peakSrv: +pcmPeak.toFixed(3) });
     }
     const MIN_SENT_MS = +(process.env.ASR_MIN_SENT_MS || 700);
     const sentMs = Math.max(0, Math.round(+body.sentMs || 0));
