@@ -466,16 +466,14 @@
 
     /* تشخيص للـQA: حالة المسار الحالية */
     try {
-      window.GuidedTrace = {
-        state: function () {
+      GuidedTrace.state = function () {
           var st = strokes[si] || { len: 0, cum: [0], pts: [] };
           return { si: si, idx: idx, grab: grab, won: won, strokes: strokes.length,
                    cov: Math.round((st.cum[Math.min(idx, st.cum.length - 1)] / (st.len || 1)) * 100),
                    tol: Math.round(tolGrab(st)), lastDown: lastDown, hintCalls: hintCalls };
-        },
-        point: function (u) { var p = u2p(u); var r = cv.getBoundingClientRect(); return [r.left + p[0], r.top + p[1]]; },
-        box: function () { var r = cv.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
       };
+      GuidedTrace.point = function (u) { var p = u2p(u); var r = cv.getBoundingClientRect(); return [r.left + p[0], r.top + p[1]]; };
+      GuidedTrace.box = function () { var r = cv.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
     } catch (eGT) {}
     try { window.__gtDebug = function () { return { si: si, idx: idx, grab: grab, won: won, strokes: strokes.length, pts: strokes[si] ? strokes[si].pts.length : 0, len: strokes[si] ? Math.round(strokes[si].len) : 0, cum: strokes[si] ? Math.round(strokes[si].cum[idx]) : 0 }; }; } catch (eGD) {}
     /* تحويل إحداثيات مسار الحرف (مربع ١٠٠×١٠٠) لإحداثيات الصفحة — للـQA
