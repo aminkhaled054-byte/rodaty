@@ -24,13 +24,40 @@
   function usable() { return state.ready; }
   function insecure() { return !(window.isSecureContext || location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'); }
 
-  /* التسجيل كله في AudioRec (طبقة لوحدها) — هنا بس المحرّك: نبعت ونستقبل ونقارن */
+  /* نافذة التسجيل: بنسجّل من أول دوسة، وبنسيب التسجيل يطول لحد ما الطفل يخلص كلامه.
+     مش بنحكم على السكوت قبل ما يبقى فيه كلام فعلًا: بنستنى بداية صوت (نسبة لأرضية الضجيج)،
+     وبعدها ٤٠٠ms هدوء، وبسقف ٥ ثواني. المقياس بيفضل شغال طول الوقت عشان الطفل يشوفه. */
+  var CAP_MS = 5000;      /* سقف التسجيل */
+  var ONSET_MS = 4000;    /* لو مفيش صوت خالص في ٤ ثواني → تسجيل فاضي */
+  var QUIET_MS = 400;     /* هدوء بعد الكلام = خلص */
+
+  function recordUtterance(cb) {
+    var startedAt = 0, onsetAt = 0, stopped = false;
+    return window.AudioRec.start({ maxMs: CAP_MS, onLevel: cb.onLevel })
+      .then(function (st) {
+        if (!st.ok) return st;
+        startedAt = Date.now();
+        return new Promise(function (resolve) {
+          var tick = setInterval(function () {
+            if (stopped) return;
+            var S = window.AudioRec.state;
+            var now = Date.now();
+            var voiced = (S.voicedMs || 0) >= 100;   /* ١٠٠ms صوت فعلي = بدأ يتكلم */
+            if (!onsetAt && voiced) onsetAt = now;
+            var quiet = onsetAt ? (now - (S.lastVoiceAt || now)) : 0;
+            if (onsetAt && quiet >= QUIET_MS) { stopped = true; clearInterval(tick); resolve('quiet'); return; }
+            if (now - startedAt >= CAP_MS) { stopped = true; clearInterval(tick); resolve('cap'); return; }
+            if (!onsetAt && now - startedAt >= ONSET_MS) { stopped = true; clearInterval(tick); resolve('silent'); return; }
+          }, 60);
+        }).then(function (why) { return window.AudioRec.stop().then(function (r) { r.why = why; return r; }); });
+      });
+  }
+
   function listen(targets, cb) {
     cb = cb || {};
     if (typeof targets === 'string') targets = [targets];
     targets = targets || [];
-    /* في درس الحرف: الطفل بيقول الكلمة («أسد»)، فالكلمة هي الهدف والحرف بيتبقى مقبول لوحده.
-       قبل كده كان الهدف هو الحرف، فكان بيسمع «أسد» صح ويقول nomatch. */
+    /* في درس الحرف: الطفل بيقول الكلمة («أسد»)، فالكلمة هي الهدف والحرف مقبول لوحده. */
     var list = targets.map(function (x) { return String(x || '').trim(); }).filter(Boolean);
     var word = list[0] || '';
     if (list.length > 1 && list[0].length === 1) {
@@ -40,30 +67,24 @@
     var accept = list.filter(function (x) { return x !== word; });
     if (!window.AudioRec) return Promise.resolve({ ok: false, error: 'unsupported' });
     if (window.AudioRec.insecure()) return Promise.resolve({ ok: false, error: 'insecure' });
-    return window.AudioRec.start({ maxMs: 2000, onLevel: cb.onLevel })
-      .then(function (st) {
-        if (!st.ok) return st;
-        return new Promise(function (resolve) {
-          setTimeout(function () { resolve(); }, 2000);
-        }).then(function () { return window.AudioRec.stop(); });
-      })
-      .then(function (rec) {
-        if (!rec || rec.ok === false) return rec;
-        if (cb.onDiag) cb.onDiag('wav ' + Math.round((rec.wav || '').length / 1365) + 'kb · ' + Math.round(rec.ms) + 'ms');
-        /* مفيش صوت خالص: ممنوع نبعت للسيرفر وممنوع نقول للطفل إنه قال حاجة */
-        if (!rec.wav || rec.voicedMs < 120) return { ok: false, error: 'no-speech', silent: true };
-        return fetch('/api/asr', {
-          method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ audio: rec.wav, target: target, accept: accept })
-        }).then(function (r) { return r.json().catch(function () { return null; }); })
-          .then(function (j) {
-            if (!j) return { ok: false, error: 'network' };
-            if (j.ok) return { ok: true, heard: j.text || '', text: j.text || '', ms: j.ms, near: !!j.near };
-            return { ok: false, error: j.error || 'nomatch', heard: j.text || '', text: j.text || '', near: !!j.near, ms: j.ms };
-          })
-          .catch(function () { return { ok: false, error: 'network' }; });
-      })
-      .catch(function () { return { ok: false, error: 'gum-failed' }; });
+    return recordUtterance(cb).then(function (rec) {
+      if (!rec || rec.ok === false) return rec;
+      if (cb.onDiag) cb.onDiag('wav ' + Math.round((rec.wav || '').length / 1365) + 'kb · ' + Math.round(rec.ms) + 'ms · صوت ' + Math.round(rec.voicedMs) + 'ms');
+      /* تسجيل فاضي فعليًا (مفيش صوت خالص) = «مش سامعك» بسبب مختلف عن «ملقيتش الكلمة» */
+      if (!rec.wav || rec.voicedMs < 100 || rec.why === 'silent') {
+        return { ok: false, error: 'silent', heard: '', why: rec.why };
+      }
+      return fetch('/api/asr', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ audio: rec.wav, target: target, accept: accept })
+      }).then(function (r) { return r.json().catch(function () { return null; }); })
+        .then(function (j) {
+          if (!j) return { ok: false, error: 'network' };
+          if (j.ok) return { ok: true, heard: j.text || '', text: j.text || '', ms: j.ms, near: !!j.near };
+          return { ok: false, error: j.error || 'nomatch', heard: j.text || '', text: j.text || '', near: !!j.near, ms: j.ms };
+        })
+        .catch(function () { return { ok: false, error: 'network' }; });
+    }).catch(function () { return { ok: false, error: 'gum-failed' }; });
   }
 
   window.Asr = { check: check, usable: usable, listen: listen, state: state };

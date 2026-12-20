@@ -52,6 +52,8 @@
 
   /* يفتح المايك ويبدأ القياس والتسجيل. بيرجّع { ok } أو { ok:false, error } */
   function start(opts) {
+    /* عتبة «فيه صوت» بتتحسب من أرضية الضجيج بتاعة المكان، مش رقم ثابت */
+
     opts = opts || {};
     if (S.busy) return Promise.resolve({ ok: false, error: 'busy' });
     if (insecure()) return Promise.resolve({ ok: false, error: 'insecure' });
@@ -60,6 +62,7 @@
     S.onLevel = opts.onLevel || null;
     S.maxMs = opts.maxMs || 8000;
     S.pcm = []; S.pcmLen = 0; S.chunks = []; S.peak = 0; S.voicedMs = 0; S.lastVoiceAt = 0;
+    S.noise = null; S.frames = 0; S.threshold = 0.02;
     S.mime = pickMime();
     var want = { audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
     return navigator.mediaDevices.getUserMedia(want)
@@ -90,7 +93,11 @@
             for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
             var rms = Math.sqrt(sum / buf.length);
             if (rms > S.peak) S.peak = rms;
-            if (rms > 0.02) { S.voicedMs += 16; S.lastVoiceAt = Date.now(); }
+            S.frames++;
+            /* أول ~٣٠٠ms بنقيسهم كأرضية ضجيج المكان (مروحة/شارع/تكييف) */
+            if (S.noise === null || S.frames < 20) S.noise = (S.noise === null) ? rms : Math.min(S.noise, rms);
+            if (S.frames === 20) S.threshold = Math.max(0.012, Math.min(0.08, (S.noise || 0.01) * 3 + 0.008));
+            if (rms > (S.threshold || 0.02)) { S.voicedMs += 16; S.lastVoiceAt = Date.now(); }
             if (S.onLevel) { try { S.onLevel(Math.min(1, rms * 4)); } catch (eL) {} }
             S.raf = requestAnimationFrame(loop);
           })();

@@ -53,7 +53,8 @@
   }
   function start() {
     ui();
-    if (lastBlob) { playEl.textContent = '🔊 اسمع نفسك'; playEl.style.display = ''; }
+    /* الخطوة بقى عندها زرار «اسمع نفسك» بتاعها — ممنوع يتكرر مرتين على الشاشة */
+    if (lastBlob && !document.querySelector('.mic-self')) { playEl.textContent = '🔊 اسمع نفسك'; playEl.style.display = ''; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
       stream = s;
@@ -72,7 +73,7 @@
         rec.onstop = function () {
           try {
             lastBlob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : 'audio/webm' });
-            if (playEl) { playEl.textContent = '🔊 اسمع نفسك'; playEl.style.display = ''; }
+            if (playEl && !document.querySelector('.mic-self')) { playEl.textContent = '🔊 اسمع نفسك'; playEl.style.display = ''; }
           } catch (e) {}
         };
         rec.start();

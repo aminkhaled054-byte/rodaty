@@ -1088,7 +1088,8 @@ const CURRICULUM = [
   window.__askClipFor = askClipFor;
 
   /* ---------- كارت «كرّر ورايا» الموحّد ---------- */
-  function micCard(targets, labelText, ariaLabel, onCorrect) {
+  function micCard(targets, labelText, ariaLabel, onCorrect, extra) {
+    extra = extra || {};
     function arNum2(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
     var wrap = el('div', 'mic-wrap');
     var mic = el('button', 'mic-round', MIC_SVG);
@@ -1202,10 +1203,21 @@ const CURRICULUM = [
        ومن غير الزرار ده الطفل بيتقفل عليه في الخطوة. مش بديل عن النجمة: من غيره مفيش نجمة. */
     said.style.display = '';
     /* «جرّب تاني»: لما المايك يرفض أو ما يسمعش — الطفل يدوس ويحاول من غير ما يفضل واقف */
-    var retry = el('button', 'btn teal sm mic-retry', 'جرّب تاني ↻');
+    var retry = el('button', 'btn teal sm mic-retry', 'حاول مرة أخرى ↻');
     retry.type = 'button';
     retry.style.display = 'none';
     retry.onclick = function (e) { e.preventDefault(); retry.style.display = 'none'; mic.click(); };
+    /* «كمّل»: بيتظهر بس لما العطل تقني (محرّك/شبكة/إذن مايك) — الطفل يكمل من غير نجمة */
+    var cont = el('button', 'btn ghost sm mic-cont', 'كمّل ←');
+    cont.type = 'button';
+    cont.style.display = 'none';
+    cont.onclick = function (e) {
+      e.preventDefault();
+      cont.style.display = 'none';
+      hint.textContent = 'تمام — نكمّل';
+      if (onCorrect) onCorrect();
+    };
+    function techFail(show) { cont.style.display = show ? '' : 'none'; }
     var saidTimer = null;
     function showSaid() { said.style.display = ''; }
     /* ممنوع يتخفي: الطفل محتاجه في أي لحظة (قرار أمين) */
@@ -1266,7 +1278,7 @@ const CURRICULUM = [
       mic.classList.add('is-listening');
       wrap.classList.add('is-live');
       showErr('');
-      hint.textContent = 'بيسمعك… قول ' + labelText;
+      hint.textContent = 'ردّد مع حمزة — بيسمعك… قول ' + labelText;
       var t0 = Date.now();
       var passed = false;
       sec.textContent = '٠ ثانية';
@@ -1274,6 +1286,9 @@ const CURRICULUM = [
       if (window.Sound) Sound.unlock();
       /* المسار: سيرفرنا لو متاح، وإلا التعرّف بتاع المتصفح */
       var SRV_ASR = srvAsr();
+      /* النطق الصح بيتشغّل قبل التسجيل — الطفل يسمع الموديل وبعدها يقول */
+      var sayDelay = 0;
+      try { if (typeof extra.say === 'function') { extra.say(); sayDelay = 900; } } catch (eSay) {}
       if (saidTimer) clearTimeout(saidTimer);
       /* شبكة أمان: أي دوسة على المايك ليها رد فعل مرئي خلال ثانية،
          و«قلتها ✓» بيظهر لوحده بعد ٣ ثواني لو مفيش نتيجة */
@@ -1299,7 +1314,8 @@ const CURRICULUM = [
       }, 20000);
       heardVoice = false;
       var listenFn = SRV_ASR ? function (t, o) { return window.Asr.listen(t, o); } : Mic.listen;
-      listenFn(targets, {
+      if (sayDelay) { setTimeout(function () { if (!passed) startListen(); }, sayDelay); } else startListen();
+      function startListen() { listenFn(targets, {
         onLevel: setLevel,
         onHeard: function (t) { setHeard(t); setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
         onDiag: setDiag
@@ -1377,6 +1393,15 @@ const CURRICULUM = [
           setTimeout(function () { if (!passed) { try { mic.click(); } catch (eR2) {} } }, 700);
           return;
         }
+        if (e2 === 'silent') {
+          showErr('مش سامع أي صوت — قرّب من المايك ودوس تاني.');
+          hint.textContent = 'دوس المايك وقول ' + labelText + ' بصوت واضح';
+          retry.style.display = '';
+          return;
+        }
+        if (e2 === 'engine' || e2 === 'network' || e2 === 'not-allowed' || e2 === 'no-device' || e2 === 'busy-device') {
+          techFail(true);
+        }
         if (e2 === 'no-speech' || !heardTxt) {
           showErr('مش سامعك — قرّب من المايك ودوس تاني.');
           hint.textContent = 'دوس المايك وقول ' + labelText + ' بصوت واضح';
@@ -1389,8 +1414,9 @@ const CURRICULUM = [
       }).catch(function () {
         stopLive(); mic.disabled = false; mic.classList.remove('is-listening');
         showErr('حصلت مشكلة في المايك — دوس «قلتها ✓» ونكمّل.');
-        showSaid();
+        showSaid(); techFail(true);
       });
+      }
     };
     /* الترتيب: التعليمة/السبب فوق، وبعدها المايك — عشان أي رسالة تبان فوق الزرار ومش تحته */
     wrap.appendChild(hint);
@@ -1402,7 +1428,19 @@ const CURRICULUM = [
     wrap.appendChild(said);
     wrap.appendChild(selfPlay);
     wrap.appendChild(retry);
+    wrap.appendChild(cont);
     wrap.appendChild(diag);
+    /* العنوان لازم يبان: لو المحتوى أطول من المساحة، نرجّع التمرير لأول الخطوة */
+    try {
+      setTimeout(function () {
+        var b = wrap.closest ? wrap.closest('.steps-body') : null;
+        if (b) b.scrollTop = 0;
+        var n = wrap.closest ? wrap.closest('.step-node') : null;
+        if (n) n.scrollTop = 0;
+        var host = wrap.parentNode;
+        while (host && host !== document.body) { if (host.scrollTop) host.scrollTop = 0; host = host.parentNode; }
+      }, 80);
+    } catch (eTop) {}
     return wrap;
   }
 
@@ -2155,7 +2193,8 @@ const CURRICULUM = [
       if (_mw && _mw.w) micTargets.push(_mw.w);
     } catch (eMW) {}
     var _mLabel = micTargets.length > 1 ? micTargets[1] : 'الحرف';
-    var micWrapL = micCard(micTargets, _mLabel, 'قول ' + _mLabel, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); });
+    var micWrapL = micCard(micTargets, _mLabel, 'قول ' + _mLabel, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); },
+      { say: function () { try { playLetter(true); } catch (eS0) {} } });
     step3.appendChild(micWrapL);
     var skipWrapL = micSkipBtn(function () {
       if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();

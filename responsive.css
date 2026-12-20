@@ -1233,3 +1233,17 @@ body.in-lesson .letter-page.play-step .play-top{ gap:6px !important }
 /* خطوة المايك: الصورة التوضيحية بتتقص من فوق على مقاسات معينة — بنشيلها خلاص والكلمة نفسها مكتوبة.
    (قرار: مفيش صورة مقطوعة؛ الكلمة «أَسَد» هي الموديل) */
 body.in-lesson .letter-page.mic-step .mic-pic { display: none !important }
+
+/* عنوان خطوة النطق «٢) ردّد مع حمزة»: النص أطول من العنوان القديم وكان بيتقص من فوق
+   ويدخل تحت الكلمة — بنخليه سطر كامل ارتفاعه تلقائي. */
+body.in-lesson .letter-page.mic-step .step-h{
+  display:block !important; height:auto !important; min-height:22px !important;
+  line-height:1.35 !important; overflow:visible !important;
+  position:relative !important; z-index:4 !important;
+  margin:0 0 6px !important; font-size:15px !important;
+}
+body.in-lesson .letter-page.mic-step .step-node{ gap:4px !important }
+body.in-lesson .letter-page.mic-step .tr-word{ margin-top:0 !important }
+/* الكلمة الموديل في خطوة النطق: أصغر شوية عشان العنوان والكلمة والتعليمة والزرار يبانوا مع بعض */
+body.in-lesson .letter-page.mic-step .tr-word{ font-size:26px !important; line-height:1.15 !important }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-hint{ font-size:13px !important }
