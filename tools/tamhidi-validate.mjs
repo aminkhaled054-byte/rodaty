@@ -79,11 +79,20 @@ for (const f of files) {
         if (!b || !b.t) return errs.push(w + ' · مفيش t');
         if (!['p', 'lines', 'tip', 'words'].includes(b.t)) errs.push(w + ' · نوع مش مسموح: ' + b.t);
         if (b.t === 'lines') { if (!Array.isArray(b.x)) errs.push(w + ' · lines بتاخد مصفوفة'); else b.x.forEach(x => checkText(w, x, true)); }
-        else { checkText(w, b.x, false); if (typeof b.x === 'string' && b.x.length > 90) errs.push(w + ' · أطول من ٩٠ حرف'); }
+        else if (b.t === 'words') {
+          if ('x' in b) errs.push(w + ' · words بياخد items مش x');
+          if (!Array.isArray(b.items) || b.items.length < 2 || b.items.length > 6) errs.push(w + ' · words.items لازم ٢–٦ كلمات');
+          else b.items.forEach(it => { checkText(w + '.items', it, true); audio.set('sentence-' + sha(it), { id: 'sentence-' + sha(it), text: it, kind: 'sentence' }); });
+        }
+        else {
+          checkText(w, b.x, true);
+          if (typeof b.x === 'string' && b.x.length > 90) errs.push(w + ' · أطول من ٩٠ حرف');
+          if (typeof b.x === 'string' && b.x.trim()) audio.set('sentence-' + sha(b.x), { id: 'sentence-' + sha(b.x), text: b.x, kind: 'sentence' });
+        }
       });
     }
   }
-  checkText(f + ' · title', j.title, false);
+  checkText(f + ' · title', j.title, true);
 }
 const audioOut = { voice: 'Achernar', format: 'wav', count: audio.size, id_scheme: 'kind + "-" + sha1(text.trim())[:10]', items: [...audio.values()] };
 fs.writeFileSync(path.join(dir, 'audio-required.json'), JSON.stringify(audioOut, null, 1) + '\n', 'utf8');
