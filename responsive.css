@@ -1822,3 +1822,7 @@ body.in-lesson .letter-page.play-step .opts .opt{ font-family:inherit !important
 #tabs a, #tabs a .t-label{ color:#6A4C2F !important }
 #tabs a.active, #tabs a.active .t-label{ color:#0F766E !important }
 .b2-sub{ color:#6A4C2F !important }
+
+/* النص الثانوي على الساند + التاب النشط */
+.sub, .kid-sub{ color:#6A4C2F !important }
+#tabs a.active, #tabs a.active .t-label{ color:#08544C !important }
