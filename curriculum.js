@@ -420,6 +420,7 @@ const CURRICULUM = [
       var cur = box.children[i];
       if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
       repHint.textContent = 'اسمع الآية ' + arNum(i + 1) + ' وكرّر ورا الشيخ';
+      if (!window.SuraAudio) return;
       SuraAudio.playAyah(found.n, i + 1, null, function () {
         if (!rep.on || rep.i !== i) return;
         repHint.textContent = 'دورك — قول الآية ' + arNum(i + 1) + ' بصوت عالي';
@@ -438,7 +439,7 @@ const CURRICULUM = [
       repeat.textContent = '🎧 اسمع وكرّر آية آية';
       repHint.textContent = '';
       nextBtn.style.display = 'none';
-      SuraAudio.stop();
+      try { if (window.SuraAudio) SuraAudio.stop(); } catch (eSA) {}
       clearNow();
     };
     nextBtn.onclick = function (e) {

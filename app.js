@@ -296,12 +296,31 @@ var App = (function () {
      والعربي كان بيتمسح فيرجع 'guest' مشترك لكل الأطفال. */
   function childScope() {
     var c = '';
-    try { c = String(store.currentId || ''); } catch (e) {}
-    c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
-    return c || 'guest';
+    /* الشخصية المختارة على الجهاز (rodaty_kid.who) هي الطفل الحالي — بتتغيّر
+       مع كل تبديل، وهي المسار الحقيقي لحمزة/تسنيم/سجدة. البروفايل بعده. */
+    try {
+      var who0 = '';
+      try { who0 = (JSON.parse(localStorage.getItem('rodaty_kid') || 'null') || {}).who || ''; } catch (e0) {}
+      if (who0) c = 'preset-' + String(who0).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    } catch (eW) {}
+    if (!c) { try { c = String(store.currentId || ''); } catch (e) {} }
+    if (!c) {
+      /* الشخصيات الجاهزة (حمزة · تسنيم · سجدة) أطفال حقيقيين ومالهمش بروفايل
+         في بعض المسارات، فبياخدوا معرّف ثابت من مفتاح الشخصية. */
+      try {
+        var who = '';
+        try { who = (JSON.parse(localStorage.getItem('rodaty_kid') || 'null') || {}).who || ''; } catch (e1) {}
+        if (!who) { try { who = (window.KidProfile && KidProfile.get && (KidProfile.get() || {}).who) || ''; } catch (e2) {} }
+        if (!who) { try { who = localStorage.getItem('rodaty_player') || ''; } catch (e3) {} }
+        who = String(who).toLowerCase().replace(/[^a-z0-9-]/g, '');
+        if (who) c = 'preset-' + who;
+      } catch (e4) {}
+    }
+    c = String(c).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+    return c || null;          /* مفيش سكوب → مفيش قراءة ولا كتابة (مش 'guest') */
   }
   window.childScope = childScope;
-  function starsKey() { return 'rodaty_stars_' + childScope(); }
+  function starsKey() { var c = childScope(); return c ? ('rodaty_stars_' + c) : null; }
   /* ترحيل مرة واحدة: قيمة المفتاح القديم تتنسب للطفل اللي فاتح دلوقتي بس.
      مفيش نسخ لأطفال تانية (قرار المالك: البيانات القديمة ماتتنسبش لطفل عشوائي). */
   /* المرحلة ٠: مفيش ترحيل ولا نسخ. المفتاح القديم يفضل أرشيف، والترحيل
@@ -309,13 +328,16 @@ var App = (function () {
   function starsMigrateOnce() { return; }
   function starsLoad() {
     starsMigrateOnce();
+    state.stars = 0;                     /* تصفير قبل القراءة — مفيش حمل من الطفل السابق */
     try {
-      var v = +(localStorage.getItem(starsKey()) || 0);
-      state.stars = isFinite(v) && v > 0 ? v : 0;   /* مفيش max مع رقم تاني */
+      var k = starsKey();
+      if (!k) return;
+      var v = +(localStorage.getItem(k) || 0);
+      state.stars = isFinite(v) && v > 0 ? v : 0;
     } catch (e) {}
   }
   function starsSave() {
-    try { localStorage.setItem(starsKey(), String(state.stars || 0)); } catch (e) {}
+    try { var k = starsKey(); if (!k) return; localStorage.setItem(k, String(state.stars || 0)); } catch (e) {}
   }
   function addStars(n) {
     starsLoad();
