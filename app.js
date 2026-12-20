@@ -37,8 +37,9 @@ var App = (function () {
       name: name || 'بَطَل',
       avatar: src.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
       color: src.color || AV_COLORS[Math.floor(Math.random() * AV_COLORS.length)],
-      stars: src.stars || 0,
-      learned: src.learned || {},
+      /* بروفايل جديد بيبدأ من صفر — ممنوع يورث نجوم/تقدم من ضيف أو طفل تاني. */
+      stars: 0,
+      learned: {},
       plays: src.plays || 0,
       games: src.games || {},
       level: src.level || 2,
@@ -241,6 +242,9 @@ var App = (function () {
     if (!obj || obj.kind !== 'profile' || !obj.profile) throw new Error('الملف مش ملف طفل من عالم حمزة');
     var src = obj.profile;
     var p = mkProfile(String(src.name || 'بَطَل').slice(0, 20), src);
+    /* الاستيراد هو الحالة الوحيدة اللي بتاخد التقدم من الملف نفسه. */
+    p.stars = src.stars || 0; p.learned = src.learned || {}; p.plays = src.plays || 0;
+    p.games = src.games || {}; p.levels = src.levels || null;
     store.profiles.push(p);
     store.currentId = p.id;
     loadProfile(p.id);
