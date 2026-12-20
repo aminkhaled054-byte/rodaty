@@ -51,7 +51,10 @@
         var g = stage.querySelector('.cp-shape');
         g.setAttribute('fill', c[1]);
         if (window.Sound) Sound.sfx.tap();
-        var ok = !target || c[0] === target;
+        /* المقارنة من غير حركات: أي فرق في التشكيل بين عنوان الدرس وقايمة
+           الألوان كان بيخلّي الطفل يسمع «مش ده» للأبد. */
+        var stripT = function (x) { return String(x == null ? '' : x).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/\u0640/g, '').trim(); };
+        var ok = !target || stripT(c[0]) === stripT(target) || c[0] === target;
         if (ok) {
           /* الخطوة تعرف إن اللون اتصح — الشرط بيتقرا من dataset.satisfied */
           try { wrap.dataset.satisfied = '1'; wrap.dispatchEvent(new CustomEvent('colorpad:ok', { detail: { name: c[0] } })); } catch (eOK) {}
@@ -86,6 +89,7 @@
       msg.classList.remove('is-ok');
       /* المسح بيرجّع الخطوة «مش مكتملة» */
       try { delete wrap.dataset.satisfied; } catch (eCL) {}
+      try { wrap.dispatchEvent(new CustomEvent('colorpad:clear')); } catch (eCL2) {}
       if (window.Sound) Sound.sfx.tap();
     };
     row.appendChild(clear);

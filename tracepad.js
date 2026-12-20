@@ -490,6 +490,24 @@
       box.appendChild(ring);
       setRing(0);
     }
+    /* دايرة البداية: كانت مثبتة على top:8px/left:8px (أول الكانفس شمال) بينما
+       الرقم الشبح في النص — الطفل يدوّر مكان البداية. بقت على أول نقطة في
+       حبر الحرف نفسه (أعلى يمين الحبر، والكتابة العربية من يمين). */
+    function placeRing() {
+      try {
+        if (!ring || !cv) return;
+        var mb = (cv.getAttribute('data-maskbox') || '').split(',').map(Number);
+        if (mb.length !== 4 || !isFinite(mb[0]) || mb[2] <= mb[0]) return;
+        var cr = cv.getBoundingClientRect();
+        var pr = ring.offsetParent ? ring.offsetParent.getBoundingClientRect() : cr;
+        if (!cr.width || !pr.width) return;
+        var size = ring.offsetWidth || 34;
+        var left = (cr.left - pr.left) + mb[2] - size;
+        var top = (cr.top - pr.top) + mb[1] - 2;
+        ring.style.left = Math.round(Math.max(0, left)) + 'px';
+        ring.style.top = Math.round(Math.max(0, top)) + 'px';
+      } catch (ePR) {}
+    }
     function setRing(v) {
       if (!ring) return;
       var pct = Math.max(0, Math.min(100, Math.round(v * 100)));
@@ -544,6 +562,7 @@
         try {
           cv.setAttribute('data-mask', String(n));
           if (mxx > 0) cv.setAttribute('data-maskbox', [Math.round(mnx / dpr), Math.round(mny / dpr), Math.round(mxx / dpr), Math.round(mxy / dpr)].join(','));
+          if (mxx > 0) placeRing();
         } catch (eM) {}
       } catch (eK) { maskA = null; maskCount = 0; }
       /* كانفس الحبر غير المرئي (للقياس) */

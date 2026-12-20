@@ -3702,26 +3702,33 @@ const CURRICULUM = [
     var stepPlay = el('div', 'step-card');
     var rt = repeatTarget(ls);
     var micWrapG = null, skipWrapG = null, guideG = null;
+    /* بوابة خطوة «اتكلم ولوّن»: النشاطين الموجودين بس هما اللي بيتحققوا.
+       درس فيه مايك ولون = الاتنين. درس فيه واحد بس = هو. */
+    var playGate = { mic: false, pad: false, hasMic: false, hasPad: false };
+    var gateTry = function () {
+      try {
+        if (playGate.hasMic && !playGate.mic) return;
+        if (playGate.hasPad && !playGate.pad) return;
+        if (!playGate.hasMic && !playGate.hasPad) return;
+        var _c = stepsWrap && stepsWrap.__cur ? stepsWrap.__cur() : 0;
+        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(_c);
+      } catch (eGT) {}
+    };
     if (rt) {
+      playGate.hasMic = true;
       /* «قلتها» بتسجّل إن الطفل قال بس — مش بتنهي الدرس. قبل كده كانت
          بتنادي doneBtn.click() فالطفل يخلص الدرس بتلوين ناقص. */
-      /* خطوة «اتكلم + لوّن» فيها نشاطين: المايك واللون. الخطوة مابتخلصش
-         غير لما الاتنين يتحققوا. */
-      var playGate = { mic: false, pad: false };
-      var gateTry = function () {
-        try {
-          if (!(playGate.mic && playGate.pad)) return;
-          var _c = stepsWrap && stepsWrap.__cur ? stepsWrap.__cur() : 0;
-          if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(_c);
-        } catch (eGT) {}
-      };
       micWrapG = micCard(rt.targets, rt.label, rt.aria, function () {
         playGate.mic = true; gateTry();
       });
       stepPlay.appendChild(micWrapG);
       skipWrapG = micSkipBtn(function () {
-        /* تعدية خطوة النطق بس — مش إنهاء الدرس */
+        /* تعدية خطوة النطق بس — مش إنهاء الدرس.
+           ومينفعش تعلّق الطفل: «كمّل من غير مايك» بيعتبر شرط الكلام متحقق،
+           واللون لسه مطلوب. */
+        playGate.mic = true;
         if (stepsWrap && stepsWrap.__complete) { try { stepsWrap.__complete(1); } catch (eMS) {} }
+        gateTry();
       });
       stepPlay.appendChild(skipWrapG);
       guideG = attachMicGuide(micWrapG, skipWrapG, (rt.targets && rt.targets[0]) || ls.title, ls.id);
@@ -3768,7 +3775,10 @@ const CURRICULUM = [
       var _padEl = ColorPad({ target: tgt, shape: shp });
       stepPlay.insertBefore(_padEl, stepPlay.firstChild);
       try {
+        playGate.hasPad = true;
         _padEl.addEventListener('colorpad:ok', function () { playGate.pad = true; gateTry(); });
+        /* «امسح» بيرجّع satisfied — والبوابة بترجع معاه */
+        _padEl.addEventListener('colorpad:clear', function () { playGate.pad = false; });
         if (_padEl.dataset && _padEl.dataset.satisfied === '1') playGate.pad = true;
       } catch (ePG) {}
     }

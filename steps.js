@@ -163,7 +163,25 @@
       /* قناة صوت واحدة: أي صوت من الخطوة اللي فاتت بيتوقف قبل ما الجديدة تبدأ */
       try { if (window.AudioBus) AudioBus.stopAll(); } catch (eAB) {}
       cur = i;
-      steps.forEach(function (st, k) { st.node.style.display = (k === i) ? '' : 'none'; });
+      /* الخطوة اللي مش نشطة: تتشال من الشجرة الوظيفية — مش بس display:none.
+         كل زرار/إنبت جوّاها بيتقفل (disabled + tabindex -1 + inert) عشان
+         «خلّصت الحرف» أو «قلتها» مايتداسوش وانت في اللعبة. */
+      function gateStep(node, on) {
+        try {
+          if (!node) return;
+          node.style.display = on ? '' : 'none';
+          if (on) { node.removeAttribute('inert'); node.removeAttribute('aria-hidden'); }
+          else { node.setAttribute('inert', ''); node.setAttribute('aria-hidden', 'true'); }
+          var ctl = node.querySelectorAll('button, input, select, textarea, a[href], [tabindex]');
+          for (var ci = 0; ci < ctl.length; ci++) {
+            var e = ctl[ci];
+            if (e.__gateDis === undefined) e.__gateDis = !!e.disabled;
+            if (on) { if (!e.__gateDis) e.disabled = false; if (e.__gateTab !== undefined) { try { e.tabIndex = e.__gateTab; } catch (e2) {} } }
+            else { e.disabled = true; if (e.__gateTab === undefined) e.__gateTab = e.tabIndex; try { e.tabIndex = -1; } catch (e3) {} }
+          }
+        } catch (eG) {}
+      }
+      steps.forEach(function (st, k) { gateStep(st.node, k === i); });
       dots.forEach(function (d, k) {
         d.classList.toggle('is-on', k === i);
         d.classList.toggle('is-done', k < i);
