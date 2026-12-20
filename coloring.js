@@ -53,15 +53,14 @@
         if (window.Sound) Sound.sfx.tap();
         var ok = !target || c[0] === target;
         if (ok) {
+          /* الخطوة تعرف إن اللون اتصح — الشرط بيتقرا من dataset.satisfied */
+          try { wrap.dataset.satisfied = '1'; wrap.dispatchEvent(new CustomEvent('colorpad:ok', { detail: { name: c[0] } })); } catch (eOK) {}
           stage.classList.remove('is-wrong');
           msg.textContent = 'برافو! ' + c[0] + ' صح';
           msg.classList.add('is-ok');
           if (window.Sound) Sound.sfx.good();
-          if (!awarded) {
-            awarded = true;
-            try { App.addStars(1); } catch (err) {}
-            if (window.Praise) Praise.show();
-          }
+          /* مفيش نجمة هنا: نجمة الدرس مصدرها awardDone عند النهاية. */
+          try { if (window.Praise) Praise.show(); } catch (ePr) {}
           return;
         }
         msg.textContent = 'مش ده — جرّب لون تاني';
@@ -85,6 +84,8 @@
       stage.querySelector('.cp-shape').setAttribute('fill', '#FFFFFF');
       msg.textContent = 'دوس على اللون ولوّن الشكل';
       msg.classList.remove('is-ok');
+      /* المسح بيرجّع الخطوة «مش مكتملة» */
+      try { delete wrap.dataset.satisfied; } catch (eCL) {}
       if (window.Sound) Sound.sfx.tap();
     };
     row.appendChild(clear);
