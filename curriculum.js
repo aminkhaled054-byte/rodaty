@@ -1211,8 +1211,12 @@ const CURRICULUM = [
       hint.textContent = 'تمام — نكمّل';
       if (onCorrect) onCorrect();
     };
-    /* المايك ظاهر دايمًا — لو التعرّف مش مدعوم الطفل يدوس ويشوف رد فعل و«قلتها ✓» */
-    if (!window.Mic || !Mic.supported()) {
+    /* سؤال واحد للسيرفر: عنده تفريغ صوت (whisper) ولا لأ؟ الرد بييجي في الخلفية،
+       والقرار وقت الدوس — عشان الصفحة ماتستناش أي حاجة عند التحميل. */
+    try { if (window.Asr && Asr.check) Asr.check(); } catch (eAsr0) {}
+    function srvAsr() { try { return !!(window.Asr && Asr.usable && Asr.usable()); } catch (eAsr1) { return false; } }
+    /* المايك ظاهر دايمًا — لو مفيش تعرّف ولا سيرفر، الطفل يدوس ويشوف «قلتها ✓» */
+    if ((!window.Mic || !Mic.supported()) && !srvAsr()) {
       hint.textContent = 'المتصفح ده مش بيدعم التعرّف على الكلام';
       wrap.classList.add('is-nospeech');
       showErr('مفيش تعرّف على الكلام في المتصفح ده — دوس «قلتها ✓» ونكمّل من غير نجمة.');
@@ -1244,6 +1248,8 @@ const CURRICULUM = [
       sec.textContent = '٠ ثانية';
       liveTimer = setInterval(function () { sec.textContent = arNum2(Math.floor((Date.now() - t0) / 1000)) + ' ثانية'; }, 250);
       if (window.Sound) Sound.unlock();
+      /* المسار: سيرفرنا لو متاح، وإلا التعرّف بتاع المتصفح */
+      var SRV_ASR = srvAsr();
       if (saidTimer) clearTimeout(saidTimer);
       /* شبكة أمان: أي دوسة على المايك ليها رد فعل مرئي خلال ثانية،
          و«قلتها ✓» بيظهر لوحده بعد ٣ ثواني لو مفيش نتيجة */
@@ -1253,22 +1259,23 @@ const CURRICULUM = [
       setTimeout(function () {
         if (passed || heardVoice || heardBox.textContent) return;
         heardBox.style.display = ''; heardBox.textContent = 'دوس المايك تاني';
-      }, 6000);
+      }, 12000);
       /* مفيش نجاح تلقائي: لو التعرّف ما رجّعش نتيجة، بنقول «جرّب تاني» — الطفل مش بيكسب
          نجمة على محاولة ما اتسمعتش. البديل الوحيد هو «قلتها ✓» وبيعدّي من غير نجمة. */
       setTimeout(function () {
         if (passed) return;
         setLast('timeout');
-        if (!(window.Mic && Mic.srAvailable && Mic.srAvailable())) {
+        if (!srvAsr() && !(window.Mic && Mic.srAvailable && Mic.srAvailable())) {
           showErr('المتصفح ده مش بيدعم التعرّف على الكلام — دوس «قلتها ✓» ونكمّل.');
           showSaid();
           hint.textContent = 'مفيش تعرّف على الكلام هنا';
           return;
         }
         hint.textContent = 'لسه ما سمعتكش — دوس المايك تاني وقول ' + labelText;
-      }, 7000);
+      }, 20000);
       heardVoice = false;
-      Mic.listen(targets, {
+      var listenFn = SRV_ASR ? function (t, o) { return window.Asr.listen(t, o); } : Mic.listen;
+      listenFn(targets, {
         onLevel: setLevel,
         onHeard: function (t) { setHeard(t); setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
         onDiag: setDiag

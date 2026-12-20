@@ -1054,6 +1054,8 @@ function makeApp(store) {
   /* معالج الأخطاء: أي route بيفشل بيرجع 500 JSON، والعملية تفضل عايشة (بتتسجل في اللوج) */
   /* الاشتراكات والمدفوعات والإحالات — ملف مستقل، صفر تعديل على المسارات الموجودة */
   require('./billing').mount(app, { store: store, auth: auth });
+  /* تفريغ صوت الطفل (whisper.cpp) — محرّك قابل للتبديل، من غير أي مفاتيح دفع */
+  require('./asr').mountAsr(app);
 
   app.use((err, req, res, next) => {
     try { console.error('route error ' + req.method + ' ' + req.path + ': ' + ((err && err.stack) || err)); } catch (e) {}
