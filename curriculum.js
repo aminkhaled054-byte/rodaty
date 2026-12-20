@@ -2279,12 +2279,22 @@ const CURRICULUM = [
     step2.appendChild(_padWrap);
     var _tpSrc = null;
     try { _tpSrc = (window.letterImg ? window.letterImg(ch) : null) || (typeof letterSrc !== 'undefined' ? letterSrc : null) || null; } catch (eSrc) {}
-    var _wonWrite = function () { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (eW) {} };
+    var _wonWrite = function () {
+      /* مكان اللوحة في الـDOM مش رقم ثابت */
+      var wi = -1;
+      try { var _all = stepsWrap ? stepsWrap.querySelectorAll('.step-card') : []; wi = Array.prototype.indexOf.call(_all, step2); } catch (eI) {}
+      if (wi < 0) wi = 2;
+      try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(wi); } catch (eW) {}
+    };
     function mountFree() {
       _padWrap.innerHTML = '';
       if (!window.TracePad) return;
       _padWrap.appendChild(TracePad({ guide: ch, guideSrc: _tpSrc, title: '✍️ اكتب بإيدك', note: 'اكتب الحرف بإيدك',
-        onWin: _wonWrite, onDone: function () { goStep(3); } }));
+        onWin: _wonWrite, onDone: function () {
+          var wi = -1;
+          try { var _a2 = stepsWrap ? stepsWrap.querySelectorAll('.step-card') : []; wi = Array.prototype.indexOf.call(_a2, step2); } catch (eI2) {}
+          goStep(wi >= 0 ? wi + 1 : 3);
+        } }));
     }
     /* أسماء ضربات الحرف: النص بيقول الضربة الناقصة بالتحديد («فاضل الهمزة») */
     var _strokeNames = (String(ch) === 'أ') ? ['العمود', 'الهمزة'] : ['الضربة الأولى', 'الضربة التانية', 'الضربة التالتة'];
@@ -2303,7 +2313,14 @@ const CURRICULUM = [
       _padWrap.appendChild(GuidedTrace({ guide: ch, title: 'علّم الحرف بإيدك',
         onStroke: function (si) { _setTodo(si); },
         onReset: function () { _setTodo(0); try { if (stepsWrap && stepsWrap.__undo) stepsWrap.__undo(2); } catch (eUR) {} },
-        onDone: function () { _setTodo(null); _wonWrite(); setTimeout(function () { try { goStep(3); } catch (e) {} }, 1200); } }));
+        onDone: function () {
+          _setTodo(null); _wonWrite();
+          setTimeout(function () {
+            var wi = -1;
+            try { var _a3 = stepsWrap ? stepsWrap.querySelectorAll('.step-card') : []; wi = Array.prototype.indexOf.call(_a3, step2); } catch (eI3) {}
+            try { goStep(wi >= 0 ? wi + 1 : 3); } catch (e) {}
+          }, 1200);
+        } }));
     }
     var _hasGuided = false;
     try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); _hasGuided = !!_tb[ch]; } catch (eHG) {}
@@ -3539,9 +3556,17 @@ const CURRICULUM = [
     /* نهاية الرسم كانت بتنادي goStep(3) — رقم من تخطيط قديم بخمس خطوات.
        بعد ما الدرس بقى ٨ خطوات، ده كان بيرجّع الطفل من خطوة ٥ لخطوة ٤.
        دلوقتي بنجيب مكان اللوحة من الخطة الحقيقية. */
-    function _padDone(card) {
+    function _cardIndex(card) {
+      /* فضاء الأرقام اللي __show بيستخدمه = ترتيب .step-card في الـDOM.
+         مش رقم ثابت ومش ترتيب plan (الاتنين اختلفوا بعد ما الدرس بقى ٨ خطوات). */
       var i = -1;
-      try { for (var k = 0; k < plan.length; k++) { if (plan[k][1] === card) { i = k; break; } } } catch (e) {}
+      try { var all = stepsWrap ? stepsWrap.querySelectorAll('.step-card') : []; i = Array.prototype.indexOf.call(all, card); } catch (e) {}
+      if (i < 0) { try { for (var k = 0; k < plan.length; k++) { if (plan[k][1] === card) { i = k; break; } } } catch (e2) {} }
+      return i;
+    }
+    function _padDone(card) {
+      var i = _cardIndex(card);
+      try { console.log('pad_done', i); } catch (e) {}
       goStep(i >= 0 ? i + 1 : 3);
     }
     if (window.TracePad && f.level.id === 'pre' && ls.kind === 'رقم') {
