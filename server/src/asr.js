@@ -43,6 +43,25 @@ function compare(heard, target) {
   if (!h || !t) return { ok: false, weak: false, heard: h, target: t };
   if (h === t) return { ok: true, weak: false, heard: h, target: t };
   const toks = h.split(' ');
+  const lev = (a, b) => {
+    const m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    let prev = new Array(n + 1), cur = new Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      const t2 = prev; prev = cur; cur = t2;
+    }
+    return prev[n];
+  };
+  const maxLev = 1;
+  for (const x of toks) {
+    if (Math.abs(x.length - t.length) <= maxLev && lev(x, t) <= maxLev) return { ok: false, near: true, weak: true, heard: h, target: t };
+  }
   if (toks.indexOf(t) >= 0) return { ok: true, weak: false, heard: h, target: t };
   /* الكلمة الملزوقة بأداة تعريف: «الأسد» → «اسد» في الآخر */
   if (t.length > 2 && toks.some(x => x.endsWith(t))) return { ok: true, weak: false, heard: h, target: t };
@@ -93,11 +112,13 @@ function tmpFile(ext) {
   return path.join(os.tmpdir(), 'asr-' + crypto.randomBytes(8).toString('hex') + ext);
 }
 
-function runWhisper(wavPath, timeoutMs) {
+function runWhisper(wavPath, timeoutMs, promptText) { /* ASR_PROMPT_V1 */
   const e = engine();
   return new Promise((resolve) => {
     if (!e.enabled) return resolve({ error: 'engine' });
     const args = ['-m', e.model, '-l', 'ar', '-nt', '-np', '-f', wavPath];
+    const pr = String(promptText || '').trim();
+    if (pr) { args.push('--prompt', pr.slice(0, 120)); }
     let out = '', errOut = '', done = false;
     let child;
     try {
@@ -127,10 +148,65 @@ function runWhisper(wavPath, timeoutMs) {
 }
 
 /* سجل كل طلب ASR (حتى المرفوض) + نداءات النسخة — في الذاكرة بس */
+/* single-flight (owner 2026-12-20 11:44): one whisper at a time on 2 vCPU.
+   Others wait up to 25s, then answer busy fast instead of colliding into a timeout. */
+const WHISPER_MAX_WAIT_MS = +(process.env.ASR_MAX_WAIT_MS || 25000);
+let whisperBusy = false;
+let whisperActive = 0;
+const whisperWaiters = [];
+/* ASR_SLOTS — owner 2026-12-20 13:55: one slot made a fast repeat wait behind the previous request. */
+const ASR_SLOTS = Math.max(1, +(process.env.ASR_SLOTS || 2));
+function acquireWhisper(maxWaitMs) {
+  if (whisperActive < ASR_SLOTS) { whisperActive++; return Promise.resolve(true); }
+  return new Promise((resolve) => {
+    const w = { resolve: resolve, timer: null };
+    whisperWaiters.push(w);
+    w.timer = setTimeout(() => {
+      const i = whisperWaiters.indexOf(w);
+      if (i >= 0) { whisperWaiters.splice(i, 1); resolve(false); }
+    }, Math.max(1000, maxWaitMs));
+  });
+}
+function releaseWhisper() {
+  const next = whisperWaiters.shift();
+  if (next) { clearTimeout(next.timer); next.resolve(true); }
+  else { whisperActive = Math.max(0, whisperActive - 1); }
+}
+async function runWhisperQueued(wavPath, timeoutMs, promptText) {
+  const got = await acquireWhisper(WHISPER_MAX_WAIT_MS);
+  if (!got) return { error: 'busy' };
+  try { return await runWhisper(wavPath, timeoutMs, promptText); }
+  finally { releaseWhisper(); }
+}
+
 const ASR_REQ = [];
-function asrLog(row) { try { ASR_REQ.push(row); while (ASR_REQ.length > 50) ASR_REQ.shift(); } catch (e) {} }
+/* ASR_FILE_LOG — owner 2026-12-20 12:39: every attempt must survive a restart.
+   One line on stdout (docker logs keeps it) plus an append-only file on the server. */
+const ASR_LOG_FILE = process.env.ASR_LOG_FILE || '/var/log/nursery-asr.log';
+function asrLog(row) {
+  try { ASR_REQ.push(row); while (ASR_REQ.length > 50) ASR_REQ.shift(); } catch (e) {}
+  try {
+    const line = JSON.stringify(row);
+    try { console.log('ASRREQ ' + line); } catch (e1) {}
+    try {
+      const fs2 = require('fs');
+      try { if (fs2.statSync(ASR_LOG_FILE).size > 8 * 1024 * 1024) fs2.renameSync(ASR_LOG_FILE, ASR_LOG_FILE + '.1'); } catch (e3) {}
+      fs2.appendFileSync(ASR_LOG_FILE, line + '\n');
+    } catch (e2) {}
+  } catch (e) {}
+}
 const BEACONS = [];
-function beaconLog(row) { try { BEACONS.push(row); while (BEACONS.length > 50) BEACONS.shift(); } catch (e) {} }
+function beaconLog(row) { /* BEACON_FILE_LOG */
+  try { BEACONS.push(row); while (BEACONS.length > 50) BEACONS.shift(); } catch (e) {}
+  try {
+    const line = JSON.stringify(Object.assign({ type: 'beacon' }, row));
+    try { console.log('BEACON ' + line); } catch (e1) {}
+    try {
+      const fs3 = require('fs');
+      fs3.appendFileSync(process.env.ASR_LOG_FILE || '/var/log/nursery-asr.log', line + '\n');
+    } catch (e2) {}
+  } catch (e) {}
+}
 
 /* آخر ٢٠ محاولة — في الذاكرة بس، مفيش صوت ولا أسماء، وبتضيع مع أي restart */
 const RECENT = [];
@@ -218,7 +294,9 @@ function mountAsr(app) {
       bytes: typeof body.audio === 'string' ? Math.round(body.audio.length * 0.75) : 0,
       error: null, target: String(body.target || ''), heard: '', ms: null,
       voicedMs: Math.max(0, Math.round(+body.voicedMs || 0)),
-      sentMs: Math.max(0, Math.round(+body.sentMs || 0))
+      rawMs: Math.max(0, Math.round(+body.ms || 0)),
+      sentMs: Math.max(0, Math.round(+body.sentMs || 0)),
+      playBlocked: Math.max(0, Math.round(+body.playBlocked || 0))
     }, extra || {}));
     const b64 = typeof body.audio === 'string' ? body.audio.replace(/^data:[^,]*,/, '') : '';
     const target = typeof body.target === 'string' ? body.target : '';
@@ -230,23 +308,76 @@ function mountAsr(app) {
     if (!isWav(buf)) { _log(415, { error: 'bad_audio' }); return res.status(415).json({ ok: false, error: 'bad_audio', why: 'wav only' }); }
     if (!engine().enabled) { _log(200, { error: 'engine' }); return res.json({ ok: false, error: 'engine' }); }
 
+    /* ASR_PROMPT_V1: a silent / very quiet clip is "I can't hear you", not a wrong answer. */
+    let pcmRms = 0, pcmZcr = 0;
+    try {
+      let off = 12, dataOff = -1, dataLen = 0;
+      while (off + 8 <= buf.length) {
+        const id = buf.toString('ascii', off, off + 4);
+        const sz = buf.readUInt32LE(off + 4);
+        if (id === 'data') { dataOff = off + 8; dataLen = Math.min(sz, buf.length - dataOff); break; }
+        off += 8 + sz + (sz % 2);
+      }
+      if (dataOff > 0 && dataLen > 1) {
+        let sum = 0, n = 0, zc = 0, prev = 0;
+        for (let i = dataOff; i + 1 < dataOff + dataLen; i += 2) {
+          const v = buf.readInt16LE(i) / 32768;
+          sum += v * v; n++;
+          if ((v >= 0) !== (prev >= 0)) zc++;
+          prev = v;
+        }
+        pcmRms = n ? Math.sqrt(sum / n) : 0;
+        pcmZcr = n ? zc / n : 0;
+        const MIN_ZCR = +(process.env.ASR_MIN_ZCR || 0.012);
+        if (pcmRms > 0 && pcmRms >= MIN_RMS && pcmZcr > 0 && pcmZcr < MIN_ZCR) {
+          _log(200, { error: 'silent', why: 'tone', rms: +pcmRms.toFixed(4), zcr: +pcmZcr.toFixed(4) });
+          return res.json({ ok: false, error: 'silent', why: 'tone', rms: +pcmRms.toFixed(4) });
+        }
+      }
+    } catch (eR) {}
+    const MIN_RMS = +(process.env.ASR_MIN_RMS || 0.008);
+    if (pcmRms > 0 && pcmRms < MIN_RMS) { _log(200, { error: 'silent', rms: +pcmRms.toFixed(4) }); return res.json({ ok: false, error: 'silent', rms: +pcmRms.toFixed(4) }); }
+
     const voicedMs = Math.max(0, Math.round(+body.voicedMs || 0));
+    /* owner 2026-12-20 11:54: a fifth of a second is not a word - answer fast instead of guessing. */
+    /* owner 2026-12-20 12:16: voicedMs reads 0/240 on real speech, so it is NOT the gate.
+       Gate on what was actually sent (sentMs); voicedMs stays in the log for information only. */
+    const MIN_SENT_MS = +(process.env.ASR_MIN_SENT_MS || 700);
     const sentMs = Math.max(0, Math.round(+body.sentMs || 0));
-    /* البوابة على طول المقطع اللي اتبعت فعلًا — voicedMs لوحده كان بيقصّ محاولات سليمة */
-    const gateMs = sentMs || voicedMs;
-    if (gateMs > 0 && gateMs < MIN_VOICED_MS) {
-      _log(200, { error: 'too_short' });
-      return res.json({ ok: false, error: 'too_short', voicedMs: voicedMs, sentMs: sentMs, min: MIN_VOICED_MS });
-    }
+    if (sentMs > 0 && sentMs < MIN_SENT_MS) { _log(200, { error: 'too_short' }); return res.json({ ok: false, error: 'too_short', sentMs: sentMs, voicedMs: voicedMs }); }
     const accept = Array.isArray(body.accept) ? body.accept.filter(x => typeof x === 'string') : [];
     const p = tmpFile('.wav');
     const t0 = Date.now();
     try { fs.writeFileSync(p, buf); } catch (e1) { return res.json({ ok: false, error: 'engine' }); }
     let out;
-    try { out = await runWhisper(p, TIMEOUT); } finally { try { fs.unlinkSync(p); } catch (e2) {} }
+    const asrPrompt = (function () {
+      const t = String(target || '').trim();
+      if (!t) return '';
+      const letter = t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').charAt(0);
+      return 'الكلمة المطلوبة: ' + t + (letter ? ' (حرف ' + letter + ')' : '') + '.';
+    })();
+    try { out = await runWhisperQueued(p, TIMEOUT, asrPrompt); } finally { try { fs.unlinkSync(p); } catch (e2) {} }
     const ms = Date.now() - t0;
     if (out.error) { _log(200, { error: out.error, ms: ms }); remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: out.error }); return res.json({ ok: false, error: out.error, ms }); }
-    const text = out.text || '';
+    /* ECHO_GUARD_V1: whisper repeats the prompt back on non-speech. The words "الكلمة المطلوبة" and "حرف"
+       exist only in our prompt, never in a child's answer, so their presence means it was an echo. */
+    let text = out.text || '';
+    if (text) {
+      const nAll = normalizeAr(text);
+      if (/(الكلمه المطلوبه|حرف)/.test(nAll)) {
+        /* ECHO_STRIP_V2 - owner 2026-12-20 13:16: whisper returns the prompt glued to the child's real word
+           ("أسَد (حرف أ)"). Strip ONLY the prompt scaffolding, never the target word, or a correct answer
+           gets thrown away as an echo. */
+        const promptWords = new Set(('الكلمه المطلوبه حرف').split(' ').filter(Boolean));
+        const rest = nAll.split(' ').filter(w => w && !promptWords.has(w)).join(' ');
+        if (!rest) {
+          _log(200, { error: 'echo', heard: text, ms: Date.now() - t0 });
+          remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: Date.now() - t0, voicedMs: voicedMs, error: 'echo' });
+          return res.json({ ok: false, error: 'no-speech', why: 'echo', ms: Date.now() - t0 });
+        }
+        text = rest;
+      }
+    }
     if (!text) { _log(200, { error: 'no-speech', ms: ms }); remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: 'no-speech' }); return res.json({ ok: false, error: 'no-speech', text: '', ms }); }
     const cmp = compare(text, target);
     let ok = cmp.ok, near = !!cmp.near;
