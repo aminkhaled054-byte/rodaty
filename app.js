@@ -1096,6 +1096,9 @@ var App = (function () {
 
   /* أي تنقّل: كل صوت شغال يتوقف ويرجع من أوله */
   function stopAllAudio() {
+    /* مؤقتات الصوت المجدولة (زي guard الـ6 ثواني في playLetter) لازم تتلغي
+       عند أي تنقّل — وإلا بترجع تشغّل كليب الدرس القديم على شاشة تانية. */
+    try { if (window.clearAudioTimers) window.clearAudioTimers(); } catch (eT) {}
     try { if (window.HeroVoice && HeroVoice.stop) HeroVoice.stop(); } catch (e) {}
     try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
     try { if (window.Sound && Sound.stop) Sound.stop(); } catch (e) {}
