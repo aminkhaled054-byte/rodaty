@@ -1308,13 +1308,26 @@ var App = (function () {
     load();
     registerSW();
     if (window.Mascot) Mascot.mountHeader();
-    window.addEventListener('hashchange', function () {
+    window.addEventListener('hashchange', function (e) {
+      /* الرجوع من درس ممنوع يرمي الطفل على شاشة قفل الأبوين (#/parents). */
+      var _from = ''; try { _from = e && e.oldURL ? new URL(e.oldURL).hash : ''; } catch (e9) {}
+      var _to = location.hash || '';
+      if (/^#\/(dars|letter|game)\//.test(_from) && /^#\/parents\b/.test(_to)) {
+        try { location.replace(location.pathname + location.search + '#/lessons'); } catch (e8) { location.hash = '#/lessons'; }
+        return;
+      }
+      /* قفل الدوس بعد التنقّل: دوسة واحدة ماتنزلش على تايل في الشاشة الجديدة. */
+      window.__navLockUntil = Date.now() + 280;
       if (window.__clearAutoNext) { try { window.__clearAutoNext(); } catch (e) {} }
       if (window.Sound && Sound.ui) Sound.ui('nav');
       render();
     });
     document.addEventListener('click', function (e) {
       var t = e.target;
+      /* قفل الدوس: أول ٢٨٠ مللي بعد التنقّل بتتبلع (الضغطة اللي عدّت على تايل تحتها). */
+      if (window.__navLockUntil && Date.now() < window.__navLockUntil && t && t.closest && t.closest('.cell, .tile, .game-card, .lv-card, .opt')) {
+        e.preventDefault(); e.stopPropagation(); return;
+      }
       if (t && t.closest && t.closest('button, a, .cell, .opt, .tile, .game-card, .lv-card')) {
         if (window.Sound && Sound.ui) Sound.ui('click');
       }
