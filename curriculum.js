@@ -1082,10 +1082,21 @@ const CURRICULUM = [
     var selfPlay = el('button', 'btn ghost sm mic-self', '🔊 اسمع نفسك');
     selfPlay.type = 'button';
     selfPlay.style.display = 'none';
-    /* مفيش «اسمع نفسك» تاني على الشاشة: نشيل أي زرار مشغّل صوت مسجّل من برّه الكارت */
-    try {
-      document.querySelectorAll('.vm-play, .mic-self').forEach(function (x) { if (x !== selfPlay) x.style.display = 'none'; });
-    } catch (eDup) {}
+    /* مفيش «اسمع نفسك» تاني على الشاشة: نشيل أي زرار بنفس النص في نفس الخطوة */
+    function dedupeSelf() {
+      try {
+        var host = (wrap.closest && wrap.closest('.step-card')) || wrap.parentNode || document;
+        [].forEach.call(host.querySelectorAll('button'), function (b) {
+          if (b === selfPlay) return;
+          var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+          if (/اسمع نفسك/.test(t)) b.style.display = 'none';
+        });
+        [].forEach.call(document.querySelectorAll('.vm-play'), function (x) { x.style.display = 'none'; });
+      } catch (eDup) {}
+    }
+    dedupeSelf();
+    setTimeout(dedupeSelf, 700);
+    setTimeout(dedupeSelf, 2000);
     selfPlay.onclick = function (e) {
       e.preventDefault();
       if (window.Mic && Mic.playLast && Mic.playLast()) { hint.textContent = 'اسمع نفسك 🎧'; return; }

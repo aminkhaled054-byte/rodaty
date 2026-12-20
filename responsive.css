@@ -1106,3 +1106,8 @@ body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-letter-card{ di
 
 /* «اسمع نفسك»: بيشغّل تسجيل الطفل الحقيقي */
 .mic-self{ margin:8px auto 0; display:block }
+
+/* خطوة المايك: مفيش فراغ ميت — المحتوى فوق والمايك تحته على طول */
+body.in-lesson .letter-page.mic-step .step-card{ justify-content:flex-start !important }
+body.in-lesson .letter-page.mic-step .mic-wrap{ margin-top:6px !important }
+body.in-lesson .letter-page.mic-step .mic-wrap > * + *{ margin-top:8px !important }
