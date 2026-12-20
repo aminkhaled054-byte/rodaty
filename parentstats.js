@@ -21,7 +21,7 @@
       return o;
     } catch (e) { return { day: today(), stars: 0 }; }
   }
-  function dwrite(o) { try { localStorage.setItem(dk(), JSON.stringify(o)); } catch (e) {} }
+  function dwrite(o) { try { var k = dk(); if (window.scopeGuardKey && !window.scopeGuardKey(k)) return; localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
   function fam() {
     try { return JSON.parse(localStorage.getItem(FK) || '{}') || {}; }
     catch (e) { return {}; }

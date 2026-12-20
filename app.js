@@ -419,8 +419,23 @@ var App = (function () {
       state.stars = isFinite(v) && v > 0 ? v : 0;
     } catch (e) {}
   }
+  /* حارس السكوب: ممنوع كتابة على مفتاح طفل غير النشط. */
+  function scopeGuardKey(k) {
+    try {
+      var id = String((store && store.currentId) || '');
+      if (!id) return true;
+      if (!/^rodaty_(stars|daily)_/.test(k)) return true;
+      var part = String(k).replace(/^rodaty_(stars|daily)_/, '').split('__')[0];
+      if (part && part !== id) {
+        try { console.warn('scope mismatch — skip write', k, 'current=' + id); } catch (e0) {}
+        return false;
+      }
+      return true;
+    } catch (e) { return true; }
+  }
+  window.scopeGuardKey = scopeGuardKey;
   function starsSave() {
-    try { var k = starsKey(); if (!k) return; localStorage.setItem(k, String(state.stars || 0)); } catch (e) {}
+    try { var k = starsKey(); if (!k) return; if (!scopeGuardKey(k)) return; localStorage.setItem(k, String(state.stars || 0)); } catch (e) {}
   }
   /* حارس المكافآت: نجمة واحدة لكل (طفل، نشاط). بيستخدمه مسارات المنح
      اللي مش بتعدي على الدرس (الألعاب، المراجعة، شاشة الحرف). */

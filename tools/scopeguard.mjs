@@ -1,0 +1,27 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9243, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:'/downloads/rodaty-cron/repo',stdio:'ignore'}); await sleep(800);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:390,height:844,hasTouch:true});
+await page.setRequestInterception(true);
+page.on('request', r=>{ if(/sw\.js/.test(r.url())) r.abort().catch(()=>{}); else r.continue().catch(()=>{}); });
+async function go(u){ try{ await page.goto(u,{waitUntil:'domcontentloaded',timeout:20000}); }catch(e){} await sleep(2300); }
+await go(B+'/index.html?t='+Date.now());
+try{ await page.evaluate(()=>{ localStorage.clear(); localStorage.setItem('rodaty_kid',JSON.stringify({who:'hamza',name:''})); }); }catch(e){}
+await go(B+'/index.html?t='+Date.now()+'#/home');
+const out = await page.evaluate(()=>{
+  const A=App.addProfile({name:'بَطَل١'});
+  const Bp=App.addProfile({name:'بَطَل٢'});
+  const r={active:Bp.id, other:A.id};
+  App.addStars(1);
+  r.starsKey=localStorage.getItem('rodaty_stars_'+Bp.id);
+  r.otherKey=localStorage.getItem('rodaty_stars_'+A.id);
+  // محاولة كتابة على الطفل التاني
+  r.guardBlocks = (window.scopeGuardKey ? window.scopeGuardKey('rodaty_stars_'+A.id) : 'no-guard');
+  r.guardAllows = (window.scopeGuardKey ? window.scopeGuardKey('rodaty_stars_'+Bp.id) : 'no-guard');
+  return r;
+});
+console.log(JSON.stringify(out));
+await br.close(); srv.kill();
