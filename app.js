@@ -8,7 +8,7 @@ var App = (function () {
 
   var state = {
     stars: 0, name: '', avatar: '\uD83E\uDD81', color: 'coral', sound: true, level: 2, levels: null,
-    learned: {}, plays: 0, games: {}, created: null, curLevel: 'kg2', lastBook: null, lastLesson: null, grade: null, usage: null
+    learned: {}, plays: 0, games: {}, created: null, curLevel: 'pre', lastBook: null, lastLesson: null, grade: null, usage: null
   };
 
   var AVATARS = ['\uD83E\uDD81', '\uD83D\uDC30', '\uD83D\uDC3C', '\uD83E\uDD8A', '\uD83D\uDC2F',
@@ -30,7 +30,7 @@ var App = (function () {
       plays: src.plays || 0,
       games: src.games || {},
       level: src.level || 2,
-      curLevel: src.curLevel || 'kg2',
+      curLevel: src.curLevel || 'pre',   /* الافتراضي تمهيدي — مش kg2 (كان بيطلّع كتب كيجي٢ في أول ثانية) */
       levels: src.levels || null,
       lastBook: src.lastBook || null,
       lastLesson: src.lastLesson || null,
