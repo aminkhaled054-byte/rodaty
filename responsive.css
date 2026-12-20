@@ -1437,3 +1437,8 @@ body.in-lesson .say-again .sa-ico{ vertical-align:-3px; margin-inline-end:6px; d
 /* الفراغ الميت في كل خطوات الدرس: المحتوى يتوسّط في المساحة المتاحة */
 body.in-lesson .letter-page .steps-body{ flex:1 1 auto !important; display:flex !important; flex-direction:column !important }
 body.in-lesson .letter-page .step-node.step-card{ margin-top:auto !important; margin-bottom:auto !important }
+
+/* سكيلتون تحميل المستوى — قبل ما مستوى الطفل يتحمّل، مفيش رسم لدروس مستوى غلط */
+.screen-skeleton{ padding:16px; display:flex; flex-direction:column; gap:14px }
+.screen-skeleton .sk-card{ height:96px; border-radius:18px; background:linear-gradient(90deg,#F7EEDD 25%,#FFFCF4 37%,#F7EEDD 63%); background-size:400% 100%; animation:skShine 1.2s linear infinite }
+@keyframes skShine{ 0%{background-position:100% 0} 100%{background-position:0 0} }

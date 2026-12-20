@@ -1052,6 +1052,27 @@ var App = (function () {
     var name = p[0] || 'home';
     /* أول مرة: مفيش شخصية محفوظة → شاشة الاختيار، إلا لو رايح لوحة الأبوين */
     if (window.KidProfile && !KidProfile.has() && name !== 'welcome' && name !== 'parents' && name !== 'hw' && name !== 'homework' && name !== 'revision' && name !== 'test' && name !== 'exam' && name !== 'tests') name = 'welcome';
+    /* بوابة الجاهزية: مفيش رسم لأي شاشة دروس قبل ما مستوى الطفل يتحمّل —
+       كان بيحصل إن الشاشة ترسم مستوى افتراضي وتتحوّل بعده (قفزة أول ثانية) */
+    var lessonScreens = { home: 1, level: 1, subject: 1, book: 1, dars: 1, unit: 1, lesson: 1, ar: 1, letter: 1, num: 1, number: 1 };
+    if (lessonScreens[name] && state.curLevel == null) {
+      if (!window.__levelWait) {
+        window.__levelWait = true;
+        var tries = 0;
+        (function waitLevel() {
+          if (state.curLevel != null || ++tries > 60) { window.__levelWait = false; render(); return; }
+          setTimeout(waitLevel, 50);
+        })();
+      }
+      var sk = document.createElement('section');
+      sk.className = 'screen screen-skeleton';
+      sk.setAttribute('aria-busy', 'true');
+      sk.innerHTML = '<div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div>';
+      currentTab = 'home';
+      var _app = document.getElementById('app');
+      if (_app) { _app.innerHTML = ''; _app.appendChild(sk); }
+      return;
+    }
     stopAllAudio();
     var view;
     switch (name) {

@@ -11,17 +11,20 @@ await page.evaluate(()=>{
   const p={id:'p1',name:'حمزة',avatar:'🦁',color:'coral',stars:37,learned:{},plays:0,games:{},level:2,curLevel:'pre',levels:null,lastBook:null,lastLesson:null,grade:null,usage:null,created:'2026-01-01'};
   localStorage.setItem('rodaty_v2', JSON.stringify({profiles:[p],currentId:'p1',sound:true}));
 });
-await page.reload({waitUntil:'domcontentloaded'});
+await page.goto(B+'/index.html?t='+Date.now()+'#/home',{waitUntil:'domcontentloaded'});
 const samples=[];
-for(let i=0;i<14;i++){
-  const s=await page.evaluate(()=>{
+for(let i=0;i<20;i++){
+  let s;
+  try { s = await page.evaluate(()=>{
     const st=window.App&&App.state?App.state.curLevel:null;
     const cards=document.querySelectorAll('.book-card,.bk-card,.dc-card,.subj-grid .cell').length;
     const firstBook=(document.querySelector('.subj-grid .cell, .book-card, .bk-card')||{}).textContent||'';
-    return {t:Math.round(performance.now()), curLevel:st, cards, first:(firstText=>firstText.replace(/\s+/g,' ').trim().slice(0,24))(firstBook), hash:location.hash};
-  });
+    return {t:Math.round(performance.now()), curLevel:st, cards,
+      skel: !!document.querySelector('.screen-skeleton'),
+      first:(firstText=>firstText.replace(/\s+/g,' ').trim().slice(0,20))(firstBook), hash:location.hash};
+  }); } catch (e) { await sleep(60); continue; }
   samples.push(s);
-  await sleep(220);
+  await sleep(90);
 }
 console.log(JSON.stringify(samples,null,0));
 await browser.close(); srv.kill();
