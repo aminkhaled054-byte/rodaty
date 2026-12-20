@@ -62,6 +62,7 @@ var App = (function () {
     try { if (window.AudioBus && AudioBus.stopAll) AudioBus.stopAll(); } catch (e1) {}
     try { if (window.__clearAutoNext) window.__clearAutoNext(); } catch (e2) {}
     store.currentId = id || null;
+    try { window.__sid = id || null; } catch (eS2) {}
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e3) {}
     state.stars = 0;                                   /* ١) صفّر قبل أي قراءة */
     if (id) { try { loadProfile(id); } catch (e4) {} }
@@ -183,7 +184,7 @@ var App = (function () {
             if (_q && String(_q.name || '').trim() === _nm0) { _dup0 = _q; break; }
           }
         }
-        if (_dup0) { p = _dup0; store.currentId = p.id; }
+        if (_dup0) { p = _dup0; }   /* ممنوع save() تغيّر الطفل — الهوية للجلسة */
         else {
           p = mkProfile(state.name || 'بَطَل', state);
           store.profiles.push(p);
@@ -352,6 +353,12 @@ var App = (function () {
        مفيش بروفايل خالص. rodaty_kid.who مفتاح على مستوى الجهاز وبيقدر يبقى
        قديم، فمش دليل هوية لوحده (نفس مشكلة state.name). */
     var c = '';
+    /* هوية الجلسة: بتتقرا مرة واحدة عند التحميل ومحدش يغيّرها غير switchChild.
+       ده بيمنع إن الطفل يتغيّر وسط الدرس (فالنجمة تروح لطفل تاني). */
+    try {
+      if (!window.__sid) { var _i0 = String(store.currentId || ''); if (_i0) window.__sid = _i0; }
+      if (window.__sid) return String(window.__sid).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || null;
+    } catch (eS) {}
     /* مصدر واحد للهوية: البروفايل النشط في الذاكرة. التخزين احتياطي بس
        (كان الأول فبقت السكوب تسبق البروفايل النشط جوّه الدرس). */
     try { c = String(store.currentId || ''); } catch (e) {}
@@ -1443,6 +1450,13 @@ var App = (function () {
 
   function init() {
     load();
+    /* تثبيت هوية الجلسة مرة واحدة: currentId لو صالح، وإلا أول بروفايل. */
+    try {
+      var _id0 = String(store.currentId || '');
+      if (!_id0 || !profileById(_id0)) _id0 = String(((store.profiles || [])[0] || {}).id || '');
+      window.__sid = _id0 || null;
+      if (_id0 && store.currentId !== _id0) { store.currentId = _id0; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (eS3) {} }
+    } catch (eS4) {}
     registerSW();
     if (window.Mascot) Mascot.mountHeader();
     window.addEventListener('hashchange', function (e) {
