@@ -164,9 +164,19 @@
       ]);
       return verP.then(function (ver) {
         if (ver && typeof ver.ok === 'boolean' && ver.ok === false) {
-          /* whisper هو الحكم النهائي: لو التعرّف طلع الكلمة صح، بنقبلها
-             حتى لو DTW رفض (كانت الإجابة الصح بتترفض بسبب مرجع غلط). */
           early = true;
+          /* رفض واثق (فارق كبير): مفيش داعي نستنى whisper — الطفل مش هيستنى ٦ ثواني.
+             النطاق الحدودي بس هو اللي بنستنى فيه حكم التعرّف. */
+          var _d = (typeof ver.dist === 'number') ? ver.dist : null;
+          if (_d !== null && _d > 0.45) {
+            var _e = ver.error || 'far';
+            return { ok: false, heard: '', text: '', gate: 'verify', error: _e,
+              msg: (_e === 'too_short') ? 'قرب من الميك وقولها تاني' : 'مش سامع الكلمة صح — جرّب تاني',
+              dist: _d, threshold: (typeof ver.threshold === 'number') ? ver.threshold : null,
+              asrOk: null, ms: ver.ms };
+          }
+          /* whisper هو الحكم النهائي في النطاق الحدودي: لو طلع الكلمة صح بنقبلها
+             حتى لو DTW رفض. */
           return Promise.race([
             asrSettled,
             new Promise(function (r) { setTimeout(function () { r(null); }, 6000); })
