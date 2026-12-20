@@ -14,7 +14,8 @@ console.log('BASE_URL = ' + URL_BASE);
 const OUT = arg('out', 'test-artifacts');
 const CHROME = process.env.CHROME_PATH || '/opt/google/chrome/chrome';
 const KID = 'CH-ACD2B0';
-const LESSONS = [['pre-letters', 0, 'أ'], ['pre-letters', 5, 'س']];
+const ONLY = arg('only', '');   /* --only pre-letters:0 لدرس واحد وقت التطوير */
+const LESSONS = [['pre-letters', 0, 'أ'], ['pre-letters', 5, 'س']].filter(function (L) { return !ONLY || ONLY === (L[0] + ':' + L[1]); });
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -201,6 +202,8 @@ for (const [book, idx] of LESSONS) {
         if (host.querySelector('.result')) return { kind: 'result' };
         return { kind: 'wait' }; })()`);
       const seenFind = new Set(), seenBuild = new Set();
+      const roundNo = () => page.evaluate(`(() => { const r = document.querySelector('.round bdi'); return r ? r.textContent.trim() : ''; })()`);
+      const waitRound = async (before, n) => { for (let t = 0; t < (n || 16); t++) { await sleep(260); const x = await roundNo(); if (x !== before) return x; } return before; };
       for (let gi = 1; gi <= 3; gi++) {
         const gtag = `${tag}-g${gi}`;
         let g0 = { kind: 'wait' };
@@ -228,6 +231,7 @@ for (const [book, idx] of LESSONS) {
           }
           const dn = await page.evaluate(`(() => { ${VIS} return { ok: host ? host.querySelectorAll('.match-tile.is-ok').length : 0 }; })()`);
           check(`${gtag}: «وصّل» اتلعبت كل الأزواج`, tiles.pairs > 0 && dn.ok >= tiles.pairs, dn);
+          for (let t = 0; t < 20; t++) { const g2 = await gstate(); if (g2.kind === 'result') break; await sleep(250); }
         } else if (g0.kind === 'find') {
           for (let rr = 0; rr < 5; rr++) {
             const rd = await page.evaluate(`(() => { ${VIS} if (!host) return null;
@@ -249,7 +253,7 @@ for (const [book, idx] of LESSONS) {
               const b = [...host2.querySelectorAll('button.opt')].find(x => (x.textContent || '').trim() === p2);
               if (b) b.click();
             }, pick).catch(() => {});
-            await sleep(1500);
+            await waitRound(await roundNo());
           }
         } else {
           for (let rr = 0; rr < 5; rr++) {
@@ -266,20 +270,20 @@ for (const [book, idx] of LESSONS) {
             seenBuild.add(wkey);
             check(`${gtag}: «ابني الكلمة» جولة ${rr + 1} مفيش إيموجي`, rd.emoji === false, { word: rd.word });
             for (let pos = 0; pos < rd.slots; pos++) {
-              for (let at = 0; at < 6; at++) {
+              for (let at = 0; at < 5; at++) {
                 const res2 = await page.evaluate(`(() => { ${VIS}
                   const slots = [...host.querySelectorAll('.slot')];
                   if (!slots[${pos}] || slots[${pos}].classList.contains('filled')) return 'done';
                   const b = [...host.querySelectorAll('.pool-btn')].filter(x => !x.classList.contains('used') && !x.classList.contains('is-wrong'))[0];
                   if (!b) return 'none';
                   b.click(); return 'clicked'; })()`).catch(() => 'none');
-                await sleep(420);
+                await sleep(820);
                 if (res2 !== 'clicked') break;
               }
             }
             const doneB = await page.evaluate(`(() => { ${VIS} const s = [...host.querySelectorAll('.slot')]; return { filled: s.filter(x => x.classList.contains('filled')).length, slots: s.length }; })()`);
             check(`${gtag}: «ابني الكلمة» جولة ${rr + 1} اتبنت`, doneB.slots > 0 && doneB.filled === doneB.slots, doneB);
-            await sleep(1400);
+            await waitRound(await roundNo(), 12);
           }
         }
         let gR = { kind: 'wait' };
@@ -344,7 +348,7 @@ for (const [book, idx] of LESSONS) {
             const b = [...host2.querySelectorAll('.quiz-o')].find(x => (x.textContent || '').trim() === p2);
             if (b) b.click();
           }, pick).catch(() => {});
-          await sleep(1300);
+          await sleep(900);
           continue;
         }
         break;
