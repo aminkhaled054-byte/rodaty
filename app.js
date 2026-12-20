@@ -1278,3 +1278,41 @@ window.confetti = function (n) { App.confetti(n); };
 window.praise = window.praise || function () { return 'أحسنت!'; };
 
 document.addEventListener('DOMContentLoaded', App.init);
+
+/* ===== تحديث ذاتي: الجهاز ما يفضلش على نسخة قديمة =====
+   skipWaiting/clients.claim موجودين في sw.js؛ هنا الجزء اللي في الصفحة:
+   نتحقق كل دقيقة، ولما الـcontroller يتغيّر نعمل ريلود مرة واحدة —
+   بشرط ما نقطعش درس أو لعبة شغالة. */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var FLAG = 'hamza.sw.reloaded';
+  function busy() {
+    try {
+      var h = location.hash || '';
+      if (/^#\/dars\//.test(h)) return true;
+      if (document.querySelector('.cel-overlay')) return true;
+      if (document.querySelector('.mic-round.is-listening')) return true;
+      if (document.querySelector('.cel-fly')) return true;
+    } catch (e) {}
+    return false;
+  }
+  function reloadOnce() {
+    if (busy()) { setTimeout(reloadOnce, 15000); return; }
+    try {
+      if (sessionStorage.getItem(FLAG) === '1') return;
+      sessionStorage.setItem(FLAG, '1');
+    } catch (e) {}
+    try { location.reload(); } catch (e2) {}
+  }
+  try { navigator.serviceWorker.addEventListener('controllerchange', reloadOnce); } catch (e3) {}
+  var reg = null;
+  try {
+    navigator.serviceWorker.ready.then(function (r) { reg = r; try { r.update(); } catch (e4) {} });
+  } catch (e5) {}
+  setInterval(function () { try { if (reg) reg.update(); } catch (e6) {} }, 60000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    try { if (reg) reg.update(); } catch (e7) {}
+    try { sessionStorage.removeItem(FLAG); } catch (e8) {}
+  });
+})();
