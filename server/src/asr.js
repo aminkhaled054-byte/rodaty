@@ -178,6 +178,29 @@ function mountAsr(app) {
     }, 1200);
   }
 
+  /* الحكم الصوتي: مطابقة مرجعية (DTW) — مش ASR. whisper بيفضل للعرض بس. */
+  const VERIFY_TH = +(process.env.VERIFY_THRESHOLD || 0.20);
+  app.post('/api/verify', (req, res) => {
+    const body = req.body || {};
+    const dec = (x) => { try { return Buffer.from(String(x || '').replace(/^data:[^,]*,/, ''), 'base64'); } catch (e) { return null; } };
+    const rec = dec(body.audio), ref = dec(body.ref);
+    const V = (status, extra) => asrLog(Object.assign({ ts: new Date().toISOString(), kind: 'verify', status: status, bytes: rec ? rec.length : 0, refBytes: ref ? ref.length : 0, target: String(body.target || '') }, extra || {}));
+    if (!rec || rec.length < 800) { V(400, { error: 'empty' }); return res.status(400).json({ ok: false, error: 'empty' }); }
+    if (!ref || ref.length < 800) { V(400, { error: 'no_ref' }); return res.status(400).json({ ok: false, error: 'no_ref' }); }
+    const t0 = Date.now();
+    let r;
+    try { r = require('./dtw').compareRecordings(rec, ref); } catch (e) { r = { ok: false, error: 'engine' }; }
+    const ms = Date.now() - t0;
+    if (!r.ok) { V(200, { error: r.error || 'engine', ms }); return res.json({ ok: false, error: r.error || 'engine', ms }); }
+    if (r.recMs < require('./dtw').MIN_MS) {
+      V(200, { error: 'too_short', ms, dist: r.dist });
+      return res.json({ ok: false, error: 'too_short', recMs: r.recMs, min: require('./dtw').MIN_MS, dist: r.dist, threshold: VERIFY_TH, ms });
+    }
+    const pass = r.dist <= VERIFY_TH;
+    V(200, { error: pass ? null : 'far', ms, dist: r.dist });
+    return res.json({ ok: pass, dist: r.dist, threshold: VERIFY_TH, recMs: r.recMs, refMs: r.refMs, durRatio: r.durRatio, ms });
+  });
+
   /* نسخة التطبيق اللي الموبايل شغّال عليها فعلاً */
   app.get('/api/beacon', (req, res) => {
     beaconLog({ ts: new Date().toISOString(), v: String(req.query.v || ''), kid: String(req.query.kid || ''), ua: String(req.headers['user-agent'] || '').slice(0, 120) });
