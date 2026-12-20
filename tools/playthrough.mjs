@@ -240,7 +240,8 @@ for (const [book, idx] of LESSONS) {
       })()`);
       check(`${tag}: الحالة الهادية فيها مايك + زرار أساسي واحد (≤٣ أزرار ظاهرة)`, quiet.buttons.length <= 3, quiet);
       check(`${tag}: الحالة الهادية فيها سطرين نص بالكتير`, quiet.textLines.length <= 2, quiet);
-      check(`${tag}: «التالي» مش ظاهر قبل النجاح`, quiet.nextVisible === false, quiet);
+      /* القاعدة الجديدة: خطوة النطق ليها مخرج دايمًا — «التالي» ظاهر قبل النجاح كمان */
+      check(`${tag}: «التالي» ظاهر قبل النجاح (مخرج دايمًا)`, quiet.nextVisible === true, quiet);
       /* قياس على ٣٦٠×٧٤٥ كمان (مقاس موبايل أمين) */
       await page.setViewport({ width: 360, height: 745, deviceScaleFactor: 1 });
       await sleep(400);
@@ -367,7 +368,14 @@ for (const [book, idx] of LESSONS) {
       const stars1 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
       check(`${tag}: نطق غلط بيقول «جرّب تاني»`, /جرّب تاني|مش سامعك|قربت/.test(failState.hint), failState);
       check(`${tag}: نطق غلط مبياخدش نجمة`, stars1 === stars0, { stars0, stars1 });
-      check(`${tag}: نطق غلط مبيعدّيش الخطوة`, await page.evaluate(`(() => { const n = document.querySelector('.steps-foot .steps-next'); return !!n && n.disabled; })()`), failState);
+      /* القاعدة الجديدة: النطق مش إجباري — «التالي» مفتوح دايمًا. الفحص بقى على اللي بيهم:
+         النطق الغلط ميديش نجمة وميعملش انتقال تلقائي ولا برافو. */
+      check(`${tag}: نطق غلط: مفيش نجمة ومفيش انتقال تلقائي و«التالي» مفتوح`, await page.evaluate((st) => {
+        const d = document.querySelector('.step-dot.is-on');
+        const n = document.querySelector('.steps-foot .steps-next');
+        const pr = !!document.querySelector('.praise, .is-praise, .praise-card');
+        return (d ? d.getAttribute('data-step') : null) === String(st + 1) && !pr && !!n && !n.disabled;
+      }, step), failState);
       /* ٢) نطق صح: برافو + نجمة + التالي يفتح */
       const right = (LESSONS.find(l => l[0] === book && l[1] === idx) || [])[2] || 'أ';
       /* نستنى المايك يرجع يتفعّل بعد المحاولة الغلط */
