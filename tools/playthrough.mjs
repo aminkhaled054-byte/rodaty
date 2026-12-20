@@ -196,11 +196,26 @@ for (const [book, idx] of LESSONS) {
         const r = nx.getBoundingClientRect();
         return { h: Math.round(r.height), bottom: Math.round(r.bottom), gap: Math.round(innerHeight - r.bottom), inView: r.bottom <= innerHeight + 1 }; })()`);
       const gstate = () => page.evaluate(`(() => { ${VIS} if (!host) return { kind: 'none' };
+        if (host.querySelector('.result')) return { kind: 'result' };
         if (host.querySelector('.match-grid')) return { kind: 'match' };
         if (host.querySelector('.letter-pool')) return { kind: 'build' };
         if (host.querySelector('.opts')) return { kind: 'find' };
-        if (host.querySelector('.result')) return { kind: 'result' };
         return { kind: 'wait' }; })()`);
+      /* تقاطع مستطيل «التالي» مع أي عنصر تفاعلي في الخطوة = FAIL */
+      const overlap = () => page.evaluate(`(() => { ${VIS}
+        const nx = document.querySelector('.steps-foot .steps-next');
+        if (!nx || !host) return null;
+        const r = nx.getBoundingClientRect();
+        const bad = [];
+        [...host.querySelectorAll('button, .opt, .pool-btn, .slot, .match-tile, canvas')].forEach(el => {
+          if (!vis(el)) return;
+          if (nx.contains(el) || el.closest('.steps-foot')) return;
+          const b = el.getBoundingClientRect();
+          if (b.bottom > r.top + 1 && b.top < r.bottom - 1 && b.right > r.left + 1 && b.left < r.right - 1) {
+            bad.push({ cls: (el.className || '').toString().slice(0, 24), txt: (el.textContent || '').trim().slice(0, 10), top: Math.round(b.top), bottom: Math.round(b.bottom) });
+          }
+        });
+        return { btnTop: Math.round(r.top), bad: bad.slice(0, 4), n: bad.length }; })()`);
       const seenFind = new Set(), seenBuild = new Set();
       const roundNo = () => page.evaluate(`(() => { const r = document.querySelector('.round bdi'); return r ? r.textContent.trim() : ''; })()`);
       const waitRound = async (before, n) => { for (let t = 0; t < (n || 16); t++) { await sleep(260); const x = await roundNo(); if (x !== before) return x; } return before; };
@@ -212,6 +227,8 @@ for (const [book, idx] of LESSONS) {
         if (!['match', 'find', 'build'].includes(g0.kind)) break;
         let nR = await nextRect();
         check(`${gtag}: التالي جوّه الشاشة أثناء اللعب (${g0.kind})`, !!nR && nR.inView && nR.gap >= 8, nR);
+        const ov0 = await overlap();
+        check(`${gtag}: مفيش عنصر تفاعلي متداخل مع شريط التالي`, !!ov0 && ov0.n === 0, ov0);
         if (g0.kind === 'match') {
           const tiles = await page.evaluate(`(() => { ${VIS}
             const words = [...host.querySelectorAll('.match-word')];
@@ -272,6 +289,7 @@ for (const [book, idx] of LESSONS) {
             for (let pos = 0; pos < rd.slots; pos++) {
               for (let at = 0; at < 5; at++) {
                 const res2 = await page.evaluate(`(() => { ${VIS}
+                  if (!host) return 'nohost';
                   const slots = [...host.querySelectorAll('.slot')];
                   if (!slots[${pos}] || slots[${pos}].classList.contains('filled')) return 'done';
                   const b = [...host.querySelectorAll('.pool-btn')].filter(x => !x.classList.contains('used') && !x.classList.contains('is-wrong'))[0];
@@ -291,6 +309,8 @@ for (const [book, idx] of LESSONS) {
         check(`${gtag}: شاشة نتيجة اللعبة ${gi}`, gR.kind === 'result', gR);
         nR = await nextRect();
         check(`${gtag}: التالي جوّه الشاشة على شاشة النتيجة`, !!nR && nR.inView && nR.gap >= 8, nR);
+        const ovR = await overlap();
+        check(`${gtag}: شاشة النتيجة مفيش تداخل مع التالي`, !!ovR && ovR.n === 0, ovR);
         await page.screenshot({ path: path.join(OUT, gtag + '-result.png') }).catch(() => {});
         await page.evaluate(`(() => { const b = document.querySelector('.play-cont'); if (b) b.click(); })()`).catch(() => {});
         await sleep(1000);

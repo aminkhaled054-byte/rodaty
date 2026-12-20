@@ -1128,25 +1128,30 @@ body.in-lesson .letter-page.mic-step .mic-wrap > * + *{ margin-top:8px !importan
 body.in-lesson .letter-page.play-step .steps-foot,
 body.in-lesson .letter-page.play-step .steps-extra{ padding-bottom: calc(8px + var(--nav-safe)) !important; margin-bottom:0 !important }
 
-/* ===== «التالي» في خطوة اللعب: ثابت في مكانه مهما طال الكارت =====
-   كان بينزل تحت الشاشة (٢١px) أثناء اللعب، وقريب أوي (٦px) على شاشة النتيجة.
-   دلوقتي بيلزق في آخر الشاشة بفجوة ١٢px في كل حالة. */
-body.in-lesson .letter-page.play-step .steps-foot,
-body.in-lesson .letter-page.mic-step .steps-foot{
-  position:sticky !important;
-  bottom:12px !important;
-  z-index:8 !important;
-  padding:8px 0 12px !important;
-  background:linear-gradient(180deg, rgba(255,247,236,0) 0%, #FFF7EC 40%, #FFF7EC 100%) !important;
+/* ===== «التالي» في خطوة اللعب: مكانه ثابت تحت المحتوى، والمحتوى بيسكرول جوّاه =====
+   قبل كده الزرار كان بينزل تحت الشاشة (٢١px) أثناء اللعب. والـsticky كان بيلزق فوق
+   حروف «ابني الكلمة» فيغطيها. الحل: عمود بارتفاع الشاشة — الكارت بيسكرول، والشريط
+   تحتيه في مكانه، فمفيش تغطية ولا خروج عن الشاشة. */
+body.in-lesson .letter-page.play-step .steps{
+  display:flex !important;
+  flex-direction:column !important;
+  height:calc(100dvh - 118px) !important;
+  max-height:calc(100dvh - 118px) !important;
+  gap:4px !important;
 }
-body.in-lesson .letter-page.play-step .steps-foot .steps-next,
-body.in-lesson .letter-page.mic-step .steps-foot .steps-next{
-  margin-bottom:0 !important;
+body.in-lesson .letter-page.play-step .steps-body{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  height:auto !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch !important;
+  padding-bottom:8px !important;
 }
-/* الشريط اللازق بيغطي آخر عنصر تفاعلي (حروف «ابني الكلمة») — مساحة تحته بمقدار
-   ارتفاعه + ٢٤px عشان السكرول يوصل لآخر حرف فوقه */
-body.in-lesson .letter-page.play-step .steps-body,
-body.in-lesson .letter-page.mic-step .steps-body{
-  padding-bottom:96px !important;
-  scroll-padding-bottom:96px !important;
+body.in-lesson .letter-page.play-step .steps-foot{
+  position:static !important;
+  flex:0 0 auto !important;
+  padding:6px 0 8px !important;
+  background:#FFF7EC !important;
 }
+body.in-lesson .letter-page.play-step .steps-foot .steps-next{ margin:0 auto !important }
