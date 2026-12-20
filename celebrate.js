@@ -76,39 +76,24 @@ var Celebrate = (function () {
     try { if (window.Voice) Voice.play('praise-1-hamza', {}); } catch (e2) {}
   }
 
-  /* كارت الفوز */
+  /* كارت الفوز: أوفرلاي ثابت في body — عرضه مش مربوط بأي حاوية في الصفحة */
   function win(o) {
     o = o || {};
     var host = o.host;
     if (!host) return null;
-    if (host.__celebDone) return host.__celebDone;
+    if (host.__celebDone && host.__celebDone.isConnected) return host.__celebDone;
     host.__celebDone = true;
-    /* الكارت بيتعلّق على أوسع حاوية متاحة (كارت الخطوة) — مضيف اللعبة ممكن يكون ضيّق
-       أو inline بعد ما اللعبة بتتمسح، فالكارت كان بيطلع نحيف (~٩٢px) */
-    var surf = host;
-    try {
-      var sc = host.closest ? host.closest('.step-card') : null;
-      if (sc && sc.getBoundingClientRect().width >= 240) surf = sc;
-      else if (host.getBoundingClientRect().width < 240) {
-        var pa = host.parentElement;
-        while (pa && pa.getBoundingClientRect().width < 240 && pa !== document.body) pa = pa.parentElement;
-        if (pa) surf = pa;
-      }
-    } catch (eSurf) {}
-    host = surf;
-    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-    /* المضيف ممكن يكون اتفرّغ (width=0) بعد ما اللعبة اتمسحت — الكارت لازم ياخد عرض الشاشة */
-    try { if (host.clientWidth < 240) host.style.width = '100%'; if (!host.clientHeight || host.clientHeight < 260) host.style.minHeight = '320px'; } catch (eW) {}
     hideNext();
 
+    var overlay = document.createElement('div');
+    overlay.className = 'cel-overlay';
     var card = document.createElement('div');
-    card.className = 'celeb-card';
+    card.className = 'cel-card';
+    overlay.appendChild(card);
 
     var slot = document.createElement('div');
     slot.className = 'celeb-mascot';
-    try {
-      if (window.Mascot && Mascot.big) slot.appendChild(Mascot.big(o.mascot || 104));
-    } catch (eM) {}
+    try { if (window.Mascot && Mascot.big) slot.appendChild(Mascot.big(o.mascot || 104)); } catch (eM) {}
     card.appendChild(slot);
 
     var t = document.createElement('div');
@@ -117,14 +102,19 @@ var Celebrate = (function () {
     card.appendChild(t);
 
     if (o.sub) {
-      var s = document.createElement('div');
-      s.className = 'celeb-sub';
-      s.textContent = o.sub;
-      card.appendChild(s);
+      var s2 = document.createElement('div');
+      s2.className = 'celeb-sub';
+      s2.textContent = o.sub;
+      card.appendChild(s2);
     }
 
     var acts = document.createElement('div');
     acts.className = 'celeb-acts';
+    function closeOverlay() {
+      try { overlay.remove(); } catch (e) {}
+      try { host.__celebDone = null; } catch (e2) {}
+      showNext();
+    }
     if (typeof o.again === 'function') {
       var ag = document.createElement('button');
       ag.type = 'button';
@@ -132,8 +122,7 @@ var Celebrate = (function () {
       ag.textContent = o.againLabel || 'العب تاني';
       ag.onclick = function (e) {
         e.preventDefault();
-        try { host.__celebDone = null; } catch (e1) {}
-        showNext();
+        closeOverlay();
         try { o.again(); } catch (e2) {}
       };
       acts.appendChild(ag);
@@ -144,18 +133,18 @@ var Celebrate = (function () {
     go.textContent = o.nextLabel || 'كمّل ←';
     go.onclick = function (e) {
       e.preventDefault();
-      showNext();
+      closeOverlay();
       if (typeof o.onNext === 'function') o.onNext();
     };
     acts.appendChild(go);
     card.appendChild(acts);
 
-    host.appendChild(card);
-    burst(host);
+    document.body.appendChild(overlay);
+    burst(card);
     try { if (window.App && App.addStars) App.addStars(o.stars == null ? 1 : o.stars); } catch (eS) {}
     pulse();
     if (o.sound !== false) setTimeout(voice, 180);
-    return card;
+    return overlay;
   }
 
   /* غلط: اهتزاز خفيف للكارت + «جرّب تاني» — من غير نجمة */

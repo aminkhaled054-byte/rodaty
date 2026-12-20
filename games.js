@@ -84,7 +84,7 @@ var Game = (function () {
         var _nm = ((window.App && App.state && App.state.name) || 'بطل');
         var _win = ok >= 3;
         Celebrate.win({ host: host, title: _win ? ('شاطر يا ' + _nm + '!') : 'محاولة حلوة يا ' + _nm,
-          sub: ok > 0 ? ('جبت ' + arWordStatic(ok) + ' من ' + arWordStatic(TOTAL) + ' صح') : 'خلصت اللعبة كلها',
+          sub: ok > 0 ? ('جبت ' + arWordStatic(ok) + ' من ' + arWordStatic(TOTAL) + ' جولات') : 'خلصت اللعبة كلها',
           onNext: function () { if (onDone) onDone('next'); } });
         return;
       }
