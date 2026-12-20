@@ -77,6 +77,12 @@
       dots.push(d);
       bar.appendChild(d);
       st.node.classList.add('step-node');
+      /* الكارت ياخد عرض الشاشة كامل — كان بينكمش لعرض محتواه (~٢١٤px جوّه ٣٤٠) */
+      try {
+        st.node.style.setProperty('width', '100%', 'important');
+        st.node.style.setProperty('max-width', '100%', 'important');
+        st.node.style.setProperty('box-sizing', 'border-box', 'important');
+      } catch (eW0) {}
       body.appendChild(st.node);
     });
 

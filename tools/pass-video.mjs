@@ -53,15 +53,15 @@ async function step4(){
     const r=await page.evaluate(()=>{
       const bs=[...document.querySelectorAll('.balloon')].filter(b=>b.offsetParent&&!b.classList.contains('is-done'));
       const opts=[...document.querySelectorAll('.opt')].filter(b=>b.offsetParent&&!b.disabled);
-      const pics=[...document.querySelectorAll('.ge-pic')].filter(b=>b.offsetParent);
-      if(document.querySelector('.celeb-card')) return {act:'celeb'};
+      const pics=[...document.querySelectorAll('.ge-pic')].filter(b=>b.offsetParent&&b.isConnected);
+      if(document.querySelector('.cel-overlay')) return {act:'celeb'};
       if(bs.length){ const hit=bs.find(b=>b.querySelector('svg'))||bs[0]; hit.click(); return {act:'balloon'}; }
       if(opts.length){ const hit=opts.find(o=>(o.textContent||'').trim()==='أ')||opts[0]; hit.click(); return {act:'opt'}; }
-      if(pics.length){ pics[0].click(); return {act:'pic'}; }
+      if(pics.length){ try{pics[0].click();}catch(e){} return {act:'pic'}; }
       return {act:'none'};
     });
     if(r.act==='celeb') return 'celeb';
-    if(r.act==='none'){ await sleep(1200); if(await page.evaluate(()=>!!document.querySelector('.celeb-card'))) return 'celeb'; }
+    if(r.act==='none'){ await sleep(1200); if(await page.evaluate(()=>!!document.querySelector('.cel-overlay'))) return 'celeb'; }
     await sleep(1500);
   }
   return 'timeout';
@@ -85,7 +85,7 @@ await sleep(1500);
 let rvLog=[];
 for(let q=0;q<5;q++){
   const r=await page.evaluate(()=>{
-    if(document.querySelector('.celeb-card')) return 'celeb';
+    if(document.querySelector('.cel-overlay')) return 'celeb';
     const o=[...document.querySelectorAll('.quiz-o')].filter(x=>x.offsetParent&&!x.disabled);
     if(o.length){ const hit=o.find(x=>/أَلِف|ألف/.test(x.textContent||''))||o[0]; hit.click(); return 'quiz:'+(hit.textContent||'').trim(); }
     const r2=[...document.querySelectorAll('.rv-opt')].filter(x=>x.offsetParent);

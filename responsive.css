@@ -1449,3 +1449,59 @@ body.in-lesson .letter-page.play-step .btn.sun:not(.steps-next){
   border:1.5px solid #E8D3AE !important; box-shadow:0 4px 0 #E8D3AE !important;
   font-size:15px !important; min-height:44px !important;
 }
+
+/* ===== خطوة «العب»: كروت الإجابات تاخد المساحة بدل الفراغ تحت ===== */
+body.in-lesson .letter-page.play-step .opt{
+  min-height:0 !important; height:min(24vh,140px) !important; aspect-ratio:auto !important;
+  font-size:min(11vw,44px) !important; border-radius:22px !important;
+}
+body.in-lesson .letter-page.play-step .opt.opt-pic{
+  height:min(26vh,160px) !important; aspect-ratio:auto !important;
+}
+body.in-lesson .letter-page.play-step .opts{
+  display:grid !important; gap:14px !important; grid-template-columns:repeat(3,1fr) !important; align-items:stretch !important;
+}
+body.in-lesson .letter-page.play-step .opts.two{ grid-template-columns:1fr 1fr !important }
+body.in-lesson .letter-page.play-step .opt{ width:100% !important }
+body.in-lesson .letter-page.play-step .ge-pic{
+  min-height:min(34vh,190px) !important; border-radius:22px !important;
+}
+body.in-lesson .letter-page.play-step .opts,
+body.in-lesson .letter-page.play-step .ge-wrap .opts{ gap:14px !important }
+body.in-lesson .letter-page.play-step .balloon{
+  /* الحجم مربوط بالارتفاع كمان — على 360×560 البالون كان بيتقطع تحت شريط «التالي» */
+  width:min(50vw, 30vh) !important; max-width:186px !important;
+  height:min(56vw, 34vh) !important; max-height:208px !important;
+  font-size:min(28vw, 17vh) !important;
+}
+@media (min-width:520px){
+  body.in-lesson .letter-page.play-step .balloon{ width:178px !important; height:200px !important; font-size:98px !important }
+}
+
+/* كارت الخطوة كان بينكمش لعرض المحتوى (214px جوّه 340) — ده كان سبب «الفراغ» والكروت الصغيرة */
+body.in-lesson .letter-page .steps-body > .step-card{
+  width:100% !important; max-width:100% !important; box-sizing:border-box !important;
+}
+body.in-lesson .letter-page .ge-host,
+body.in-lesson .letter-page .ge-wrap{ width:100% !important; box-sizing:border-box !important }
+body.in-lesson .letter-page.play-step .opts{ width:100% !important }
+
+/* شاشات قصيرة (٣٦٠×٥٦٠): البالون لازم يفضل فوق شريط «التالي» */
+@media (max-height:640px){
+  body.in-lesson .letter-page.play-step .balloon{
+    width:min(46vw, 26vh) !important; height:min(52vw, 30vh) !important; font-size:min(26vw, 15vh) !important;
+  }
+  body.in-lesson .letter-page.play-step .balloon-field{ gap:12px !important }
+  body.in-lesson .letter-page.play-step .opt{ height:min(16.5vh,96px) !important }
+  body.in-lesson .letter-page.play-step .opts{ gap:10px !important }
+  body.in-lesson .letter-page.play-step .opt.opt-pic{ height:min(20vh,112px) !important }
+  /* المحتوى مايتخبّاش تحت شريط «التالي» على الشاشات القصيرة */
+  body.in-lesson .letter-page.play-step .steps-body{ padding-bottom:86px !important }
+  body.in-lesson .letter-page.play-step .prompt{
+    padding:6px 10px !important; border-radius:16px !important; display:flex !important;
+    flex-direction:row !important; align-items:center !important; justify-content:center !important; gap:8px !important;
+  }
+  body.in-lesson .letter-page.play-step .prompt .q{ font-size:15px !important; margin:0 !important }
+  body.in-lesson .letter-page.play-step .prompt .btn{ min-height:38px !important; font-size:13px !important }
+  body.in-lesson .letter-page.play-step .step-h{ font-size:15px !important; margin:0 !important }
+}
