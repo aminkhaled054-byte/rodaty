@@ -369,7 +369,10 @@
     }
 
     var nm = childName();
-    var stars = Number(state.stars || 0);
+    /* الكارت لازم يقرا الحالة الحالية بعد أي تبديل — قبل كده كان بياخد
+       لقطة قبل starsSync فبيظهر رقم الطفل اللي قبله. */
+    try { if (window.starsSync) starsSync(); } catch (eSS) {}
+    var stars = Number((window.App && App.state ? App.state.stars : state.stars) || 0);
 
     /* كارت الطفل النشط */
     var card = el('div', 'b2-card');
