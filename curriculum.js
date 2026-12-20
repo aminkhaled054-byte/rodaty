@@ -3536,18 +3536,26 @@ const CURRICULUM = [
 
     /* ٣) اكتب — اللوحة */
     var stepWrite = null;
+    /* نهاية الرسم كانت بتنادي goStep(3) — رقم من تخطيط قديم بخمس خطوات.
+       بعد ما الدرس بقى ٨ خطوات، ده كان بيرجّع الطفل من خطوة ٥ لخطوة ٤.
+       دلوقتي بنجيب مكان اللوحة من الخطة الحقيقية. */
+    function _padDone(card) {
+      var i = -1;
+      try { for (var k = 0; k < plan.length; k++) { if (plan[k][1] === card) { i = k; break; } } } catch (e) {}
+      goStep(i >= 0 ? i + 1 : 3);
+    }
     if (window.TracePad && f.level.id === 'pre' && ls.kind === 'رقم') {
       var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
       var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
       stepWrite = el('div', 'step-card');
-      stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم بإيدك', note: 'اكتب الرقم بإيدك', onDone: function () { goStep(3); } }));
+      stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم بإيدك', note: 'اكتب الرقم بإيدك', onDone: function () { _padDone(stepWrite); } }));
     } else if (window.TracePad && f.level.id === 'pre' && ls.kind === 'مهارة يد') {
       var g = 'free';
       if (/المستقيم/.test(ls.title)) g = 'line-v';
       else if (/المايل/.test(ls.title)) g = 'line-d';
       else if (/الدواير|دواير/.test(ls.title)) g = 'circle';
       stepWrite = el('div', 'step-card');
-      stepWrite.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك', onDone: function () { goStep(3); } }));
+      stepWrite.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك', onDone: function () { _padDone(stepWrite); } }));
     }
 
     /* ٤) العب واتكلم — المايك والنجمة */
