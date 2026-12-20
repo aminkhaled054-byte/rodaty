@@ -413,7 +413,7 @@ body.in-lesson .letter-page .pp{ display:none !important }
 body.in-lesson .step-node .quiz-q{ margin:6px 0 10px }
 body.in-lesson .step-node .quiz-p{ font-size:15px; font-weight:900; color:#3E3222; line-height:1.5; margin-bottom:6px }
 body.in-lesson .step-node .quiz-opts{ display:flex; flex-wrap:wrap; gap:8px }
-body.in-lesson .step-node .quiz-o{ flex:1 1 30%; min-height:46px; border-radius:14px; border:1.5px solid #E8D3AE;
+body.in-lesson .step-node .quiz-o{ flex:1 1 30%; min-height:66px; border-radius:18px; border:2.5px solid #E8D3AE; font-size:20px;
   background:#FFFDF8; color:#3E3222; font-family:inherit; font-size:16px; font-weight:900 }
 body.in-lesson .step-node .quiz-o.is-ok{ background:#DFF3E4; border-color:#16A34A; color:#14532D }
 body.in-lesson .step-node .quiz-o.is-try{ animation:hzShake .5s ease }

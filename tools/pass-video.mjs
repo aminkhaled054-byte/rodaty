@@ -82,9 +82,22 @@ if(await dot()===4){ await page.evaluate(()=>{const b=[...document.querySelector
 log.push('after play dot='+await dot());
 /* ٥ مراجعة */
 await sleep(1500);
-const rv=await page.evaluate(()=>{const o=[...document.querySelectorAll('.rv-opt')].filter(x=>x.offsetParent); if(!o.length)return 'none'; const hit=o.find(x=>(x.textContent||'').trim()==='أ')||o[0]; hit.click(); return 'clicked';});
-log.push('review '+rv);
-await sleep(1800);
+let rvLog=[];
+for(let q=0;q<5;q++){
+  const r=await page.evaluate(()=>{
+    if(document.querySelector('.celeb-card')) return 'celeb';
+    const o=[...document.querySelectorAll('.quiz-o')].filter(x=>x.offsetParent&&!x.disabled);
+    if(o.length){ const hit=o.find(x=>/أَلِف|ألف/.test(x.textContent||''))||o[0]; hit.click(); return 'quiz:'+(hit.textContent||'').trim(); }
+    const r2=[...document.querySelectorAll('.rv-opt')].filter(x=>x.offsetParent);
+    if(r2.length){ const hit=r2.find(x=>(x.textContent||'').trim()==='أ')||r2[0]; hit.click(); return 'rv:'+(hit.textContent||'').trim(); }
+    return 'none';
+  });
+  rvLog.push(r);
+  if(r==='celeb') break;
+  await sleep(1900);
+}
+log.push('step5 '+rvLog.join(' > '));
+await sleep(1200);
 await page.screenshot({path:'test-artifacts/pass-step5.png'});
 await sleep(2200);
 await page.screenshot({path:'test-artifacts/pass-end.png'});
