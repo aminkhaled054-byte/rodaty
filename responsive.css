@@ -1103,3 +1103,6 @@ body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-pic img.merged-
   width:100% !important; height:100% !important; object-fit:contain !important; object-position:50% 50% !important;
 }
 body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-letter-card{ display:none !important }
+
+/* «اسمع نفسك»: بيشغّل تسجيل الطفل الحقيقي */
+.mic-self{ margin:8px auto 0; display:block }

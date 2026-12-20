@@ -1062,7 +1062,16 @@ const CURRICULUM = [
     var heardBox = el('div', 'mic-heard', '');
     heardBox.style.display = 'none';
     function setHeard(t) { var v = String(t || '').trim(); if (!v) return; heardBox.style.display = ''; heardBox.textContent = 'سمعتك: ' + v; }
-    var tries = 0, liveTimer = null;
+    var tries = 0, liveTimer = null, heardVoice = false;
+    /* «اسمع نفسك»: بيشغّل آخر تسجيل حقيقي لصوت الطفل (مش صوت مولّد) */
+    var selfPlay = el('button', 'btn ghost sm mic-self', '🔊 اسمع نفسك');
+    selfPlay.type = 'button';
+    selfPlay.style.display = 'none';
+    selfPlay.onclick = function (e) {
+      e.preventDefault();
+      if (window.Mic && Mic.playLast && Mic.playLast()) { hint.textContent = 'اسمع نفسك 🎧'; return; }
+      hint.textContent = 'لسه مفيش تسجيل — دوس المايك الأول';
+    };
     var said = el('button', 'btn ghost sm mic-said', 'قلتها ✓');
     said.type = 'button';
     said.style.display = 'none';
@@ -1076,6 +1085,7 @@ const CURRICULUM = [
     function hideSaid() { if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; } said.style.display = 'none'; }
     function showErr(msg) { err.textContent = msg || ''; err.style.display = msg ? '' : 'none'; if (msg) { retry.style.display = ''; } else { retry.style.display = 'none'; } }
     function setLevel(v) {
+      if (!heardVoice && (v || 0) > 0.02) { heardVoice = true; setDiag('سمعت صوتك'); }
       var bs = wave.children;
       for (var i = 0; i < bs.length; i++) {
         var h = 6 + Math.round((v || 0) * 26 * (0.45 + 0.55 * Math.abs(Math.sin((i + 1) * 1.1))));
@@ -1145,9 +1155,10 @@ const CURRICULUM = [
         passed = true;
         showErr('');
         showSaid();
-        hint.textContent = 'تمام — نكمّل';
+        hint.textContent = (window.MediaRecorder ? 'سجلت ✓ — نكمّل' : 'تمام — نكمّل');
         try { if (onCorrect) onCorrect(); } catch (e7) {}
       }, 3500);
+      heardVoice = false;
       Mic.listen(targets, {
         onLevel: setLevel,
         onHeard: function (t) { setHeard(t); setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
@@ -1156,6 +1167,7 @@ const CURRICULUM = [
         stopLive();
         mic.disabled = false;
         mic.classList.remove('is-listening');
+        if (window.Mic && Mic.hasRecording && Mic.hasRecording()) { selfPlay.style.display = ''; }
         if (res && res.ok) {
           passed = true;
           hideSaid();
@@ -1198,7 +1210,8 @@ const CURRICULUM = [
         /* no-speech / nomatch: التعرف مش شرط للتقدم — بنعتبر المحاولة حصلت ونكمّل بنجمة كاملة */
         showErr('');
         showSaid();
-        hint.textContent = 'تمام — نكمّل';
+        hint.textContent = (window.MediaRecorder ? 'سجلت ✓ — نكمّل' : 'تمام — نكمّل');
+        if (window.Mic && Mic.hasRecording && Mic.hasRecording()) selfPlay.style.display = '';
         if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (e6) {} }
       }).catch(function () {
         stopLive(); mic.disabled = false; mic.classList.remove('is-listening');
@@ -1213,6 +1226,7 @@ const CURRICULUM = [
     wrap.appendChild(live);
     wrap.appendChild(heardBox);
     wrap.appendChild(said);
+    wrap.appendChild(selfPlay);
     wrap.appendChild(retry);
     wrap.appendChild(diag);
     return wrap;

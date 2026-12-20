@@ -95,6 +95,35 @@ const Mic = (function () {
      مهم: بنفتح المايك بـgetUserMedia الأول — عشان الصلاحية تبان وللطفل/الأهل سبب واضح،
      ولأن مؤشر الصوت (الموجة) بيشتغل من نفس الستريم حتى لو التعرّف على الكلام مش متاح. */
   var stream = null, actx = null, raf = null;
+  /* تسجيل صوت الطفل فعليًا (مش بس عدّ ثواني) — بيشتغل على نفس الستريم بتاع المايك */
+  var mr = null, mchunks = [];
+
+  function startRec(st) {
+    try {
+      if (!window.MediaRecorder || !st) return;
+      mchunks = [];
+      mr = new MediaRecorder(st);
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) mchunks.push(e.data); };
+      mr.onstop = function () {
+        try {
+          var b = new Blob(mchunks, { type: (mchunks[0] && mchunks[0].type) || 'audio/webm' });
+          if (b.size > 1200) {
+            if (Mic._url) { try { URL.revokeObjectURL(Mic._url); } catch (eR) {} }
+            Mic._url = URL.createObjectURL(b);
+          }
+        } catch (eB) {}
+      };
+      mr.start();
+    } catch (eS) { mr = null; }
+  }
+  function stopRec() {
+    try { if (mr && mr.state && mr.state !== 'inactive') mr.stop(); } catch (eT) {}
+    mr = null;
+  }
+  function playLast() {
+    if (!Mic._url) return false;
+    try { var a = new Audio(Mic._url); a.play(); return true; } catch (eP) { return false; }
+  }
 
   function stopAudio() {
     try { if (raf) cancelAnimationFrame(raf); } catch (e0) {}
@@ -127,6 +156,7 @@ const Mic = (function () {
         if (tick) { clearInterval(tick); tick = null; }
         try { if (rec && rec.abort) rec.abort(); } catch (e0) {}
         rec = null;
+        stopRec();
         stopAudio();
         if (opts.onLevel) { try { opts.onLevel(0); } catch (e1) {} }
         resolve(res);
@@ -226,6 +256,7 @@ const Mic = (function () {
         if (done) { try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
         stream = st;
         startMeter(st);
+        startRec(st);
         startSR();
         tick = setInterval(function () {
           var now = Date.now();
@@ -246,6 +277,7 @@ const Mic = (function () {
     });
   }
 
-  return { supported: supported, srAvailable: srAvailable, listen: listen, matches: matches, norm: norm, variantsFor: variantsFor };
+  return { supported: supported, srAvailable: srAvailable, listen: listen, matches: matches, norm: norm, variantsFor: variantsFor,
+    playLast: playLast, hasRecording: function () { return !!Mic._url; } };
 })();
 window.Mic = Mic;
