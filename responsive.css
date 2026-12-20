@@ -1393,3 +1393,17 @@ body.in-lesson .step-node .say-again{
 /* بالونات «فين حرف X؟»: الحرف أبيض رفيع على لون قوي كان صعب يتقري — بقى أكبر وأتخن بظل خفيف */
 .balloon{ color:#FFFCF4 !important; font-size:40px !important; font-weight:900 !important;
   font-family:"Noto Naskh Arabic","Amiri",serif !important; text-shadow:0 2px 0 rgba(90,50,30,.35) !important }
+
+/* خطوة «العب»: الفراغ الميت كان من ارتفاع .balloon-field الثابت — بقى تلقائي، والدواير أكبر */
+body.in-lesson .letter-page.play-step .balloon-field{
+  height:auto !important; min-height:0 !important; padding:2px 0 !important; gap:20px !important; align-items:center !important;
+}
+body.in-lesson .letter-page.play-step .balloon{
+  width:42vw !important; max-width:172px !important;
+  height:calc(42vw * 1.12) !important; max-height:196px !important;
+  font-size:calc(42vw * 0.56) !important;
+}
+@media (min-width:520px){
+  body.in-lesson .letter-page.play-step .balloon{ width:172px !important; height:196px !important; font-size:96px !important }
+}
+/* ملاحظة: محاولة زقّ شريط النقط لليمين خلّت «من الأول» يركب على النقطة الرابعة — اترجعت */
