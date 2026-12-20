@@ -252,11 +252,13 @@
               if (pts[qi].x > px1) px1 = pts[qi].x;
               if (pts[qi].y > py1) py1 = pts[qi].y;
             }
-            var pw = Math.max(1, px1 - px0), ph = Math.max(1, py1 - py0);
-            var tx = (mb[2] - mb[0]) / pw, ty = (mb[3] - mb[1]) / ph;
+            /* إزاحة بس — من غير تحجيم: المسار اترسم من نفس الحرف بنفس المقاس،
+               فالتحجيم كان بيسحب البيليه على حدود الحبر بدل نصّه */
+            var dxq = ((mb[0] + mb[2]) / 2) - ((px0 + px1) / 2);
+            var dyq = ((mb[1] + mb[3]) / 2) - ((py0 + py1) / 2);
             for (var qj = 0; qj < pts.length; qj++) {
-              pts[qj].x = mb[0] + (pts[qj].x - px0) * tx;
-              pts[qj].y = mb[1] + (pts[qj].y - py0) * ty;
+              pts[qj].x = pts[qj].x + dxq;
+              pts[qj].y = pts[qj].y + dyq;
             }
             try { cv.setAttribute('data-align2', mb.join(',')); } catch (eZ2) {}
           }
@@ -279,6 +281,12 @@
         path = path.concat(segs[si]);
       }
       if (!path.length) return;
+      /* اتجاه الكتابة: نبدأ من أعلى نقطة في المسار (بداية الحرف) — عربي بيتكتب من فوق لتحت */
+      try {
+        var _top = 0;
+        for (var _ti = 1; _ti < path.length; _ti++) if (path[_ti].y < path[_top].y) _top = _ti;
+        if (_top > path.length / 2) { path = path.slice().reverse(); }
+      } catch (eRv) {}
       /* خرز موزّع على المقاطع بالترتيب (الأساسي الأول وبعده النقطة) */
       var NB = Math.min(14, Math.max(6, Math.round(path.length / 8)));
       var perSeg = [];
@@ -296,13 +304,29 @@
           beads.push({ x: path[idx].x, y: path[idx].y, pidx: idx, on: false });
         }
       }
+      /* أي نقطة بره مستطيل حبر الحرف تتقصّ على الحدود — البيليه ما تطلعش بره الحبر */
+      try {
+        var _mb = (cv.getAttribute('data-maskbox') || '').split(',').map(Number);
+        if (_mb.length === 4 && _mb[2] > _mb[0]) {
+          var _cl = function (b) {
+            if (b.x < _mb[0]) b.x = _mb[0]; if (b.x > _mb[2]) b.x = _mb[2];
+            if (b.y < _mb[1]) b.y = _mb[1]; if (b.y > _mb[3]) b.y = _mb[3];
+          };
+          for (var _bi = 0; _bi < beads.length; _bi++) _cl(beads[_bi]);
+          for (var _pj = 0; _pj < path.length; _pj++) _cl(path[_pj]);
+        }
+      } catch (eCl) {}
       handle.x = beads[0].x; handle.y = beads[0].y;
       /* بيليه مرشدة بتتحرك على مسار الحرف: بتورّي الطفل يبدأ منين ويروح فين.
          بتختفي أول ما الطفل يحطّ صبعه على اللوحة. */
       try {
         if (beads.length > 2) {
-          if (!window.__tpBeadEl) { window.__tpBeadEl = el('div', 'tp-guide-bead'); box.appendChild(window.__tpBeadEl); }
           var gEl = window.__tpBeadEl;
+          if (!gEl || !gEl.isConnected || gEl.parentNode !== box) {
+            gEl = el('div', 'tp-guide-bead');
+            box.appendChild(gEl);
+            window.__tpBeadEl = gEl;
+          }
           gEl.style.display = '';
           var kf = beads.map(function (b) { return { transform: 'translate(' + Math.round(b.x) + 'px,' + Math.round(b.y) + 'px)' }; });
           kf.push({ transform: 'translate(' + Math.round(beads[0].x) + 'px,' + Math.round(beads[0].y) + 'px)' });
