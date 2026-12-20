@@ -524,13 +524,28 @@ var App = (function () {
       var _sc0 = (typeof childScope === 'function') ? childScope() : null;
       var _h0 = location.hash || '';
       var _act0 = /^#\/dars\//.test(_h0) ? _h0.replace(/^#\//, '').replace(/[\/#]/g, ':') : '';
+      /* بره مسار الدرس: المفتاح من معرّف الدرس نفسه — عشان الدرس مايديش
+         نجمة تانية لو المنح حصل والشاشة مش على #/dars. */
+      if (!_act0 && lessonId) _act0 = 'dars:' + String(lessonId);
       if (_sc0 && _act0) {
         _gKey = 'rodaty_lstar_' + _sc0 + '__' + _act0;
         if (localStorage.getItem(_gKey) === '1') return { stars: state.stars, done: true, already: true };
       }
     } catch (eG0) { _gKey = null; }
+    var _before = state.stars || 0;
     addStars(1);
-    try { window.__lastAward = { already: false }; } catch (e1) {}
+    try { window.__lastAward = { already: false, gained: (state.stars || 0) > _before }; } catch (e1) {}
+    /* (٣) العدّاد اليومي للطفل النشط — بتوقيت القاهرة، ومفتاح واحد للنجوم والدرس. */
+    try {
+      var _dsc = (typeof childScope === 'function') ? childScope() : null;
+      if (_dsc && window.scopeGuardKey && window.scopeGuardKey('rodaty_daily_' + _dsc)) {
+        var _dk = 'rodaty_daily_' + _dsc;
+        var _cai = new Date(Date.now() + 2 * 3600 * 1000).toISOString().slice(0, 10);
+        var _cur = {}; try { _cur = JSON.parse(localStorage.getItem(_dk) || '{}') || {}; } catch (eD0) {}
+        var _n = (_cur.day === _cai) ? (+(_cur.stars || 0) + 1) : 1;
+        localStorage.setItem(_dk, JSON.stringify({ day: _cai, stars: _n }));
+      }
+    } catch (eD1) {}
     if (_gKey) { try { localStorage.setItem(_gKey, '1'); } catch (eG1) {} }
     try {
       var code = (window.KidSwitch && KidSwitch.current) ? KidSwitch.current() : '';
@@ -652,7 +667,7 @@ var App = (function () {
     card.appendChild(el('div', 'done-star', '<svg viewBox="0 0 24 24" width="104" height="104" aria-hidden="true"><path d="M12 1.8l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.6 5.8 20.9 7 14 2 9.1l6.9-1z" fill="#F5B731" stroke="#C98F00" stroke-width="1.1" stroke-linejoin="round"/></svg>'));
     card.appendChild(el('div', 'done-t', nm ? ('برافو يا ' + nm + '!') : 'برافو يا بَطَل!'));
     /* لو الدرس كان مكتمل قبل كده مفيش نجمة جديدة — النص مايقولش «كسبت نجمة». */
-    var _gotStar = !(window.__lastAward && window.__lastAward.already);
+    var _gotStar = !!(window.__lastAward && window.__lastAward.gained);
     card.appendChild(el('div', 'done-s', _gotStar ? 'خلصت الدرس وكسبت نجمة' : 'خلصت الدرس'));
 
     /* شخصية الطفل المختارة — هي اللي بتقول برافو */

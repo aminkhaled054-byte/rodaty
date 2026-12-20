@@ -1741,7 +1741,7 @@ const CURRICULUM = [
         starWrap.innerHTML = svg + '<span class="wc-sp s1">✦</span><span class="wc-sp s2">✦</span><span class="wc-sp s3">✦</span>';
         wc.appendChild(starWrap);
         wc.appendChild(el('div', 'wc-t', 'برافو يا بَطَل!'));
-        wc.appendChild(el('div', 'wc-s', (window.__lastAward && window.__lastAward.already) ? 'خلصت الدرس' : 'خلصت الدرس وكسبت نجمة'));
+        wc.appendChild(el('div', 'wc-s', (window.__lastAward && window.__lastAward.gained) ? 'خلصت الدرس وكسبت نجمة' : 'خلصت الدرس'));
         /* R11: عدد نجوم الدرس (كل خطوة = نجمة) — مقيس من نقاط الخطوات نفسها */
         var stN = 0, stD = 0;
         try {
@@ -3703,7 +3703,14 @@ const CURRICULUM = [
     var rt = repeatTarget(ls);
     var micWrapG = null, skipWrapG = null, guideG = null;
     if (rt) {
-      micWrapG = micCard(rt.targets, rt.label, rt.aria, function () { setTimeout(function () { if (doneBtn) doneBtn.click(); }, 700); });
+      /* «قلتها» بتسجّل إن الطفل قال بس — مش بتنهي الدرس. قبل كده كانت
+         بتنادي doneBtn.click() فالطفل يخلص الدرس بتلوين ناقص. */
+      micWrapG = micCard(rt.targets, rt.label, rt.aria, function () {
+        try {
+          var _c = stepsWrap && stepsWrap.__cur ? stepsWrap.__cur() : 0;
+          if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(_c);
+        } catch (eMC) {}
+      });
       stepPlay.appendChild(micWrapG);
       skipWrapG = micSkipBtn(function () {
         /* تعدية خطوة النطق بس — مش إنهاء الدرس */
