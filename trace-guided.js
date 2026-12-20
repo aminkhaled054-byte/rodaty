@@ -222,9 +222,9 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
       /* مفيش نص مرجعي تحت المسار — محرّك واحد: كل حاجة من مسارات (fillText اتشال) */
-      var lw = Math.max(6, box * 0.125);        /* لين ١٢.٥٪ من مربع الحرف */
-      var lwInk = Math.max(5, box * 0.10);      /* حبر ١٠٪ */
-      var lwEdge = Math.max(7, box * 0.146);    /* حافة ١٤.٦٪ */
+      var lw = Math.max(5, box * 0.09);         /* لين ٩٪ — العمود يبان قلم مش كبسولة */
+      var lwInk = Math.max(4, box * 0.075);     /* حبر ٧.٥٪ */
+      var lwEdge = Math.max(6, box * 0.11);     /* حافة ١١٪ */
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       /* المسار كله: قناة فاتحة + حافة */
       strokes.forEach(function (s, k) {
@@ -305,8 +305,11 @@
           var mtop = Math.min.apply(null, ys);
           cur = [mcx, mtop - Math.max(10, kFit * 12)];
         }
-        /* حلقة البداية زي شاطر: r=30px شفافة، بدون نبض (مفيش حركة لوحدها) */
-        var rBase = Math.max(6, box * 0.125);   /* r=30px من 240 = ١٢.٥٪ */
+        /* السهم بقى نص الحجم وفوق نقطة البداية بره منطقة الحبر */
+        var arW = box * 0.039, arH = box * 0.040;
+        cur = [cur[0], cur[1] - (lw * 0.5 + arH + Math.max(4, box * 0.02))];
+        /* حلقة البداية */
+        var rBase = Math.max(5, box * 0.085);
         ctx.beginPath(); ctx.arc(cur[0], cur[1], rBase, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(63,163,77,.45)'; ctx.lineWidth = Math.max(2, kFit * 2); ctx.stroke();
         /* سهم الاتجاه: ٣٤×٣٨px أخضر #3FA34D بحافة بيضا ٤px */
@@ -322,7 +325,7 @@
         }
         if (!isFinite(ang)) ang = 0;
         ctx.save(); ctx.translate(cur[0], cur[1]); ctx.rotate(ang);
-        var arW = box * 0.0778, arH = box * 0.080;   /* ٣٤×٣٨px من مربع ٢٤٠ = ١٤٪×١٦٪ */
+        /* المقاس محسوب فوق: نص الحجم (٧٪×٨٪) */
         ctx.beginPath(); ctx.moveTo(arW, 0); ctx.lineTo(-arW * 0.8, -arH); ctx.lineTo(-arW * 0.8, arH); ctx.closePath();
         ctx.fillStyle = '#3FA34D'; ctx.fill();
         ctx.lineWidth = Math.max(1.6, box * 0.0167); ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke();
