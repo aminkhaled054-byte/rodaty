@@ -58,6 +58,54 @@
       });
   }
 
+
+  /* ===== المرجع الصوتي للتحقق (DTW): كليب الحرف نفسه بيتحوّل wav 16k mono ===== */
+  var REF_CACHE = {};
+  function resample16k(f32, rate) {
+    if (!rate || Math.abs(rate - 16000) < 1) return f32;
+    var n = Math.max(1, Math.round(f32.length * 16000 / rate)), out = new Float32Array(n), step = rate / 16000;
+    for (var i = 0; i < n; i++) {
+      var x = i * step, i0 = Math.floor(x), i1 = Math.min(f32.length - 1, i0 + 1), f = x - i0;
+      out[i] = (f32[i0] || 0) * (1 - f) + (f32[i1] || 0) * f;
+    }
+    return out;
+  }
+  function wavB64(f32) {
+    var n = f32.length, buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    function str(off, t) { for (var i = 0; i < t.length; i++) dv.setUint8(off + i, t.charCodeAt(i)); }
+    str(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    str(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (var i2 = 0; i2 < n; i2++) {
+      var v = Math.max(-1, Math.min(1, f32[i2]));
+      dv.setInt16(44 + i2 * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+    }
+    var bytes = new Uint8Array(buf), bin = '';
+    for (var b = 0; b < bytes.length; b += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(b, b + 8192));
+    return btoa(bin);
+  }
+  function refWavFor(ch) {
+    var key = null;
+    try { key = (window.Voice && Voice.letterKey) ? Voice.letterKey(ch) : null; } catch (e) {}
+    if (!key) return Promise.resolve(null);
+    if (REF_CACHE[key] !== undefined) return Promise.resolve(REF_CACHE[key]);
+    return fetch('assets/sounds/' + key + '.mp3', { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+      .then(function (buf) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!buf || !AC) return null;
+        var ac = new AC();
+        return ac.decodeAudioData(buf).then(function (ab) {
+          try { ac.close(); } catch (e) {}
+          var wav = wavB64(resample16k(ab.getChannelData(0), ab.sampleRate));
+          REF_CACHE[key] = wav;
+          return wav;
+        }).catch(function () { return null; });
+      })
+      .catch(function () { return null; });
+  }
+
   function listen(targets, cb) {
     cb = cb || {};
     if (typeof targets === 'string') targets = [targets];
@@ -79,7 +127,8 @@
          بنبعت إلا لو الملف نفسه فاضي/معدوم. */
       if (!rec.wav) return { ok: false, error: 'silent', heard: '', why: rec.why };
       try { beacon(); } catch (eB1) {}
-      return fetch('/api/asr', {
+      /* العرض: whisper. الحكم: DTW على كليب الحرف نفسه. الاتنين مع بعض. */
+      var asrP = fetch('/api/asr', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ audio: rec.wav, target: target, accept: accept, voicedMs: Math.round(rec.voicedMs || 0), sentMs: Math.round(rec.sentMs || rec.ms || 0) })
       }).then(function (r) { return r.json().catch(function () { return null; }); })
@@ -89,6 +138,46 @@
           return { ok: false, error: j.error || 'nomatch', heard: j.text || '', text: j.text || '', near: !!j.near, ms: j.ms };
         })
         .catch(function () { return { ok: false, error: 'network' }; });
+      var refP = refWavFor(accept[0] || target || '').then(function (ref) {
+        if (!ref) return { skipped: true };
+        return fetch('/api/verify', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ audio: rec.wav, ref: ref, target: target })
+        }).then(function (r) { return r.json().catch(function () { return null; }); })
+          .then(function (v) { return v || { error: 'network' }; })
+          .catch(function () { return { error: 'network' }; });
+      });
+      /* الحكم ما يستناش whisper: DTW بيرد في مللي ثانية، والسقف ٢٥٠٠ms بعدها بنكمّل بالحكم المحلي */
+      var early = false, asrLate = null;
+      var asrSettled = asrP.then(function (a) {
+        if (early && a && (a.text || a.heard) && typeof cb.onHeard === 'function') {
+          try { cb.onHeard(String(a.text || a.heard)); } catch (eH1) {}
+        }
+        asrLate = a;
+        return a;
+      }, function () { return { ok: false, error: 'network' }; });
+      var verP = Promise.race([
+        refP,
+        new Promise(function (r) { setTimeout(function () { r({ timeout: true }); }, 2500); })
+      ]);
+      return verP.then(function (ver) {
+        if (ver && typeof ver.ok === 'boolean') {
+          early = true;
+          var passV = ver.ok === true;
+          var errV = passV ? null : (ver.error || 'far');
+          return { ok: passV, heard: '', text: '', gate: 'verify', error: errV,
+            msg: passV ? '' : ((errV === 'too_short') ? 'قرب من الميك وقولها تاني' : 'مش سامع الكلمة صح — جرّب تاني'),
+            dist: (typeof ver.dist === 'number') ? ver.dist : null,
+            threshold: (typeof ver.threshold === 'number') ? ver.threshold : null,
+            asrOk: null, ms: ver.ms };
+        }
+        /* مفيش حكم سريع (مفيش مرجع/تأخر/شبكة): الحكم المحلي زي ما كان */
+        return asrSettled.then(function (asr) {
+          var heard = String((asr && (asr.text || asr.heard)) || '');
+          return { ok: !!(asr && asr.ok), heard: heard, text: heard, gate: 'asr',
+            error: (asr && asr.ok) ? null : ((asr && asr.error) || 'nomatch'), msg: '', asrOk: !!(asr && asr.ok), ms: asr && asr.ms };
+        });
+      });
     }).catch(function () { return { ok: false, error: 'gum-failed' }; });
   }
 
