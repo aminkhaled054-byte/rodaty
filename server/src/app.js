@@ -199,16 +199,29 @@ function makeApp(store) {
        عشان غلطة معلمة ماتقفلش المديرة ١٥ دقيقة. القفل الحقيقي على حساب المعلمة في المسار فوق. */
     const key = String(req.ip || '') + '|' + code;
     if (!pinAllowed(key, 10, 60 * 1000)) return res.status(429).json({ error: 'too_many_attempts' });
-    if (!/^\d{6}$/.test(pin)) return res.status(401).json({ error: 'bad_credentials' });
     const nursery = await store.nurseryByCode(code);
     if (!nursery) return res.status(401).json({ error: 'bad_credentials', why: 'no_nursery' });
     const nkey = 'nur|' + nursery.id;
     const rows = await store.staffOfNursery(nursery.id);
     let hit = null;
-    for (const s2 of rows) {
-      if (!s2.pin_hash || s2.pin_hash.indexOf(':') < 0) continue;
-      const [salt2, hash2] = s2.pin_hash.split(':');
-      if (checkPassword(pin, salt2, hash2)) { hit = s2; break; }
+    /* ٢أ) رمز ٦ أرقام */
+    if (/^\d{6}$/.test(pin)) {
+      for (const s2 of rows) {
+        if (!s2.pin_hash || s2.pin_hash.indexOf(':') < 0) continue;
+        const [salt2, hash2] = s2.pin_hash.split(':');
+        if (checkPassword(pin, salt2, hash2)) { hit = s2; break; }
+      }
+    }
+    /* ٢ب) المديرة اللي سجّلت بكلمة سر: بنقبل كلمة السر بدل الرمز — عشان ما تتقفلش بره لوحتها.
+       (الرمز لسه شغال؛ ده مسار تاني جنبه، والمديرة بس.) */
+    if (!hit && pin.length >= 8) {
+      for (const s3 of rows) {
+        if (s3.role !== 'manager') continue;
+        try {
+          const u = await store.findUserById(s3.user_id);
+          if (u && u.salt && u.hash && checkPassword(pin, u.salt, u.hash)) { hit = s3; break; }
+        } catch (e) { /* لو الاستعلام فشل نكمّل بالرمز العادي */ }
+      }
     }
     /* البند الأمني: ٥ محاولات غلط على نفس الحضانة = قفل ١٥ دقيقة.
        المديرة مستثناة (بتدخل عادي) والقفل بيتصفّر مع دخولها. */

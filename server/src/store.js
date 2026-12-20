@@ -13,6 +13,7 @@ function memoryStore() {
     kind: 'memory',
     db,
     async findUserByEmail(email) { return db.users.find(u => u.email === email) || null; },
+    async findUserById(id) { return db.users.find(u => u.id === id) || null; },
     async createUser({ email, password, name }) {
       const p = hashPassword(password);
       const u = { id: uid(), email, name: name || '', salt: p.salt, hash: p.hash };
@@ -242,6 +243,7 @@ function pgStore(pool) {
   return {
     kind: 'pg', pool, q,
     findUserByEmail: (email) => q('select * from users where email=$1', [email]).then(r => r[0] || null),
+    findUserById: (id) => q('select * from users where id=$1', [id]).then(r => r[0] || null),
     createUser: async ({ email, password, name }) => {
       const p = hashPassword(password);
       return q('insert into users(email,name,salt,hash) values($1,$2,$3,$4) returning *', [email, name || '', p.salt, p.hash]).then(r => r[0]);

@@ -203,8 +203,22 @@
         };
         try { sessionStorage.setItem(TOKEN_KEY, j.token); } catch (e) {}
         try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+        /* رمز المديرة بيظهر مرة واحدة هنا — من غيره مش هتقدر تدخل تاني */
+        try {
+          var mp = j.manager && j.manager.pin;
+          if (mp) {
+            var box = document.createElement('div');
+            box.className = 'su-pin';
+            box.setAttribute('dir', 'rtl');
+            box.innerHTML = '<b>رمز المديرة: <bdi dir="ltr" style="font-size:26px;letter-spacing:3px">' + String(mp) + '</bdi></b>' +
+              '<div style="margin-top:6px;font-size:14px">اكتبيه في مكان آمن — بيدخلي بيه لوحة الحضانة مع كود الحضانة <bdi dir="ltr">' + String((j.nursery && j.nursery.code) || '') + '</bdi>.</div>';
+            var host = document.querySelector('main') || document.body;
+            host.appendChild(box);
+            try { localStorage.setItem('rodaty.mgr.pin.hint', String(mp)); } catch (e3) {}
+          }
+        } catch (eP) {}
         btn.textContent = 'تمام — بندخلك على اللوحة…';
-        location.replace('manager.html');
+        setTimeout(function () { location.replace('manager.html'); }, 2600);
         return;
       }
       btn.disabled = false;

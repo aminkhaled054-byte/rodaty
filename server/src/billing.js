@@ -417,6 +417,11 @@ function mount(app, ctx) {
     const used = await B.launchUsed(null);
     const p = priceFor(0, used);
 
+    /* رمز ٦ أرقام للمديرة: بيتخزن هاش، وبيترجع مرة واحدة في الرد عشان يبان في شاشة النجاح.
+       من غيره كانت المديرة بتسجّل وتدخل أوتوماتيك وبعدها مستحيل تدخل تاني (شاشة الدخول بتطلب رمز). */
+    const managerPin = String(Math.floor(100000 + Math.random() * 900000));
+    const pinHash = (() => { const h = authLib.hashPassword(managerPin); return h.salt + ':' + h.hash; })();
+
     let nursery = null, user = null, sub = null;
     if (store.kind === 'pg' && store.pool) {
       const client = await store.pool.connect();
@@ -425,7 +430,7 @@ function mount(app, ctx) {
         const n = (await client.query('insert into nurseries(name,code) values($1,$2) returning *', [nurseryName, code])).rows[0];
         const h = hashPassword(password);
         const u = (await client.query('insert into users(email,name,salt,hash) values($1,$2,$3,$4) returning *', [phone, managerName, h.salt, h.hash])).rows[0];
-        await client.query('insert into staff(user_id,nursery_id,role,name,phone) values($1,$2,$3,$4,$5)', [u.id, n.id, 'manager', managerName, phone]);
+        await client.query('insert into staff(user_id,nursery_id,role,name,phone,pin_hash) values($1,$2,$3,$4,$5,$6)', [u.id, n.id, 'manager', managerName, phone, pinHash]);
         sub = (await client.query(
           'insert into subscriptions(nursery_id,status,plan,price,child_limit,children_count,trial_days,activated_at,trial_ends_at,price_locked_until) ' +
           'values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *',
@@ -442,7 +447,8 @@ function mount(app, ctx) {
       try {
         nursery = await store.createNursery({ name: nurseryName, code: code });
         user = await store.createUser({ email: phone, password: password, name: managerName });
-        await store.addStaff({ user_id: user.id, nursery_id: nursery.id, role: 'manager', name: managerName, phone: phone });
+        const staffRow = await store.addStaff({ user_id: user.id, nursery_id: nursery.id, role: 'manager', name: managerName, phone: phone });
+        try { if (staffRow && store.setStaffPin) await store.setStaffPin(staffRow.id, pinHash); } catch (ePin) {}
         sub = await B.saveSub(nursery.id, {
           status: 'trial', plan: p.plan, price: p.price, child_limit: p.child_limit,
           children_count: 0, trial_days: TRIAL_DAYS, activated_at: today, trial_ends_at: trialEnds,
@@ -471,7 +477,7 @@ function mount(app, ctx) {
     return res.status(201).json({
       token: token,
       nursery: { id: nursery.id, name: nursery.name, code: nursery.code },
-      manager: { name: managerName, phone: phone },
+      manager: { name: managerName, phone: phone, pin: managerPin },
       subscription: { status: 'trial', trial_ends_at: trialEnds, plan: p.plan, price: p.price, child_limit: p.child_limit, days_left: daysLeft(trialEnds) },
       referral: referralUsed ? { code: referralUsed.code, status: referralUsed.status } : null
     });
