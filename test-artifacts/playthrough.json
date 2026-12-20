@@ -1,11 +1,8 @@
 {
- "at": "2026-12-20T02:54:52.525Z",
+ "at": "2026-12-20T02:58:55.587Z",
  "url": "http://127.0.0.1:8899",
- "lessons": [
-  "pre-letters/0/أ",
-  "pre-letters/5/س"
- ],
- "failures": 14,
+ "failures": 0,
+ "checks": 44,
  "results": [
   {
    "name": "pre-letters0-s0: كارت واحد ظاهر",
@@ -29,23 +26,7 @@
    "name": "pre-letters0-s0: خطوة «اسمع» فيها صوت",
    "ok": true,
    "detail": {
-    "aud": [
-     "play:ui-click.ogg",
-     "play:ui-nav.ogg",
-     "pause:ui-click.ogg",
-     "pause:ui-nav.ogg",
-     "ended:ui-nav.ogg",
-     "play:ui-nav.ogg",
-     "pause:ui-nav.ogg",
-     "ended:ui-nav.ogg",
-     "play:ui-click.ogg",
-     "play:pre-let-0.mp3",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "pause:pre-let-0.mp3",
-     "ended:pre-let-0.mp3"
-    ]
+    "n": 10
    }
   },
   {
@@ -111,175 +92,36 @@
    "ok": true,
    "detail": {
     "h": 56,
-    "bottom": 512,
+    "bottom": 659,
     "inView": true,
-    "gap": 153
+    "gap": 6
    }
   },
   {
-   "name": "pre-letters0-s3: جولة 1 مش مكررة",
+   "name": "pre-letters0-s3: «وصّل» كلماتها صور حقيقية",
    "ok": true,
    "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🦁أَسَد",
-     "🍌مَوْز"
-    ]
+    "pairs": 3,
+    "imgs": 3,
+    "emoji": 0,
+    "letterEmoji": 0
    }
   },
   {
-   "name": "pre-letters0-s3: جولة 1 فيها إيموجي بدل صورة",
-   "ok": false,
-   "detail": [
-    "أ",
-    "ب",
-    "م",
-    "🦆بَطَّة",
-    "🦁أَسَد",
-    "🍌مَوْز"
-   ]
-  },
-  {
-   "name": "pre-letters0-s3: جولة 2 مش مكررة",
-   "ok": false,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🦁أَسَد",
-     "🍌مَوْز"
-    ]
-   }
-  },
-  {
-   "name": "pre-letters0-s3: جولة 2 فيها إيموجي بدل صورة",
-   "ok": false,
-   "detail": [
-    "أ",
-    "ب",
-    "م",
-    "🦆بَطَّة",
-    "🦁أَسَد",
-    "🍌مَوْز"
-   ]
-  },
-  {
-   "name": "pre-letters0-s3: جولة 3 مش مكررة",
-   "ok": false,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🦁أَسَد",
-     "🍌مَوْز"
-    ]
-   }
-  },
-  {
-   "name": "pre-letters0-s3: جولة 3 فيها إيموجي بدل صورة",
-   "ok": false,
-   "detail": [
-    "أ",
-    "ب",
-    "م",
-    "🦆بَطَّة",
-    "🦁أَسَد",
-    "🍌مَوْز"
-   ]
-  },
-  {
-   "name": "pre-letters0-s3: جولة 1",
+   "name": "pre-letters0-s3: «وصّل» مفيش إيموجي",
    "ok": true,
    "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🦁أَسَد",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
+    "pairs": 3,
+    "imgs": 3,
+    "emoji": 0,
+    "letterEmoji": 0
    }
   },
   {
-   "name": "pre-letters0-s3: جولة 2",
+   "name": "pre-letters0-s3: «وصّل» اتلعبت كل الأزواج",
    "ok": true,
    "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🦁أَسَد",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters0-s3: جولة 3",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🦁أَسَد",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters0-s3: جولة 4",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🦁أَسَد",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters0-s3: جولة 5",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🦁أَسَد",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
+    "ok": 6
    }
   },
   {
@@ -301,10 +143,10 @@
    }
   },
   {
-   "name": "pre-letters0-s4: جولة 1 مش مكررة",
+   "name": "pre-letters0-s4: سؤال 1 مش مكرر",
    "ok": true,
    "detail": {
-    "q": null,
+    "q": "فين حرف «أ»؟",
     "opts": [
      "ب",
      "د",
@@ -313,98 +155,55 @@
    }
   },
   {
-   "name": "pre-letters0-s4: جولة 2 مش مكررة",
-   "ok": false,
+   "name": "pre-letters0-s4: سؤال 1 مفيش إيموجي",
+   "ok": true,
+   "detail": [
+    "ب",
+    "د",
+    "أ"
+   ]
+  },
+  {
+   "name": "pre-letters0-s4: سؤال 2 مش مكرر",
+   "ok": true,
    "detail": {
-    "q": null,
+    "q": "إيه اسم الحرف ده: «أ»؟",
     "opts": [
-     "ب",
-     "د",
-     "أ"
+     "أَلِف",
+     "بَاء",
+     "دَال"
     ]
    }
   },
   {
-   "name": "pre-letters0-s4: جولة 3 مش مكررة",
-   "ok": false,
+   "name": "pre-letters0-s4: سؤال 2 مفيش إيموجي",
+   "ok": true,
+   "detail": [
+    "أَلِف",
+    "بَاء",
+    "دَال"
+   ]
+  },
+  {
+   "name": "pre-letters0-s4: سؤال 3 مش مكرر",
+   "ok": true,
    "detail": {
-    "q": null,
+    "q": "الكلمة اللي فيها حرف «أ» إيه؟",
     "opts": [
-     "ب",
-     "د",
-     "أ"
+     "دَجَاجَة",
+     "بَطَّة",
+     "أَسَد"
     ]
    }
   },
   {
-   "name": "pre-letters0-s4: جولة 1",
+   "name": "pre-letters0-s4: سؤال 3 مفيش إيموجي",
    "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "ب",
-     "د",
-     "أ"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters0-s4: جولة 2",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "ب",
-     "د",
-     "أ"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters0-s4: جولة 3",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "ب",
-     "د",
-     "أ"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters0-s4: جولة 4",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "ب",
-     "د",
-     "أ"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters0-s4: جولة 5",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "ب",
-     "د",
-     "أ"
-    ],
-    "target": null,
-    "imgs": 0
-   }
+   "detail": [
+    "دَجَاجَة",
+    "بَطَّة",
+    "أَسَد"
+   ]
   },
   {
    "name": "pre-letters5-s0: كارت واحد ظاهر",
@@ -428,41 +227,7 @@
    "name": "pre-letters5-s0: خطوة «اسمع» فيها صوت",
    "ok": true,
    "detail": {
-    "aud": [
-     "play:ui-click.ogg",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "play:ui-click.ogg",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "play:ui-click.ogg",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "play:ui-click.ogg",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "play:ui-click.ogg",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "play:ui-click.ogg",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "play:ui-click.ogg",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "play:ui-click.ogg",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "play:ui-nav.ogg",
-     "pause:ui-nav.ogg",
-     "ended:ui-nav.ogg",
-     "play:ui-click.ogg",
-     "play:pre-let-4.mp3",
-     "pause:ui-click.ogg",
-     "ended:ui-click.ogg",
-     "pause:pre-let-4.mp3",
-     "ended:pre-let-4.mp3"
-    ]
+    "n": 14
    }
   },
   {
@@ -528,175 +293,36 @@
    "ok": true,
    "detail": {
     "h": 56,
-    "bottom": 512,
+    "bottom": 659,
     "inView": true,
-    "gap": 153
+    "gap": 6
    }
   },
   {
-   "name": "pre-letters5-s3: جولة 1 مش مكررة",
+   "name": "pre-letters5-s3: «وصّل» كلماتها صور حقيقية",
    "ok": true,
    "detail": {
-    "q": null,
-    "opts": [
-     "س",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🐟سَمَكَة",
-     "🍌مَوْز"
-    ]
+    "pairs": 3,
+    "imgs": 3,
+    "emoji": 0,
+    "letterEmoji": 0
    }
   },
   {
-   "name": "pre-letters5-s3: جولة 1 فيها إيموجي بدل صورة",
-   "ok": false,
-   "detail": [
-    "س",
-    "ب",
-    "م",
-    "🦆بَطَّة",
-    "🐟سَمَكَة",
-    "🍌مَوْز"
-   ]
-  },
-  {
-   "name": "pre-letters5-s3: جولة 2 مش مكررة",
-   "ok": false,
-   "detail": {
-    "q": null,
-    "opts": [
-     "س",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🐟سَمَكَة",
-     "🍌مَوْز"
-    ]
-   }
-  },
-  {
-   "name": "pre-letters5-s3: جولة 2 فيها إيموجي بدل صورة",
-   "ok": false,
-   "detail": [
-    "س",
-    "ب",
-    "م",
-    "🦆بَطَّة",
-    "🐟سَمَكَة",
-    "🍌مَوْز"
-   ]
-  },
-  {
-   "name": "pre-letters5-s3: جولة 3 مش مكررة",
-   "ok": false,
-   "detail": {
-    "q": null,
-    "opts": [
-     "س",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🐟سَمَكَة",
-     "🍌مَوْز"
-    ]
-   }
-  },
-  {
-   "name": "pre-letters5-s3: جولة 3 فيها إيموجي بدل صورة",
-   "ok": false,
-   "detail": [
-    "س",
-    "ب",
-    "م",
-    "🦆بَطَّة",
-    "🐟سَمَكَة",
-    "🍌مَوْز"
-   ]
-  },
-  {
-   "name": "pre-letters5-s3: جولة 1",
+   "name": "pre-letters5-s3: «وصّل» مفيش إيموجي",
    "ok": true,
    "detail": {
-    "q": null,
-    "opts": [
-     "س",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🐟سَمَكَة",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
+    "pairs": 3,
+    "imgs": 3,
+    "emoji": 0,
+    "letterEmoji": 0
    }
   },
   {
-   "name": "pre-letters5-s3: جولة 2",
+   "name": "pre-letters5-s3: «وصّل» اتلعبت كل الأزواج",
    "ok": true,
    "detail": {
-    "q": null,
-    "opts": [
-     "س",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🐟سَمَكَة",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters5-s3: جولة 3",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "س",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🐟سَمَكَة",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters5-s3: جولة 4",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "س",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🐟سَمَكَة",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters5-s3: جولة 5",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "س",
-     "ب",
-     "م",
-     "🦆بَطَّة",
-     "🐟سَمَكَة",
-     "🍌مَوْز"
-    ],
-    "target": null,
-    "imgs": 0
+    "ok": 6
    }
   },
   {
@@ -718,10 +344,10 @@
    }
   },
   {
-   "name": "pre-letters5-s4: جولة 1 مش مكررة",
+   "name": "pre-letters5-s4: سؤال 1 مش مكرر",
    "ok": true,
    "detail": {
-    "q": null,
+    "q": "فين حرف «س»؟",
     "opts": [
      "أ",
      "ر",
@@ -730,98 +356,55 @@
    }
   },
   {
-   "name": "pre-letters5-s4: جولة 2 مش مكررة",
-   "ok": false,
+   "name": "pre-letters5-s4: سؤال 1 مفيش إيموجي",
+   "ok": true,
+   "detail": [
+    "أ",
+    "ر",
+    "س"
+   ]
+  },
+  {
+   "name": "pre-letters5-s4: سؤال 2 مش مكرر",
+   "ok": true,
    "detail": {
-    "q": null,
+    "q": "إيه اسم الحرف ده: «س»؟",
     "opts": [
-     "أ",
-     "ر",
-     "س"
+     "أَلِف",
+     "رَاء",
+     "سِين"
     ]
    }
   },
   {
-   "name": "pre-letters5-s4: جولة 3 مش مكررة",
-   "ok": false,
+   "name": "pre-letters5-s4: سؤال 2 مفيش إيموجي",
+   "ok": true,
+   "detail": [
+    "أَلِف",
+    "رَاء",
+    "سِين"
+   ]
+  },
+  {
+   "name": "pre-letters5-s4: سؤال 3 مش مكرر",
+   "ok": true,
    "detail": {
-    "q": null,
+    "q": "الكلمة اللي فيها حرف «س» إيه؟",
     "opts": [
-     "أ",
-     "ر",
-     "س"
+     "أَسَد",
+     "سَمَكَة",
+     "رُمَّان"
     ]
    }
   },
   {
-   "name": "pre-letters5-s4: جولة 1",
+   "name": "pre-letters5-s4: سؤال 3 مفيش إيموجي",
    "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ر",
-     "س"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters5-s4: جولة 2",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ر",
-     "س"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters5-s4: جولة 3",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ر",
-     "س"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters5-s4: جولة 4",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ر",
-     "س"
-    ],
-    "target": null,
-    "imgs": 0
-   }
-  },
-  {
-   "name": "pre-letters5-s4: جولة 5",
-   "ok": true,
-   "detail": {
-    "q": null,
-    "opts": [
-     "أ",
-     "ر",
-     "س"
-    ],
-    "target": null,
-    "imgs": 0
-   }
+   "detail": [
+    "أَسَد",
+    "سَمَكَة",
+    "رُمَّان"
+   ]
   }
  ]
 }

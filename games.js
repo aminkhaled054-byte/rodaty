@@ -11,6 +11,7 @@ function voiceThen(playFn, capMs, cb) {
 var WORD_KEY = { 'ا':'alef','ب':'baa','ت':'taa','ث':'thaa','ج':'jeem','ح':'haa','خ':'khaa','د':'dal','ذ':'dhal',
   'ر':'raa','ز':'zay','س':'seen','ش':'sheen','ص':'saad','ض':'daad','ط':'taa2','ظ':'zaa','ع':'ain','غ':'ghain',
   'ف':'faa','ق':'qaf','ك':'kaf','ل':'lam','م':'meem','ن':'noon','ه':'haa2','و':'waw','ي':'yaa' };
+try { window.WORD_KEY_BY_CH = WORD_KEY; } catch (eWK) {}
 function wordImg(ch) {
   var k = WORD_KEY[baseLetter(ch)] || WORD_KEY[String(ch || '').trim()];
   return k ? ('assets/img/word-' + k + '-600.webp') : null;

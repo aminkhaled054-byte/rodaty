@@ -1120,3 +1120,6 @@ body.in-lesson .letter-page.mic-step .mic-wrap > * + *{ margin-top:8px !importan
 .tp-guide-bead{ position:absolute; left:0; top:0; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%;
   background:radial-gradient(circle at 35% 30%, #F8D79B, #E9A62B 72%);
   box-shadow:0 2px 7px rgba(120,80,20,.28); pointer-events:none; z-index:4; will-change:transform }
+
+/* «وصّل الحرف بالكلمة»: صورة الكلمة بدل الإيموجي */
+.match-tile.match-word img.mw-pic{ width:64px; height:64px; object-fit:contain; display:block; margin:0 auto 2px; border-radius:10px }

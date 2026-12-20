@@ -2338,7 +2338,12 @@ const CURRICULUM = [
           var idx = pairs.indexOf(p);
           var b = el('button', 'match-tile match-word');
           b.type = 'button';
-          b.innerHTML = '<span class="mw-e">' + (p.e || '') + '</span><span class="mw-w">' + (p.w || '') + '</span>';
+          /* صورة الكلمة الحقيقية بدل الإيموجي — مفيش إيموجي في أي خيار لعبة */
+          var _lc = String(p.l || '').trim().replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A');
+          var _wk = (window.WORD_KEY_BY_CH || {})[_lc] || (window.WORD_KEY_BY_CH || {})[String(p.l || '').trim()] || null;
+          var _wi = _wk ? ('assets/img/word-' + _wk + '-600.webp') : '';
+          b.innerHTML = (_wi ? '<img class="mw-pic" src="' + _wi + '" alt="">' : '<span class="mw-e">' + (p.e || '') + '</span>')
+            + '<span class="mw-w">' + (p.w || '') + '</span>';
           b.setAttribute('data-pair', String(idx));
           b.onclick = function (e) {
             e.preventDefault();
