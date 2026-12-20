@@ -25,6 +25,9 @@ const m=await page.evaluate(()=>{
     opts:os.map(o=>({t:o.textContent.trim(),h:Math.round(o.getBoundingClientRect().height),w:Math.round(o.getBoundingClientRect().width),bg:getComputedStyle(o).backgroundColor})),
     gaps: os.length>1?Math.round(os[1].getBoundingClientRect().top-os[0].getBoundingClientRect().bottom):null,
     dead: os.length?Math.round(body.getBoundingClientRect().bottom-os[os.length-1].getBoundingClientRect().bottom):null,
+    lastCardBottom: os.length?Math.round(os[os.length-1].getBoundingClientRect().bottom):null,
+    footerTop: (()=>{const f=[...document.querySelectorAll('.steps-next')].filter(x=>x.offsetParent)[0]; return f?Math.round(f.getBoundingClientRect().top):null;})(),
+    gapToFooter: (()=>{const f=[...document.querySelectorAll('.steps-next')].filter(x=>x.offsetParent)[0]; if(!f||!os.length)return null; return Math.round(f.getBoundingClientRect().top-os[os.length-1].getBoundingClientRect().bottom);})(),
     glyph:(()=>{const g=document.querySelector('.quiz-glyph'); if(!g)return null; const r=g.getBoundingClientRect(); return {t:g.textContent.trim(),w:Math.round(r.width),h:Math.round(r.height),disp:getComputedStyle(g).display,color:getComputedStyle(g).color};})(),
     nextTxt: next?next.textContent.trim():null, nextBg: next?getComputedStyle(next).backgroundColor:null, nextDisabled: next?next.disabled:null
   };

@@ -1642,3 +1642,50 @@ body.in-lesson .letter-page .quiz-q{ gap:2px 6px !important; padding:6px 10px 8p
 
 body.in-lesson .letter-page .quiz-opts{ gap:8px !important; margin-top:6px !important }
 body.in-lesson .letter-page .quiz-q{ padding:4px 10px 6px !important }
+
+/* ===== ترميم خطوة ٥ بعد الملاحظات ===== */
+/* ١) العنوان فوق والسطر تحته — مش على نفس السطر */
+body.in-lesson .letter-page .steps-body > .step-card[data-step-idx="5"] .step-h{
+  display:block !important; margin:0 0 4px !important; font-size:20px !important;
+}
+body.in-lesson .letter-page .test-sub{ display:block !important; font-size:12.5px !important; margin:0 0 6px !important }
+/* ٣) الحرف الكبير فوق السؤال، والسؤال لوحده تحته */
+body.in-lesson .letter-page .quiz-q{
+  display:flex !important; flex-direction:column !important; align-items:center !important; gap:2px !important;
+  padding:6px 10px 8px !important;
+}
+body.in-lesson .letter-page .quiz-glyph{
+  display:block !important; font-size:64px !important; line-height:1 !important; margin:0 auto 2px !important;
+  color:var(--ink) !important;
+}
+body.in-lesson .letter-page .quiz-p{ font-size:16px !important; text-align:center !important; margin:0 !important }
+body.in-lesson .letter-page .quiz-opts{ width:100% !important; margin-top:6px !important; gap:8px !important }
+
+/* الحرف مكتوب جوّه السؤال نفسه — مفيش داعي لحرف تاني متقصّ فوقه */
+body.in-lesson .letter-page .quiz-glyph{ display:none !important }
+body.in-lesson .letter-page .quiz-p{ font-size:19px !important; line-height:1.35 !important }
+body.in-lesson .letter-page .quiz-q{ padding:10px 12px !important }
+
+body.in-lesson .letter-page .quiz-o{ min-height:88px !important }
+body.in-lesson .letter-page .quiz-q{ padding:8px 12px !important }
+
+/* خطوة اسمع: همزة «أ» كانت بعيدة عن العمود في خط التطبيق — نفس خط شاطر/التتبع */
+body.in-lesson .letter-page .say-along .sa-letter-card,
+body.in-lesson .letter-page .say-along .sa-ch{
+  font-family:"Noto Naskh Arabic","Amiri",serif !important;
+  letter-spacing:-.02em !important;
+}
+
+/* الهمزة في كارت الحرف: نفس خط شاطر — وتقريب المسافة بين الهمزة والعمود */
+body.in-lesson .letter-page .say-along .sa-letter-over{
+  font-family:"Noto Naskh Arabic","Amiri",serif !important;
+  font-weight:700 !important;
+  line-height:.95 !important;
+  letter-spacing:-.03em !important;
+}
+
+/* الهمزة في كارت الحرف: خط عربي نسخي بدل خط التطبيق (الهمزة كانت مرفوعة وبعيدة) */
+body.in-lesson .letter-page .step-node .say-along .sa-letter-card .sa-letter-over{
+  font-family:'LetterAmiri',"Noto Naskh Arabic","Amiri",serif !important;
+  font-weight:700 !important; line-height:.9 !important;
+}
