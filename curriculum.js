@@ -2591,8 +2591,8 @@ const CURRICULUM = [
           try { card.setAttribute('data-answer', String(q.answer)); } catch (eA) {}
           var opts = el('div', 'quiz-opts');
           var answered = false;
-          q.options.forEach(function (o) {
-            var b = el('button', 'quiz-o', String(o));
+          q.options.forEach(function (o, oi) {
+            var b = el('button', 'quiz-o qcol-' + (oi % 3), String(o));
             b.type = 'button';
             b.onclick = function (e) {
               e.preventDefault();
@@ -2605,6 +2605,9 @@ const CURRICULUM = [
                 b.classList.add('is-ok');
                 try { if (navigator.vibrate) navigator.vibrate(25); } catch (e1) {}
                 try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
+                /* نجمة بتطير للعدّاد + العدّاد ينبض */
+                try { if (window.Celebrate) { Celebrate.flyStar(b); } } catch (eFs) {}
+                try { if (window.App && App.addStars) App.addStars(1); } catch (eAs) {}
                 setTimeout(function () { if (i + 1 < qs.length) showQ(i + 1); else doneAll(); }, 620);
               } else {
                 b.classList.add('is-try');
@@ -3041,7 +3044,11 @@ const CURRICULUM = [
         var _h3 = step3.querySelector('.step-h'); if (_h3) _h3.textContent = '٢) انطق الحرف';
         var _h2 = step2.querySelector('.step-h'); if (_h2) _h2.textContent = '٣) اكتب';
         var _hp = playBox.querySelector('.step-h'); if (_hp) _hp.textContent = '٤) العب';
-        var _ht = testBox.querySelector('.step-h'); if (_ht) _ht.textContent = '٥) مراجعة والنجوم';
+        var _ht = testBox.querySelector('.step-h'); if (_ht) _ht.textContent = '٥) اختبار النجوم';
+        try {
+          var _sub = testBox.querySelector('.test-sub');
+          if (!_sub) { _sub = el('div', 'test-sub', 'جاوب ٣ أسئلة وخد نجومك'); testBox.insertBefore(_sub, testBox.querySelector('.step-h').nextSibling); }
+        } catch (eSub) {}
         var _hs = playBox.querySelectorAll('.step-h');
         for (var _hi = _hs.length - 1; _hi > 0; _hi--) { if (_hs[_hi].parentNode) _hs[_hi].parentNode.removeChild(_hs[_hi]); }
       }

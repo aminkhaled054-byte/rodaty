@@ -4,41 +4,56 @@
 
 /* ---------- ١) باليت أقوى ---------- */
 :root{
-  --cream:#FFF4E2;
-  --cream-2:#FFEAC8;
-  --card:#FFFFFF;
-  --ink:#25150A;
-  --ink-soft:#6E5A4C;
-  --coral:#FF4A2E;
-  --coral-d:#D3331A;
-  --teal:#00B39B;
-  --teal-d:#007F6F;
+  /* ===== لوحة عالم حمزة — دافية أقوى، من مكان واحد ===== */
+  --cream:#F6DCAE;          /* خلفية مشبعة دافية */
+  --cream-2:#EFC98A;        /* درجة أغمق للشرايط */
+  --card:#FFFCF4;           /* كارت دافي مش أبيض ساطع */
+  --card-2:#FFF4DE;
+  --ink:#241407;            /* نص غامق: ١٢.٩:١ على --cream */
+  --ink-soft:#6A4C2F;       /* نص ثانوي: ٦.٤:١ على --cream */
+  --line:#D3A45E;           /* حدود واضحة */
+  --line-soft:#E7CBA0;
+  --line-2:#C08F45;
+  --err-bg:#FBEFD9;
+  --err-ink:#A8431F;
+  --coral:#F04E23;
+  --coral-d:#B8330F;
+  --teal:#009B84;
+  --teal-d:#006C5C;
   --sun:#FFC300;
-  --sun-d:#D9A000;
-  --purple:#7A4DFF;
-  --purple-d:#5530D0;
-  --pink:#FF4D8D;
-  --blue:#1F7BFF;
-  --blue-d:#1259C7;
-  --green:#1FB84C;
-  --green-d:#12843A;
-  --line:#E8CFA9;
+  --sun-d:#C99300;
+  --purple:#6B46C1;
+  --purple-d:#4C2F96;
+  --pink:#E8447E;
+  --blue:#2B6CB0;
+  --blue-d:#1E4F84;
+  --green:#1E9E4A;
+  --green-d:#147237;
+  /* لون لكل خطوة — الطفل يفرّق باللون مش بالرقم */
+  --step-1:#0A6E5F;
+  --step-2:#2B6CB0;
+  --step-3:#6B46C1;
+  --step-4:#B8450F;
+  --step-5:#9A6A00;
   --shadow:0 6px 0 var(--line);
   --shadow-lg:0 10px 0 var(--line);
+  --shadow-soft:0 12px 26px rgba(110,70,20,.16);
+  --shadow-card:0 10px 22px rgba(110,70,20,.14), 0 2px 0 var(--line);
 }
 
 body{
   background:var(--cream);
   background-image:
-    radial-gradient(circle at 6% 2%, rgba(255,195,0,.34) 0%, rgba(255,195,0,0) 34%),
-    radial-gradient(circle at 98% 8%, rgba(0,179,155,.26) 0%, rgba(0,179,155,0) 32%),
-    radial-gradient(circle at 50% 104%, rgba(122,77,255,.20) 0%, rgba(122,77,255,0) 44%);
+    radial-gradient(circle at 6% 2%, rgba(255,175,40,.42) 0%, rgba(255,175,40,0) 36%),
+    radial-gradient(circle at 98% 8%, rgba(0,155,132,.28) 0%, rgba(0,155,132,0) 34%),
+    radial-gradient(circle at 50% 104%, rgba(107,70,193,.22) 0%, rgba(107,70,193,0) 46%);
   color:var(--ink);
 }
 
 #topbar{
   /* معتم بالكامل: مفيش كارت بيبان وهو بيتزحلق تحت الهيدر */
-  background:#FFF4E2;
+  background:var(--cream);
+  border-bottom:2px solid var(--line);
 }
 #logo{ color:var(--coral-d); }
 #star-counter{ background:var(--sun); color:#3D2A00; box-shadow:0 4px 0 var(--sun-d); }

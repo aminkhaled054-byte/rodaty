@@ -77,6 +77,7 @@
       dots.push(d);
       bar.appendChild(d);
       st.node.classList.add('step-node');
+      try { st.node.dataset.stepIdx = String(i + 1); } catch (eIdx) {}
       /* الكارت ياخد عرض الشاشة كامل — كان بينكمش لعرض محتواه (~٢١٤px جوّه ٣٤٠) */
       try {
         st.node.style.setProperty('width', '100%', 'important');

@@ -17,3 +17,7 @@
 .celeb-shake{animation:celebShake .44s ease-in-out}
 @keyframes celebShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(7px)}54%{transform:translateX(-5px)}72%{transform:translateX(5px)}90%{transform:translateX(-2px)}}
 @media (max-width:340px){.celeb-title{font-size:20px}.celeb-mascot svg{width:88px;height:88px}}
+
+/* نجمة طايرة من الإجابة لعدّاد النجوم */
+.cel-fly{position:fixed;z-index:70;pointer-events:none;animation:celFly .6s cubic-bezier(.3,.8,.4,1) forwards}
+@keyframes celFly{0%{transform:translate(0,0) scale(.7);opacity:0}18%{opacity:1}100%{transform:translate(var(--fx,0),var(--fy,-200px)) scale(1.05);opacity:0}}

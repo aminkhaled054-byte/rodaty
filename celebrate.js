@@ -159,6 +159,23 @@ var Celebrate = (function () {
     try { if (window.Sound && Sound.sfx && Sound.sfx.softWrong) Sound.sfx.softWrong(); } catch (e3) {}
   }
 
-  return { win: win, miss: miss, burst: burst, pulse: pulse, showNext: showNext, starSVG: starSVG };
+  /* نجمة بتطير من مكان الإجابة لحد عدّاد النجوم فوق، وبعدها العدّاد ينبض */
+  function flyStar(fromEl) {
+    try {
+      var to = document.getElementById('star-counter') || document.getElementById('star-count');
+      if (!fromEl || !to) { pulse(); return; }
+      var a = fromEl.getBoundingClientRect(), z = to.getBoundingClientRect();
+      var s = document.createElement('div');
+      s.className = 'cel-fly';
+      s.innerHTML = starSVG(26);
+      s.style.left = (a.left + a.width / 2 - 13) + 'px';
+      s.style.top = (a.top + a.height / 2 - 13) + 'px';
+      s.style.setProperty('--fx', Math.round(z.left + z.width / 2 - (a.left + a.width / 2)) + 'px');
+      s.style.setProperty('--fy', Math.round(z.top + z.height / 2 - (a.top + a.height / 2)) + 'px');
+      document.body.appendChild(s);
+      setTimeout(function () { try { s.remove(); } catch (e) {} pulse(); }, 620);
+    } catch (e) { pulse(); }
+  }
+  return { win: win, miss: miss, burst: burst, pulse: pulse, flyStar: flyStar, showNext: showNext, starSVG: starSVG };
 })();
 window.Celebrate = Celebrate;
