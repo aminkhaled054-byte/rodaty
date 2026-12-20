@@ -141,7 +141,9 @@ var Celebrate = (function () {
 
     document.body.appendChild(overlay);
     burst(card);
-    try { var _st = (o.stars == null ? 1 : o.stars); if (_st > 0 && window.App && App.addStars) App.addStars(_st); } catch (eS) {}
+    /* الاحتفال بيحتفل بس — مفيش نجوم هنا. النجمة الوحيدة للدرس مصدرها
+       awardDone عند نهاية الدرس (قرار المالك: نجمة واحدة لكل درس، مهما كان
+       فيه كام لعبة). */
     pulse();
     if (o.sound !== false) setTimeout(voice, 180);
     return overlay;

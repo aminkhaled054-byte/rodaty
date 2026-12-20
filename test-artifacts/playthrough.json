@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T23:03:10.776Z",
+ "at": "2026-12-20T23:11:01.942Z",
  "url": "http://127.0.0.1:8899",
  "failures": 0,
  "checks": 88,
@@ -8,10 +8,10 @@
    "name": "رقم النسخة مصدر واحد (sw = version.json = meta = APP_VER)",
    "ok": true,
    "detail": {
-    "sw": "hamza-v582",
-    "json": "hamza-v582",
-    "meta": "hamza-v582",
-    "appVer": "hamza-v582"
+    "sw": "hamza-v583",
+    "json": "hamza-v583",
+    "meta": "hamza-v583",
+    "appVer": "hamza-v583"
    }
   },
   {
@@ -21,7 +21,7 @@
     "entryAudio": [
      {
       "src": "play http://127.0.0.1:8899/assets/sounds/pre-let-0.mp3?v=389",
-      "t": 1797807733098
+      "t": 1797808203785
      }
     ]
    }
@@ -174,7 +174,7 @@
     "hintPlays": [
      {
       "src": "play http://127.0.0.1:8899/assets/sfx/ui-click.ogg?v=389",
-      "t": 1797807740377
+      "t": 1797808211086
      }
     ]
    }
@@ -205,7 +205,7 @@
     "hasMD": true,
     "ar": {
      "busy": true,
-     "startedAt": 1797807740385,
+     "startedAt": 1797808211100,
      "peak": 0.647,
      "voicedMs": 48,
      "stream": true
@@ -220,7 +220,7 @@
    "name": "pre-letters0-s1: رقم النسخة ظاهر في لوحة ⋯",
    "ok": true,
    "detail": {
-    "verTxt": "نسخة v582"
+    "verTxt": "نسخة v583"
    }
   },
   {
@@ -487,7 +487,7 @@
     "asrState": {
      "busy": false,
      "peak": 0.647,
-     "voicedMs": 128
+     "voicedMs": 144
     }
    }
   },
@@ -510,7 +510,7 @@
     "asrState": {
      "busy": false,
      "peak": 0.647,
-     "voicedMs": 128
+     "voicedMs": 144
     }
    }
   },
@@ -525,7 +525,7 @@
     "asrState": {
      "busy": false,
      "peak": 0.647,
-     "voicedMs": 128
+     "voicedMs": 144
     }
    }
   },
@@ -534,7 +534,7 @@
    "ok": true,
    "detail": {
     "vis": "visible",
-    "disabled": true
+    "disabled": false
    }
   },
   {
@@ -756,9 +756,9 @@
    "detail": {
     "q": "فين حرف «أ»؟",
     "opts": [
-     "ب",
      "أ",
-     "ت"
+     "ت",
+     "ب"
     ]
    }
   },
@@ -787,9 +787,9 @@
    "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 2 خياراتها صور حقيقية",
    "ok": true,
    "detail": [
-    "assets/img/word-alef-600.webp",
+    "assets/img/word-baa-600.webp",
     "assets/img/word-taa-600.webp",
-    "assets/img/word-baa-600.webp"
+    "assets/img/word-alef-600.webp"
    ]
   },
   {
@@ -814,9 +814,9 @@
    "detail": {
     "q": "فين حرف «أ»؟",
     "opts": [
-     "أ",
+     "ت",
      "ب",
-     "ت"
+     "أ"
     ]
    }
   },
@@ -845,9 +845,9 @@
    "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 4 خياراتها صور حقيقية",
    "ok": true,
    "detail": [
+    "assets/img/word-alef-600.webp",
     "assets/img/word-taa-600.webp",
-    "assets/img/word-baa-600.webp",
-    "assets/img/word-alef-600.webp"
+    "assets/img/word-baa-600.webp"
    ]
   },
   {
@@ -990,21 +990,21 @@
     "plays": [
      "pre-let-0.mp3",
      "pre-let-0.mp3",
-     "praise-generic-2.mp3",
+     "praise-generic-4.mp3",
      "praise-generic-3.mp3",
      "letter-alef.mp3",
      "letter-alef.mp3",
      "letter-alef.mp3",
-     "question-a23ec29c08.mp3",
-     "word-%D8%A3%D8%B3%D8%AF.mp3",
-     "word-%D8%A3%D8%B3%D8%AF.mp3",
-     "praise-generic-2.mp3",
-     "question-a23ec29c08.mp3",
      "letter-alef.mp3",
-     "praise-generic-4.mp3",
+     "praise-generic-1.mp3",
      "word-%D8%A3%D8%B3%D8%AF.mp3",
      "question-a23ec29c08.mp3",
+     "question-a23ec29c08.mp3",
+     "word-%D8%A3%D8%B3%D8%AF.mp3",
+     "word-%D8%A3%D8%B3%D8%AF.mp3",
      "praise-generic-2.mp3",
+     "question-a23ec29c08.mp3",
+     "praise-generic-4.mp3",
      "praise-generic-3.mp3",
      "question-4089db190c.mp3"
     ]
