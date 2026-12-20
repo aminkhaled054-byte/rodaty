@@ -243,11 +243,12 @@ var App = (function () {
   }
 
   function switchProfile(id) {
+    /* مسار واحد للتبديل: switchChild. قبل كده كان بيكرر المنطق من غير ما
+       يكتب currentId في التخزين قبل loadProfile، فـstarsLoad كانت تقرا
+       الطفل القديم والنجوم الغلط تتكتب في سجل الطفل الجديد. */
     if (!profileById(id)) return false;
-    save();
-    store.currentId = id;
-    loadProfile(id);
-    save();
+    try { save(); } catch (e) {}
+    switchChild(id);
     return true;
   }
   function exportProfile(id) {

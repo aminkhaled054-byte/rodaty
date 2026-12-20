@@ -461,6 +461,12 @@
 
     /* تشخيص للـQA: حالة المسار الحالية */
     try { window.__gtDebug = function () { return { si: si, idx: idx, grab: grab, won: won, strokes: strokes.length, pts: strokes[si] ? strokes[si].pts.length : 0, len: strokes[si] ? Math.round(strokes[si].len) : 0, cum: strokes[si] ? Math.round(strokes[si].cum[idx]) : 0 }; }; } catch (eGD) {}
+    /* تحويل إحداثيات مسار الحرف (مربع ١٠٠×١٠٠) لإحداثيات الصفحة — للـQA
+       وأي أداة بترسم المسار الصح بدل ما تخمّن المقياس. */
+    try {
+      window.__gtPoint = function (u) { var p = u2p(u); var r = cv.getBoundingClientRect(); return [r.left + p[0], r.top + p[1]]; };
+      window.__gtBox = function () { var r = cv.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+    } catch (eGP) {}
     cv.addEventListener('pointerdown', down, { passive: false });
     cv.addEventListener('pointermove', move, { passive: false });
     cv.addEventListener('pointerup', up, { passive: false });
