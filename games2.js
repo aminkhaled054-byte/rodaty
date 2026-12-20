@@ -14,10 +14,18 @@
       if (st.i >= TOTAL) return Game.result(host, 'build', st.ok, onDone);
       Game.head(host, 'build', st.i + 1, st.ok);
       var LG = window.__lessonGame;
-      var useLG = (LG && LG.kind === 'build' && LG.data && LG.data.word);   /* كل الجولات على كلمة الدرس */
-      var W = useLG
-        ? { w: LG.data.word, e: String(LG.data.word), bare: String(LG.data.word).replace(/[\u064B-\u0652]/g, '') }
-        : words[randInt(0, words.length - 1)];
+      /* الجولة الأولى على كلمة الدرس، وبعدها كلمة مختلفة كل جولة — ممنوع نفس الكلمة في الخمس جولات */
+      var useLG = !!(LG && LG.kind === 'build' && LG.data && LG.data.word) && st.i === 0;
+      st.seen = st.seen || {};
+      var W;
+      if (useLG) {
+        W = { w: LG.data.word, e: String(LG.data.word), bare: String(LG.data.word).replace(/[\u064B-\u0652]/g, '') };
+      } else {
+        var _poolW = words.filter(function (x) { return !st.seen['W' + x.bare]; });
+        if (!_poolW.length) _poolW = words;
+        W = _poolW[randInt(0, _poolW.length - 1)];
+      }
+      st.seen['W' + W.bare] = 1;
       var letters = W.bare.split('');
       var p = el('div', 'prompt');
       var _bw = wordImg(W.bare.charAt(0));
