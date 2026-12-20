@@ -40,8 +40,19 @@ const Voice = (function () {
     return !!(index && index[key]);
   }
 
+  /* منع البدء المزدوج لنفس الكليب: الرندر بيتنادى مرتين فبيتولد استدعاءين
+     متتاليين لنفس المفتاح (١٧ مللي بينهم) والطفل بيسمع أول مقطع مرتين. */
+  var _lastStart = { key: '', t: 0, audio: null };
+
   function play(key, opts) {
     opts = opts || {};
+    try {
+      if (_lastStart.key === key && _lastStart.audio && !_lastStart.audio.paused &&
+          (performance.now() - _lastStart.t) < 500) {
+        if (opts.onEnd) { _lastStart.audio.addEventListener('ended', function () { try { opts.onEnd(); } catch (eE) {} }, { once: true }); }
+        return Promise.resolve(true);
+      }
+    } catch (eD) {}
     if (window.Sound && !Sound.isEnabled()) { if (opts.onEnd) opts.onEnd(); return Promise.resolve(false); }
     return loadIndex().then(function (ix) {
       if (!ix[key]) { if (opts.onEnd) opts.onEnd(); return false; }
@@ -67,6 +78,7 @@ const Voice = (function () {
           }, { once: true });
           a.onended = function () { finish(true); };
           a.onerror = function () { finish(false); };
+          try { _lastStart = { key: key, t: performance.now(), audio: a }; } catch (eLS) {}
           var pr = a.play();
           /* لو التشغيل اتقطع (AbortError من stop() بتاع كليب تاني) السلسلة تكمّل مش تقف */
           if (pr && pr.catch) pr.catch(function () { finish(false); });

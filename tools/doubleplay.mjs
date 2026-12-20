@@ -1,0 +1,20 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9213, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(800);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const page=await br.newPage(); await page.setViewport({width:390,height:844,hasTouch:true});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}).catch(()=>{});
+await sleep(1200);
+await page.evaluate(()=>{ localStorage.clear(); localStorage.setItem('rodaty_kid',JSON.stringify({who:'hamza',name:''})); window.__avLog=[]; });
+await page.goto(B+'/index.html?t='+Date.now()+'#/dars/pre-sur-0',{waitUntil:'domcontentloaded'}).catch(()=>{});
+await sleep(4000);
+const out = await page.evaluate(()=>{
+  const log=(window.__avLog||[]).map(e=>({ev:e.ev,key:e.key,t:e.t}));
+  const plays=log.filter(e=>e.ev==='playing');
+  const same = plays.length>=2 && plays[0].key===plays[1].key ? Math.round(plays[1].t-plays[0].t) : null;
+  return {plays:plays.slice(0,6), count:plays.length, gap:same, nodes: document.querySelectorAll('main *').length};
+});
+console.log(JSON.stringify(out));
+await br.close(); srv.kill();

@@ -13,6 +13,10 @@ const Sound = (function () {
     return ctx;
   }
 
+  /* تتبع الأوسيلاتورات: stopAll كان بيوقف Voice والـUI وسpeechSynthesis
+     بس مش النغمات، فنغمة الواجهة كانت بتشتغل فوق أول ٥٠ مللي من نطق الحرف. */
+  var _oscs = [];
+
   function tone(freq, dur, delay, type, vol) {
     if (!enabled) return;
     var c = ensureCtx(); if (!c) return;
@@ -25,6 +29,10 @@ const Sound = (function () {
     g.gain.linearRampToValueAtTime(vol == null ? 0.16 : vol, t0 + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
     osc.connect(g); g.connect(c.destination);
+    try {
+      _oscs.push(osc);
+      osc.onended = function () { var i = _oscs.indexOf(osc); if (i >= 0) _oscs.splice(i, 1); };
+    } catch (eT) {}
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
 
@@ -95,6 +103,7 @@ const Sound = (function () {
       try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
       try { if (uiCur) { uiCur.pause(); uiCur.currentTime = 0; uiCur = null; } } catch (e) {}
       try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+      try { for (var i = 0; i < _oscs.length; i++) { try { _oscs[i].stop(); } catch (e0) {} } _oscs.length = 0; } catch (e1) {}
     }
   };
 })();
