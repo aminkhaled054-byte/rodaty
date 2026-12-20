@@ -2460,6 +2460,7 @@ const CURRICULUM = [
       /* الترتيب المعتمد للتمهيدي: ١ اسمع · ٢ انطق · ٣ اكتب · ٤ اختبر نفسك · ٥ العب */
       var isPre = /^pre-/.test(String(ls.id || '')) || /^kg[12]-ar-let-\d\d$/.test(String(ls.id || ''));
       var testBox = el('div', 'step-card');
+      try { testBox.dataset.noAuto = '1'; } catch (eNA1) {}
       testBox.appendChild(el('div', 'step-h', '٤) اختبر نفسك'));
       testBox.__mount = function () {
         if (testBox.__built) return;
@@ -2661,6 +2662,7 @@ const CURRICULUM = [
       };
 
       var playBox = el('div', 'step-card');
+      try { playBox.dataset.noAuto = '1'; } catch (eNA2) {}
       playBox.appendChild(el('div', 'step-h', '٥) العب'));
       /* ---------- التمهيدي: ٣ ألعاب ورا بعض (توصيل · اختيار · بناء الكلمة) وبعدها نجمة ---------- */
       function prePairOf(chx) {
@@ -2997,6 +2999,23 @@ const CURRICULUM = [
             return;
           }
           var key = preSeq[idxG];
+          /* لو اللعبة ما ركّبتش (ملف ناقص/جهاز بطيء) ممنوع كارت فاضي: رسالة وطريق للتالي */
+          try {
+            setTimeout(function () {
+              try {
+                if (!host || host.children.length) return;
+                host.innerHTML = '';
+                var errBox = el('div', 'game-fail');
+                errBox.appendChild(el('div', 'gf-t', 'اللعبة مش راضية تفتح'));
+                errBox.appendChild(el('div', 'gf-s', 'جرّب تدوس «كمّل» ونكمّل الدرس.'));
+                var gfGo = el('button', 'btn sun wide gf-go', 'كمّل ←');
+                gfGo.type = 'button';
+                gfGo.onclick = function (ev) { ev.preventDefault(); try { nextOne(); } catch (eGF) {} };
+                errBox.appendChild(gfGo);
+                host.appendChild(errBox);
+              } catch (eGF2) {}
+            }, 2500);
+          } catch (eGF3) {}
           /* هوك للاختبار: نقفز للعبة معينة من غير ما نلعب اللي قبلها */
           try { playBox.__jump = function (n) { idxG = Math.max(0, Math.min(preSeq.length - 1, +n || 0)); host.innerHTML = ''; runOne(); }; } catch (eJp) {}
           prog.textContent = 'لعبة ' + (App.arNum ? App.arNum(idxG + 1) : String(idxG + 1)) + ' من ' + (App.arNum ? App.arNum(preSeq.length) : '3');

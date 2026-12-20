@@ -448,6 +448,7 @@ for (const [book, idx] of LESSONS) {
         const r = nx.getBoundingClientRect();
         return { h: Math.round(r.height), bottom: Math.round(r.bottom), gap: Math.round(innerHeight - r.bottom), inView: r.bottom <= innerHeight + 1 }; })()`);
       const gstate = () => page.evaluate(`(() => { ${VIS} if (!host) return { kind: 'none' };
+        if (document.querySelector('.cel-overlay')) return { kind: 'celeb' };
         if (host.querySelector('.result')) return { kind: 'result' };
         if (host.querySelector('.balloon-field')) return { kind: 'balloons' };
         if (host.querySelector('.match-grid')) return { kind: 'match' };
@@ -585,13 +586,30 @@ for (const [book, idx] of LESSONS) {
             if (rd.imgs.some(Boolean)) check(`${gtag}: «اسمع واختار» جولة ${rr + 1} خياراتها صور حقيقية`, rd.imgs.filter(Boolean).every(x => /word-/.test(x)), rd.imgs);
             const promptImg = await page.evaluate(`(() => { ${VIS} return !!(host && host.querySelector('.prompt-pic img, .big-emoji')); })()`);
             if (rd.imgs.some(Boolean)) check(`${gtag}: جولة صور الكارت نص بس (مفيش صورة إجابة)`, promptImg === false, { promptImg });
-            const pick = rd.target && rd.opts.includes(rd.target) ? rd.target : rd.opts[0];
-            await page.evaluate((p2) => {
+            /* جولة صور: الخيارات صور بدون نص، فبنختار بالصورة الصح بتاعة حرف السؤال */
+            const picWant = rd.imgs.some(Boolean)
+              ? await page.evaluate((t) => { try { return (t && window.wordImg) ? window.wordImg(t) : null; } catch (e) { return null; } }, rd.target).catch(() => null)
+              : null;
+            const pick = (picWant ? null : (rd.target && rd.opts.includes(rd.target) ? rd.target : rd.opts[0]));
+            await page.evaluate((arg) => {
               const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
               const host2 = [...document.querySelectorAll('.step-node')].filter(vis)[0];
-              const b = [...host2.querySelectorAll('button.opt')].find(x => (x.textContent || '').trim() === p2);
+              if (!host2) return;
+              const btns = [...host2.querySelectorAll('button.opt')];
+              let b = null;
+              if (arg && arg.src) {
+                b = btns.find(x => { const im = x.querySelector('img'); return im && im.getAttribute('src') === arg.src; });
+                if (!b) {
+                  const bl = (c) => { try { return window.baseLetter ? window.baseLetter(c) : c; } catch (e) { return c; } };
+                  const keys = (window.WORD_KEY ? Object.keys(window.WORD_KEY).filter(L => bl(L) === bl(arg.target)).map(L => window.WORD_KEY[L]) : []);
+                  b = btns.find(x => { const im = x.querySelector('img'); const m = im && (im.getAttribute('src') || '').match(/word-([a-z0-9]+)-600/); return !!(m && keys.indexOf(m[1]) >= 0); });
+                }
+              } else {
+                b = btns.find(x => (x.textContent || '').trim() === arg.text);
+              }
+              b = b || btns[0];
               if (b) b.click();
-            }, pick).catch(() => {});
+            }, picWant ? { src: picWant, target: rd.target } : { text: pick }).catch(() => {});
             await waitRound(await roundNo());
           }
         } else {
@@ -640,7 +658,7 @@ for (const [book, idx] of LESSONS) {
         for (let t = 0; t < 20; t++) { gR = await gstate(); if (gR.kind === 'result' || gR.kind !== g0.kind) break; await sleep(400); }
         /* «وصّل» بتنقل للعبة اللي بعدها من غير شاشة نتيجة — النتيجة مطلوبة للألعاب اللي بعدها بس */
         if (g0.kind === 'match') check(`${gtag}: «وصّل» خلصت وانتقلت`, gR.kind !== 'match', gR);
-        else check(`${gtag}: شاشة نتيجة اللعبة ${gi}`, gR.kind === 'result', gR);
+        else check(`${gtag}: شاشة نتيجة اللعبة ${gi}`, gR.kind === 'result' || gR.kind === 'celeb', gR);
         nR = await nextRect();
         check(`${gtag}: التالي جوّه الشاشة على شاشة النتيجة`, !!nR && nR.inView && nR.gap >= 8, nR);
         const ovR = await overlap();
@@ -648,16 +666,16 @@ for (const [book, idx] of LESSONS) {
         const fR = await fit();
         check(`${gtag}: كارت النتيجة صفر سكرول`, fR.needScroll === false, fR);
         if (g0.kind !== 'match') {
-          const cont = await page.evaluate(`(() => { const c = document.querySelector('.play-cont'); if (!c) return null; const r = c.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), full: r.top >= 0 && r.bottom <= innerHeight + 1 }; })()`);
+          const cont = await page.evaluate(`(() => { const c = document.querySelector('.play-cont') || document.querySelector('.celeb-go'); if (!c) return null; const r = c.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), full: r.top >= 0 && r.bottom <= innerHeight + 1 }; })()`);
           check(`${gtag}: زر «كمّل» ظاهر كامل`, !!cont && cont.full, cont);
         }
         await page.screenshot({ path: path.join(OUT, gtag + '-result.png') }).catch(() => {});
-        await page.evaluate(`(() => { const b = document.querySelector('.play-cont'); if (b) b.click(); })()`).catch(() => {});
+        await page.evaluate(`(() => { const b = document.querySelector('.play-cont') || document.querySelector('.celeb-go'); if (b) b.click(); })()`).catch(() => {});
         await sleep(1000);
       }
       let starred = null;
       for (let t = 0; t < 20; t++) {
-        starred = await page.evaluate(`(() => { const s = document.querySelector('.play-star'); return s && s.offsetParent ? (s.textContent || '').replace(/\\s+/g, ' ').trim() : null; })()`);
+        starred = await page.evaluate(`(() => { const s = document.querySelector('.play-star'); if (s && s.offsetParent) return (s.textContent || '').replace(/\\s+/g, ' ').trim(); const ov = document.querySelector('.cel-overlay'); if (ov) { const t = ov.querySelector('.celeb-title'), sb = ov.querySelector('.celeb-sub'); return ((t ? t.textContent : '') + ' ' + (sb ? sb.textContent : '')).replace(/\\s+/g, ' ').trim(); } return null; })()`);
         if (starred) break;
         await sleep(400);
       }
@@ -665,6 +683,8 @@ for (const [book, idx] of LESSONS) {
       const nEnd = await nextRect();
       check(`${tag}: التالي جوّه الشاشة بعد التلات ألعاب`, !!nEnd && nEnd.inView && nEnd.gap >= 8, nEnd);
       await page.screenshot({ path: path.join(OUT, tag + '-after-games.png') }).catch(() => {});
+      await page.evaluate(`(() => { const b = document.querySelector('.celeb-go'); if (b) b.click(); })()`).catch(() => {});
+      await sleep(1200);
       await doAdvance();
     }
 

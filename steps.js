@@ -159,7 +159,10 @@
           return true;
         });
         var task = btns.length || node.querySelector('input, canvas, textarea, .mic-wrap, .trace-pad');
-        if (!task) complete(i, true);   /* إتمام تلقائي: مش فعل طفل، ومينفعش ياخد نجمة عليه */
+        /* خطوة فيها ألعاب/اختبار ممنوع تتم لوحدها: الألعاب بتركّب بعد فتح الخطوة،
+           فكانت بتتحسب «مفيش مهمة» وتفتح «التالي» قبل ما الطفل يلعب حاجة */
+        var noAuto = !!(node.dataset && node.dataset.noAuto === '1');
+        if (!task && !noAuto) complete(i, true);   /* إتمام تلقائي: مش فعل طفل، ومينفعش ياخد نجمة عليه */
       }, 450);
       if (opts.onStep) opts.onStep(i);
       /* اللوحة بتترسم وهي مخفية بعرض صفر — نعيد الرسم بعد ما تظهر */
