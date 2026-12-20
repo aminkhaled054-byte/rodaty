@@ -26,6 +26,7 @@
   }
 
   window.LessonSteps = function (opts) {
+    var mountedAt = Date.now();
     opts = opts || {};
     var steps = (opts.steps || []).filter(function (st) { return st && st.node; });
     var wrap = el('div', 'steps');
@@ -110,7 +111,14 @@
       /* أرقام عربية-هندية (قاعدة المحتوى: أي رقم بيشوفه الطفل = ١٢٣).
          الـbdi + dir=ltr بيتحفظوا عشان ترتيب «١ / ٥» مايتقلبش. */
       var _an = function (v) { try { return (window.App && App.arNum) ? App.arNum(v) : String(v); } catch (e) { return String(v); } };
-      lbl.innerHTML = 'خطوة <bdi class="stp-n" dir="ltr">' + _an(Math.min(cur + 1, steps.length)) + ' / ' + _an(steps.length) + '</bdi>';
+      /* الخطوات الديناميكية بتتضاف بعد الـmount، فالعدد الكلي كان بيظهر ٥
+         وبعد لحظة ٧. بنخفي الكلي لحد ما القايمة تستقر، وبعدها بنرسمه مرة واحدة. */
+      var _settled = (Date.now() - mountedAt) > 1200;
+      lbl.innerHTML = 'خطوة <bdi class="stp-n" dir="ltr">' + _an(Math.min(cur + 1, steps.length)) +
+        (_settled ? (' / ' + _an(steps.length)) : '') + '</bdi>';
+      if (!_settled && !wrap.__settleT) {
+        wrap.__settleT = setTimeout(function () { wrap.__settleT = null; try { show(cur); } catch (eST) {} }, 1250);
+      }
       var ghosts = bar.querySelectorAll('.step-dot.is-ghost');
       for (var gi = ghosts.length - 1; gi >= 0; gi--) { if (ghosts[gi].parentNode) ghosts[gi].parentNode.removeChild(ghosts[gi]); }
       /* «اختبر نفسك» ميظهرش قبل ما الطفل يخلّص كل خطوات الدرس */
