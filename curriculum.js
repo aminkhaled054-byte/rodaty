@@ -1353,8 +1353,10 @@ const CURRICULUM = [
       if (saidTimer) clearTimeout(saidTimer);
       /* شبكة أمان: أي دوسة على المايك ليها رد فعل مرئي خلال ثانية،
          و«قلتها ✓» بيظهر لوحده بعد ٣ ثواني لو مفيش نتيجة */
-      saidTimer = setTimeout(showSaid, 3000);
-      setTimeout(function () { if (said.style.display === 'none') showSaid(); }, 3200);
+      /* شبكة الأمان: «قلتها ✓» تظهر بعد ١٠ ثواني من غير نتيجة — مش ٣
+         (٣ ثواني كانت بتفتح للطفل باب يعدّي المايك من غير ما ينطق) */
+      saidTimer = setTimeout(showSaid, 10000);
+      setTimeout(function () { if (said.style.display === 'none') showSaid(); }, 10200);
       /* ٦ ثواني من غير أي كلمة: نقول «مش سامع — دوس تاني» — والتقدم مفتوح برضه */
       softTimer = setTimeout(function () {
         if (passed || heardVoice || heardBox.textContent) return;
@@ -3020,14 +3022,18 @@ const CURRICULUM = [
             host.innerHTML = '';
             var _stars = (window.App && App.state && App.state.stars) || 0;
             starRow.innerHTML = '';
-            starRow.style.display = '';
+            /* لو Celebrate موجود، الملخص بيظهر في الأوفيرلاي — فممنوع نسيب شريط
+               النجوم فاضي وظاهر في الكارت (كان بيبان كشريط أبيض فاضي) */
             try {
               if (window.Celebrate) {
+                starRow.style.display = 'none';
+                try { if (stepsWrap) stepsWrap.classList.add('is-starred'); } catch (eSt2) {}
                 Celebrate.win({ host: playBox, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'خلصت الألعاب · نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars), onNext: function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } });
                 window.__playSeq = false;
                 return;
               }
             } catch (eCg) {}
+            starRow.style.display = '';
             starRow.innerHTML = '<div class="play-star-big">' + (window.SVGI ? SVGI('star', 40) : '') + '</div>' +
               '<div class="play-star-t">خلصت الألعاب</div>' +
               '<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars) + '</div>';
