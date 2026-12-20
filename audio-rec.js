@@ -1,0 +1,229 @@
+/* عالم حمزة — نظام الصوت الواحد لكل الدروس والمواد.
+   مسؤول عن حاجة واحدة بس: إن صوت الطفل يتسجل ويتسمع ويتقاس. مش بيعرف أي حاجة عن
+   الحروف ولا عن المحرّكات (Web Speech / whisper / أي محرّك تاني) — دي طبقة لوحدها فوقه.
+   - getUserMedia بيفتح المايك، وAnalyserNode بيقيس مستوى الصوت الحقيقي.
+   - MediaRecorder بيسجّل (بأول صيغة يدعمها الجهاز: webm/opus → mp4 → ogg) للتشغيل.
+   - ScriptProcessor بيجمع PCM عشان نبني wav 16kHz mono للسيرفر (whisper).
+   - الستريم بيتقفل بعد التسجيل دايمًا، وجلسة واحدة بس في المرة. */
+(function () {
+  'use strict';
+
+  var S = {
+    stream: null, ac: null, an: null, raf: null,
+    mr: null, chunks: [], pcm: [], pcmLen: 0, srcRate: 0,
+    blobUrl: null, blob: null, mime: '', busy: false,
+    audioEl: null, startedAt: 0, peak: 0, voicedMs: 0, lastVoiceAt: 0,
+    onLevel: null, maxMs: 8000
+  };
+
+  function insecure() {
+    try {
+      return window.isSecureContext === false && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    } catch (e) { return false; }
+  }
+
+  /* أول صيغة تسجيل يدعمها الجهاز — كروم webm/opus، سفاري mp4/aac */
+  function pickMime() {
+    var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+    try {
+      for (var i = 0; i < cands.length; i++) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(cands[i])) return cands[i];
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function releaseStream() {
+    try { if (S.stream) S.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e0) {}
+    S.stream = null;
+  }
+
+  function stopMeter() {
+    try { if (S.raf) cancelAnimationFrame(S.raf); } catch (e0) {}
+    S.raf = null;
+    try { if (S.an) S.an.disconnect(); } catch (e1) {}
+    S.an = null;
+  }
+
+  function closeCtx() {
+    try { if (S.ac && S.ac.state !== 'closed') S.ac.close(); } catch (e) {}
+    S.ac = null;
+  }
+
+  /* يفتح المايك ويبدأ القياس والتسجيل. بيرجّع { ok } أو { ok:false, error } */
+  function start(opts) {
+    opts = opts || {};
+    if (S.busy) return Promise.resolve({ ok: false, error: 'busy' });
+    if (insecure()) return Promise.resolve({ ok: false, error: 'insecure' });
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve({ ok: false, error: 'unsupported' });
+    S.busy = true;
+    S.onLevel = opts.onLevel || null;
+    S.maxMs = opts.maxMs || 8000;
+    S.pcm = []; S.pcmLen = 0; S.chunks = []; S.peak = 0; S.voicedMs = 0; S.lastVoiceAt = 0;
+    S.mime = pickMime();
+    var want = { audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
+    return navigator.mediaDevices.getUserMedia(want)
+      .catch(function (e0) {
+        var n = (e0 && e0.name) || '';
+        /* بعض الأجهزة بترفض القيود — بنجرّب من غيرها بدل ما نقول للطفل إن المايك بايظ */
+        if (n === 'OverconstrainedError' || n === 'TypeError' || n === 'NotSupportedError') return navigator.mediaDevices.getUserMedia({ audio: true });
+        throw e0;
+      })
+      .then(function (st) {
+        S.stream = st;
+        S.startedAt = Date.now();
+        var AC = window.AudioContext || window.webkitAudioContext;
+        try {
+          S.ac = new AC();
+          if (S.ac.state === 'suspended') { try { S.ac.resume(); } catch (eR) {} }
+          S.srcRate = S.ac.sampleRate;
+          var src = S.ac.createMediaStreamSource(st);
+          S.an = S.ac.createAnalyser();
+          S.an.fftSize = 1024;
+          S.an.smoothingTimeConstant = 0.6;
+          src.connect(S.an);
+          var buf = new Uint8Array(S.an.fftSize);
+          (function loop() {
+            if (!S.an || !S.busy) return;
+            S.an.getByteTimeDomainData(buf);
+            var sum = 0;
+            for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+            var rms = Math.sqrt(sum / buf.length);
+            if (rms > S.peak) S.peak = rms;
+            if (rms > 0.02) { S.voicedMs += 16; S.lastVoiceAt = Date.now(); }
+            if (S.onLevel) { try { S.onLevel(Math.min(1, rms * 4)); } catch (eL) {} }
+            S.raf = requestAnimationFrame(loop);
+          })();
+          /* PCM للسيرفر: ScriptProcessor متاح في كل المتصفحات، مش زي AudioWorklet */
+          var sp = S.ac.createScriptProcessor(4096, 1, 1);
+          sp.onaudioprocess = function (ev) {
+            if (!S.busy) return;
+            var inp = ev.inputBuffer.getChannelData(0);
+            var copy = new Float32Array(inp.length);
+            copy.set(inp);
+            S.pcm.push(copy); S.pcmLen += inp.length;
+          };
+          try { src.connect(sp); sp.connect(S.ac.destination); } catch (eSP) {}
+          S.sp = sp;
+        } catch (eC) {}
+        /* MediaRecorder للتشغيل */
+        try {
+          if (window.MediaRecorder) {
+            S.mr = S.mime ? new MediaRecorder(st, { mimeType: S.mime }) : new MediaRecorder(st);
+            S.mr.ondataavailable = function (e) { if (e.data && e.data.size) S.chunks.push(e.data); };
+            S.mr.start(250);
+          }
+        } catch (eM) { S.mr = null; }
+        return { ok: true };
+      })
+      .catch(function (e) {
+        S.busy = false;
+        releaseStream(); stopMeter(); closeCtx();
+        var n = (e && e.name) || '';
+        var code = (n === 'NotAllowedError' || n === 'SecurityError') ? 'not-allowed'
+          : (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') ? 'no-device'
+            : (n === 'NotReadableError' || n === 'AbortError') ? 'busy-device' : 'gum-failed';
+        try { window.__micLastError = n + ' | ' + String((e && e.message) || e).slice(0, 120); } catch (eX) {}
+        return { ok: false, error: code };
+      });
+  }
+
+  function wavBase64() {
+    var rate = 16000;
+    var ratio = (S.srcRate || rate) / rate;
+    var n = Math.floor(S.pcmLen / ratio);
+    if (!n) return '';
+    var all = new Float32Array(S.pcmLen), off = 0;
+    for (var i = 0; i < S.pcm.length; i++) { all.set(S.pcm[i], off); off += S.pcm[i].length; }
+    var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    function w(o, s) { for (var k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); }
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE');
+    w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, n * 2, true);
+    var o = 44;
+    for (var j = 0; j < n; j++) {
+      var s = all[Math.floor(j * ratio)] || 0;
+      if (s > 1) s = 1; if (s < -1) s = -1;
+      v.setInt16(o, Math.round(s * 32767), true); o += 2;
+    }
+    var bytes = new Uint8Array(buf), bin = '';
+    for (var b = 0; b < bytes.length; b += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(b, b + 8192));
+    return btoa(bin);
+  }
+
+  /* يقفل التسجيل ويرجّع { ok, wav, url, mime, ms, peak, voicedMs } */
+  function stop() {
+    return new Promise(function (resolve) {
+      if (!S.busy) return resolve({ ok: false, error: 'idle' });
+      var ms = Date.now() - S.startedAt;
+      S.busy = false;
+      stopMeter();
+      var wav = '';
+      try { wav = wavBase64(); } catch (eW) {}
+      var doneMr = function () {
+        try {
+          if (S.sp) S.sp.disconnect();
+        } catch (eSp) {}
+        releaseStream(); closeCtx();
+        var out = { ok: true, wav: wav, mime: S.mime, ms: ms, peak: S.peak, voicedMs: S.voicedMs, url: S.blobUrl };
+        if (S.onLevel) { try { S.onLevel(0); } catch (e0) {} }
+        resolve(out);
+      };
+      try {
+        if (S.mr && S.mr.state && S.mr.state !== 'inactive') {
+          S.mr.onstop = function () {
+            try {
+              var type = S.mime || (S.chunks[0] && S.chunks[0].type) || 'audio/webm';
+              S.blob = new Blob(S.chunks, { type: type });
+              if (S.blob.size > 600) {
+                if (S.blobUrl) { try { URL.revokeObjectURL(S.blobUrl); } catch (eR) {} }
+                S.blobUrl = URL.createObjectURL(S.blob);
+              }
+            } catch (eB) {}
+            S.mr = null;
+            doneMr();
+          };
+          S.mr.stop();
+          /* لو onstop ما جاش (بعض المتصفحات) — منستناش للأبد */
+          setTimeout(function () { if (S.busy === false && S.stream) doneMr(); }, 900);
+          return;
+        }
+      } catch (eS) {}
+      doneMr();
+    });
+  }
+
+  function hasRecording() { return !!S.blobUrl; }
+
+  /* تشغيل التسجيل — بصوت واضح، ومن غير ما نفتح مايك */
+  function play() {
+    if (!S.blobUrl) return Promise.resolve(false);
+    try {
+      if (!S.audioEl) {
+        S.audioEl = new Audio();
+        S.audioEl.setAttribute('playsinline', '');
+        S.audioEl.volume = 1;
+      }
+      S.audioEl.src = S.blobUrl;
+      var p = S.audioEl.play();
+      return Promise.resolve(p).then(function () { return true; }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+
+  function active() {
+    try { return !!(S.stream && S.stream.getTracks && S.stream.getTracks().some(function (t) { return t.readyState === 'live'; })); } catch (e) { return false; }
+  }
+
+  function abort() {
+    try { if (S.mr && S.mr.state && S.mr.state !== 'inactive') S.mr.stop(); } catch (e) {}
+    S.mr = null; S.busy = false;
+    stopMeter(); releaseStream(); closeCtx();
+  }
+
+  window.AudioRec = {
+    start: start, stop: stop, play: play, abort: abort,
+    hasRecording: hasRecording, active: active, insecure: insecure,
+    pickMime: pickMime, state: S
+  };
+})();

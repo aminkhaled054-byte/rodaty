@@ -1166,8 +1166,23 @@ const CURRICULUM = [
     setTimeout(dedupeSelf, 2000);
     setTimeout(dedupeSelf, 3500);
     setTimeout(dedupeSelf, 6000);
+    function hasRec() {
+      try {
+        if (window.AudioRec && AudioRec.hasRecording && AudioRec.hasRecording()) return true;
+        return !!(window.Mic && Mic.hasRecording && Mic.hasRecording());
+      } catch (e) { return false; }
+    }
     selfPlay.onclick = function (e) {
       e.preventDefault();
+      /* تسجيل السيرفر (AudioRec) الأول — هو اللي بيتسجل فعليًا في المسار الجديد */
+      try {
+        if (window.AudioRec && AudioRec.hasRecording && AudioRec.hasRecording()) {
+          AudioRec.play().then(function (okPlay) {
+            hint.textContent = okPlay ? 'اسمع نفسك 🎧' : 'مش قادر أشغّل التسجيل — جرّب تاني';
+          });
+          return;
+        }
+      } catch (eAP) {}
       if (window.Mic && Mic.playLast && Mic.playLast()) { hint.textContent = 'اسمع نفسك 🎧'; return; }
       hint.textContent = 'لسه مفيش تسجيل — دوس المايك الأول';
     };
@@ -1284,7 +1299,7 @@ const CURRICULUM = [
         mic.disabled = false;
         mic.classList.remove('is-listening');
         setLast((res && (res.ok ? 'ok' : (res.error || 'nomatch'))) || 'nomatch');
-        if (window.Mic && Mic.hasRecording && Mic.hasRecording()) { selfPlay.style.display = ''; }
+        if (hasRec()) { selfPlay.style.display = ''; }
         if (res && res.ok) {
           passed = true;
           hideSaid();
@@ -1345,7 +1360,7 @@ const CURRICULUM = [
         /* ما طابقش: بنشجّعه يعيد المحاولة — مفيش عقاب ومفيش تقدّم كدب.
            بعد ٣ محاولات بنفتح «قلتها ✓» كبديل (من غير نجمة) عشان مايتقفلش عليه. */
         tries++;
-        if (window.Mic && Mic.hasRecording && Mic.hasRecording()) selfPlay.style.display = '';
+        if (hasRec()) selfPlay.style.display = '';
         var heardTxt = (res && res.heard) ? String(res.heard).trim() : '';
         /* no-speech: محاولة تلقائية واحدة تانية، وبعدها البديل الصادق «قلتها ✓» */
         if (e2 === 'no-speech' && tries < 2) {
