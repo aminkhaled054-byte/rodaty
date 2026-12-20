@@ -2696,9 +2696,9 @@ const CURRICULUM = [
         var field = el('div', 'balloon-field');
         host.appendChild(head); host.appendChild(field);
         /* نفس ألوان الاختيارات في كل الألعاب — من متغيرات theme.css */
-        var COLORS = ['var(--opt-a-bg)', 'var(--opt-b-bg)', 'var(--opt-c-bg)'];
-        var LINES = ['var(--opt-a-line)', 'var(--opt-b-line)', 'var(--opt-c-line)'];
-        var INKS = ['var(--opt-a-ink)', 'var(--opt-b-ink)', 'var(--opt-c-ink)'];
+        var COLORS = ['var(--bal-a-fill)', 'var(--bal-b-fill)', 'var(--bal-c-fill)'];
+        var LINES = ['var(--bal-a-line)', 'var(--bal-b-line)', 'var(--bal-c-line)'];
+        var INKS = ['var(--bal-a-ink)', 'var(--bal-b-ink)', 'var(--bal-c-ink)'];
 
         function sayLetter() {
           try {
@@ -2734,6 +2734,12 @@ const CURRICULUM = [
               if (L === ch) {
                 /* صح: البالون ينتفخ + نجمة تطير للعدّاد + صوت فرح */
                 b.classList.add('is-done', 'is-ok');
+                /* صح = تعبئة خضراء واضحة (الأخضر هو لون الحالة الصح في التطبيق) */
+                try {
+                  b.style.setProperty('background', '#DCF3EA', 'important');
+                  b.style.setProperty('border-color', '#0F766E', 'important');
+                  b.style.setProperty('color', '#0F4D34', 'important');
+                } catch (eGr) {}
                 try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e1) {}
                 try { if (window.Celebrate) Celebrate.flyStar(b); } catch (eFs) {}
                 head.textContent = 'برافو! ده حرف «' + ch + '»';

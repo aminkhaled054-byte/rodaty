@@ -27,7 +27,11 @@ log.push('start dot='+await dot());
 await sleep(2500); await next(1800);
 log.push('after step1 dot='+await dot());
 /* ٢ انطق: مش إجباري */
-await sleep(2000); await next(1800);
+await sleep(2000);
+/* خطوة النطق مقفولة لحد ما ASR يقبل أو «قلتها ✓» — بنضغط «قلتها» زي طفل */
+await page.evaluate(()=>{const s=[...document.querySelectorAll('.mic-said')].filter(x=>x.offsetParent)[0]; if(s)s.click();});
+await sleep(1200);
+await next(1800);
 log.push('after step2 dot='+await dot());
 /* ٣ اكتب */
 await sleep(1200);

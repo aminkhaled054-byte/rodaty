@@ -2016,3 +2016,9 @@ body.in-lesson .writing-step .steps-body,
   .opts.three .opt{min-height:72px !important}
   .balloon{max-height:150px}
 }
+/* ألوان البالونات: نفس عائلات ألوان الاختيارات بس بتشبّع أعلى — عشان تبان من مسافة على ٣٦٠px */
+:root{
+  --bal-a-fill:#C3D9F5; --bal-a-line:#5C8CC9; --bal-a-ink:#14294A;
+  --bal-b-fill:#DCCFF3; --bal-b-line:#8A6BC4; --bal-b-ink:#2C1E4D;
+  --bal-c-fill:#D5DAE2; --bal-c-line:#8A97A8; --bal-c-ink:#1F2833;
+}
