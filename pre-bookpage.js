@@ -198,7 +198,10 @@
         var dots = [].slice.call(wrap.querySelectorAll('.step-dot'));
         if (dots[i]) { dots[i].classList.add('is-star'); dots[i].setAttribute('title', 'خطوة'); }
       }
-      if (i >= count - 1) finish(wrap, bookId, idx, Object.keys(earned).length);
+      /* العدد الحقيقي دلوقتي — count بيتقرا عند الـmount و__addStep بتضيف
+         خطوات بعده، فكان الاحتفال بيظهر عند ٥ من ٧ والدرس يقفل بدري. */
+      var live = (wrap.__count ? wrap.__count() : count);
+      if (i >= live - 1) finish(wrap, bookId, idx, Object.keys(earned).length);
     };
   }
 
@@ -208,7 +211,8 @@
     box.setAttribute('data-finish', '1');
     box.style.cssText = 'margin:10px 0 4px;padding:12px;border-radius:16px;background:#FFFDF8;border:1.5px solid #E8C15A;text-align:center';
     var t = document.createElement('div');
-    t.textContent = 'نجومك في الدرس: ' + ar(n);
+    /* عدد الخطوات اللي خلّصها، مش النجوم — النجمة الحقيقية في الهيدر. */
+    t.textContent = 'خلّصت ' + ar(n) + ' خطوة';
     t.style.cssText = 'font-size:15px;font-weight:900;color:#3B3226;margin-bottom:6px';
     box.appendChild(t);
     var st = document.createElement('div');
