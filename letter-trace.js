@@ -440,4 +440,6 @@
 
   /* بيانات المسارات للاستخدام في الاختبارات/الشاشات التانية */
   window.LetterTrace = { strokes: STROKES, keyOf: keyOf, TOL: TOL, NEED_COVER: NEED_COVER, MAX_OUT: MAX_OUT };
+  /* التعليق في trace-guided.js بيقول إن الجدول بيتصدّر كـLT_STROKES — كان مش متعرّف. */
+  window.LT_STROKES = STROKES;
 })();

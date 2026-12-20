@@ -420,6 +420,7 @@ const CURRICULUM = [
       var cur = box.children[i];
       if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
       repHint.textContent = 'اسمع الآية ' + arNum(i + 1) + ' وكرّر ورا الشيخ';
+      if (!window.SuraAudio) return;
       SuraAudio.playAyah(found.n, i + 1, null, function () {
         if (!rep.on || rep.i !== i) return;
         repHint.textContent = 'دورك — قول الآية ' + arNum(i + 1) + ' بصوت عالي';
@@ -438,7 +439,7 @@ const CURRICULUM = [
       repeat.textContent = '🎧 اسمع وكرّر آية آية';
       repHint.textContent = '';
       nextBtn.style.display = 'none';
-      SuraAudio.stop();
+      try { if (window.SuraAudio) SuraAudio.stop(); } catch (eSA) {}
       clearNow();
     };
     nextBtn.onclick = function (e) {
@@ -2367,7 +2368,7 @@ const CURRICULUM = [
         } }));
     }
     var _hasGuided = false;
-    try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); _hasGuided = !!_tb[ch]; } catch (eHG) {}
+    try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); var _tk = (window.LetterTrace && LetterTrace.keyOf) ? LetterTrace.keyOf(ch) : ch; _hasGuided = !!_tb[_tk] || !!_tb[ch]; } catch (eHG) {}
     if (_hasGuided) mountGuided(); else mountFree();
     /* زر «ارسم لوحدي» اتشال: كان بيتقطع تحت شريط «التالي» ومش ليه لازمة في وضع التعلّم */
     /* أي رسم حقيقي بإيد الطفل بيفتح «التالي» — مش لازم يخلّص الخرز كله */
@@ -3387,8 +3388,26 @@ const CURRICULUM = [
     window.__lessonStarHook = true;
     var orig = App.addStars;
     App.addStars = function (n) {
-      try { window.__lessonStars = (window.__lessonStars || 0) + (+n || 0); } catch (e) {}
-      return orig.apply(App, arguments);
+      var _add = (+n || 0);
+      /* حارس المكافآت: نجمة واحدة لكل (طفل، درس) — مش نجمة لكل خطوة، ومش
+         نجمة تانية لو الدرس اتعاد. المفتاح بيتكتب قبل المنح. */
+      try {
+        var _lk = (window.__lsKeys && window.__lsKeys[0]) || (function () {
+          /* مفيش درس نشط (لعبة/مراجعة/شاشة حرف): مفتاح النشاط من الـroute نفسه،
+             عشان كل نشاط يبقى ليه مفتاحه بدل ما يتشاركوا مفتاح واحد. */
+          var h = location.hash || '';
+          return h ? h.replace(/^#\//, '').replace(/[\/#]/g, ':') : '';
+        })();
+        var _sc = (typeof childScope === 'function') ? childScope() : null;
+        if (_lk && _sc) {
+          var _key = 'rodaty_lstar_' + _sc + '__' + _lk;
+          if (localStorage.getItem(_key) === '1') _add = 0;
+          else { _add = 1; try { localStorage.setItem(_key, '1'); } catch (e4) {} }
+        } else if (_add > 1) { _add = 1; }
+      } catch (e5) {}
+      try { window.__lessonStars = (window.__lessonStars || 0) + _add; } catch (e) {}
+      if (!_add) return;
+      return orig.call(App, _add);
     };
   }
 

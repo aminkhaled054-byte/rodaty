@@ -1,0 +1,18 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9208, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(800);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:390,height:844,hasTouch:true});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}).catch(()=>{});
+await sleep(1200);
+await page.evaluate(()=>{ localStorage.clear(); localStorage.setItem('rodaty_kid',JSON.stringify({who:'hamza',name:''})); });
+await page.goto(B+'/index.html?t='+Date.now()+'#/dars/pre-letters/7',{waitUntil:'domcontentloaded'}).catch(()=>{});
+await sleep(2000);
+const before = await page.evaluate(()=>location.hash);
+await page.goBack({waitUntil:'domcontentloaded'}).catch(()=>{});
+await sleep(1200);
+const after = await page.evaluate(()=>({hash:location.hash, q: !!document.querySelector('.parent-lock, #plock, [class*=lock]')}));
+console.log(JSON.stringify({before, after}));
+await br.close(); srv.kill();

@@ -125,7 +125,7 @@
         b.style.cssText = 'font-family:inherit;font-size:17px;font-weight:800;background:#FFFDF8;border:1.5px solid #E4D8C3;border-radius:16px;padding:12px;color:#3B3226';
         b.onclick = function () {
           var ok = (k === q.answer_index) || (op === q.answer);
-          if (ok) { score++; try { if (window.App && App.addStars) App.addStars(1); } catch (e) {} }
+          if (ok) { score++; try { if (window.App && App.addStars && (!window.starAllow || window.starAllow())) App.addStars(1); } catch (e) {} }
           i++;
           if (i < qs.length) draw(); else done();
         };

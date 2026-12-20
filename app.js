@@ -37,8 +37,9 @@ var App = (function () {
       name: name || 'بَطَل',
       avatar: src.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
       color: src.color || AV_COLORS[Math.floor(Math.random() * AV_COLORS.length)],
-      stars: src.stars || 0,
-      learned: src.learned || {},
+      /* بروفايل جديد بيبدأ من صفر — ممنوع يورث نجوم/تقدم من ضيف أو طفل تاني. */
+      stars: 0,
+      learned: {},
       plays: src.plays || 0,
       games: src.games || {},
       level: src.level || 2,
@@ -116,10 +117,10 @@ var App = (function () {
      اللي عدّى خطوة على الأقل «متعلّم»، عشان الرئيسية ما ترجعش لأول درس. */
   function hydrateProgress() {
     try {
-      var code = '';
-      try { code = String(JSON.parse(localStorage.getItem('rodaty.srv.cfg') || '{}').kid || '').toUpperCase(); } catch (e0) { code = ''; }
-      /* من غير كود الطفل ما نستنتجش حاجة — ممكن نكتب مفتاح غلط */
-      if (!code) return 0;
+      /* نفس سكوب الخطوات (childScope) — قبل كده كان بيقرا بكود السيرفر،
+         والخطوات بتتكتب بمعرّف البروفايل، فالتقدم ماكانش بيرجع بعد reload. */
+      var code = (typeof childScope === 'function') ? childScope() : '';
+      if (!code || code === 'guest') return 0;
       var pre = 'rodaty_steps_' + code + '__';
       var changed = false, n = 0;
       for (var i = 0; i < localStorage.length; i++) {
@@ -141,7 +142,11 @@ var App = (function () {
       /* مفيش بروفايل/currentId؟ ننشئ واحد من الحالة الحالية.
          قبل كده كل save كان no-op، فالدرجة والمستوى كانوا بيضيعوا مع أول load
          والطفل كان بيقع على «تمهيدي» حتى وهو أونلاين. */
-      try {
+      /* الشخصيات الجاهزة (preset-*) مش بتعمل بروفايل: الهوية سكوب،
+         والاسم زينة. إنشاء بروفايل هنا بينسب نجوم الطفل لبروفايل مشترك. */
+      var _scN = (typeof childScope === 'function') ? childScope() : null;
+      if (_scN && _scN.indexOf('preset-') === 0) { p = null; }
+      else try {
         p = mkProfile(state.name || 'بَطَل', state);
         store.profiles.push(p);
         store.currentId = p.id;
@@ -149,7 +154,11 @@ var App = (function () {
     }
     if (p) {
       p.name = state.name; p.avatar = state.avatar; p.color = state.color;
-      p.stars = state.stars; p.learned = state.learned; p.plays = state.plays;
+      /* النجوم بتتكتب في البروفايل بس لو البروفايل ده هو الطفل الحالي بالسكوب.
+         غير كده (مثلاً preset-*) النجوم مكانها مفتاح السكوب، وممنوع تتنسب للبروفايل المشترك. */
+      var _scS = (typeof childScope === 'function') ? childScope() : null;
+      if (_scS && _scS === p.id) p.stars = state.stars;
+      p.learned = state.learned; p.plays = state.plays;
       p.games = state.games; p.level = state.level; p.curLevel = state.curLevel;
       p.levels = state.levels || null;
       p.lastBook = state.lastBook;
@@ -233,6 +242,9 @@ var App = (function () {
     if (!obj || obj.kind !== 'profile' || !obj.profile) throw new Error('الملف مش ملف طفل من عالم حمزة');
     var src = obj.profile;
     var p = mkProfile(String(src.name || 'بَطَل').slice(0, 20), src);
+    /* الاستيراد هو الحالة الوحيدة اللي بتاخد التقدم من الملف نفسه. */
+    p.stars = src.stars || 0; p.learned = src.learned || {}; p.plays = src.plays || 0;
+    p.games = src.games || {}; p.levels = src.levels || null;
     store.profiles.push(p);
     store.currentId = p.id;
     loadProfile(p.id);
@@ -292,36 +304,69 @@ var App = (function () {
      قبل كده المفتاح كان بيرجع لـ'rodaty_stars_local' لما مفيش كود طفل — مفتاح
      واحد للجهاز كله، فكل الأطفال بيعرضوا نفس النجوم. دلوقتي كل مفتاح مربوط
      بمعرّف البروفايل (currentProfileId) — نفس الطفل، نفس المفتاح، دايمًا. */
+  /* childScope = معرّف البروفايل الثابت (p…). ممنوع الاسم: الاسم بيتغيّر،
+     والعربي كان بيتمسح فيرجع 'guest' مشترك لكل الأطفال. */
   function childScope() {
     var c = '';
-    try { c = String(store.currentId || ''); } catch (e) {}
-    if (!c) { try { c = String(state.name || '').trim(); } catch (e2) {} }
-    c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
-    return c || 'guest';
+    /* الشخصية المختارة على الجهاز (rodaty_kid.who) هي الطفل الحالي — بتتغيّر
+       مع كل تبديل، وهي المسار الحقيقي لحمزة/تسنيم/سجدة. البروفايل بعده. */
+    try {
+      var who0 = '';
+      try { who0 = (JSON.parse(localStorage.getItem('rodaty_kid') || 'null') || {}).who || ''; } catch (e0) {}
+      if (who0) c = 'preset-' + String(who0).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    } catch (eW) {}
+    if (!c) { try { c = String(store.currentId || ''); } catch (e) {} }
+    if (!c) {
+      /* الشخصيات الجاهزة (حمزة · تسنيم · سجدة) أطفال حقيقيين ومالهمش بروفايل
+         في بعض المسارات، فبياخدوا معرّف ثابت من مفتاح الشخصية. */
+      try {
+        var who = '';
+        try { who = (JSON.parse(localStorage.getItem('rodaty_kid') || 'null') || {}).who || ''; } catch (e1) {}
+        if (!who) { try { who = (window.KidProfile && KidProfile.get && (KidProfile.get() || {}).who) || ''; } catch (e2) {} }
+        if (!who) { try { who = localStorage.getItem('rodaty_player') || ''; } catch (e3) {} }
+        who = String(who).toLowerCase().replace(/[^a-z0-9-]/g, '');
+        if (who) c = 'preset-' + who;
+      } catch (e4) {}
+    }
+    c = String(c).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+    return c || null;          /* مفيش سكوب → مفيش قراءة ولا كتابة (مش 'guest') */
   }
   window.childScope = childScope;
-  function starsKey() { return 'rodaty_stars_' + childScope(); }
+  function starsKey() { var c = childScope(); return c ? ('rodaty_stars_' + c) : null; }
   /* ترحيل مرة واحدة: قيمة المفتاح القديم تتنسب للطفل اللي فاتح دلوقتي بس.
      مفيش نسخ لأطفال تانية (قرار المالك: البيانات القديمة ماتتنسبش لطفل عشوائي). */
-  function starsMigrateOnce() {
-    try {
-      if (localStorage.getItem('rodaty_scope_migrated_v1')) return;
-      var legacy = localStorage.getItem('rodaty_stars_local');
-      var scoped = starsKey();
-      if (legacy !== null && localStorage.getItem(scoped) === null) localStorage.setItem(scoped, legacy);
-      localStorage.setItem('rodaty_scope_migrated_v1', childScope());
-    } catch (e) {}
-  }
+  /* المرحلة ٠: مفيش ترحيل ولا نسخ. المفتاح القديم يفضل أرشيف، والترحيل
+     المسموح بيتم بعد النسخة الاحتياطية والدفتر وقاعدة النسب (مرحلة ٢). */
+  function starsMigrateOnce() { return; }
   function starsLoad() {
     starsMigrateOnce();
+    state.stars = 0;                     /* تصفير قبل القراءة — مفيش حمل من الطفل السابق */
     try {
-      var v = +(localStorage.getItem(starsKey()) || 0);
-      if (isFinite(v) && v > (state.stars || 0)) state.stars = v;
+      var k = starsKey();
+      if (!k) return;
+      var v = +(localStorage.getItem(k) || 0);
+      state.stars = isFinite(v) && v > 0 ? v : 0;
     } catch (e) {}
   }
   function starsSave() {
-    try { localStorage.setItem(starsKey(), String(state.stars || 0)); } catch (e) {}
+    try { var k = starsKey(); if (!k) return; localStorage.setItem(k, String(state.stars || 0)); } catch (e) {}
   }
+  /* حارس المكافآت: نجمة واحدة لكل (طفل، نشاط). بيستخدمه مسارات المنح
+     اللي مش بتعدي على الدرس (الألعاب، المراجعة، شاشة الحرف). */
+  window.starAllow = function (act) {
+    try {
+      var sc = (typeof childScope === 'function') ? childScope() : null;
+      var a = act || (function () {
+        var h = location.hash || ''; return h ? h.replace(/^#\//, '').replace(/[\/#]/g, ':') : '';
+      })();
+      if (!sc || !a) return true;
+      var k = 'rodaty_lstar_' + sc + '__' + a;
+      if (localStorage.getItem(k) === '1') return false;
+      try { localStorage.setItem(k, '1'); } catch (e2) {}
+      return true;
+    } catch (e) { return true; }
+  };
+
   function addStars(n) {
     starsLoad();
     state.stars += n;
@@ -1079,6 +1124,9 @@ var App = (function () {
 
   /* أي تنقّل: كل صوت شغال يتوقف ويرجع من أوله */
   function stopAllAudio() {
+    /* مؤقتات الصوت المجدولة (زي guard الـ6 ثواني في playLetter) لازم تتلغي
+       عند أي تنقّل — وإلا بترجع تشغّل كليب الدرس القديم على شاشة تانية. */
+    try { if (window.clearAudioTimers) window.clearAudioTimers(); } catch (eT) {}
     try { if (window.HeroVoice && HeroVoice.stop) HeroVoice.stop(); } catch (e) {}
     try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
     try { if (window.Sound && Sound.stop) Sound.stop(); } catch (e) {}
@@ -1280,13 +1328,26 @@ var App = (function () {
     load();
     registerSW();
     if (window.Mascot) Mascot.mountHeader();
-    window.addEventListener('hashchange', function () {
+    window.addEventListener('hashchange', function (e) {
+      /* الرجوع من درس ممنوع يرمي الطفل على شاشة قفل الأبوين (#/parents). */
+      var _from = ''; try { _from = e && e.oldURL ? new URL(e.oldURL).hash : ''; } catch (e9) {}
+      var _to = location.hash || '';
+      if (/^#\/(dars|letter|game)\//.test(_from) && /^#\/parents\b/.test(_to)) {
+        try { location.replace(location.pathname + location.search + '#/lessons'); } catch (e8) { location.hash = '#/lessons'; }
+        return;
+      }
+      /* قفل الدوس بعد التنقّل: دوسة واحدة ماتنزلش على تايل في الشاشة الجديدة. */
+      window.__navLockUntil = Date.now() + 280;
       if (window.__clearAutoNext) { try { window.__clearAutoNext(); } catch (e) {} }
       if (window.Sound && Sound.ui) Sound.ui('nav');
       render();
     });
     document.addEventListener('click', function (e) {
       var t = e.target;
+      /* قفل الدوس: أول ٢٨٠ مللي بعد التنقّل بتتبلع (الضغطة اللي عدّت على تايل تحتها). */
+      if (window.__navLockUntil && Date.now() < window.__navLockUntil && t && t.closest && t.closest('.cell, .tile, .game-card, .lv-card')) {
+        e.preventDefault(); e.stopPropagation(); return;
+      }
       if (t && t.closest && t.closest('button, a, .cell, .opt, .tile, .game-card, .lv-card')) {
         if (window.Sound && Sound.ui) Sound.ui('click');
       }
