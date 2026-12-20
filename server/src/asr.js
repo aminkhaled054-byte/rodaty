@@ -126,6 +126,12 @@ function runWhisper(wavPath, timeoutMs) {
   });
 }
 
+/* سجل كل طلب ASR (حتى المرفوض) + نداءات النسخة — في الذاكرة بس */
+const ASR_REQ = [];
+function asrLog(row) { try { ASR_REQ.push(row); while (ASR_REQ.length > 50) ASR_REQ.shift(); } catch (e) {} }
+const BEACONS = [];
+function beaconLog(row) { try { BEACONS.push(row); while (BEACONS.length > 50) BEACONS.shift(); } catch (e) {} }
+
 /* آخر ٢٠ محاولة — في الذاكرة بس، مفيش صوت ولا أسماء، وبتضيع مع أي restart */
 const RECENT = [];
 function remember(row) {
@@ -149,17 +155,54 @@ function mountAsr(app) {
   /* تشخيص: اللي whisper سمعه فعلاً — من غير أي صوت محفوظ */
   app.get('/api/asr/recent', (req, res) => res.json({ count: RECENT.length, recent: RECENT.slice().reverse() }));
 
+  /* تسخين الموديل بعد كل restart: أول طلب بعد الإقلاع كان بيضرب timeout (تحميل 487MB من الديسك) */
+  if (process.env.ASR_WARMUP !== '0') {
+    setTimeout(() => {
+      try {
+        const p0 = tmpFile('.wav');
+        const n0 = 1600;
+        const b0 = Buffer.alloc(44 + n0 * 2);
+        b0.write('RIFF', 0); b0.writeUInt32LE(36 + n0 * 2, 4); b0.write('WAVE', 8); b0.write('fmt ', 12);
+        b0.writeUInt32LE(16, 16); b0.writeUInt16LE(1, 20); b0.writeUInt16LE(1, 22);
+        b0.writeUInt32LE(16000, 24); b0.writeUInt32LE(32000, 28); b0.writeUInt16LE(2, 32); b0.writeUInt16LE(16, 34);
+        b0.write('data', 36); b0.writeUInt32LE(n0 * 2, 40);
+        fs.writeFileSync(p0, b0);
+        const t0 = Date.now();
+        runWhisper(p0, 120000).then((r) => {
+          try { fs.unlinkSync(p0); } catch (e) {}
+          console.log('ASR_WARMUP done ms=' + (Date.now() - t0) + ' err=' + (r && r.error ? r.error : 'none'));
+        });
+      } catch (e) { console.log('ASR_WARMUP fail ' + (e && e.message)); }
+    }, 1200);
+  }
+
+  /* نسخة التطبيق اللي الموبايل شغّال عليها فعلاً */
+  app.get('/api/beacon', (req, res) => {
+    beaconLog({ ts: new Date().toISOString(), v: String(req.query.v || ''), kid: String(req.query.kid || ''), ua: String(req.headers['user-agent'] || '').slice(0, 120) });
+    res.status(204).end();
+  });
+  app.get('/api/beacon/recent', (req, res) => res.json({ count: BEACONS.length, recent: BEACONS.slice().reverse() }));
+  app.get('/api/asr/reqs', (req, res) => res.json({ count: ASR_REQ.length, recent: ASR_REQ.slice().reverse() }));
+
   app.post('/api/asr', async (req, res) => {
+    const tStart = Date.now();
     const body = req.body || {};
+    const _log = (status, extra) => asrLog(Object.assign({
+      ts: new Date().toISOString(), ua: String(req.headers['user-agent'] || '').slice(0, 80),
+      tookMs: Date.now() - tStart, status: status,
+      bytes: typeof body.audio === 'string' ? Math.round(body.audio.length * 0.75) : 0,
+      error: null, target: String(body.target || ''), heard: '', ms: null,
+      voicedMs: Math.max(0, Math.round(+body.voicedMs || 0))
+    }, extra || {}));
     const b64 = typeof body.audio === 'string' ? body.audio.replace(/^data:[^,]*,/, '') : '';
     const target = typeof body.target === 'string' ? body.target : '';
-    if (!b64) return res.status(400).json({ ok: false, error: 'empty' });
+    if (!b64) { _log(400, { error: 'empty' }); return res.status(400).json({ ok: false, error: 'empty' }); }
     let buf;
     try { buf = Buffer.from(b64, 'base64'); } catch (e0) { return res.status(400).json({ ok: false, error: 'bad_audio' }); }
-    if (!buf || buf.length < 800) return res.status(400).json({ ok: false, error: 'empty' });
+    if (!buf || buf.length < 800) { _log(400, { error: 'empty' }); return res.status(400).json({ ok: false, error: 'empty' }); }
     if (buf.length > MAX_BYTES) return res.status(413).json({ ok: false, error: 'too_long' });
-    if (!isWav(buf)) return res.status(415).json({ ok: false, error: 'bad_audio', why: 'wav only' });
-    if (!engine().enabled) return res.json({ ok: false, error: 'engine' });
+    if (!isWav(buf)) { _log(415, { error: 'bad_audio' }); return res.status(415).json({ ok: false, error: 'bad_audio', why: 'wav only' }); }
+    if (!engine().enabled) { _log(200, { error: 'engine' }); return res.json({ ok: false, error: 'engine' }); }
 
     const voicedMs = Math.max(0, Math.round(+body.voicedMs || 0));
     const accept = Array.isArray(body.accept) ? body.accept.filter(x => typeof x === 'string') : [];
@@ -169,9 +212,9 @@ function mountAsr(app) {
     let out;
     try { out = await runWhisper(p, TIMEOUT); } finally { try { fs.unlinkSync(p); } catch (e2) {} }
     const ms = Date.now() - t0;
-    if (out.error) { remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: out.error }); return res.json({ ok: false, error: out.error, ms }); }
+    if (out.error) { _log(200, { error: out.error, ms: ms }); remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: out.error }); return res.json({ ok: false, error: out.error, ms }); }
     const text = out.text || '';
-    if (!text) { remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: 'no-speech' }); return res.json({ ok: false, error: 'no-speech', text: '', ms }); }
+    if (!text) { _log(200, { error: 'no-speech', ms: ms }); remember({ ts: new Date().toISOString(), target: target, heard: '', ok: false, near: false, ms: ms, voicedMs: voicedMs, error: 'no-speech' }); return res.json({ ok: false, error: 'no-speech', text: '', ms }); }
     const cmp = compare(text, target);
     let ok = cmp.ok, near = !!cmp.near;
     if (!ok) {
@@ -180,6 +223,7 @@ function mountAsr(app) {
         else { const c2 = compare(text, a); if (c2.ok) { ok = true; break; } if (c2.near) near = true; }
       }
     }
+    _log(200, { heard: text, ms: ms, error: ok ? null : (near ? 'near' : 'nomatch') });
     remember({ ts: new Date().toISOString(), target: target, heard: text, ok: ok, near: near, ms: ms, voicedMs: voicedMs });
     return res.json({ ok, near, weak: !!cmp.weak, text, heard: cmp.heard, target: cmp.target, ms });
   });

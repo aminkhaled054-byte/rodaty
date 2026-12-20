@@ -1131,14 +1131,37 @@ const CURRICULUM = [
     var dp = { perm: '—', sr: '—', gum: '—', chars: '—' };
     /* تشخيص حي وقت التسجيل: المستوى الحالي والصوت المتراكم — صغير لكن باين */
     function bdiNum(n) { return '<bdi dir="ltr">' + String(n) + '</bdi>'; }
+    function appVer() {
+      try {
+        var m = (document.querySelector('script[src*="sw.js"]') || {}).src || '';
+        var r = /v=([a-z0-9]+)/i.exec(m);
+        if (r) return r[1];
+      } catch (e) {}
+      try {
+        var mm = document.querySelector('meta[name="app-ver"]');
+        if (mm && mm.content) return String(mm.content).replace('hamza-', '');
+        return (window.__APP_VER || 'v?');
+      } catch (e2) { return 'v?'; }
+    }
+    var sendNow = el('button', 'btn ghost sm mic-send', 'ابعته ←');
+    sendNow.type = 'button';
+    sendNow.style.display = 'none';
+    sendNow.onclick = function (e) {
+      e.preventDefault();
+      sendNow.style.display = 'none';
+      try { if (window.AudioRec && AudioRec.stop) AudioRec.stop(); } catch (eSN) {}
+      hint.textContent = 'بنبعت التسجيل…';
+    };
     function liveDiag(v) {
       try {
         var S = (window.AudioRec && window.AudioRec.state) || {};
         diag.style.display = 'block';
         diag.setAttribute('dir', 'rtl');
         /* كل رقم جوّه <bdi> عشان ما يتقلبش ولا يروح الناحية الغلط */
-        diag.innerHTML = 'مستوى الصوت ' + bdiNum(Math.round((v || 0) * 100) / 100) +
+        diag.innerHTML = 'نسخة ' + bdiNum(appVer()) + ' · مستوى الصوت ' + bdiNum(Math.round((v || 0) * 100) / 100) +
           ' · صوت ' + bdiNum(Math.round(S.voicedMs || 0)) + ' ملي ثانية';
+        /* زرار إرسال يدوي لو التسجيل عدّى ٦ ثواني وما وقفش */
+        if (S.busy && S.startedAt && (Date.now() - S.startedAt) > 6000) sendNow.style.display = '';
       } catch (e) {}
     }
     function diagOn() {
@@ -1331,11 +1354,32 @@ const CURRICULUM = [
       heardVoice = false;
       var listenFn = (SRV_ASR && !triedFallback) ? function (t, o) { return window.Asr.listen(t, o); } : Mic.listen;
       if (sayDelay) { setTimeout(function () { if (!passed) startListen(); }, sayDelay); } else startListen();
+      /* مؤشر إن المايك اتقفل فعلًا */
+      function micClosed(okClosed) {
+        try {
+          var open = !!(window.AudioRec && AudioRec.active && AudioRec.active());
+          hint.textContent = open ? 'المايك لسه مفتوح — بنقفله…' : (okClosed ? 'المايك اتقفل ✓' : 'المايك اتقفل');
+        } catch (e) {}
+      }
+      /* أي محاولة لازم تطلع حكم: لو مفيش رد في ١٥ ثانية، بنقفل ونقول السبب صريح */
+      if (window.__micWatch) { clearTimeout(window.__micWatch); window.__micWatch = null; }
+      window.__micWatch = setTimeout(function () {
+        if (passed) return;
+        try { if (window.AudioRec) AudioRec.stopAll(); } catch (eSA) {}
+        mic.disabled = false; mic.classList.remove('is-listening'); stopLive();
+        setLast('no-answer');
+        showErr('مفيش رد من السيرفر — دوس «جرّب تاني»، أو «كمّل» ونكمّل من غير نجمة.');
+        hint.textContent = 'مفيش رد — المايك اتقفل';
+        techFail(true); retry.style.display = '';
+      }, 15000);
       function startListen() { listenFn(targets, {
         onLevel: function (v) { setLevel(v); liveDiag(v); },
         onHeard: function (t) { setHeard(t); setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
         onDiag: setDiag
       }).then(function (res) {
+        try { if (window.__micWatch) { clearTimeout(window.__micWatch); window.__micWatch = null; } } catch (eW) {}
+        try { if (window.AudioRec) AudioRec.stopAll(); } catch (eSA2) {}
+        micClosed(true);
         stopLive();
         mic.disabled = false;
         mic.classList.remove('is-listening');
@@ -1416,6 +1460,12 @@ const CURRICULUM = [
           retry.style.display = '';
           return;
         }
+        if (e2 === 'empty' || e2 === 'bad_audio' || e2 === 'too_long') {
+          showErr('الصوت ما وصلش للسيرفر — دوس المايك تاني.');
+          hint.textContent = 'الصوت ما وصلش';
+          retry.style.display = '';
+          return;
+        }
         if (e2 === 'engine' || e2 === 'network' || e2 === 'not-allowed' || e2 === 'no-device' || e2 === 'busy-device') {
           techFail(true);
         }
@@ -1453,6 +1503,7 @@ const CURRICULUM = [
     wrap.appendChild(selfPlay);
     wrap.appendChild(retry);
     wrap.appendChild(cont);
+    wrap.appendChild(sendNow);
     wrap.appendChild(diag);
     /* العنوان لازم يبان: لو المحتوى أطول من المساحة، نرجّع التمرير لأول الخطوة */
     try {
@@ -2708,6 +2759,10 @@ const CURRICULUM = [
         var _hs = playBox.querySelectorAll('.step-h');
         for (var _hi = _hs.length - 1; _hi > 0; _hi--) { if (_hs[_hi].parentNode) _hs[_hi].parentNode.removeChild(_hs[_hi]); }
       }
+      /* أي فتح للدرس يبدأ من أول خطوة — حتى لو حاجة تانية حاولت تنطّ لخطوة الحرف */
+      setTimeout(function () {
+        try { if (stepsWrap && stepsWrap.__show) stepsWrap.__show(0); } catch (eS0) {}
+      }, 120);
       stepsWrap = LessonSteps({ steps: stepList,
         /* التمهيدي: خطوتين (كلمة+صورة وصفحة الكتاب) بيتضافوا بعد البناء —
            بنحجز مكانهم في المؤشر عشان يبان ٧ من أول فريم */

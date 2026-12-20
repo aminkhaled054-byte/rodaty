@@ -65,6 +65,7 @@
     S.marks = [];   /* لكل بلوك: فيه صوت ولا لأ — بنستخدمه نقصّ السكوت الزيادة */
     S.noise = null; S.frames = 0; S.threshold = 0.02;
     S.mime = pickMime();
+    S.__done = false;   /* كل جلسة جديدة لازم تقدر تقفل وتسلّم ملفها */
     var want = { audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
     return navigator.mediaDevices.getUserMedia(want)
       .catch(function (e0) {
@@ -127,6 +128,13 @@
             S.mr.start(250);
           }
         } catch (eM) { S.mr = null; }
+        /* سقف صلب جوّه الموديول: لو أي حاجة برّه اتلخبطت، التسجيل يقفل والمايك يتقفل */
+        try {
+          if (S.capTimer) clearTimeout(S.capTimer);
+          S.capTimer = setTimeout(function () {
+            try { if (S.busy) { window.__micAutoStopped = true; stop(); } } catch (eC) {}
+          }, Math.max(1000, S.maxMs + 100));
+        } catch (eT) {}
         return { ok: true };
       })
       .catch(function (e) {
@@ -178,16 +186,17 @@
   /* يقفل التسجيل ويرجّع { ok, wav, url, mime, ms, peak, voicedMs } */
   function stop() {
     return new Promise(function (resolve) {
-      if (!S.busy) return resolve({ ok: false, error: 'idle' });
+      if (!S.busy) { releaseStream(); stopMeter(); closeCtx(); return resolve({ ok: false, error: 'idle' }); }
       var ms = Date.now() - S.startedAt;
       S.busy = false;
       stopMeter();
       var wav = '';
       try { wav = wavBase64(); } catch (eW) {}
       var doneMr = function () {
-        try {
-          if (S.sp) S.sp.disconnect();
-        } catch (eSp) {}
+        if (S.__done) return; S.__done = true;
+        try { if (S.capTimer) { clearTimeout(S.capTimer); S.capTimer = null; } } catch (eCT) {}
+        try { if (S.sp) S.sp.disconnect(); } catch (eSp) {}
+        /* قفل مضمون: كل تراكات الستريم + الـAudioContext */
         releaseStream(); closeCtx();
         var out = { ok: true, wav: wav, mime: S.mime, ms: ms, peak: S.peak, voicedMs: S.voicedMs, url: S.blobUrl };
         if (S.onLevel) { try { S.onLevel(0); } catch (e0) {} }
@@ -209,7 +218,8 @@
           };
           S.mr.stop();
           /* لو onstop ما جاش (بعض المتصفحات) — منستناش للأبد */
-          setTimeout(function () { if (S.busy === false && S.stream) doneMr(); }, 900);
+          /* لو onstop ما جاش (موبايلات كتير): نقفل بالعافية بعد ٩٠٠ms */
+          setTimeout(function () { try { doneMr(); } catch (eF) {} }, 900);
           return;
         }
       } catch (eS) {}
@@ -244,9 +254,21 @@
     stopMeter(); releaseStream(); closeCtx();
   }
 
+  /* إغلاق فوري ومضمون لكل حاجة — بيتنادى لما الصفحة تتخفي أو الطفل يسيب الشاشة */
+  function stopAll() {
+    try { if (S.mr && S.mr.state && S.mr.state !== 'inactive') S.mr.stop(); } catch (e0) {}
+    S.mr = null; S.busy = false;
+    try { if (S.capTimer) { clearTimeout(S.capTimer); S.capTimer = null; } } catch (e1) {}
+    stopMeter(); releaseStream(); closeCtx();
+  }
+  try {
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stopAll(); });
+    window.addEventListener('pagehide', stopAll);
+  } catch (eVis) {}
+
   window.AudioRec = {
     start: start, stop: stop, play: play, abort: abort,
-    hasRecording: hasRecording, active: active, insecure: insecure,
+    hasRecording: hasRecording, active: active, insecure: insecure, stopAll: stopAll,
     pickMime: pickMime, state: S
   };
 })();

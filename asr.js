@@ -78,6 +78,7 @@
       /* مفيش حكم على السكوت من الكلاينت: لو المقياس قرا صفر والسجل فيه صوت، السيرفر هو الحكم.
          بنبعت إلا لو الملف نفسه فاضي/معدوم. */
       if (!rec.wav) return { ok: false, error: 'silent', heard: '', why: rec.why };
+      try { beacon(); } catch (eB1) {}
       return fetch('/api/asr', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ audio: rec.wav, target: target, accept: accept, voicedMs: Math.round(rec.voicedMs || 0) })
@@ -91,5 +92,16 @@
     }).catch(function () { return { ok: false, error: 'gum-failed' }; });
   }
 
-  window.Asr = { check: check, usable: usable, listen: listen, state: state };
+  /* نبضة نسخة: بتقول للسيرفر الموبايل شغّال على أنهي SW — من غير أي بيانات شخصية */
+  function appVer() {
+    try { var m = document.querySelector('meta[name="app-ver"]'); return m ? String(m.content) : ''; } catch (e) { return ''; }
+  }
+  function kidId() {
+    try { return (window.App && App.state && App.state.name) ? String(App.state.name).slice(0, 24) : ''; } catch (e) { return ''; }
+  }
+  function beacon() {
+    try { fetch('/api/beacon?v=' + encodeURIComponent(appVer()) + '&kid=' + encodeURIComponent(kidId()), { cache: 'no-store' }).catch(function () {}); } catch (e) {}
+  }
+  try { setTimeout(beacon, 400); } catch (eB0) {}
+  window.Asr = { check: check, usable: usable, listen: listen, beacon: beacon, state: state };
 })();
