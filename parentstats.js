@@ -167,6 +167,17 @@
       App.save();
       dwrite({ day: today(), stars: 0 });
       try { localStorage.removeItem('rodaty_progress'); } catch (e) {}
+      /* مسح مفاتيح الطفل الحالي بس (كان بيسيبها فالتقدم بيرجع بعد reload) */
+      try {
+        var sc = (window.childScope && window.childScope()) || '';
+        if (sc) {
+          localStorage.removeItem('rodaty_stars_' + sc);
+          for (var _i = localStorage.length - 1; _i >= 0; _i--) {
+            var _k = localStorage.key(_i) || '';
+            if (_k.indexOf('rodaty_steps_' + sc + '__') === 0 || _k === 'rodaty_daily_' + sc) localStorage.removeItem(_k);
+          }
+        }
+      } catch (eSc) {}
       if (window.BreakCycle) BreakCycle.reset();
       if (window.Sound) Sound.sfx.win();
       App.toast('اتمسح التقدم ✅');

@@ -148,10 +148,7 @@
     if (nm) App.state.name = nm;
     try { App.save(); } catch (e) {}
     try { if (window.KidSwitch && KidSwitch.list) KidSwitch.list(); } catch (e) {}
-    try {
-      var _sk = 'rodaty_stars_' + String(code || '').toUpperCase();
-      App.state.stars = +(localStorage.getItem(_sk) || 0) || 0;
-    } catch (eSt2) {}
+    /* النجوم بقت بتتقرا بسكوب البروفايل — مفيش قراءة من مفتاح الكود */
     try { if (App.render) App.render(); } catch (e) {}
     try { localStorage.setItem(SYNCED, code + '|' + lv); } catch (e) {}
   }

@@ -13,7 +13,10 @@
       var kill = [];
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i) || '';
-        if (/^rodaty\.srv\.(cfg|hw|hwday|res|vac|tok)(\.|$)/.test(k) || /^rodaty_steps_/.test(k) || /^rodaty\.review(\.|$)/.test(k)) kill.push(k);
+        var sc = (window.childScope && window.childScope()) || '';
+        if (/^rodaty\.srv\.(cfg|hw|hwday|res|vac|tok)(\.|$)/.test(k) || /^rodaty\.review(\.|$)/.test(k)) kill.push(k);
+        /* خطوات الطفل الحالي بس — قبل كده كان بيمسح خطوات كل الأطفال */
+        else if (sc && k.indexOf('rodaty_steps_' + sc + '__') === 0) kill.push(k);
       }
       kill.forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) {}

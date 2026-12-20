@@ -43,12 +43,9 @@
     try { KidHW.save({ kid: code }); } catch (e) {}
     applyLevel(k.level);
     /* نجوم الطفل الجديد من مفتاحه هو — مش نجوم الطفل اللي قبله */
-    try {
-      var sk = 'rodaty_stars_' + String(code || '').toUpperCase();
-      App.state.stars = +(localStorage.getItem(sk) || 0) || 0;
-      App.save();
-      if (window.starsSync) starsSync();
-    } catch (eSt) {}
+    /* ممنوع الكتابة على مفتاح الكود: المفتاح ده مبقى حد بيكتبه، والقراءة منه
+       كانت بتصفّر نجوم الطفل صاحب الكود وتكتب الصفر في بروفايله. */
+    try { if (window.starsSync) starsSync(); } catch (eSt) {}
     /* الطفل اللي اتختار هو الطفل — بروفايل الطفل بيتكتب مرة واحدة ومبيتسألش تاني */
     try {
       if (k.name && window.KidProfile && KidProfile.has && !KidProfile.has()) KidProfile.set('hamza', k.name, null);

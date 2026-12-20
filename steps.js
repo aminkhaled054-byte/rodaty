@@ -14,12 +14,7 @@
   window.stepsGet = function (id) {
     var k = window.stepsKey(id), v = null;
     try { v = localStorage.getItem(k); } catch (e) { v = null; }
-    if (v === null) {                     /* ترقية: نقل خطوات الطفل الحالي من المفتاح القديم */
-      try {
-        var old = localStorage.getItem('rodaty_steps_' + id);
-        if (old !== null && k !== ('rodaty_steps_' + id)) { localStorage.setItem(k, old); v = old; }
-      } catch (e) {}
-    }
+    /* المرحلة ٠: مفيش نسخ من المفتاح العام. المفتاح القديم أرشيف للاستعادة بس. */
     return v;
   };
 

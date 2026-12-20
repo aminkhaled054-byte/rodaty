@@ -116,10 +116,10 @@ var App = (function () {
      اللي عدّى خطوة على الأقل «متعلّم»، عشان الرئيسية ما ترجعش لأول درس. */
   function hydrateProgress() {
     try {
-      var code = '';
-      try { code = String(JSON.parse(localStorage.getItem('rodaty.srv.cfg') || '{}').kid || '').toUpperCase(); } catch (e0) { code = ''; }
-      /* من غير كود الطفل ما نستنتجش حاجة — ممكن نكتب مفتاح غلط */
-      if (!code) return 0;
+      /* نفس سكوب الخطوات (childScope) — قبل كده كان بيقرا بكود السيرفر،
+         والخطوات بتتكتب بمعرّف البروفايل، فالتقدم ماكانش بيرجع بعد reload. */
+      var code = (typeof childScope === 'function') ? childScope() : '';
+      if (!code || code === 'guest') return 0;
       var pre = 'rodaty_steps_' + code + '__';
       var changed = false, n = 0;
       for (var i = 0; i < localStorage.length; i++) {
@@ -292,31 +292,26 @@ var App = (function () {
      قبل كده المفتاح كان بيرجع لـ'rodaty_stars_local' لما مفيش كود طفل — مفتاح
      واحد للجهاز كله، فكل الأطفال بيعرضوا نفس النجوم. دلوقتي كل مفتاح مربوط
      بمعرّف البروفايل (currentProfileId) — نفس الطفل، نفس المفتاح، دايمًا. */
+  /* childScope = معرّف البروفايل الثابت (p…). ممنوع الاسم: الاسم بيتغيّر،
+     والعربي كان بيتمسح فيرجع 'guest' مشترك لكل الأطفال. */
   function childScope() {
     var c = '';
     try { c = String(store.currentId || ''); } catch (e) {}
-    if (!c) { try { c = String(state.name || '').trim(); } catch (e2) {} }
-    c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+    c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
     return c || 'guest';
   }
   window.childScope = childScope;
   function starsKey() { return 'rodaty_stars_' + childScope(); }
   /* ترحيل مرة واحدة: قيمة المفتاح القديم تتنسب للطفل اللي فاتح دلوقتي بس.
      مفيش نسخ لأطفال تانية (قرار المالك: البيانات القديمة ماتتنسبش لطفل عشوائي). */
-  function starsMigrateOnce() {
-    try {
-      if (localStorage.getItem('rodaty_scope_migrated_v1')) return;
-      var legacy = localStorage.getItem('rodaty_stars_local');
-      var scoped = starsKey();
-      if (legacy !== null && localStorage.getItem(scoped) === null) localStorage.setItem(scoped, legacy);
-      localStorage.setItem('rodaty_scope_migrated_v1', childScope());
-    } catch (e) {}
-  }
+  /* المرحلة ٠: مفيش ترحيل ولا نسخ. المفتاح القديم يفضل أرشيف، والترحيل
+     المسموح بيتم بعد النسخة الاحتياطية والدفتر وقاعدة النسب (مرحلة ٢). */
+  function starsMigrateOnce() { return; }
   function starsLoad() {
     starsMigrateOnce();
     try {
       var v = +(localStorage.getItem(starsKey()) || 0);
-      if (isFinite(v) && v > (state.stars || 0)) state.stars = v;
+      state.stars = isFinite(v) && v > 0 ? v : 0;   /* مفيش max مع رقم تاني */
     } catch (e) {}
   }
   function starsSave() {
