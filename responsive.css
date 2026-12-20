@@ -349,7 +349,7 @@ body.in-lesson .step-node .say-along .sa-pic img{ max-height:52vh !important; he
 
 /* زرار تبديل الطفل جانب الاسم */
 .b2-namerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.b2-switch{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #E4D8C3;background:var(--card);color:#6B5B3E;font-family:inherit;font-size:12.5px;font-weight:900}
+.b2-switch{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid #E4D8C3;background:var(--card);color:#6B5B3E;font-family:inherit;font-size:12.5px;font-weight:900}
 
 /* حرف مالوش صورة بعد: الحرف نفسه كبير في نفس كادر الصورة (مفيش فراغ ولا كادر مكسور) */
 body.in-lesson .step-node .say-along.sa-letteronly{ flex-direction:column !important; gap:10px !important; max-height:none !important }
@@ -1815,3 +1815,10 @@ body.in-lesson .letter-page.play-step .opts .opt{ font-family:inherit !important
   body.in-lesson .letter-page.play-step .opt{ height:min(19vh,118px) !important }
   body.in-lesson .letter-page.play-step .balloon{ height:min(50vw,30vh) !important; max-height:190px !important }
 }
+
+/* ===== تباين WCAG (كان ٣.٣٢ و٣.٩٤) =====
+   #8A7461 على #F6DCAE = ٣.٣٢ · #8A7F6B على الأبيض = ٣.٩٤
+   #6A4C2F = ٥.٨٧ على الساند و٧.٦٢ على الأبيض */
+#tabs a, #tabs a .t-label{ color:#6A4C2F !important }
+#tabs a.active, #tabs a.active .t-label{ color:#0F766E !important }
+.b2-sub{ color:#6A4C2F !important }

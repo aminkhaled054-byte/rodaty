@@ -2121,7 +2121,9 @@ const CURRICULUM = [
          ومفيش لوحة حرف منفصلة ولا حرف ملزوق. مش موجودة؟ نكمل بالصورة الحالية زي ما هي. */
       try {
         var _scm = window.sceneImg ? window.sceneImg(ch) : '';
-        var _mp = String(_scm || '').replace('/scenes/scene-', '/letters/merged/let-');
+        /* الصور المدمجة موجودة في assets/letters/let-<name>-1200.webp
+           — كان بيبني /letters/merged/let- والمجلد ده مش موجود خالص (404) */
+        var _mp = String(_scm || '').replace('/scenes/scene-', '/letters/let-');
         if (_mp) {
           var _mi = pic.querySelector('img');
           if (_mi) {
