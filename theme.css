@@ -1998,3 +1998,21 @@ body.in-lesson .writing-step .steps-body,
 .game-fail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 12px;box-sizing:border-box;text-align:center}
 .game-fail .gf-t{font-size:18px;font-weight:900;color:var(--ink,#241407)}
 .game-fail .gf-s{font-size:14px;font-weight:700;color:var(--ink-soft,#6A4C2F)}
+
+/* ===== ألوان الاختيارات الموحّدة لكل الألعاب (من مكان واحد) ===== */
+:root{
+  --opt-a-bg:#E8F0FE; --opt-a-line:#7BA7D7; --opt-a-ink:#1F3F6B;
+  --opt-b-bg:#EFE9FA; --opt-b-line:#A48BD1; --opt-b-ink:#3B2A63;
+  --opt-c-bg:#EEF0F3; --opt-c-line:#B9C0CB; --opt-c-ink:#2F3A45;
+}
+/* ===== تغذية راجعة موحّدة: صح = انتفاخ · غلط = هزة قصيرة واحدة ===== */
+@keyframes gfxSwell{0%{transform:scale(1)}55%{transform:scale(1.12)}100%{transform:scale(1.04)}}
+@keyframes gfxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.balloon.is-ok,.opt.correct{animation:gfxSwell .34s ease-out both}
+.balloon.is-shake,.opt.wrong{animation:gfxShake .3s ease-in-out}
+/* شاشات قصيرة: كروت اللعبة تبان كاملة مش مقصوصة */
+@media (max-height:620px){
+  .opts .opt{min-height:64px !important;padding:6px !important}
+  .opts.three .opt{min-height:72px !important}
+  .balloon{max-height:150px}
+}

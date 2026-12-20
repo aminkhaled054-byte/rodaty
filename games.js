@@ -88,7 +88,16 @@ var Game = (function () {
           sub: ok > 0 ? ('جبت ' + arWordStatic(ok) + ' من ' + arWordStatic(TOTAL) + ' جولات') : 'خلصت اللعبة كلها',
           onNext: function () { if (onDone) onDone('next'); } });
         var _ov = document.querySelector('.cel-overlay');
-        if (_ov) { try { host.innerHTML = ''; } catch (eClr) {} return; }
+        if (_ov) {
+          try {
+            host.innerHTML = '';
+            /* ممنوع شريط أبيض تحت الكارت: الأب يترجع ارتفاع ٠ والأوفيرلاي هو اللي بيغطي */
+            host.style.minHeight = '0';
+            host.style.height = '0';
+            host.style.overflow = 'hidden';
+          } catch (eClr) {}
+          return;
+        }
         /* شبكة أمان: مفيش كارت نتيجة؟ نرسم الكارت العادي فورًا بدل الفراغ */
       }
     } catch (eRes) {}
@@ -164,6 +173,7 @@ var Game = (function () {
     if (ok) {
       Sound.sfx.good();
       flash(host, 'برافو!', true);
+      try { if (window.Celebrate) Celebrate.flyStar(btn); } catch (eFs2) {}
       if (window.Praise) Praise.show();
     } else {
       Sound.sfx.bad();

@@ -2695,7 +2695,10 @@ const CURRICULUM = [
         var head = el('div', 'balloon-head', '');
         var field = el('div', 'balloon-field');
         host.appendChild(head); host.appendChild(field);
-        var COLORS = ['#00B39B', '#FFC300', '#7A4DFF'];
+        /* نفس ألوان الاختيارات في كل الألعاب — من متغيرات theme.css */
+        var COLORS = ['var(--opt-a-bg)', 'var(--opt-b-bg)', 'var(--opt-c-bg)'];
+        var LINES = ['var(--opt-a-line)', 'var(--opt-b-line)', 'var(--opt-c-line)'];
+        var INKS = ['var(--opt-a-ink)', 'var(--opt-b-ink)', 'var(--opt-c-ink)'];
 
         function sayLetter() {
           try {
@@ -2724,13 +2727,19 @@ const CURRICULUM = [
               e.preventDefault();
               if (b.classList.contains('is-done')) return;
               if (L === ch) {
-                b.classList.add('is-done');
+                /* صح: البالون ينتفخ + نجمة تطير للعدّاد + صوت فرح */
+                b.classList.add('is-done', 'is-ok');
                 try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e1) {}
+                try { if (window.Celebrate) Celebrate.flyStar(b); } catch (eFs) {}
                 head.textContent = 'برافو! ده حرف «' + ch + '»';
-                setTimeout(round, 800);
+                setTimeout(round, 900);
               } else {
+                /* غلط: هزة واحدة قصيرة ٣٠٠ms ويرجع مكانه + «جرّب تاني» بلطف */
                 b.classList.add('is-shake');
-                setTimeout(function () { b.classList.remove('is-shake'); }, 500);
+                var _q = head.textContent;
+                head.textContent = 'جرّب تاني — دوّر على «' + ch + '»';
+                setTimeout(function () { b.classList.remove('is-shake'); }, 320);
+                setTimeout(function () { try { if (head.textContent.indexOf('جرّب تاني') >= 0) head.textContent = _q; } catch (eH) {} }, 1100);
               }
             };
             field.appendChild(b);
@@ -3088,11 +3097,32 @@ const CURRICULUM = [
         playBox.__mount = function () { if (onlyPlay && onlyPlay.__mount) { try { onlyPlay.__mount(); } catch (e) {} } };
         if (onlyPlay) playBox.appendChild(onlyPlay);
       }
+      /* قفل/فتح خطوة النطق: أي إشارة نجاح من كارت المايك تخلّي الخطوة done */
+      try {
+        var _sayDone = false;
+        var _sayUnlock = function (why) {
+          if (_sayDone) return; _sayDone = true;
+          try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); } catch (eSU) {}
+          try { console.log('[mic] step unlocked: ' + why); } catch (eSU2) {}
+        };
+        var _sayWatch = setInterval(function () {
+          try {
+            if (document.querySelector('.mic-round.is-ok') || document.querySelector('.letter-page.is-mic-ok')) { clearInterval(_sayWatch); _sayUnlock('asr-ok'); return; }
+            var h = document.querySelector('.mic-hint');
+            if (h && /تمام|برافو/.test(h.textContent || '')) { clearInterval(_sayWatch); _sayUnlock('said'); return; }
+          } catch (eSW) {}
+        }, 400);
+        document.addEventListener('click', function (ev) {
+          try { if (ev.target && ev.target.closest && ev.target.closest('.mic-said')) _sayUnlock('said-click'); } catch (eSC) {}
+        }, true);
+        setTimeout(function () { try { clearInterval(_sayWatch); } catch (eSW2) {} _sayUnlock('safety-25s'); }, 25000);
+      } catch (eSay) {}
       var stepList = isPre
         ? [
             { node: step1, todo: 'اسمع الحرف' },
-            /* خطوة النطق مش إجبارية: «التالي» مفتوح دايمًا والنجمة للحكم الصح بس */
-            { node: step3, todo: 'انطق الحرف بصوتك', done: true },
+            /* المايك ما يتخطّاش (قاعدة أمين): «التالي» مقفول لحد ما ASR يقبل الكلمة
+               أو الطفل يدوس «قلتها ✓». في شبكة أمان بعد ٢٥ ثانية عشان مفيش طريق مسدود. */
+            { node: step3, todo: 'انطق الحرف بصوتك' },
             { node: step2, todo: 'اكتب الحرف بإيدك' },
             { node: playBox, todo: 'العب اللعبتين' },   /* الرقم لازم يطابق preSeq (بالونات + فين حرف X؟) */
             { node: testBox, todo: 'جاوب سؤال المراجعة' }
