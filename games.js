@@ -491,7 +491,12 @@ var Game = (function () {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'count', st.ok, onDone);
       head(host, 'count', st.i + 1, st.ok);
-      var n = randInt(1, (window.App && App.settings().level) === 1 ? 5 : 9);
+      /* الأرقام اللي الطفل غطّى دروسها بس — كان بياخد ١..٩ عشوائي حتى لو
+         لسه مااتعلمش غير ١–٣. Unlock.numberMax بيرجّع أعلى رقم مغطّى (٣ كحد أدنى
+         عشان اللعبة تقدر تعرض اختيارات). */
+      var _cap = (window.Unlock && Unlock.numberMax) ? Unlock.numberMax() : 9;
+      var _hi = Math.max(1, Math.min((window.App && App.settings().level) === 1 ? 5 : 9, _cap));
+      var n = randInt(1, _hi);
       var em = COUNT_EMOJI[randInt(0, COUNT_EMOJI.length - 1)];
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'q', 'عُدّ واضغط الرقم الصح'));
@@ -507,7 +512,7 @@ var Game = (function () {
       host.appendChild(p);
       var count = optCount();
       var cands = [n];
-      while (cands.length < count) { var v = randInt(1, 10); if (cands.indexOf(v) < 0) cands.push(v); }
+      while (cands.length < count) { var v = randInt(1, Math.max(3, _hi)); if (cands.indexOf(v) < 0) cands.push(v); }
       var opts = shuffle(cands);
       var grid = el('div', 'opts ' + (count === 2 ? 'two' : count === 3 ? 'three' : 'four'));
       opts.forEach(function (v) {
