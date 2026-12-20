@@ -2278,7 +2278,7 @@ const CURRICULUM = [
       try {
         if (!step2 || !step2.dataset) return;
         if (i == null || i >= _strokeNames.length) { delete step2.dataset.todo; }
-        else { step2.dataset.todo = 'فاضل ' + _strokeNames[i]; }
+        else { step2.dataset.todo = _strokeNames[i]; }
         if (stepsWrap && stepsWrap.__refresh) stepsWrap.__refresh();
       } catch (eTd) {}
     }
@@ -2288,6 +2288,7 @@ const CURRICULUM = [
       _setTodo(0);
       _padWrap.appendChild(GuidedTrace({ guide: ch, title: 'علّم الحرف بإيدك',
         onStroke: function (si) { _setTodo(si); },
+        onReset: function () { _setTodo(0); try { if (stepsWrap && stepsWrap.__undo) stepsWrap.__undo(2); } catch (eUR) {} },
         onDone: function () { _setTodo(null); _wonWrite(); setTimeout(function () { try { goStep(3); } catch (e) {} }, 1200); } }));
     }
     var _hasGuided = false;

@@ -120,6 +120,8 @@
     wrap.__complete = function (i, auto) { return complete(i, auto); };
     /* الشاشة تحدّث «فاضل: …» من غير ما تغيّر الخطوة (خطوة الكتابة بتقول الضربة الناقصة) */
     wrap.__refresh = function () { try { refresh(); } catch (eR) {} };
+    /* «امسح»: الخطوة ترجع مقفولة — التقدّم اللي اتمسح مش إتمام */
+    wrap.__undo = function (i) { try { if (i >= 0 && i < done.length) { done[i] = false; refresh(); } } catch (eU) {} };
     /* إتمام الخطوة الأخيرة من غير ما نغيّر الخطوة المعروضة:
        بيستخدمها مسار نجاح المايك ومسار «كمّل من غير المايك» */
     wrap.__finish = function () { done[steps.length - 1] = true; refresh(); };

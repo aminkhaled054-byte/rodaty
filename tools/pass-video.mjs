@@ -39,45 +39,46 @@ if(strokes){ for(let k=0;k<strokes.c;k++){ const pts=strokes.a[k]; await page.ev
   for(let i=1;i<pts.length;i++){ cv.dispatchEvent(pe('pointermove',pts[i][0],pts[i][1])); await new Promise(r=>setTimeout(r,14)); }
   cv.dispatchEvent(pe('pointerup',pts[pts.length-1][0],pts[pts.length-1][1]));
   await new Promise(r=>setTimeout(r,300));
-}, pts); await sleep(700);} }
+}, pts); await sleep(700);
+  if(k===0){ const g=await page.evaluate(()=>{const n=document.querySelector('.steps-next'); const l=document.querySelector('.steps-lock'); const cv=document.querySelector('.gt-canvas')||document.querySelector('canvas[data-progress]'); return {nextDisabled:!!(n&&n.disabled), lock:(l&&l.textContent||'').trim(), prog:cv?cv.getAttribute('data-progress'):null};}); log.push('GATE_AFTER_STROKE1 '+JSON.stringify(g)); }
+} }
 log.push('trace strokes='+(strokes?strokes.c:0));
+const gateMid=await page.evaluate(()=>{const n=document.querySelector('.steps-next'); const l=document.querySelector('.steps-lock'); const cv=document.querySelector('.gt-canvas,canvas[data-progress]'); return {nextDisabled:!!(n&&n.disabled), lock:(l&&l.textContent||'').trim(), prog:cv?cv.getAttribute('data-progress'):null};});
+log.push('GATE_MID '+JSON.stringify(gateMid));
 await sleep(800); await next(2200);
 log.push('after step3 dot='+await dot());
 /* ٤ العب: بالونات + صور */
-async function playLoop(maxRounds){
-  for(let i=0;i<maxRounds;i++){
-    const picked=await page.evaluate(()=>{
-      const celeb=document.querySelector('.celeb-card');
-      if(celeb) return 'celeb';
+async function step4(){
+  for(let i=0;i<40;i++){
+    const r=await page.evaluate(()=>{
       const bs=[...document.querySelectorAll('.balloon')].filter(b=>b.offsetParent&&!b.classList.contains('is-done'));
-      if(bs.length){ const hit=bs.find(b=>b.querySelector('svg'))||bs[0]; hit.click(); return 'balloon'; }
-      const opts=[...document.querySelectorAll('.opt')].filter(o=>o.offsetParent);
-      if(opts.length){ const hit=opts.find(o=>(o.textContent||'').trim()==='أ')||opts[0]; hit.click(); return 'opt'; }
-      const pics=[...document.querySelectorAll('.ge-pic')].filter(p=>p.offsetParent);
-      if(pics.length){
-        const ask=[...document.querySelectorAll('div')].filter(d=>d.offsetParent&&/^[أ-ي]{2,}$/.test((d.textContent||'').trim())).map(d=>d.textContent.trim());
-        const word=ask[0]||'';
-        let ch=null; try{ for(const k in window.LETTER_WORDS){ if(window.LETTER_WORDS[k]&&window.LETTER_WORDS[k].w===word) ch=k; } }catch(e){}
-        let lid=null;
-        if(ch){ try{ CURRICULUM.forEach(lv=>(lv.subjects||[]).forEach(su=>(su.books||[]).forEach(bk=>(bk.lessons||[]).forEach(l=>{ if(!lid&&typeof lessonLetter==='function'&&lessonLetter(l)===ch) lid=l.id; })))); }catch(e){} }
-        const hit=(lid&&pics.find(p=>{const im=p.querySelector('img'); return im&&im.src.indexOf(lid)>=0;}))||pics[0];
-        hit.click(); return 'pic';
-      }
-      return null;
+      const opts=[...document.querySelectorAll('.opt')].filter(b=>b.offsetParent&&!b.disabled);
+      const pics=[...document.querySelectorAll('.ge-pic')].filter(b=>b.offsetParent);
+      if(document.querySelector('.celeb-card')) return {act:'celeb'};
+      if(bs.length){ const hit=bs.find(b=>b.querySelector('svg'))||bs[0]; hit.click(); return {act:'balloon'}; }
+      if(opts.length){ const hit=opts.find(o=>(o.textContent||'').trim()==='أ')||opts[0]; hit.click(); return {act:'opt'}; }
+      if(pics.length){ pics[0].click(); return {act:'pic'}; }
+      return {act:'none'};
     });
-    if(!picked) break;
-    if(picked==='celeb'){ await sleep(1400); return 'celeb'; }
+    if(r.act==='celeb') return 'celeb';
+    if(r.act==='none'){ await sleep(1200); if(await page.evaluate(()=>!!document.querySelector('.celeb-card'))) return 'celeb'; }
     await sleep(1500);
   }
   return 'timeout';
 }
-const g1=await playLoop(26);
+const g1=await step4();
 log.push('game phase1 -> '+g1+' dot='+await dot());
 await page.screenshot({path:'test-artifacts/pass-step4-celeb.png'});
 await sleep(1200);
 /* «كمّل» في كارت الاحتفال */
-await page.evaluate(()=>{const b=[...document.querySelectorAll('.celeb-go')].find(x=>x.offsetParent); if(b)b.click();});
-await sleep(2600);
+for(let k=0;k<4;k++){
+  const c=await page.evaluate(()=>{const b=[...document.querySelectorAll('.celeb-go')].find(x=>x.offsetParent); if(b){b.click(); return true;} return false;});
+  if(!c) break;
+  await sleep(2200);
+  if(await dot()===5) break;
+}
+await sleep(1200);
+if(await dot()===4){ await page.evaluate(()=>{const b=[...document.querySelectorAll('.steps-next')].find(x=>x.offsetParent&&!x.disabled); if(b)b.click();}); await sleep(2400); }
 log.push('after play dot='+await dot());
 /* ٥ مراجعة */
 await sleep(1500);

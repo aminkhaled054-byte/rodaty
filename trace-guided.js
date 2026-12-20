@@ -470,6 +470,17 @@
     setTimeout(fit, 30); setTimeout(fit, 200);
     window.addEventListener('resize', function () { setTimeout(fit, 60); });
 
+    /* «امسح»: بينضّف اللوحة ويرجّع التقدّم لصفر ويقفل «التالي» تاني */
+    wrap.__reset = function () {
+      try { won = false; grab = false; si = 0; idx = 0; hinted = false; dotPending = false; lastPt = null; } catch (e0) {}
+      try { ctx.clearRect(0, 0, cv.width, cv.height); } catch (e1) {}
+      try { wrap.classList.remove('gt-won'); } catch (e2) {}
+      try { head.textContent = opts.title || 'علّم الحرف بإيدك'; } catch (e3) {}
+      try { barFill.style.width = '0%'; cv.setAttribute('data-progress', '0'); cv.setAttribute('data-stroke', '0'); } catch (e4) {}
+      try { if (typeof opts.onStroke === 'function') opts.onStroke(0, strokes.length); } catch (e5) {}
+      try { if (typeof opts.onReset === 'function') opts.onReset(); } catch (e6) {}
+      try { draw(); armHint(); } catch (e7) {}
+    };
     /* واجهة الاختبار */
     wrap.__state = function () { return { si: si, idx: idx, won: won, grab: grab, progress: +cv.getAttribute('data-progress') || 0, strokes: strokes.length, totalW: totalW }; };
     wrap.__demo = function () { return strokes.map(function (s) { return s.dot ? 'dot' : s.pts.length + 'pts/' + Math.round(s.len); }); };

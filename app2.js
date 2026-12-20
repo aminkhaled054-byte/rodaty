@@ -47,17 +47,38 @@
     /* ===== محرّك واحد للتتبع في التطبيق كله: نفس محرّك شاطر (مسارات قلم، مش نص) ===== */
     if (window.GuidedTrace) {
       var hintBox = s.querySelector('.trace-hint');
+      var _cur = null;
+      var _names = (String(glyph) === 'أ') ? ['العمود', 'الهمزة'] : ['الضربة الأولى', 'الضربة التانية', 'الضربة التالتة'];
       function _mountTrace() {
         wrap.innerHTML = '';
-        wrap.appendChild(GuidedTrace({
+        _cur = GuidedTrace({
           guide: glyph, title: 'علّم الحرف بإيدك',
-          onDone: function () { if (hintBox) hintBox.textContent = 'تمام! كتبت ' + glyph; }
-        }));
+          onStroke: function () { if (hintBox) { hintBox.classList.remove('is-lock'); hintBox.textContent = 'كمّل الضربات كلها'; } },
+          onDone: function () { if (hintBox) { hintBox.classList.remove('is-lock'); hintBox.textContent = 'تمام! كتبت ' + glyph; } }
+        });
+        wrap.appendChild(_cur);
       }
       _mountTrace();
       clear.textContent = '🧽 امسح';
-      clear.onclick = function () { _mountTrace(); Sound.sfx.tap(); };
-      done.onclick = function () { Sound.sfx.tap(); if (hintBox) hintBox.textContent = 'تمام! كتبت ' + glyph; };
+      /* «امسح» بينضّف اللوحة ويرجّع التقدّم لصفر — مش بيسيب الرسمة القديمة */
+      clear.onclick = function () {
+        Sound.sfx.tap();
+        if (_cur && _cur.__reset) { _cur.__reset(); }
+        else { _mountTrace(); }
+        if (hintBox) { hintBox.classList.remove('is-lock'); hintBox.textContent = 'مش لازم تكون مثالي — جرّب براحتك'; }
+      };
+      /* «خلصت» ميقفلش الحرف غير لما كل الضربات تخلص — ويقول الناقص بالتحديد */
+      done.onclick = function () {
+        Sound.sfx.tap();
+        var st = (_cur && _cur.__state) ? _cur.__state() : null;
+        if (st && !st.won) {
+          var miss = _names[st.si] || ('الضربة ' + (st.si + 1));
+          if (hintBox) { hintBox.classList.add('is-lock'); hintBox.textContent = 'فاضل: ' + miss; }
+          try { if (window.Celebrate) Celebrate.miss(_cur, 'لسه ' + miss); } catch (eM) {}
+          return;
+        }
+        if (hintBox) { hintBox.classList.remove('is-lock'); hintBox.textContent = 'تمام! كتبت ' + glyph; }
+      };
       return s;
     }
 
