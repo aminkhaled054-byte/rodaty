@@ -273,16 +273,21 @@ const Mic = (function () {
         } catch (e) {}
       }
 
-      /* ١) المايك نفسه: الصلاحية والستريم */
-      if (!hasGUM()) {
-        if (!SR) return finish({ ok: false, error: 'unsupported' });
+      /* ١) مسار التعرّف: Web Speech لوحده.
+         على أندرويد كروم، ستريم getUserMedia مفتوح في نفس الوقت بيخنق التعرّف
+         فبيرجع «no-speech» رغم إن المايك شغال — كان ده سبب المشكلة على موبايل أمين.
+         فممنوع نفتح الاتنين مع بعض: SR هنا، وgetUserMedia في المسار التاني بس. */
+      if (SR) {
         startSR();
         tick = setInterval(function () {
           if (okNow(heard)) return;
+          if (softEnd && Date.now() >= softEnd) return finish({ ok: false, error: srErr || 'no-speech', heard: heard.trim() });
+          if (gotVoice && Date.now() - lastVoice >= SILENCE) return finish({ ok: false, error: 'nomatch', heard: heard.trim() });
           if (Date.now() - t0 >= CAP) finish({ ok: false, error: gotVoice ? 'nomatch' : 'no-speech', heard: heard.trim() });
         }, 200);
         return;
       }
+      if (!hasGUM()) return finish({ ok: false, error: 'unsupported' });
       /* بعض الأجهزة بترفض قيود الصوت (OverconstrainedError) — بنجرّب القيود وبعدها {audio:true} */
       var gum = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
         .catch(function (e0) {

@@ -61,7 +61,11 @@
         b.type = 'button';
         b.onclick = function () {
           if (b.classList.contains('used') || b.classList.contains('is-wrong')) return;
-          var pos = filled.findIndex(function (s) { return !s.classList.contains('filled'); });
+          /* العربية من اليمين: أول حرف بيروح أقصى خانة على اليمين */
+          var pos = -1;
+          for (var qi = filled.length - 1; qi >= 0; qi--) {
+            if (!filled[qi].classList.contains('filled')) { pos = qi; break; }
+          }
           if (pos < 0) return;
           /* الحرف الغلط: أحمر ويرجع البنك — الكلمة مبتتصفّرش والجولة مبتتقدمش */
           if (o.c !== letters[pos]) {

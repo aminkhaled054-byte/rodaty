@@ -1337,6 +1337,12 @@ const CURRICULUM = [
         tries++;
         if (window.Mic && Mic.hasRecording && Mic.hasRecording()) selfPlay.style.display = '';
         var heardTxt = (res && res.heard) ? String(res.heard).trim() : '';
+        /* no-speech: محاولة تلقائية واحدة تانية، وبعدها البديل الصادق «قلتها ✓» */
+        if (e2 === 'no-speech' && tries < 2) {
+          hint.textContent = 'لسه ما سمعتكش — بدوس تاني لوحدي…';
+          setTimeout(function () { if (!passed) { try { mic.click(); } catch (eR2) {} } }, 700);
+          return;
+        }
         if (e2 === 'no-speech' || !heardTxt) {
           showErr('مش سامعك — قرّب من المايك ودوس تاني.');
           hint.textContent = 'دوس المايك وقول ' + labelText + ' بصوت واضح';

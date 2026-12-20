@@ -374,7 +374,9 @@ for (const [book, idx] of LESSONS) {
                 window.__buildLog.push({ sig, slots: slots.length, img: img ? (img.getAttribute('src') || '').split('/').pop() : null,
                   emoji: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test((host.querySelector('.prompt') || {}).textContent || '') });
               }
-              const pos = slots.findIndex(x => !x.classList.contains('filled'));
+              /* الخانات بتتملى من اليمين (العربية) — أول خانة فاضية من اليمين */
+              let pos = -1;
+              for (let qi = slots.length - 1; qi >= 0; qi--) { if (!slots[qi].classList.contains('filled')) { pos = qi; break; } }
               if (pos < 0) { await sleep(260); continue; }
               const tried = window.__bTried[pos] = window.__bTried[pos] || [];
               const b = [...host.querySelectorAll('.pool-btn')].filter(x => !x.classList.contains('used') && !x.classList.contains('is-wrong') && tried.indexOf((x.textContent || '').trim()) < 0)[0];

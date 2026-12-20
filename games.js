@@ -56,9 +56,14 @@ var Game = (function () {
     lockNext(round <= TOTAL);
     var top = el('div', 'play-top');
     /* العدّاد لاتيني معزول بـbdi في كل التطبيق — الرقم العربي ٥ بيتقري ٠ في الخط ده */
-    var left = el('div', 'round', g.name + ' · ');
-    left.appendChild(el('bdi', 'gd-n', round + ' / ' + TOTAL));
-    left.lastChild.setAttribute('dir', 'ltr');
+    /* اسم اللعبة في سطر، والعدّاد بكلامه («جولة ١ من ٥») — ممنوع يتقص الاسم
+       وممنوع يبقى فيه رقمين متجردين على نفس الشاشة («لعبة ٣ من ٣» فوق و«1 / 5» تحت) */
+    var left = el('div', 'round');
+    left.appendChild(el('span', 'rn', g.name));
+    var _arw = ['صفر', 'واحدة', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
+    var _rn = (round >= 0 && round <= 10) ? _arw[round] : String(round);
+    var _tn = (TOTAL >= 0 && TOTAL <= 10) ? _arw[TOTAL] : String(TOTAL);
+    left.appendChild(el('span', 'gd-lbl', ' · جولة ' + _rn + ' من ' + _tn));
     var dots = el('div', 'dots');
     for (var i = 0; i < TOTAL; i++) { var d = el('i'); if (i < ok) d.className = 'on'; dots.appendChild(d); }
     top.appendChild(left); top.appendChild(dots);
