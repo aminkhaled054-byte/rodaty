@@ -1,0 +1,22 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9216, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(800);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:390,height:844,hasTouch:true});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}).catch(()=>{});
+await sleep(1200);
+await page.evaluate(()=>{ localStorage.clear(); localStorage.setItem('rodaty_kid',JSON.stringify({who:'hamza',name:''})); });
+await page.goto(B+'/index.html?t='+Date.now()+'#/home',{waitUntil:'domcontentloaded'}).catch(()=>{});
+await sleep(2200);
+const out = await page.evaluate(()=>{
+  const a=App.addProfile({name:'مالك'}); App.addStars(6); const aId=a.id;
+  const b=App.addProfile({name:'سجدة'}); const bId=b.id;
+  const rows=[];
+  const sw=(id,label)=>{ const r=App.switchChild(id); rows.push({label, stars:r.stars, scope:r.scope}); };
+  sw(aId,'→ مالك'); sw(bId,'→ سجدة'); sw(aId,'→ مالك تاني');
+  return {rows};
+});
+console.log(JSON.stringify(out,null,1));
+await br.close(); srv.kill();

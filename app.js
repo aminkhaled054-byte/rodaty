@@ -56,6 +56,21 @@ var App = (function () {
     for (var i = 0; i < store.profiles.length; i++) if (store.profiles[i].id === id) return store.profiles[i];
     return null;
   }
+  /* switchChild الموحّد: تبديل الطفل في مكان واحد — يوقف الصوت، يلغي مؤقتات
+     الدرس، يقرا نجوم الطفل الجديد من مفتاحه، ويعيد الرسم. */
+  function switchChild(id) {
+    try { if (window.AudioBus && AudioBus.stopAll) AudioBus.stopAll(); } catch (e1) {}
+    try { if (window.__clearAutoNext) window.__clearAutoNext(); } catch (e2) {}
+    store.currentId = id || null;
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e3) {}
+    if (id) { try { loadProfile(id); } catch (e4) {} }
+    state.stars = 0;
+    try { starsLoad(); } catch (e5) {}
+    try { save(); } catch (e6) {}
+    try { render(); } catch (e7) {}
+    return { id: id || null, scope: childScope(), stars: state.stars };
+  }
+
   function loadProfile(id) {
     var p = profileById(id);
     if (!p) return;
@@ -74,6 +89,12 @@ var App = (function () {
     state.created = p.created;
     state.grade = p.grade || null;
     state.usage = p.usage || null;
+    /* تبديل الطفل: النجوم من مفتاح الطفل الجديد نفسه، مش من رقم قديم
+       في البروفايل ولا من الطفل اللي قبله. والصوت بيتوقف قبل أي حاجة. */
+    state.stars = 0;
+    try { if (window.AudioBus && AudioBus.stopAll) AudioBus.stopAll(); } catch (eA) {}
+    try { if (window.__clearAutoNext) window.__clearAutoNext(); } catch (eB) {}
+    try { starsLoad(); } catch (eC) {}
   }
 
   function load() {
@@ -329,6 +350,7 @@ var App = (function () {
     return c || null;          /* مفيش سكوب → مفيش قراءة ولا كتابة (مش 'guest') */
   }
   window.childScope = childScope;
+  try { window.App = window.App || {}; window.App.switchChild = switchChild; } catch (eSC) {}
   function starsKey() { var c = childScope(); return c ? ('rodaty_stars_' + c) : null; }
   /* ترحيل مرة واحدة: قيمة المفتاح القديم تتنسب للطفل اللي فاتح دلوقتي بس.
      مفيش نسخ لأطفال تانية (قرار المالك: البيانات القديمة ماتتنسبش لطفل عشوائي). */
@@ -1369,7 +1391,7 @@ var App = (function () {
   }
 
   return {
-    init: init, go: go, render: render, addStars: addStars, arNum: arNum, checkLevelUp: checkLevelUp,
+    init: init, go: go, render: render, addStars: addStars, switchChild: switchChild, arNum: arNum, checkLevelUp: checkLevelUp,
     profiles: profiles, fullProfiles: fullProfiles, addProfile: addProfile, switchProfile: switchProfile, clearBoardFlags: clearBoardFlags,
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
     exportProfile: exportProfile, importProfile: importProfile,

@@ -1,0 +1,23 @@
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome';
+const U='https://aminkhaled054-byte.github.io/rodaty/';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:390,height:844,hasTouch:true});
+await page.goto(U+'?t='+Date.now(),{waitUntil:'domcontentloaded'}).catch(()=>{});
+await sleep(2500);
+await page.evaluate(()=>{ localStorage.clear(); localStorage.setItem('rodaty_kid',JSON.stringify({who:'hamza',name:''})); });
+await page.goto(U+'?t='+Date.now()+'#/home',{waitUntil:'domcontentloaded'}).catch(()=>{});
+await sleep(3000);
+const out = await page.evaluate(()=>{
+  const rows=[];
+  const a=App.addProfile({name:'مالك'}); App.addStars(6);
+  rows.push({child:'مالك', scope:childScope(), stars:App.state.stars});
+  const b=App.addProfile({name:'تسنيم'}); App.addStars(7);
+  rows.push({child:'تسنيم', scope:childScope(), stars:App.state.stars});
+  const c=App.addProfile({name:'بَطَل'});
+  rows.push({child:'بَطَل', scope:childScope(), stars:App.state.stars||0});
+  return {ver:window.APP_VER, rows, keys:Object.keys(localStorage).filter(k=>k.startsWith('rodaty_stars'))};
+});
+console.log(JSON.stringify(out,null,1));
+await br.close();
