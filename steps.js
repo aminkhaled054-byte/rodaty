@@ -103,7 +103,8 @@
         d.classList.toggle('is-done', k < cur);
         d.classList.remove('is-ghost');
       });
-      var todo = (steps[cur] && steps[cur].todo) || 'خلّص اللي في إيدك الأول';
+      var _stCur = steps[cur] || {};
+      var todo = (_stCur.node && _stCur.node.dataset && _stCur.node.dataset.todo) || _stCur.todo || 'خلّص اللي في إيدك الأول';
       lock.textContent = ok ? '' : ('فاضل: ' + todo);
       lock.style.display = (ok || window.__lessonDone) ? 'none' : '';
       /* الزرار ميقولش «خلّص الدرس» وهو مقفول — يقول اللي المفروض يتعمل */
@@ -117,6 +118,8 @@
       refresh();
     }
     wrap.__complete = function (i, auto) { return complete(i, auto); };
+    /* الشاشة تحدّث «فاضل: …» من غير ما تغيّر الخطوة (خطوة الكتابة بتقول الضربة الناقصة) */
+    wrap.__refresh = function () { try { refresh(); } catch (eR) {} };
     /* إتمام الخطوة الأخيرة من غير ما نغيّر الخطوة المعروضة:
        بيستخدمها مسار نجاح المايك ومسار «كمّل من غير المايك» */
     wrap.__finish = function () { done[steps.length - 1] = true; refresh(); };

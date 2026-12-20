@@ -1,0 +1,94 @@
+/* pass كامل لدرس الألف: خطوة ١→٥ في جلسة واحدة + فيديو ٣٦٠×٧٤٥ + لقطات للاحتفال */
+import { spawn } from 'child_process';
+import fs from 'node:fs';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=8991, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const OUT='/tmp/passframes'; fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1100);
+const browser=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--autoplay-policy=no-user-gesture-required','--window-size=360,745']});
+const page=await browser.newPage(); await page.setViewport({width:360,height:745,deviceScaleFactor:1});
+const log=[];
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(3000);
+await page.evaluate(()=>{const i=document.querySelector('#kid-entry input'); if(i){i.value='حمزة';i.dispatchEvent(new Event('input',{bubbles:true}));} const b=[...document.querySelectorAll('#kid-entry button')].find(x=>x.textContent.trim()==='دخول'); if(b)b.click();});
+await sleep(1200);
+for(let g=0;g<3;g++){const c=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كمّل كضيف|كمّل|تخطى|من غير/.test((x.textContent||'').trim())&&x.offsetParent); if(b){b.click();return true;} return false;}); if(!c)break; await sleep(700);}
+/* سكرين كاست */
+const cdp=await page.createCDPSession();
+let n=0;
+cdp.on('Page.screencastFrame', async f=>{ n++; fs.writeFileSync(OUT+'/f'+String(n).padStart(5,'0')+'.jpg', Buffer.from(f.data,'base64')); try{await cdp.send('Page.screencastFrameAck',{sessionId:f.sessionId});}catch(e){} });
+await cdp.send('Page.startScreencast',{format:'jpeg',quality:65,maxWidth:360,maxHeight:745,everyNthFrame:2});
+await page.evaluate(()=>{try{App.go('#/dars/pre-letters/0')}catch(e){location.hash='#/dars/pre-letters/0'}});
+await sleep(3200);
+const dot=()=>page.evaluate(()=>{const d=document.querySelector('.step-dot.is-on'); return d?+d.dataset.step:null;});
+const next=async(w=2400)=>{await page.evaluate(()=>{const b=[...document.querySelectorAll('.steps-next')].find(x=>x.offsetParent); if(b)b.click();}); await sleep(w);};
+log.push('start dot='+await dot());
+/* ١ اسمع */
+await sleep(2500); await next(1800);
+log.push('after step1 dot='+await dot());
+/* ٢ انطق: مش إجباري */
+await sleep(2000); await next(1800);
+log.push('after step2 dot='+await dot());
+/* ٣ اكتب */
+await sleep(1200);
+const strokes=await page.evaluate(()=>{const h=[...document.querySelectorAll('*')].find(e=>e.__pts&&e.__count); if(!h)return null; const c=h.__count(); const a=[]; for(let k=0;k<c;k++)a.push(h.__pts(k)); return {c,a};});
+if(strokes){ for(let k=0;k<strokes.c;k++){ const pts=strokes.a[k]; await page.evaluate(async (pts)=>{
+  const host=[...document.querySelectorAll('*')].find(e=>e.__pts&&e.__count); const cv=host.querySelector('canvas')||host;
+  const pe=(t,x,y)=>new PointerEvent(t,{bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y,pointerId:1,pointerType:'touch',isPrimary:true,buttons:1,pressure:0.5});
+  cv.dispatchEvent(pe('pointerdown',pts[0][0],pts[0][1]));
+  for(let i=1;i<pts.length;i++){ cv.dispatchEvent(pe('pointermove',pts[i][0],pts[i][1])); await new Promise(r=>setTimeout(r,14)); }
+  cv.dispatchEvent(pe('pointerup',pts[pts.length-1][0],pts[pts.length-1][1]));
+  await new Promise(r=>setTimeout(r,300));
+}, pts); await sleep(700);} }
+log.push('trace strokes='+(strokes?strokes.c:0));
+await sleep(800); await next(2200);
+log.push('after step3 dot='+await dot());
+/* ٤ العب: بالونات + صور */
+async function playLoop(maxRounds){
+  for(let i=0;i<maxRounds;i++){
+    const picked=await page.evaluate(()=>{
+      const celeb=document.querySelector('.celeb-card');
+      if(celeb) return 'celeb';
+      const bs=[...document.querySelectorAll('.balloon')].filter(b=>b.offsetParent&&!b.classList.contains('is-done'));
+      if(bs.length){ const hit=bs.find(b=>b.querySelector('svg'))||bs[0]; hit.click(); return 'balloon'; }
+      const opts=[...document.querySelectorAll('.opt')].filter(o=>o.offsetParent);
+      if(opts.length){ const hit=opts.find(o=>(o.textContent||'').trim()==='أ')||opts[0]; hit.click(); return 'opt'; }
+      const pics=[...document.querySelectorAll('.ge-pic')].filter(p=>p.offsetParent);
+      if(pics.length){
+        const ask=[...document.querySelectorAll('div')].filter(d=>d.offsetParent&&/^[أ-ي]{2,}$/.test((d.textContent||'').trim())).map(d=>d.textContent.trim());
+        const word=ask[0]||'';
+        let ch=null; try{ for(const k in window.LETTER_WORDS){ if(window.LETTER_WORDS[k]&&window.LETTER_WORDS[k].w===word) ch=k; } }catch(e){}
+        let lid=null;
+        if(ch){ try{ CURRICULUM.forEach(lv=>(lv.subjects||[]).forEach(su=>(su.books||[]).forEach(bk=>(bk.lessons||[]).forEach(l=>{ if(!lid&&typeof lessonLetter==='function'&&lessonLetter(l)===ch) lid=l.id; })))); }catch(e){} }
+        const hit=(lid&&pics.find(p=>{const im=p.querySelector('img'); return im&&im.src.indexOf(lid)>=0;}))||pics[0];
+        hit.click(); return 'pic';
+      }
+      return null;
+    });
+    if(!picked) break;
+    if(picked==='celeb'){ await sleep(1400); return 'celeb'; }
+    await sleep(1500);
+  }
+  return 'timeout';
+}
+const g1=await playLoop(26);
+log.push('game phase1 -> '+g1+' dot='+await dot());
+await page.screenshot({path:'test-artifacts/pass-step4-celeb.png'});
+await sleep(1200);
+/* «كمّل» في كارت الاحتفال */
+await page.evaluate(()=>{const b=[...document.querySelectorAll('.celeb-go')].find(x=>x.offsetParent); if(b)b.click();});
+await sleep(2600);
+log.push('after play dot='+await dot());
+/* ٥ مراجعة */
+await sleep(1500);
+const rv=await page.evaluate(()=>{const o=[...document.querySelectorAll('.rv-opt')].filter(x=>x.offsetParent); if(!o.length)return 'none'; const hit=o.find(x=>(x.textContent||'').trim()==='أ')||o[0]; hit.click(); return 'clicked';});
+log.push('review '+rv);
+await sleep(1800);
+await page.screenshot({path:'test-artifacts/pass-step5.png'});
+await sleep(2200);
+await page.screenshot({path:'test-artifacts/pass-end.png'});
+log.push('end dot='+await dot());
+await cdp.send('Page.stopScreencast'); await sleep(600);
+await browser.close(); srv.kill();
+console.log(log.join('\n'));
+console.log('frames='+n);

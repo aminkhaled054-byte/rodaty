@@ -47,16 +47,46 @@ await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x
 await sleep(2800);
 console.log('DOT '+await dotNow());
 await page.screenshot({path:'test-artifacts/alef-card-4.png'});
-/* خطوة ٤ لعبة: دوس على الخيار الصح (حرف الدرس) */
-const game=await page.evaluate(()=>{
-  const els=[...document.querySelectorAll('button,.opt,.choice,[data-opt],.g-opt,.game-opt')].filter(e=>e.offsetParent);
-  const hits=els.filter(e=>/أ/.test((e.textContent||'').trim()));
-  const info={n:els.length, texts:els.map(e=>(e.textContent||'').trim().slice(0,12)).slice(0,8)};
-  if(hits[0]){ hits[0].click(); info.clicked=(hits[0].textContent||'').trim().slice(0,12); }
-  return info;
+/* تشخيص الخط: نشيل SVG ونرجّع النص بوزن ٤٠٠ بدون bold صناعي */
+const diag=await page.evaluate(()=>{
+  const bs=[...document.querySelectorAll('.balloon')];
+  const out={cp:[...('أ')].map(c=>c.codePointAt(0).toString(16)), balloons:bs.length};
+  bs.forEach(b=>{
+    const svg=b.querySelector('svg'); const txt=(b.textContent||'').trim();
+    if(svg) svg.remove();
+    b.textContent = txt || 'أ';
+    b.style.setProperty('font-weight','400','important');
+    b.style.setProperty('font-synthesis','none','important');
+    b.style.setProperty('text-rendering','geometricPrecision','important');
+    b.style.setProperty('font-family','"Noto Naskh Arabic","Amiri",serif','important');
+    b.style.setProperty('font-size','96px','important');
+  });
+  return out;
 });
-console.log('GAME '+JSON.stringify(game));
+console.log('DIAG '+JSON.stringify(diag));
+await sleep(600);
+await page.screenshot({path:'test-artifacts/alef-card-4-font.png'});
+/* لقطة مقرّبة لزر «اسمع تاني» في خطوة ٢ */
+await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/من الأول/.test(x.textContent||'')&&x.offsetParent); if(b)b.click();});
 await sleep(2200);
+await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/التالي/.test(x.textContent||'')&&x.offsetParent); if(b)b.click();});
+await sleep(2600);
+const clip=await page.evaluate(()=>{const b=document.querySelector('.say-again'); if(!b)return null; const r=b.getBoundingClientRect(); return {x:Math.max(0,r.left-6),y:Math.max(0,r.top-6),width:Math.min(360,r.width+12),height:r.height+12};});
+if(clip){ await page.screenshot({path:'test-artifacts/step2-sayagain.png', clip}); }
+console.log('CLIP '+JSON.stringify(clip));
+/* خطوة ٤: العب اللعبتين — دوس على البالون اللي نصّه حرف الدرس بالظبط */
+for (let round = 0; round < 14; round++) {
+  const picked = await page.evaluate(() => {
+    const inField = [...document.querySelectorAll('.balloon-field .balloon')].filter(e => e.offsetParent);
+    const pool = inField.length ? inField : [...document.querySelectorAll('button')].filter(e => e.offsetParent);
+    const hit = pool.find(e => (e.textContent || '').trim() === 'أ');
+    if (hit) { hit.click(); return (hit.textContent || '').trim(); }
+    return null;
+  });
+  if (!picked) { await sleep(1200); }
+  await sleep(1400);
+}
+console.log('GAME done');
 await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/التالي/.test(x.textContent||'')&&x.offsetParent); if(b)b.click();});
 await sleep(3000);
 console.log('DOT2 '+await dotNow());

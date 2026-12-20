@@ -292,30 +292,13 @@
 
     /* ---------- كارت النهاية ---------- */
     function finish() {
-      stopLoop();
-      drawBar();
+      stopLoop(); drawBar();
+      wrap.innerHTML = '';
+      try {
+        if (window.Celebrate) { Celebrate.win({ host: wrap, title: st.ok >= 4 ? ('شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!') : 'محاولة حلوة!', sub: 'جبت ' + arNum(st.ok) + ' من ' + arNum(rounds.length) + ' صح', onNext: function () { if (onDone) onDone('back'); } }); return; }
+      } catch (eC) {}
       var card = el('div', 'eng-card');
-      card.style.cssText = 'position:absolute;inset:0;background:rgba(255,253,248,.97);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;z-index:6';
-      card.appendChild(el('div', null, st.ok >= 4 ? '🏆' : '🌱')).style.fontSize = '56px';
-      var h = el('h2', null, st.ok >= 4 ? 'شاطر! خلصت اللعبة' : 'محاولة حلوة!');
-      h.style.cssText = 'font-size:24px;font-weight:900;color:#3E3226;margin:0';
-      card.appendChild(h);
-      card.appendChild(el('p', 'sub', 'جبت ' + arNum(st.ok) + ' من ' + arNum(rounds.length) + ' صح')).style.cssText = 'font-size:17px;color:#8A7358;margin:0';
-      var row = el('div');
-      row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
-      var again = el('button', 'btn', 'العب تاني');
-      again.type = 'button';
-      again.style.cssText = 'min-height:52px;padding:10px 22px;font-size:19px;font-weight:900;border-radius:16px;border:3px solid #E9D3AE;background:#FFFDF8;cursor:pointer';
-      again.onclick = function () { card.remove(); st.i = 0; st.ok = 0; drawBar(); buildRound(); };
-      var ok = el('button', 'btn teal', 'تمام');
-      ok.type = 'button';
-      ok.style.cssText = 'min-height:52px;padding:10px 22px;font-size:19px;font-weight:900;border-radius:16px;border:none;background:#12A08A;color:#fff;box-shadow:0 5px 0 #0B7565;cursor:pointer';
-      ok.onclick = function () { if (onDone) onDone('back'); };
-      row.appendChild(again); row.appendChild(ok);
-      card.appendChild(row);
-      wrap.appendChild(card);
-      playClip('g-tamam') || playClip('g-bravo');
-    }
+}
 
     playBtn.onclick = function () {
       if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
@@ -369,8 +352,13 @@
     ask.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:12px';
     wrap.appendChild(ask);
     var grid = el('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:10px';
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:12px';
     wrap.appendChild(grid);
+    try {
+      var gst = document.createElement('style');
+      gst.textContent = '.ge-pic:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:58%}';
+      wrap.appendChild(gst);
+    } catch (eGst) {}
 
     function drawBar() { bar.textContent = '🖼️ اسمع والمس الصورة · ' + arNum(Math.min(st.i + 1, rounds.length)) + '/' + arNum(rounds.length); }
 
@@ -392,7 +380,7 @@
       shuffle([target].concat(others)).forEach(function (item) {
         var b = el('button', 'ge-pic');
         b.type = 'button';
-        b.style.cssText = 'padding:0;border:3px solid #E9D3AE;border-radius:18px;background:#fff;overflow:hidden;cursor:pointer;aspect-ratio:1/1;min-height:96px';
+        b.style.cssText = 'padding:0;border:3px solid #E9D3AE;border-radius:20px;background:#fff;overflow:hidden;cursor:pointer;aspect-ratio:1/1;min-height:132px;box-shadow:0 4px 10px rgba(120,90,40,.10)';
         var im = document.createElement('img');
         im.src = imgFor(item);
         im.alt = '';
@@ -401,8 +389,9 @@
         b.onclick = function () {
           if (st.i >= rounds.length) return;
           var good = item.ch === target.ch;
-          b.style.borderColor = good ? '#12A08A' : '#E2694A';
+          b.style.borderColor = good ? '#12A08A' : '#B55531';
           if (good) { st.ok++; playClip(['g-tamam']); }
+          else { try { if (window.Celebrate) Celebrate.miss(b, 'جرّب تاني'); } catch (eM) {} }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           st.i++;
           setTimeout(round, good ? 800 : 1200);
@@ -413,20 +402,12 @@
     }
 
     function finish() {
-      var card = el('div');
-      card.style.cssText = 'text-align:center;padding:18px 6px';
-      card.appendChild(el('div', null, st.ok >= 4 ? '🏆' : '🌱')).style.fontSize = '52px';
-      card.appendChild(el('h3', null, 'خلصت الصور')).style.cssText = 'font-size:22px;font-weight:900;color:#3E3226;margin:6px 0';
-      card.appendChild(el('p', 'sub', 'جبت ' + arNum(st.ok) + ' من ' + arNum(rounds.length) + ' صح')).style.cssText = 'font-size:16px;color:#8A7358;margin:0 0 12px';
-      var b = el('button', 'btn teal', 'تمام');
-      b.type = 'button';
-      b.style.cssText = 'min-height:52px;padding:10px 24px;font-size:19px;font-weight:900;border-radius:16px;border:none;background:#12A08A;color:#fff;box-shadow:0 5px 0 #0B7565;cursor:pointer';
-      b.onclick = function () { if (onDone) onDone('back'); };
-      card.appendChild(b);
       wrap.innerHTML = '';
-      wrap.appendChild(card);
-      playClip('g-bravo');
-    }
+      try {
+        if (window.Celebrate) { Celebrate.win({ host: wrap, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'جبت ' + arNum(st.ok) + ' من ' + arNum(rounds.length) + ' صح', again: function () { st.i = 0; st.ok = 0; round(); }, onNext: function () { if (onDone) onDone('back'); } }); playClip('g-bravo'); return; }
+      } catch (eC) {}
+      var card = el('div');
+}
 
     round();
   }
@@ -499,19 +480,12 @@
       });
     }
     function finish() {
+      wrap.innerHTML = '';
+      try {
+        if (window.Celebrate) { Celebrate.win({ host: wrap, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'جبت ' + arNum(st.ok) + ' من ' + arNum(rounds.length) + ' صح', onNext: function () { if (onDone) onDone('back'); } }); return; }
+      } catch (eC) {}
       var card = el('div');
-      card.style.cssText = 'text-align:center;padding:14px 6px';
-      card.appendChild(el('div', null, st.ok >= 4 ? '🏆' : '🌱')).style.fontSize = '52px';
-      card.appendChild(el('h3', null, 'خلصت الأرقام')).style.cssText = 'font-size:22px;font-weight:900;color:#3E3226;margin:6px 0';
-      card.appendChild(el('p', 'sub', 'جبت ' + arNum(st.ok) + ' من ' + arNum(rounds.length) + ' صح')).style.cssText = 'font-size:16px;color:#8A7358;margin:0 0 12px';
-      var b = el('button', 'btn teal', 'تمام');
-      b.type = 'button';
-      b.style.cssText = 'min-height:52px;padding:10px 24px;font-size:19px;font-weight:900;border-radius:16px;border:none;background:#12A08A;color:#fff;box-shadow:0 5px 0 #0B7565;cursor:pointer';
-      b.onclick = function () { if (onDone) onDone('back'); };
-      card.appendChild(b);
-      wrap.innerHTML = ''; wrap.appendChild(card);
-      playClip('g-bravo');
-    }
+}
     round();
   }
 

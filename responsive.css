@@ -848,8 +848,8 @@ body.in-lesson .letter-page.writing-step .steps-next{ display:flex !important }
 .rv-word{ font-size:20px; font-weight:900; color:#3B3226 }
 .rv-q{ font-size:18px; font-weight:900; color:#3B3226 }
 .rv-opts{ display:flex; gap:10px; justify-content:center; width:100% }
-.rv-opt{ flex:1 1 0; max-width:110px; height:64px; border-radius:18px; border:2px solid #EFE6D6;
-  background:#FFFDF8; color:#3B3226; font-family:inherit; font-size:28px; font-weight:900; box-shadow:0 5px 0 #EFE6D6 }
+.rv-opt{ flex:1 1 0; max-width:none; height:96px; border-radius:20px; border:3px solid #EFE6D6;
+  background:#FFFDF8; color:#3B3226; font-family:inherit; font-size:40px; font-weight:900; box-shadow:0 5px 0 #EFE6D6 }
 .rv-opt.is-ok{ background:#DCF3EA; border-color:#0F766E; color:#0F4D34; box-shadow:0 5px 0 #0F766E }
 .rv-opt.is-try{ animation:hzShake .5s ease }
 .rv-ok{ font-size:15px; font-weight:900; color:#0F4D34 }
@@ -1442,3 +1442,10 @@ body.in-lesson .letter-page .step-node.step-card{ margin-top:auto !important; ma
 .screen-skeleton{ padding:16px; display:flex; flex-direction:column; gap:14px }
 .screen-skeleton .sk-card{ height:96px; border-radius:18px; background:linear-gradient(90deg,#F7EEDD 25%,#FFFCF4 37%,#F7EEDD 63%); background-size:400% 100%; animation:skShine 1.2s linear infinite }
 @keyframes skShine{ 0%{background-position:100% 0} 100%{background-position:0 0} }
+
+/* خطوة «العب»: «اسمع تاني» ثانوي — الأصفر الوحيد في الشاشة هو «التالي» */
+body.in-lesson .letter-page.play-step .btn.sun:not(.steps-next){
+  background:#FFFCF4 !important; color:#26534B !important;
+  border:1.5px solid #E8D3AE !important; box-shadow:0 4px 0 #E8D3AE !important;
+  font-size:15px !important; min-height:44px !important;
+}

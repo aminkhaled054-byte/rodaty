@@ -1,0 +1,17 @@
+/* احتفال موحّد — نجوم SVG، شخصية، زرار أصفر واحد */
+.celeb-card{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 12px;border-radius:22px;background:rgba(255,253,248,.97);text-align:center;overflow:hidden;animation:celebIn .26s ease-out both}
+@keyframes celebIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.celeb-stars{position:absolute;left:50%;top:44%;width:0;height:0;pointer-events:none;z-index:2}
+.celeb-star{position:absolute;left:-9px;top:-9px;display:block;will-change:transform,opacity;animation:celebFly .78s cubic-bezier(.2,.7,.3,1) var(--dl,0ms) forwards}
+@keyframes celebFly{0%{transform:translate(0,0) scale(.35) rotate(0);opacity:0}22%{opacity:1}100%{transform:translate(var(--dx,0),var(--dy,-90px)) scale(1) rotate(var(--rot,120deg));opacity:0}}
+.celeb-mascot{animation:celebPop .46s cubic-bezier(.2,1.35,.4,1) both;line-height:0}
+@keyframes celebPop{0%{transform:scale(.25) rotate(-14deg);opacity:0}70%{transform:scale(1.07) rotate(4deg);opacity:1}100%{transform:scale(1);opacity:1}}
+.celeb-title{font-size:23px;font-weight:900;color:#3E3226;line-height:1.25}
+.celeb-sub{font-size:15px;color:#8A7358;font-weight:700}
+.celeb-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:2px}
+.celeb-acts .btn{min-height:54px;border-radius:16px;font-size:19px;font-weight:900}
+.celeb-acts .celeb-go{background:#F2C14E;color:#3E3226;border:none;box-shadow:0 5px 0 #D8A32B;flex:1 1 62%}
+.celeb-acts .celeb-again{background:#FFFDF8;color:#5C4B3A;border:3px solid #E9D3AE;box-shadow:none;flex:0 1 32%}
+.celeb-shake{animation:celebShake .44s ease-in-out}
+@keyframes celebShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(7px)}54%{transform:translateX(-5px)}72%{transform:translateX(5px)}90%{transform:translateX(-2px)}}
+@media (max-width:340px){.celeb-title{font-size:20px}.celeb-mascot svg{width:88px;height:88px}}

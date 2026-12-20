@@ -350,6 +350,7 @@
     function completeStroke() {
       tick();
       si++; idx = 0;
+      try { if (typeof opts.onStroke === 'function') opts.onStroke(si, strokes.length); } catch (eOS) {}
       if (si >= strokes.length) return finishLetter();
       draw();
       armHint();

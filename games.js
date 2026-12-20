@@ -70,9 +70,25 @@ var Game = (function () {
     host.appendChild(top);
   }
 
+  function arWordStatic(n) {
+    var ARW0 = ['صفر', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
+    n = +n; return (n >= 0 && n <= 10) ? ARW0[n] : ((window.App && App.arNum) ? App.arNum(n) : String(n));
+  }
   function result(host, key, ok, onDone) {
     lockNext(false);
     host.innerHTML = '';
+    try {
+      if (window.Celebrate) {
+        host.style.position = 'relative';
+        host.style.minHeight = '340px';
+        var _nm = ((window.App && App.state && App.state.name) || 'بطل');
+        var _win = ok >= 3;
+        Celebrate.win({ host: host, title: _win ? ('شاطر يا ' + _nm + '!') : 'محاولة حلوة يا ' + _nm,
+          sub: ok > 0 ? ('جبت ' + arWordStatic(ok) + ' من ' + arWordStatic(TOTAL) + ' صح') : 'خلصت اللعبة كلها',
+          onNext: function () { if (onDone) onDone('next'); } });
+        return;
+      }
+    } catch (eRes) {}
     var box = el('div', 'result');
     var win = ok >= 3;
     if (win) box.appendChild(el('div', 'big', window.SVGI ? SVGI('star', 54) : ''));
@@ -147,7 +163,8 @@ var Game = (function () {
       if (window.Praise) Praise.show();
     } else {
       Sound.sfx.bad();
-      flash(host, 'حاول تاني', false);
+      flash(host, 'جرّب تاني', false);
+      try { if (window.Celebrate) Celebrate.miss(btn, 'جرّب تاني'); } catch (eM) {}
       try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
       try { if (btn.animate) btn.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 }); } catch (e2) {}
     }

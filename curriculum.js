@@ -2272,11 +2272,23 @@ const CURRICULUM = [
       _padWrap.appendChild(TracePad({ guide: ch, guideSrc: _tpSrc, title: '✍️ اكتب بإيدك', note: 'اكتب الحرف بإيدك',
         onWin: _wonWrite, onDone: function () { goStep(3); } }));
     }
+    /* أسماء ضربات الحرف: النص بيقول الضربة الناقصة بالتحديد («فاضل الهمزة») */
+    var _strokeNames = (String(ch) === 'أ') ? ['العمود', 'الهمزة'] : ['الضربة الأولى', 'الضربة التانية', 'الضربة التالتة'];
+    function _setTodo(i) {
+      try {
+        if (!step2 || !step2.dataset) return;
+        if (i == null || i >= _strokeNames.length) { delete step2.dataset.todo; }
+        else { step2.dataset.todo = 'فاضل ' + _strokeNames[i]; }
+        if (stepsWrap && stepsWrap.__refresh) stepsWrap.__refresh();
+      } catch (eTd) {}
+    }
     function mountGuided() {
       _padWrap.innerHTML = '';
       if (!window.GuidedTrace) return mountFree();
+      _setTodo(0);
       _padWrap.appendChild(GuidedTrace({ guide: ch, title: 'علّم الحرف بإيدك',
-        onDone: function () { _wonWrite(); setTimeout(function () { try { goStep(3); } catch (e) {} }, 1200); } }));
+        onStroke: function (si) { _setTodo(si); },
+        onDone: function () { _setTodo(null); _wonWrite(); setTimeout(function () { try { goStep(3); } catch (e) {} }, 1200); } }));
     }
     var _hasGuided = false;
     try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); _hasGuided = !!_tb[ch]; } catch (eHG) {}
@@ -2294,7 +2306,9 @@ const CURRICULUM = [
           _lastP = { x: e0.clientX, y: e0.clientY };
         }, { passive: true });
         _tpCv.addEventListener('pointerup', function () {
-          if (_moved > 40) { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (e1) {} }
+          /* في الوضع المُوجَّه «التالي» ميقفلش غير لما كل الضربات تخلص —
+             الحركة لوحدها مش إتمام (كان بيدي طريق للهروب من الهمزة عند ٥٠٪) */
+          if (!_hasGuided && _moved > 40) { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (e1) {} }
         }, { passive: true });
       }
     } catch (eTp) {}
@@ -2509,6 +2523,8 @@ const CURRICULUM = [
                 ob.classList.add('is-ok');
                 [].slice.call(rvRow.children).forEach(function (c2) { c2.disabled = true; });
                 if (window.Sound) Sound.sfx.good();
+                try { if (window.Celebrate) { Celebrate.burst(testBox); Celebrate.pulse(); } } catch (eCl) {}
+                try { if (window.App && App.addStars) App.addStars(1); } catch (eCl2) {}
                 if (window.Praise) Praise.show();
                 rv.appendChild(el('div', 'rv-ok', 'شاطر! الحرف ده هو ' + _rvName));
                 try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eC4) {}
@@ -2546,6 +2562,13 @@ const CURRICULUM = [
         function doneAll() {
           host.innerHTML = '';
           prog.textContent = '';
+          try {
+            if (window.Celebrate) {
+              Celebrate.win({ host: host, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح', onNext: function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } });
+              try { if (navigator.vibrate) navigator.vibrate(30); } catch (eV) {}
+              return;
+            }
+          } catch (eCw) {}
           var fin = el('div', 'quiz-done');
           fin.appendChild(el('div', 'quiz-done-star', '⭐'));
           fin.appendChild(el('div', 'quiz-done-t', 'برافو! خلصت الاختبار'));
@@ -2915,10 +2938,18 @@ const CURRICULUM = [
             prog.textContent = '';
             host.innerHTML = '';
             var _stars = (window.App && App.state && App.state.stars) || 0;
+            starRow.innerHTML = '';
+            starRow.style.display = '';
+            try {
+              if (window.Celebrate) {
+                Celebrate.win({ host: playBox, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'خلصت الألعاب · نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars), onNext: function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } });
+                window.__playSeq = false;
+                return;
+              }
+            } catch (eCg) {}
             starRow.innerHTML = '<div class="play-star-big">' + (window.SVGI ? SVGI('star', 40) : '') + '</div>' +
               '<div class="play-star-t">خلصت الألعاب</div>' +
               '<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars) + '</div>';
-            starRow.style.display = '';
             try { var _sw = playBox.closest ? playBox.closest('.steps') : null; if (_sw) _sw.classList.add('is-starred'); } catch (eSt) {}
             window.__playSeq = false;
             if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
