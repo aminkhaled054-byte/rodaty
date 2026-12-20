@@ -1533,3 +1533,21 @@ body.in-lesson .letter-page .say-along .sa-letter-card{ min-height:min(37vh,278p
   body.in-lesson .letter-page .say-along .sa-ch{ font-size:72px !important; min-height:116px !important; min-width:104px !important }
   body.in-lesson .letter-page .say-along{ min-height:0 !important; max-height:none !important }
 }
+
+/* شاشات قصيرة — بأولوية أعلى (قاعدة لاحقة كانت بتكسب بالتساوي) */
+@media (max-height:640px){
+  body.in-lesson .letter-page .step-node .say-along .sa-pic{
+    height:min(26vh,150px) !important; max-height:min(26vh,150px) !important;
+    width:120px !important; min-width:120px !important; max-width:120px !important;
+  }
+  body.in-lesson .letter-page .step-node .say-along .sa-pic img{ height:100% !important; max-height:100% !important; object-fit:contain !important }
+  body.in-lesson .letter-page .step-node .say-along .sa-ch{ font-size:70px !important; min-height:112px !important; min-width:100px !important }
+}
+
+/* كروت صور الإجابات: الصورة تملأ الكارت بدل هامش أبيض حواليها */
+body.in-lesson .letter-page.play-step .ge-pic img,
+body.in-lesson .letter-page.play-step .opt.opt-pic img{
+  width:100% !important; height:100% !important; object-fit:cover !important; object-position:50% 50% !important; display:block !important;
+}
+body.in-lesson .letter-page.play-step .ge-pic,
+body.in-lesson .letter-page.play-step .opt.opt-pic{ padding:0 !important; overflow:hidden !important }
