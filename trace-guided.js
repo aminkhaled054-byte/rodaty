@@ -143,8 +143,9 @@
     var kFit = 1, fx = 0, fy = 0;
     function computeFit() {
       /* هامش ١٢٪ حوالين الحرف، ونسبة واحدة عشان الشكل ما يتلوّاش */
-      var pad = 0.12;
-      kFit = Math.min(box * (1 - pad * 2) / B.w, box * (1 - pad * 2) / B.h);
+      var fill = 0.98;   /* الحرف يملأ مربعه ٩٨٪ زي شاطر */
+      var inkPad = box * 0.10;   /* نص عرض الحبر من كل ناحية — القياس على الحبر الظاهر مش على المسار */
+      kFit = Math.min((box * fill - inkPad) / B.w, (box * fill - inkPad) / B.h);
       fx = ox + (box - B.w * kFit) / 2 - B.x * kFit;
       fy = oy + (box - B.h * kFit) / 2 - B.y * kFit;
     }
@@ -159,10 +160,22 @@
     function tolLook(st) { return Math.max(LOOKAHEAD, (st.len || 0) / Math.max(1, (st.pts ? st.pts.length : 1) - 1) * 3); }
 
     function fit() {
+      /* المربع بيتظبط على المساحة المتاحة فعلاً — عشان ما يتقطعش في الشاشات القصيرة */
+      var r0 = stage.getBoundingClientRect();
+      var wrapTop = wrap.getBoundingClientRect().top;
+      var headH = head.offsetHeight || 0, barH = bar.offsetHeight || 0;
+      var foot = document.querySelector('.steps-foot');
+      var limit = foot ? foot.getBoundingClientRect().top : window.innerHeight;
+      var avail = Math.floor(limit - wrapTop - headH - barH - 46);
+      var side = Math.max(110, Math.min(r0.width || 300, avail || 300));
+      if (Math.abs((parseFloat(stage.style.height) || 0) - side) > 1 || !stage.style.height) {
+        stage.style.height = side + 'px';
+        stage.style.maxWidth = side + 'px';
+      }
       var r = stage.getBoundingClientRect();
       dpr = Math.max(2, window.devicePixelRatio || 1);
       S = Math.min(r.width, r.height) || 300;
-      box = S * 0.72;
+      box = S * 0.706;   /* مربع الحرف زي شاطر: ٢٤٠ من ٣٤٠ */
       ox = (r.width - box) / 2; oy = (r.height - box) / 2;
       computeFit();
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
@@ -185,8 +198,9 @@
           ctx.restore();
         } catch (eG) {}
       }
-      var lw = Math.max(6, kFit * LANE);
-      var lwInk = lw * 0.8;   /* حبر شاطر ٢٤px من لين ٣٠px */
+      var lw = Math.max(6, box * 0.125);        /* لين ١٢.٥٪ من مربع الحرف */
+      var lwInk = Math.max(5, box * 0.10);      /* حبر ١٠٪ */
+      var lwEdge = Math.max(7, box * 0.146);    /* حافة ١٤.٦٪ */
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       /* المسار كله: قناة فاتحة + حافة */
       strokes.forEach(function (s, k) {
@@ -197,38 +211,43 @@
           var mr = Math.max(8, kFit * 9);
           var mdone = k < si;
           ctx.beginPath(); ctx.arc(mc[0], mc[1], mr, 0, Math.PI * 2);
-          ctx.fillStyle = mdone ? color : '#FFEAC8'; ctx.fill();
-          ctx.lineWidth = Math.max(2.5, kFit * 2); ctx.strokeStyle = mdone ? '#fff' : '#E8CFA9'; ctx.stroke();
+          ctx.fillStyle = mdone ? color : '#F6EEDD'; ctx.fill();
+          ctx.lineWidth = Math.max(2.5, kFit * 2); ctx.strokeStyle = mdone ? '#fff' : '#E0D2B8'; ctx.stroke();
           if (!mdone && k === si) {
             ctx.beginPath(); ctx.arc(mc[0], mc[1], mr * 1.45, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(31,184,76,.35)'; ctx.lineWidth = Math.max(2, kFit * 1.6); ctx.stroke();
+            ctx.strokeStyle = 'rgba(63,163,77,.45)'; ctx.lineWidth = Math.max(2, kFit * 1.6); ctx.stroke();
           }
           return;
         }
         var p0 = u2p(s.pts[0]);
         /* العلامة (همزة/مدّة) بتترسم أرفع من الحرف — عشان تبان خطاف مش بلوك */
-        var lwS = s.mark ? Math.max(5, lw * 0.42) : lw;
+        var lwS = lw;   /* الهمزة قلم كامل زي شاطر — مش أرفع */
         ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
         for (var i = 1; i < s.pts.length; i++) { var p = u2p(s.pts[i]); ctx.lineTo(p[0], p[1]); }
-        ctx.lineWidth = lwS + Math.max(2, kFit * (LANE_EDGE - LANE) * 2);
-        ctx.strokeStyle = '#E0D2B8'; ctx.stroke();
-        ctx.lineWidth = lwS * 0.8; ctx.strokeStyle = '#F6EEDD'; ctx.stroke();
+        ctx.lineWidth = lwEdge; ctx.strokeStyle = '#E0D2B8'; ctx.stroke();
+        ctx.lineWidth = lwS; ctx.strokeStyle = '#F6EEDD'; ctx.stroke();
         /* اللي عدّى بيتلوّن */
         var upTo = (k < si) ? s.pts.length - 1 : (k === si ? idx : -1);
         if (upTo > 0) {
           ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
           for (var j = 1; j <= upTo; j++) { var q = u2p(s.pts[j]); ctx.lineTo(q[0], q[1]); }
-          ctx.lineWidth = lwS * 0.8; ctx.strokeStyle = color; ctx.stroke();
+          ctx.lineWidth = lwInk; ctx.strokeStyle = color; ctx.stroke();
         }
         /* نقط صغيرة للباقي */
-        if (k === si) {
-          /* تلميح المسار الباقي زي شاطر: ٤px #9C8B70 منقّط */
-          var rest = [];
-          for (var m = (k === si ? idx + 1 : 1); m < s.pts.length; m++) rest.push(u2p(s.pts[m]));
-          if (rest.length > 1) {
+        if (k === si && !s.mark) {
+          /* تلميح المسار الباقي زي شاطر: ٤px #9C8B70 منقّط — بنعيد تقسيم المسار عشان الخط المستقيم (نقطتين) يبان منقّط */
+          var restPx = [];
+          for (var m = idx; m < s.pts.length - 1; m++) {
+            var q1 = u2p(s.pts[m]), q2 = u2p(s.pts[m + 1]);
+            var segL = Math.sqrt(Math.pow(q2[0] - q1[0], 2) + Math.pow(q2[1] - q1[1], 2));
+            var nSeg = Math.max(1, Math.ceil(segL / 4));
+            for (var t2 = 0; t2 < nSeg; t2++) restPx.push([q1[0] + (q2[0] - q1[0]) * t2 / nSeg, q1[1] + (q2[1] - q1[1]) * t2 / nSeg]);
+          }
+          var qEnd = u2p(s.pts[s.pts.length - 1]); restPx.push(qEnd);
+          if (restPx.length > 1) {
             ctx.save();
-            ctx.beginPath(); ctx.moveTo(rest[0][0], rest[0][1]);
-            for (var m2 = 1; m2 < rest.length; m2++) ctx.lineTo(rest[m2][0], rest[m2][1]);
+            ctx.beginPath(); ctx.moveTo(restPx[0][0], restPx[0][1]);
+            for (var m3 = 1; m3 < restPx.length; m3++) ctx.lineTo(restPx[m3][0], restPx[m3][1]);
             ctx.setLineDash([2, 11]); ctx.lineWidth = 4; ctx.strokeStyle = '#9C8B70';
             ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
           }
@@ -259,7 +278,7 @@
           cur = [mcx, mtop - Math.max(10, kFit * 12)];
         }
         /* حلقة البداية زي شاطر: r=30px شفافة، بدون نبض (مفيش حركة لوحدها) */
-        var rBase = Math.max(6, kFit * 12.5);
+        var rBase = Math.max(6, box * 0.125);   /* r=30px من 240 = ١٢.٥٪ */
         ctx.beginPath(); ctx.arc(cur[0], cur[1], rBase, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(63,163,77,.45)'; ctx.lineWidth = Math.max(2, kFit * 2); ctx.stroke();
         /* سهم الاتجاه: ٣٤×٣٨px أخضر #3FA34D بحافة بيضا ٤px */
@@ -275,7 +294,7 @@
         }
         if (!isFinite(ang)) ang = 0;
         ctx.save(); ctx.translate(cur[0], cur[1]); ctx.rotate(ang);
-        var arW = kFit * 7.1, arH = kFit * 7.9;   /* ٣٤×٣٨px في مربع ٢٤٠ */
+        var arW = box * 0.071, arH = box * 0.079;   /* ٣٤×٣٨px من مربع ٢٤٠ */
         ctx.beginPath(); ctx.moveTo(arW, 0); ctx.lineTo(-arW * 0.8, -arH); ctx.lineTo(-arW * 0.8, arH); ctx.closePath();
         ctx.fillStyle = '#3FA34D'; ctx.fill();
         ctx.lineWidth = Math.max(2, kFit * 1.7); ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke();

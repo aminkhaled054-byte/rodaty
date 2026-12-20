@@ -1310,7 +1310,7 @@ body.in-lesson .letter-page.mic-step .mic-more-row .mic-self{ width:100%; margin
 /* ===== الوضع المُوجَّه لتتبّع الحرف (زي شاطر) ===== */
 .gt-card{ background:#fff; border-radius:22px; box-shadow:0 6px 0 #E8CFA9; padding:8px 10px 10px; display:flex; flex-direction:column; gap:6px }
 .gt-head{ text-align:center; font-weight:900; font-size:15px; color:#26534B }
-.gt-stage{ position:relative; width:100%; height:min(46vh,340px); min-height:200px }
+.gt-stage{ position:relative; width:100%; aspect-ratio:1/1; height:auto; margin:0 auto; min-height:0 }
 .gt-canvas{ position:absolute; inset:0; display:block; touch-action:none }
 .gt-bar{ height:12px; border-radius:999px; background:#E8CFA9; overflow:hidden }
 .gt-bar-fill{ display:block; height:100%; width:0; background:#00B39B; border-radius:999px; transition:width .12s linear }
