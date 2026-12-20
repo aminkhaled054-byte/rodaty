@@ -4,6 +4,9 @@
    لو فيه assets/img/book/<lesson-id>.webp بنستخدمه، وإلا بنستخدم صورة الدرس
    بنفس التخطيط — الخطوة مابتبانش ناقصة ولا مكسورة. */
 (function () {
+  /* عنوان من غير تشكيل — العنوان المشكّل («حَرْف س») كان بيكسر استخراج الحرف */
+  function pbPlainTitle(t) { var x = String(t || ''); try { if (window.stripTashkeel) x = window.stripTashkeel(x); } catch (e) {} return x; }
+
   'use strict';
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
@@ -50,7 +53,7 @@
     c.appendChild(h);
 
     var word = document.createElement('div');
-    word.textContent = String(ls.title || '').replace(/^(حرف|رقم|لون|شكل)\s*/, '');
+    word.textContent = pbPlainTitle(ls.title).replace(/^(حرف|رقم|لون|شكل)\s*/, '');
     word.style.cssText = 'font-size:34px;font-weight:900;text-align:center;margin:6px 0 4px;color:#3B3226';
     c.appendChild(word);
 
@@ -63,7 +66,7 @@
     /* سطر تتبّع واضح: الحرف/الكلمة بشكل باهت فوق، وتحته سطر متقطع سميك نمشي عليه */
     var guide = document.createElement('div');
     guide.style.cssText = 'margin:4px 0 6px;background:#FFFDF8;border-radius:12px;padding:6px 4px';
-    var glyph = String(ls.title || '').replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
+    var glyph = pbPlainTitle(ls.title).replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
     var safe = glyph.replace(/[<>&]/g, '');
     var svg = '<svg viewBox="0 0 260 96" width="100%" height="96" aria-hidden="true" style="display:block">' +
       '<text x="130" y="56" text-anchor="middle" font-size="46" font-weight="900" fill="#EFE6D6">' + safe + '</text>' +
@@ -102,7 +105,7 @@
     c.appendChild(pic);
 
     var word = document.createElement('div');
-    word.textContent = String(ls.title || '').replace(/^(حرف|رقم|لون|شكل)\s*/, '');
+    word.textContent = pbPlainTitle(ls.title).replace(/^(حرف|رقم|لون|شكل)\s*/, '');
     word.style.cssText = 'font-size:40px;font-weight:900;text-align:center;color:#3B3226;line-height:1.2';
     c.appendChild(word);
 
@@ -141,7 +144,7 @@
       try { console.log('word_done', ls.id, why); } catch (e2) {}
     }
     function keys() {
-      var w = String(ls.title || '').replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
+      var w = pbPlainTitle(ls.title).replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
       var AR = '٠١٢٣٤٥٦٧٨٩', n = -1;
       if (w.length === 1 && AR.indexOf(w) >= 0) n = AR.indexOf(w);
       var out = [];
