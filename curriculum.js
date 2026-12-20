@@ -1130,12 +1130,15 @@ const CURRICULUM = [
     diag.style.display = 'none';
     var dp = { perm: '—', sr: '—', gum: '—', chars: '—' };
     /* تشخيص حي وقت التسجيل: المستوى الحالي والصوت المتراكم — صغير لكن باين */
+    function bdiNum(n) { return '<bdi dir="ltr">' + String(n) + '</bdi>'; }
     function liveDiag(v) {
       try {
         var S = (window.AudioRec && window.AudioRec.state) || {};
         diag.style.display = 'block';
         diag.setAttribute('dir', 'rtl');
-        diag.textContent = 'مستوى الصوت ' + (Math.round((v || 0) * 100) / 100) + ' · صوت ' + Math.round(S.voicedMs || 0) + 'ms';
+        /* كل رقم جوّه <bdi> عشان ما يتقلبش ولا يروح الناحية الغلط */
+        diag.innerHTML = 'مستوى الصوت ' + bdiNum(Math.round((v || 0) * 100) / 100) +
+          ' · صوت ' + bdiNum(Math.round(S.voicedMs || 0)) + ' ملي ثانية';
       } catch (e) {}
     }
     function diagOn() {

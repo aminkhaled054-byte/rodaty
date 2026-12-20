@@ -62,6 +62,7 @@
     S.onLevel = opts.onLevel || null;
     S.maxMs = opts.maxMs || 8000;
     S.pcm = []; S.pcmLen = 0; S.chunks = []; S.peak = 0; S.voicedMs = 0; S.lastVoiceAt = 0;
+    S.marks = [];   /* لكل بلوك: فيه صوت ولا لأ — بنستخدمه نقصّ السكوت الزيادة */
     S.noise = null; S.frames = 0; S.threshold = 0.02;
     S.mime = pickMime();
     var want = { audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
@@ -108,6 +109,11 @@
             var inp = ev.inputBuffer.getChannelData(0);
             var copy = new Float32Array(inp.length);
             copy.set(inp);
+            /* صوت البلوك ده — للمقصّ */
+            var sq = 0;
+            for (var bi = 0; bi < inp.length; bi += 4) sq += inp[bi] * inp[bi];
+            var brms = Math.sqrt(sq / Math.max(1, inp.length / 4));
+            S.marks.push(brms > (S.threshold || 0.02));
             S.pcm.push(copy); S.pcmLen += inp.length;
           };
           try { src.connect(sp); sp.connect(S.ac.destination); } catch (eSP) {}
@@ -135,24 +141,34 @@
       });
   }
 
+  /* wav 16kHz mono — بنقصّ السكوت الزيادة من الأول والآخر (أول وآخر بلوك فيه صوت) */
   function wavBase64() {
     var rate = 16000;
     var ratio = (S.srcRate || rate) / rate;
-    var n = Math.floor(S.pcmLen / ratio);
-    if (!n) return '';
-    var all = new Float32Array(S.pcmLen), off = 0;
-    for (var i = 0; i < S.pcm.length; i++) { all.set(S.pcm[i], off); off += S.pcm[i].length; }
+    var blocks = S.pcm.length;
+    if (!blocks) return '';
+    var first = -1, last = -1;
+    for (var k = 0; k < blocks; k++) { if (S.marks[k]) { if (first < 0) first = k; last = k; } }
+    /* مفيش صوت خالص: بنبعت المقطع زي ما هو والسيرفر يقول */
+    if (first < 0) { first = 0; last = blocks - 1; }
+    else { first = Math.max(0, first - 1); last = Math.min(blocks - 1, last + 1); }
+    var from = first * S.pcm[0].length, to = Math.min(S.pcmLen, (last + 1) * S.pcm[0].length);
+    var n = Math.floor((to - from) / ratio);
+    if (n <= 0) return '';
+    var src = new Float32Array(to - from), off = 0;
+    for (var i = first; i <= last; i++) { src.set(S.pcm[i], off); off += S.pcm[i].length; }
+    if (off > src.length) src = src.subarray(0, src.length);
     var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
-    function w(o, s) { for (var k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); }
+    function w(o, s2) { for (var k2 = 0; k2 < s2.length; k2++) v.setUint8(o + k2, s2.charCodeAt(k2)); }
     w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE');
     w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
     v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
     w(36, 'data'); v.setUint32(40, n * 2, true);
     var o = 44;
     for (var j = 0; j < n; j++) {
-      var s = all[Math.floor(j * ratio)] || 0;
-      if (s > 1) s = 1; if (s < -1) s = -1;
-      v.setInt16(o, Math.round(s * 32767), true); o += 2;
+      var sm = src[Math.floor(j * ratio)] || 0;
+      if (sm > 1) sm = 1; if (sm < -1) sm = -1;
+      v.setInt16(o, Math.round(sm * 32767), true); o += 2;
     }
     var bytes = new Uint8Array(buf), bin = '';
     for (var b = 0; b < bytes.length; b += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(b, b + 8192));
