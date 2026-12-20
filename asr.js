@@ -29,7 +29,15 @@
     cb = cb || {};
     if (typeof targets === 'string') targets = [targets];
     targets = targets || [];
-    var target = String(targets[0] || '');
+    /* في درس الحرف: الطفل بيقول الكلمة («أسد»)، فالكلمة هي الهدف والحرف بيتبقى مقبول لوحده.
+       قبل كده كان الهدف هو الحرف، فكان بيسمع «أسد» صح ويقول nomatch. */
+    var list = targets.map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+    var word = list[0] || '';
+    if (list.length > 1 && list[0].length === 1) {
+      for (var i = 1; i < list.length; i++) { if (list[i].length > 1) { word = list[i]; break; } }
+    }
+    var target = word;
+    var accept = list.filter(function (x) { return x !== word; });
     if (!window.AudioRec) return Promise.resolve({ ok: false, error: 'unsupported' });
     if (window.AudioRec.insecure()) return Promise.resolve({ ok: false, error: 'insecure' });
     return window.AudioRec.start({ maxMs: 2000, onLevel: cb.onLevel })
@@ -46,7 +54,7 @@
         if (!rec.wav || rec.voicedMs < 120) return { ok: false, error: 'no-speech', silent: true };
         return fetch('/api/asr', {
           method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ audio: rec.wav, target: target })
+          body: JSON.stringify({ audio: rec.wav, target: target, accept: accept })
         }).then(function (r) { return r.json().catch(function () { return null; }); })
           .then(function (j) {
             if (!j) return { ok: false, error: 'network' };

@@ -46,10 +46,36 @@ function compare(heard, target) {
   if (toks.indexOf(t) >= 0) return { ok: true, weak: false, heard: h, target: t };
   /* الكلمة الملزوقة بأداة تعريف: «الأسد» → «اسد» في الآخر */
   if (t.length > 2 && toks.some(x => x.endsWith(t))) return { ok: true, weak: false, heard: h, target: t };
+  /* لزقة زيادة في آخر الكلمة: «أساعدهو» — whisper بيلزق حرفين/تلاتة. مسموح لو الكلمة في أول المقطع. */
+  if (t.length > 2 && toks.some(x => x.startsWith(t) && x.length <= t.length + 3)) return { ok: true, weak: false, heard: h, target: t };
+  /* whisper بيلزق حروف جوّه الكلمة كمان («أساعدهو» = أسد + لزقة). بنقبل لو حروف الكلمة
+     موجودة بالترتيب جوه الكلمة المسموعة، والزيادة مش أكتر من ٤ حروف — كلمة تانية مش هتعدّي. */
+  const isSub = (needle, hay) => { let i = 0; for (let k = 0; k < hay.length && i < needle.length; k++) if (hay[k] === needle[i]) i++; return i === needle.length; };
+  if (t.length >= 2 && toks.some(x => x.length > t.length && x.length <= t.length + 4 && isSub(t, x))) return { ok: true, weak: true, heard: h, target: t };
+  /* الطفل قال جزء من الكلمة (ناقص آخرها) — بنعدّه «قربت» مش نجاح، إلا لو قال نصها أو أكتر */
+  if (t.length > 2 && h.length >= Math.ceil(t.length * 0.6) && t.indexOf(h) === 0) return { ok: false, near: true, heard: h, target: t };
   /* حرف واحد: «قربت» بس — مش نجاح. أي كلمة بتبدأ بالحرف هتعدّي لو قبلناها،
      وده نجاح كدب (الطفل يقول «موز» وياخد نجمة على «م»). النجاح هنا لـ«قلتها ✓» أو للنطق الصح. */
   if (t.length === 1 && toks.some(x => x.charAt(0) === t)) return { ok: false, near: true, weak: true, heard: h, target: t };
   return { ok: false, weak: false, heard: h, target: t };
+}
+
+/* اسم الحرف: الطفل بيقول «ألف» مش «أ» — بنقبل الاسم لوحده، وبس الاسم (مش أي كلمة بتبدأ بالحرف) */
+const LETTER_NAMES = {
+  'ا': ['الف'], 'ب': ['باء', 'با'], 'ت': ['تاء', 'تا'], 'ث': ['ثاء', 'ثا'], 'ج': ['جيم'],
+  'ح': ['حاء', 'حا'], 'خ': ['خاء', 'خا'], 'د': ['دال'], 'ذ': ['ذال'], 'ر': ['راء', 'را'],
+  'ز': ['زاي'], 'س': ['سين'], 'ش': ['شين'], 'ص': ['صاد'], 'ض': ['ضاد'], 'ط': ['طاء', 'طا'],
+  'ظ': ['ظاء', 'ظا'], 'ع': ['عين'], 'غ': ['غين'], 'ف': ['فاء', 'فا'], 'ق': ['قاف'],
+  'ك': ['كاف'], 'ل': ['لام'], 'م': ['ميم'], 'ن': ['نون'], 'ه': ['هاء', 'ها'], 'و': ['واو'], 'ي': ['ياء', 'يا'], 'ء': ['همزه', 'همزة']
+};
+function letterMatch(heard, letter) {
+  const h = normalizeAr(heard);
+  const L = normalizeAr(letter);
+  if (!h || !L || L.length !== 1) return false;
+  const toks = h.split(' ');
+  if (h === L || toks.indexOf(L) >= 0) return true;
+  const names = (LETTER_NAMES[L] || []).map(normalizeAr);
+  return names.some(n => toks.indexOf(n) >= 0 || (n.length >= 3 && h.indexOf(n) >= 0));
 }
 
 function engine() {
@@ -132,9 +158,17 @@ function mountAsr(app) {
     if (out.error) return res.json({ ok: false, error: out.error, ms });
     const text = out.text || '';
     if (!text) return res.json({ ok: false, error: 'no-speech', text: '', ms });
+    const accept = Array.isArray(body.accept) ? body.accept.filter(x => typeof x === 'string') : [];
     const cmp = compare(text, target);
-    return res.json({ ok: cmp.ok, near: !!cmp.near, weak: cmp.weak, text, heard: cmp.heard, target: cmp.target, ms });
+    let ok = cmp.ok, near = !!cmp.near;
+    if (!ok) {
+      for (const a of accept) {
+        if (normalizeAr(a).length === 1) { if (letterMatch(text, a)) { ok = true; break; } }
+        else { const c2 = compare(text, a); if (c2.ok) { ok = true; break; } if (c2.near) near = true; }
+      }
+    }
+    return res.json({ ok, near, weak: !!cmp.weak, text, heard: cmp.heard, target: cmp.target, ms });
   });
 }
 
-module.exports = { mountAsr, normalizeAr, cleanWhisper, compare, engine, isWav };
+module.exports = { mountAsr, normalizeAr, cleanWhisper, compare, letterMatch, engine, isWav };

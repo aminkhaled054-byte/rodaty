@@ -76,6 +76,35 @@ test('المقارنة: مطابقة، كلمة كاملة، حرف واحد', (
   assert.equal(asr.compare('موز', 'م').ok, false);
 });
 
+test('لزقة whisper: «أساعدهو» على هدف «أسد» → ok (والكلمة الغلط بتفشل)', () => {
+  assert.equal(asr.compare('أساعدهو', 'أسد').ok, true);
+  assert.equal(asr.compare('الأسد', 'أسد').ok, true);
+  assert.equal(asr.compare('موز', 'أسد').ok, false);
+  assert.equal(asr.compare('أخروج', 'أرنب').ok, false);
+  /* جزء من الكلمة = «قربت» مش نجاح */
+  const part = asr.compare('أسا', 'أسد');
+  assert.equal(part.ok, false);
+});
+
+test('اسم الحرف لوحده مقبول — بس الاسم (مش أي كلمة بتبدأ بالحرف)', () => {
+  assert.equal(asr.letterMatch('ألف', 'أ'), true);
+  assert.equal(asr.letterMatch('الف', 'ا'), true);
+  assert.equal(asr.letterMatch('أسد', 'أ'), false);
+  assert.equal(asr.letterMatch('موز', 'م'), false);
+});
+
+test('درس الحرف: الكلمة هي الهدف والحرف مقبول — «أسد» على هدف «أسد» + accept «أ»', async () => {
+  const ctx = await boot('echo "أسد"');
+  const r = await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد', accept: ['أ'] });
+  assert.equal(r.json.ok, true);
+  const ctx2 = await boot('echo "ألف"');
+  const r2 = await ctx2.post({ audio: wavBytes().toString('base64'), target: 'أسد', accept: ['أ'] });
+  assert.equal(r2.json.ok, true);
+  const ctx3 = await boot('echo "موز"');
+  const r3 = await ctx3.post({ audio: wavBytes().toString('base64'), target: 'أسد', accept: ['أ'] });
+  assert.equal(r3.json.ok, false);
+});
+
 test('محرّك شغال: «أسد» → ok:true والنص والزمن بيرجعوا', async () => {
   const ctx = await boot('echo "أسد"');
   const r = await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد' });

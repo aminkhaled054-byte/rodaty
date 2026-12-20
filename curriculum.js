@@ -1110,9 +1110,18 @@ const CURRICULUM = [
     /* سطر تشخيص للمرحلة التجريبية: بيفضل ظاهر تحت المايك ويقول آخر كود رجع من التعرّف */
     var last = el('div', 'mic-last', 'آخر نتيجة: —');
     last.setAttribute('dir', 'ltr');
+    /* الحالة بالعربي للطفل — ممنوع إنجليزي على شاشته. الكود الخام بيفضل في data-last للاختبار. */
+    var LAST_AR = {
+      ok: 'سمعتك', nomatch: 'قربت', 'no-speech': 'مش سامعك', timeout: 'لسه',
+      engine: 'المحرّك مش جاهز', network: 'النت قطع', 'not-allowed': 'المايك مقفول',
+      'no-device': 'مفيش مايك', 'busy-device': 'المايك مشغول', insecure: 'محتاج https',
+      unsupported: 'مفيش تعرّف', 'gum-failed': 'المايك ما فتحش', empty: 'مفيش صوت', busy: 'استنى شوية'
+    };
     function setLast(code) {
-      try { last.textContent = 'آخر نتيجة: ' + String(code || '—'); } catch (e) {}
-      try { window.__micLast = String(code || ''); } catch (e2) {}
+      var c = String(code || '');
+      try { last.textContent = 'آخر نتيجة: ' + (LAST_AR[c] || (c ? 'حاول تاني' : '—')); } catch (e) {}
+      try { last.setAttribute('data-last', c); } catch (eD) {}
+      try { window.__micLast = c; } catch (e2) {}
     }
     /* صندوق الكلام المسموع: بيكتب اللي الطفل بيقوله لحظة بلحظة (interim) وبعده النهائي */
     /* سطر تشخيص صغير: كود خطأ التعرّف الفعلي + حالة إذن المايك */
