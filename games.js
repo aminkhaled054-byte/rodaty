@@ -60,9 +60,8 @@ var Game = (function () {
        وممنوع يبقى فيه رقمين متجردين على نفس الشاشة («لعبة ٣ من ٣» فوق و«1 / 5» تحت) */
     var left = el('div', 'round');
     left.appendChild(el('span', 'rn', g.name));
-    var _arw = ['صفر', 'واحدة', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
-    var _rn = (round >= 0 && round <= 10) ? _arw[round] : String(round);
-    var _tn = (TOTAL >= 0 && TOTAL <= 10) ? _arw[TOTAL] : String(TOTAL);
+    /* صيغة واحدة لكل الجولات: «جولة ٢ من ٥» — قبل كده كانت «واحدة» بعدها «اتنين» */
+    var _rn = String(round), _tn = String(TOTAL);
     left.appendChild(el('span', 'gd-lbl', ' · جولة ' + _rn + ' من ' + _tn));
     var dots = el('div', 'dots');
     for (var i = 0; i < TOTAL; i++) { var d = el('i'); if (i < ok) d.className = 'on'; dots.appendChild(d); }
@@ -76,7 +75,9 @@ var Game = (function () {
   }
   function result(host, key, ok, onDone) {
     lockNext(false);
-    host.innerHTML = '';
+    /* ممنوع فجوة بيضا: كارت النتيجة يتركّب قبل ما محتوى اللعبة يتفش.
+       قبل كده كان host.innerHTML='' الأول، فلو Celebrate اتأخر (أو فشل) الطفل يشوف
+       صندوق فاضي لثواني. دلوقتي: نركّب، نتأكد إنه ظهر، وبعدها نفضّي. */
     try {
       if (window.Celebrate) {
         host.style.position = 'relative';
@@ -86,9 +87,12 @@ var Game = (function () {
         Celebrate.win({ host: host, title: _win ? ('شاطر يا ' + _nm + '!') : 'محاولة حلوة يا ' + _nm,
           sub: ok > 0 ? ('جبت ' + arWordStatic(ok) + ' من ' + arWordStatic(TOTAL) + ' جولات') : 'خلصت اللعبة كلها',
           onNext: function () { if (onDone) onDone('next'); } });
-        return;
+        var _ov = document.querySelector('.cel-overlay');
+        if (_ov) { try { host.innerHTML = ''; } catch (eClr) {} return; }
+        /* شبكة أمان: مفيش كارت نتيجة؟ نرسم الكارت العادي فورًا بدل الفراغ */
       }
     } catch (eRes) {}
+    try { host.innerHTML = ''; } catch (eClr2) {}
     var box = el('div', 'result');
     var win = ok >= 3;
     if (win) box.appendChild(el('div', 'big', window.SVGI ? SVGI('star', 54) : ''));
