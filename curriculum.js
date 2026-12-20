@@ -605,7 +605,15 @@ const CURRICULUM = [
     var b = el('button', 'say-btn', '🔊');
     b.type = 'button';
     b.setAttribute('aria-label', 'اسمع');
-    if (key && window.Voice) { Voice.bind(b, key); return b; }
+    /* مفتاح الجملة بنفس نظام voice.js: sentence-<النص من غير تشكيل>.
+       الزرار بيظهر بس لو الكليب موجود فعلًا في الفهرس — عشان مفيش زرار ميّت
+       ومفيش صوت وهمي. أول ما الكليب يتولد، الزرار بيظهر لوحده. */
+    var k = key;
+    if (!k && text && window.Voice && Voice.has) {
+      var sk = 'sentence-' + String(text).replace(/[\u064B-\u0652\u0670]/g, '');
+      if (Voice.has(sk)) k = sk;
+    }
+    if (k && window.Voice) { Voice.bind(b, k); return b; }
     b.style.display = 'none';
     return b;
   }
