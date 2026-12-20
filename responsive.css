@@ -1839,3 +1839,6 @@ body:not(.in-lesson) .screen{ padding-bottom: calc(88px + env(safe-area-inset-bo
 /* اللوجو الشبحي في الهيرو (نص «عالم حمزة / تعلّم والعب» بـopacity .26 = تباين ١.٢١):
    ممنوع يظهر؛ لوجو الحضانة (.has-img) بيفضل زي ما هو */
 .b2-logo:not(.has-img){ display:none !important }
+
+/* رسالة «جرّب تاني» في البالونات: لازم تبان، مش سطر عادي بيمر */
+.balloon-head.is-try{ color:#B55531 !important; font-weight:900 !important }

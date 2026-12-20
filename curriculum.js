@@ -2739,6 +2739,7 @@ const CURRICULUM = [
           for (var i = 0; i < pool.length && opts.length < n; i++) if (opts.indexOf(pool[i]) < 0) opts.push(pool[i]);
           opts = opts.slice().sort(function () { return Math.random() - 0.5; });
           field.innerHTML = '';
+          try { head.classList.remove('is-try'); } catch (eHt) {}
           head.textContent = 'فين حرف «' + ch + '»؟';
           opts.forEach(function (L, k) {
             var b = el('button', 'balloon'); b.setAttribute('data-letter', String(L)); b.setAttribute('aria-label', String(L)); b.appendChild(letterGlyph(String(L)));
@@ -2764,15 +2765,29 @@ const CURRICULUM = [
                 } catch (eGr) {}
                 try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e1) {}
                 try { if (window.Celebrate) Celebrate.flyStar(b); } catch (eFs) {}
+                head.classList.remove('is-try');
                 head.textContent = 'برافو! ده حرف «' + ch + '»';
                 setTimeout(round, 900);
               } else {
-                /* غلط: هزة واحدة قصيرة ٣٠٠ms ويرجع مكانه + «جرّب تاني» بلطف */
+                /* غلط: رد فعل محسوس — صوت + تلوين كريمي + هزة + رسالة تفضل لحد الدوسة الجاية.
+                   قبل كده كان نص العنوان بيتغيّر ١.١ ثانية وبس، فالطفل (والمراجع) ما شافوش حاجة. */
+                try { if (window.Sound && Sound.sfx && Sound.sfx.bad) Sound.sfx.bad(); } catch (eBad) {}
                 b.classList.add('is-shake');
-                var _q = head.textContent;
-                head.textContent = 'جرّب تاني — دوّر على «' + ch + '»';
-                setTimeout(function () { b.classList.remove('is-shake'); }, 320);
-                setTimeout(function () { try { if (head.textContent.indexOf('جرّب تاني') >= 0) head.textContent = _q; } catch (eH) {} }, 1100);
+                try {
+                  b.style.setProperty('background', 'var(--err-bg)', 'important');
+                  b.style.setProperty('border-color', 'var(--err-line)', 'important');
+                  b.style.setProperty('color', 'var(--err-ink)', 'important');
+                } catch (eErrCol) {}
+                head.textContent = 'مش ده — دوّر على «' + ch + '»';
+                head.classList.add('is-try');
+                setTimeout(function () { b.classList.remove('is-shake'); }, 360);
+                setTimeout(function () {
+                  try {
+                    b.style.setProperty('background', COLORS[k % 3], 'important');
+                    b.style.setProperty('border-color', LINES[k % 3], 'important');
+                    b.style.setProperty('color', INKS[k % 3], 'important');
+                  } catch (eRestore) {}
+                }, 900);
               }
             };
             field.appendChild(b);
