@@ -1093,3 +1093,13 @@ body.in-lesson .letter-page .steps-foot{ padding-bottom: calc(8px + var(--nav-sa
 /* سطر تشخيص المايك: كود الخطأ الفعلي + حالة الإذن (صغير، LTR) */
 .mic-diag{ margin:6px auto 0; max-width:min(320px,90vw); font-size:11.5px; line-height:1.35; color:#8a7a63;
   text-align:center; direction:ltr; font-family:ui-monospace,monospace }
+
+/* ===== صورة مدمجة (الحرف جوّه المشهد): كارت واحد، مفيش لوحة حرف منفصلة ===== */
+body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-pic{
+  flex:1 1 100% !important; width:100% !important; max-width:100% !important;
+}
+body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-pic img,
+body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-pic img.merged-img{
+  width:100% !important; height:100% !important; object-fit:contain !important; object-position:50% 50% !important;
+}
+body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-letter-card{ display:none !important }

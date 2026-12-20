@@ -1764,6 +1764,26 @@ const CURRICULUM = [
           if (_si) { _si.src = _sc; _si.className = 'scene-img'; }
         }
       } catch (eSC2) {}
+      /* صورة مدمجة (الحرف جوّه المشهد): لو موجودة، هي الصورة الوحيدة في الكارت
+         ومفيش لوحة حرف منفصلة ولا حرف ملزوق. مش موجودة؟ نكمل بالصورة الحالية زي ما هي. */
+      try {
+        var _scm = window.sceneImg ? window.sceneImg(ch) : '';
+        var _mp = String(_scm || '').replace('/scenes/scene-', '/letters/merged/let-');
+        if (_mp) {
+          var _mi = pic.querySelector('img');
+          if (_mi) {
+            var probe = new Image();
+            probe.onload = function () {
+              try {
+                _mi.src = _mp; _mi.className = 'merged-img';
+                sayAlong.classList.add('is-merged');
+                sayAlong.setAttribute('data-merged', '1');
+              } catch (eMg) {}
+            };
+            probe.src = _mp;
+          }
+        }
+      } catch (eMG) {}
       /* العرض والارتفاع بيتحكموا من responsive.css — مفيش inline */
       sayAlong.appendChild(pic);
     } else {
@@ -1777,7 +1797,7 @@ const CURRICULUM = [
     /* الحرف في الصورة المختومة طالع تقيل ومش مقروء (حدود خارجية).
        بنحط حرف HTML بنفس مكوّن الكارت (نفس الخط والوزن واللون، من غير حدود) فوق مكانه بالظبط. */
     var stamped = picId ? sayAlong.querySelector('.pre-ill.has-letter-img') : null;
-    if (stamped) {
+    if (stamped && !sayAlong.classList.contains('is-merged')) {
       /* كارت الحرف: كارت مستقل جنب كارت الصورة (مش فوقها) */
       saTxt.className = 'sa-letter-card';
       var over = el('div', 'sa-letter-over', String(ch));
