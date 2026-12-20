@@ -482,12 +482,21 @@ var App = (function () {
     if (!lessonId) return { stars: state.stars, done: false, already: true };
     if (state.learned[key]) return { stars: state.stars, done: true, already: true };
     markLearned(key);
-    /* الحارس الوحيد: نفس مفتاح (طفل، درس). قبل كده كانت بتنده addStars
-       الداخلية على طول، فبتلف حارس curriculum وحارس starAllow مع بعض. */
-    if (typeof window.starAllow === 'function' && !window.starAllow()) {
-      return { stars: state.stars, done: true, already: true };
-    }
+    /* الترتيب المهم: نتأكد الأول إن النجمة مسموحة (قراءة بس)، بعدين نمنح،
+       وبعدين نحرق الحارس. قبل كده starAllow كانت بتحرق المفتاح قبل المنح،
+       فلما المنح يتلغى لأي سبب النجمة تضيع للأبد. */
+    var _gKey = null;
+    try {
+      var _sc0 = (typeof childScope === 'function') ? childScope() : null;
+      var _h0 = location.hash || '';
+      var _act0 = /^#\/dars\//.test(_h0) ? _h0.replace(/^#\//, '').replace(/[\/#]/g, ':') : '';
+      if (_sc0 && _act0) {
+        _gKey = 'rodaty_lstar_' + _sc0 + '__' + _act0;
+        if (localStorage.getItem(_gKey) === '1') return { stars: state.stars, done: true, already: true };
+      }
+    } catch (eG0) { _gKey = null; }
     addStars(1);
+    if (_gKey) { try { localStorage.setItem(_gKey, '1'); } catch (eG1) {} }
     try { if (window.Praise && Praise.show) Praise.show(); } catch (e) {}
     /* تسجيل على السيرفر مرة واحدة (لو الـendpoint متاح) — الفشل مش بيوقف الطفل */
     try {
