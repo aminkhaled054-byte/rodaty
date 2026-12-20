@@ -1407,3 +1407,24 @@ body.in-lesson .letter-page.play-step .balloon{
   body.in-lesson .letter-page.play-step .balloon{ width:172px !important; height:196px !important; font-size:96px !important }
 }
 /* ملاحظة: محاولة زقّ شريط النقط لليمين خلّت «من الأول» يركب على النقطة الرابعة — اترجعت */
+
+/* ===== إصلاحات خطوة «العب» (تلات أعطال من اللقطة) ===== */
+/* ١) شريحة «من الأول» على سطرها تحت النقط — مش راكبة على النقط */
+body.in-lesson .letter-page .steps-dots .steps-restart{
+  margin-inline-start:0 !important; position:static !important;
+  order:99 !important; flex:0 0 auto !important; align-self:center !important;
+  font-size:12px !important; min-height:36px !important; padding:4px 10px !important;
+}
+body.in-lesson .letter-page .steps-dots{ flex-wrap:wrap !important; row-gap:4px !important; justify-content:center !important }
+/* ٢) الخط الرمادي تحت البالون — عنصر زايد */
+body.in-lesson .letter-page.play-step .balloon::after{ display:none !important }
+/* ٣) الحرف: نفس خط بطاقة «اسمع» بالظبط، من غير ظل ولا تحويل */
+body.in-lesson .letter-page.play-step .balloon{
+  font-family:"Noto Naskh Arabic","Amiri",serif !important; font-weight:900 !important;
+  font-feature-settings:normal !important; text-shadow:none !important; transform:none !important;
+  line-height:1.15 !important; padding-bottom:6px !important;
+  font-size:min(96px, 30vw) !important;
+}
+/* ٤) الفراغ الميت: المحتوى يتوسّط في المساحة المتاحة */
+body.in-lesson .letter-page.play-step .steps-body{ flex:1 1 auto !important; display:flex !important; flex-direction:column !important }
+body.in-lesson .letter-page.play-step .step-node.step-card{ margin:auto !important }
