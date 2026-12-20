@@ -86,7 +86,7 @@ for (const [ch, wantStrokes] of [['أ', 2], ['ت', 3], ['ث', 4], ['ؤ', 4], ['�
   await sleep(400);
   const cnt2 = await page.evaluate(() => window.__g.__count());
   const lens = await page.evaluate(() => { const g = window.__g; return g.__demo(); });
-  const marks = lens.filter(x => x === 'dot' || Number(String(x).split('/')[1]) < 22).length;
+  const marks = await page.evaluate(() => { const g = window.__g; let n2 = 0; for (let k = 0; k < g.__count(); k++) if (g.__mark(k)) n2++; return n2; });
   check('علامة «' + ch + '» ضربة مستقلة في المسار', cnt2 >= 2 && marks >= 1, { ch, cnt2, lens, marks });
   await page.screenshot({ path: 'test-artifacts/guided-' + ch.charCodeAt(0) + '-360x745.png' }).catch(() => {});
 }

@@ -116,6 +116,11 @@
     var si = 0, idx = 0, grab = false, hinted = false, won = false;
     var lastPt = null, downAt = 0, downPt = null, travelled = 0, hintTimer = null, dotPending = false;
     var color = COLORS[(opts.guide || '').charCodeAt(0) % COLORS.length];
+    /* الهمزة/المدّة = آخر ضربة في الحروف دي، وبتتاخد بدوسة زي النقطة (مش سحب) */
+    try {
+      var _HM = '\u0623\u0625\u0622\u0624\u0626';
+      if (strokes.length && _HM.indexOf(String(opts.guide || '')) >= 0) strokes[strokes.length - 1].mark = true;
+    } catch (eHM) {}
 
     /* حدود الحرف كلها — بنكبّر ونوسّط عشان الحرف يملأ الصندوق بدل ما يبقى صغير على جنب */
     var B = (function () {
@@ -329,7 +334,7 @@
       var cur = st.dot ? u2p(st.dot) : u2p(st.pts[idx]);
       if (unit(Math.sqrt(Math.pow(cur[0] - p[0], 2) + Math.pow(cur[1] - p[1], 2))) <= GRAB) {
         /* النقطة والعلامة القصيرة (همزة/شدة): دوسة واحدة بس — السحب عبرها ما بيكمّلهم */
-        if (st.dot || st.len < 22) { dotPending = true; return; }
+        if (st.dot || st.mark || st.len < 22) { dotPending = true; return; }
         grab = true; lastPt = p;
         if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
       } else {
@@ -397,7 +402,7 @@
       return s.pts.map(function (p) { return wrap.__pt(p); });
     };
     wrap.__count = function () { return strokes.length; };
-    wrap.__mark = function (k) { var st = strokes[k]; return !!(st && (st.dot || st.len < 22)); };
+    wrap.__mark = function (k) { var st = strokes[k]; return !!(st && (st.dot || st.mark || st.len < 22)); };
     armHint();
     return wrap;
   }
