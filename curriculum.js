@@ -1034,6 +1034,21 @@ const CURRICULUM = [
     return { arm: arm, hide: hide, stop: stop };
   }
 
+  /* وضع التشخيص: ?debug=1 أو دوسة مطولة (٨٠٠ms) على شعار التطبيق */
+  try {
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('header, .topbar, .brand, .logo, .app-logo') : null;
+      if (!t) return;
+      var timer = setTimeout(function () {
+        try { localStorage.setItem('rodaty.debug', localStorage.getItem('rodaty.debug') === '1' ? '0' : '1'); } catch (e1) {}
+        try { location.reload(); } catch (e2) {}
+      }, 800);
+      var cancel = function () { clearTimeout(timer); document.removeEventListener('pointerup', cancel); document.removeEventListener('pointercancel', cancel); };
+      document.addEventListener('pointerup', cancel);
+      document.addEventListener('pointercancel', cancel);
+    }, true);
+  } catch (eDbg) {}
+
   /* ---------- كارت «كرّر ورايا» الموحّد ---------- */
   function micCard(targets, labelText, ariaLabel, onCorrect) {
     function arNum2(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
@@ -1059,7 +1074,14 @@ const CURRICULUM = [
     var diag = el('div', 'mic-diag', '');
     diag.style.display = 'none';
     var dp = { perm: '—', sr: '—', gum: '—', chars: '—' };
+    function diagOn() {
+      try {
+        if (/[?&]debug=1\b/.test((location.search || '') + '&' + (location.hash || ''))) return true;
+        return localStorage.getItem('rodaty.debug') === '1';
+      } catch (e) { return false; }
+    }
     function paintDiag() {
+      if (!diagOn()) { diag.style.display = 'none'; return; }
       diag.style.display = '';
       diag.textContent = 'إذن: ' + dp.perm + ' · SR: ' + dp.sr + ' · gUM: ' + dp.gum + ' · حروف: ' + dp.chars;
     }
@@ -1177,7 +1199,7 @@ const CURRICULUM = [
       /* ٦ ثواني من غير أي كلمة: نقول «مش سامع — دوس تاني» — والتقدم مفتوح برضه */
       setTimeout(function () {
         if (passed || heardVoice || heardBox.textContent) return;
-        heardBox.style.display = ''; heardBox.textContent = 'مش سامع — دوس تاني';
+        heardBox.style.display = ''; heardBox.textContent = 'دوس المايك تاني';
       }, 6000);
       /* لو مفيش نتيجة خلال ٣.٥ ثانية: المحاولة حصلت وبنكمّل — بنجمة كاملة */
       setTimeout(function () {
@@ -1185,7 +1207,7 @@ const CURRICULUM = [
         passed = true;
         showErr('');
         showSaid();
-        if (heardBox.textContent === 'مش سامع — دوس تاني') heardBox.textContent = '';
+        if (heardBox.textContent === 'دوس المايك تاني') heardBox.textContent = '';
         hint.textContent = (window.MediaRecorder ? 'سجلت ✓ — نكمّل' : 'تمام — نكمّل');
         try { if (onCorrect) onCorrect(); } catch (e7) {}
       }, 3500);
@@ -1214,14 +1236,17 @@ const CURRICULUM = [
           window.__micBlocked = true;
           showErr('المايك مقفول. من إعدادات المتصفح اسمح للموقع بالمايك وبعدها دوس المايك تاني — أو دوس «قلتها ✓».');
           showSaid();
+          if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (eP) {} }
           hint.textContent = 'محتاجين إذن المايك';
           try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e3) {}
           return;
         }
         if (e2 === 'no-device' || e2 === 'busy-device' || e2 === 'gum-failed') {
           window.__micBlocked = true;
-          showErr('مفيش مايك شغال على الجهاز ده — دوس «قلتها ✓» ونكمّل.');
+          showErr('مفيش مايك شغال — دوس «قلتها ✓» ونكمّل.');
           showSaid();
+          retry.style.display = 'none';
+          if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (eP) {} }
           hint.textContent = 'المايك مش متاح';
           try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e4) {}
           return;
@@ -1229,12 +1254,15 @@ const CURRICULUM = [
         if (e2 === 'network') {
           showErr('التعرّف على الكلام محتاج إنترنت — دوس «قلتها ✓» ونكمّل.');
           showSaid();
+          if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (eP) {} }
           hint.textContent = 'مفيش إنترنت للتعرّف';
           return;
         }
         if (e2 === 'unsupported') {
-          showErr('المتصفح ده مش بيدعم التعرّف على الكلام — دوس «قلتها ✓» ونكمّل.');
+          showErr('التعرّف مش مدعوم هنا — دوس «قلتها ✓» ونكمّل.');
           showSaid();
+          retry.style.display = 'none';
+          if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (eP) {} }
           hint.textContent = 'التعرّف مش متاح';
           return;
         }
