@@ -73,7 +73,21 @@
       var d = el('span', 'step-dot' + (i === 0 ? ' is-on' : ''));
       d.setAttribute('data-step', String(i + 1));
       /* أي مرحلة: دوس عليها تروح لها (مفيش قفل ومفيش ترتيب إجباري) */
-      (function (kk) { d.onclick = function () { show(kk); }; d.setAttribute('role', 'button'); d.setAttribute('tabindex', '0'); })(i);
+      /* رقم النقطة من مكانها الحقيقي في الشريط وقت الدوس — مش من رقم متخزن.
+         (اتقاس: دوس النقطة ٥ كان بيفتح خطوة ٣) */
+      (function (kk, node) {
+        d.onclick = function () {
+          var i2 = kk;
+          try {
+            var all = [].slice.call(bar.querySelectorAll('.step-dot'));
+            all = all.filter(function (x) { return !x.classList.contains('is-ghost'); });
+            var at = all.indexOf(node);
+            if (at >= 0 && at < steps.length) i2 = at;
+          } catch (eDot) {}
+          show(i2);
+        };
+        d.setAttribute('role', 'button'); d.setAttribute('tabindex', '0');
+      })(i, d);
       dots.push(d);
       bar.appendChild(d);
       st.node.classList.add('step-node');

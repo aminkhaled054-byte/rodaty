@@ -589,6 +589,7 @@
           if (found) hit++;
         }
         cov = hit / samples.length;
+        try { window.__tp = { samples: samples.length, maskCount: maskCount, hit: hit, cov: cov, THRESH: THRESH }; } catch (eD) {}
         try { cv.setAttribute('data-cov', String(Math.round(cov * 100))); } catch (eC) {}
         setRing(cov);
         return cov;
