@@ -1329,7 +1329,7 @@ var App = (function () {
     document.addEventListener('click', function (e) {
       var t = e.target;
       /* قفل الدوس: أول ٢٨٠ مللي بعد التنقّل بتتبلع (الضغطة اللي عدّت على تايل تحتها). */
-      if (window.__navLockUntil && Date.now() < window.__navLockUntil && t && t.closest && t.closest('.cell, .tile, .game-card, .lv-card, .opt')) {
+      if (window.__navLockUntil && Date.now() < window.__navLockUntil && t && t.closest && t.closest('.cell, .tile, .game-card, .lv-card')) {
         e.preventDefault(); e.stopPropagation(); return;
       }
       if (t && t.closest && t.closest('button, a, .cell, .opt, .tile, .game-card, .lv-card')) {
