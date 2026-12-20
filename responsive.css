@@ -1280,3 +1280,28 @@ body.in-lesson .letter-page.mic-step .mic-wrap .mic-hint{
   body.in-lesson .letter-page.mic-step .mic-last { display: none !important }
   body.in-lesson .letter-page.mic-step .steps-next { margin-top: 2px !important }
 }
+
+/* ===== تنضيف شاشة النطق: المايك + زرار واحد أساسي في الحالة الهادية ===== */
+body.in-lesson .letter-page.mic-step .mic-more-btn{ order:9; min-width:38px; height:30px; padding:0 10px; font-size:15px; opacity:.65 }
+body.in-lesson .letter-page.mic-step .mic-more-row{ order:10; display:none; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap }
+body.in-lesson .letter-page.mic-step .mic-more-row .mic-said,
+body.in-lesson .letter-page.mic-step .mic-more-row .mic-self{ height:30px !important; min-height:30px !important; font-size:12px !important }
+/* «التالي» مخفي في الحالة الهادية وبيظهر بعد النجاح بس */
+body.in-lesson .letter-page.mic-step .steps-next{ visibility:hidden }
+body.in-lesson .letter-page.mic-step .letter-page.is-mic-ok .steps-next,
+body.in-lesson .letter-page.mic-step.is-mic-ok .steps-next,
+body.in-lesson .letter-page.is-mic-ok .steps-next{ visibility:visible }
+/* سطر واحد بس للحالة: «آخر نتيجة» بيتشال من الشاشة الرئيسية */
+body.in-lesson .letter-page.mic-step .mic-last{ display:none !important }
+/* سطر التعليمات العلوي: ارتفاع تلقائي عشان ما يتقصّش */
+body.in-lesson .letter-page.mic-step .step-h{ height:auto !important; min-height:20px !important; overflow:visible !important; line-height:1.35 !important; margin:0 0 4px !important }
+
+/* قائمة ⋯ بتطفو فوق الزرار — مش بتزحزح حاجة ومش بتتقاطع مع «التالي» */
+body.in-lesson .letter-page.mic-step .mic-more-btn{ position:relative !important; z-index:21 }
+body.in-lesson .letter-page.mic-step .mic-more-row{
+  position:absolute !important; bottom:36px; left:50%; transform:translateX(-50%);
+  z-index:20; background:#FFFDF8; border:1.5px solid #E8D3AE; border-radius:14px;
+  padding:6px 8px; box-shadow:0 8px 20px rgba(0,0,0,.12); flex-direction:column; gap:6px; min-width:150px;
+}
+body.in-lesson .letter-page.mic-step .mic-more-row .mic-said,
+body.in-lesson .letter-page.mic-step .mic-more-row .mic-self{ width:100%; margin:0 !important }

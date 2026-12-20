@@ -186,6 +186,31 @@ for (const [book, idx] of LESSONS) {
         inView: r.bottom <= innerHeight + 1 }; })()`);
     let adv = await readNext();
     if (step === 1) {
+      /* الحالة الهادية: المايك + زرار واحد أساسي، وسطرين نص بالكتير */
+      const quiet = await page.evaluate(`(() => { ${VIS}
+        const host2 = host.querySelector('.letter-page.mic-step') || host;
+        const isVis = e => !!e && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
+        const btns = [].slice.call(host2.querySelectorAll('button')).filter(isVis);
+        const texts = [].slice.call(host2.querySelectorAll('.step-h,.mic-hint,.mic-last,.mic-err,.mic-heard,.mic-sec')).filter(isVis).map(e => (e.textContent || '').trim()).filter(Boolean);
+        return { buttons: btns.map(b => (b.className || '') + '|' + (b.textContent || '').trim().slice(0, 18)), textLines: texts,
+          nextVisible: (() => { const n = document.querySelector('.steps-foot .steps-next'); return !!n && getComputedStyle(n).visibility !== 'hidden'; })() };
+      })()`);
+      check(`${tag}: الحالة الهادية فيها مايك + زرار أساسي واحد (≤٣ أزرار ظاهرة)`, quiet.buttons.length <= 3, quiet);
+      check(`${tag}: الحالة الهادية فيها سطرين نص بالكتير`, quiet.textLines.length <= 2, quiet);
+      check(`${tag}: «التالي» مش ظاهر قبل النجاح`, quiet.nextVisible === false, quiet);
+      /* قياس على ٣٦٠×٧٤٥ كمان (مقاس موبايل أمين) */
+      await page.setViewport({ width: 360, height: 745, deviceScaleFactor: 1 });
+      await sleep(400);
+      const q745 = await page.evaluate(`(() => { ${VIS}
+        const R = s => { const e = host.querySelector(s); if (!e || e.offsetParent === null) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }; };
+        const head = R('.step-h'), word = R('.tr-word'), hint = R('.mic-hint');
+        const ov = (a, b) => !!a && !!b && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        return { vh: innerHeight, head, word, hint, headOnWord: ov(head, word), headClipped: !!head && head.h < 18 };
+      })()`);
+      check(`${tag}@745: العنوان والتعليمة مش متقاطعين ومش مقطوعين`, !q745.headOnWord && !q745.headClipped, q745);
+      await page.screenshot({ path: path.join(OUT, tag + '-quiet-745.png') }).catch(() => {});
+      await page.setViewport({ width: 360, height: 665, deviceScaleFactor: 1 });
+      await sleep(300);
       /* ١) نطق غلط: لازم «جرّب تاني» والتالي يفضل مقفول ومفيش نجمة */
       const wrong = book === 'kg1-ar-letters' || book === 'pre-letters' ? 'زززز' : 'zzzz';
       await page.evaluate((w) => { window.__srSay = w; }, wrong);
@@ -199,6 +224,9 @@ for (const [book, idx] of LESSONS) {
       await page.screenshot({ path: path.join(OUT, tag + '-rec.png') }).catch(() => {});
       for (let t = 0; t < 40; t++) { await sleep(400); const h = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/جرّب تاني|مش سامعك|قربت/.test(h)) break; }
       const failState = await page.evaluate(`(() => { ${VIS} return { hint: (host.querySelector('.mic-hint') || {}).textContent || '', said: !!host.querySelector('.mic-said') && host.querySelector('.mic-said').offsetParent !== null, err: (host.querySelector('.mic-err') || {}).textContent || '', micErr: window.__micLastError || '', asrState: (window.AudioRec && window.AudioRec.state) ? { busy: !!window.AudioRec.state.busy, peak: +(window.AudioRec.state.peak || 0).toFixed(3), voicedMs: window.AudioRec.state.voicedMs || 0 } : null }; })()`);
+      /* «قلتها ✓» بقت جوّه قائمة ⋯ — بنفتحها ونقيس، وبعدين نقفلها */
+      await page.evaluate(`(() => { ${VIS} const b = host.querySelector('.mic-more-btn'); if (b) b.click(); })()`).catch(() => {});
+      await sleep(250);
       /* قياس هندسي لحالة الفشل: «قلتها ✓» لازم تبان كاملة ومتتقاطعش مع المايك أو «التالي» */
       const failGeo = await page.evaluate(`(() => { ${VIS}
         const R = s => { const e = host.querySelector(s); if (!e || e.offsetParent === null) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) }; };
@@ -243,6 +271,7 @@ for (const [book, idx] of LESSONS) {
       }
       await page.setViewport({ width: 360, height: 665, deviceScaleFactor: 1 });
       await sleep(300);
+      await page.evaluate(`(() => { ${VIS} const b = host.querySelector('.mic-more-btn'); if (b) b.click(); })()`).catch(() => {});
       const stars1 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
       check(`${tag}: نطق غلط بيقول «جرّب تاني»`, /جرّب تاني|مش سامعك|قربت/.test(failState.hint), failState);
       check(`${tag}: نطق غلط مبياخدش نجمة`, stars1 === stars0, { stars0, stars1 });
@@ -256,6 +285,8 @@ for (const [book, idx] of LESSONS) {
       await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
       let okHint = '';
       for (let t = 0; t < 30; t++) { await sleep(400); okHint = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/برافو/.test(okHint)) break; }
+      const afterOk = await page.evaluate(`(() => { const n = document.querySelector('.steps-foot .steps-next'); return n ? { vis: getComputedStyle(n).visibility, disabled: !!n.disabled } : null; })()`);
+      check(`${tag}: «التالي» بان بعد النجاح`, !!afterOk && afterOk.vis === 'visible', afterOk);
       const stars2 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
       check(`${tag}: نطق صح بيقول «برافو»`, /برافو/.test(okHint), { okHint });
       check(`${tag}: نطق صح بياخد نجمة`, stars2 > stars1, { stars1, stars2 });

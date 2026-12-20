@@ -1242,6 +1242,7 @@ const CURRICULUM = [
     retry.type = 'button';
     retry.style.display = 'none';
     retry.onclick = function (e) { e.preventDefault(); retry.style.display = 'none'; mic.click(); };
+    retry.style.display = 'none';
     /* «كمّل»: بيتظهر بس لما العطل تقني (محرّك/شبكة/إذن مايك) — الطفل يكمل من غير نجمة */
     var cont = el('button', 'btn ghost sm mic-cont', 'كمّل ←');
     cont.type = 'button';
@@ -1257,7 +1258,8 @@ const CURRICULUM = [
     function showSaid() { said.style.display = ''; }
     /* ممنوع يتخفي: الطفل محتاجه في أي لحظة (قرار أمين) */
     function hideSaid() { if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; } said.style.display = ''; }
-    function showErr(msg) { err.textContent = msg || ''; err.style.display = msg ? '' : 'none'; if (msg) { retry.style.display = ''; } else { retry.style.display = 'none'; } }
+    /* مفيش زرار «حاول مرة أخرى» منفصل: المايك نفسه هو زرار المحاولة */
+    function showErr(msg) { err.textContent = msg || ''; err.style.display = msg ? '' : 'none'; retry.style.display = 'none'; }
     function setLevel(v) {
       if (!heardVoice && (v || 0) > 0.02) { heardVoice = true; dp.gum = (dp.gum === '—' ? 'ok' : dp.gum); paintDiag(); }
       var bs = wave.children;
@@ -1397,7 +1399,14 @@ const CURRICULUM = [
           try { if (window.Praise) Praise.show(); } catch (eP2) {}
           try { if (window.App && App.addStars) App.addStars(1); } catch (eSt) {}
           try { if (window.Mascot && Mascot.react) Mascot.react('win', 'برافو!'); } catch (eM) {}
-          if (onCorrect) setTimeout(function () { onCorrect(); }, 1100);
+          try {
+        var lp = wrap.closest ? wrap.closest('.letter-page') : null;
+        if (lp) lp.classList.add('is-mic-ok');
+        /* «التالي» يظهر بعد النجاح — بنأكّده على الزرار نفسه كمان */
+        var nx = document.querySelector('.steps-foot .steps-next');
+        if (nx) nx.style.visibility = 'visible';
+      } catch (eOk) {}
+      if (onCorrect) setTimeout(function () { onCorrect(); }, 1100);
           setTimeout(function () { mic.classList.remove('is-ok'); }, 2600);
           return;
         }
@@ -1500,8 +1509,20 @@ const CURRICULUM = [
     wrap.appendChild(live);
     wrap.appendChild(heardBox);
     wrap.appendChild(said);
-    wrap.appendChild(selfPlay);
-    wrap.appendChild(retry);
+    /* قائمة صغيرة: «قلتها» و«اسمع نفسك» مش على الشاشة الرئيسية — زحمة على طفل ٤ سنين */
+    var moreBtn = el('button', 'btn ghost sm mic-more-btn', '⋯');
+    moreBtn.type = 'button';
+    moreBtn.setAttribute('aria-label', 'خيارات أكتر');
+    var moreRow = el('div', 'mic-more-row');
+    moreRow.style.display = 'none';
+    moreRow.appendChild(said);
+    moreRow.appendChild(selfPlay);
+    moreBtn.onclick = function (e) {
+      e.preventDefault();
+      moreRow.style.display = (moreRow.style.display === 'none') ? 'flex' : 'none';
+    };
+    wrap.appendChild(moreBtn);
+    wrap.appendChild(moreRow);
     wrap.appendChild(cont);
     wrap.appendChild(sendNow);
     wrap.appendChild(diag);
@@ -2189,7 +2210,7 @@ const CURRICULUM = [
         };
         /* النطق التلقائي: الحرف بيتقال لوحده أول ما الخطوة تفتح (من غير نجمة)،
            والنجمة على فعل الطفل لما يدوس «اسمع الحرف» */
-        setTimeout(function () { try { playLetter(true); } catch (e3) {} }, 650);
+        /* ممنوع نطق تلقائي عند فتح الخطوة — الصوت بس لما الطفل يدوس «اسمع الحرف» */
       }).catch(function () { if (!hasStampedPic) listenNote.style.display = ''; });
     } else if (!hasStampedPic) { listenNote.style.display = ''; }
     step1.appendChild(listen);
