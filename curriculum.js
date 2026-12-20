@@ -3548,12 +3548,17 @@ const CURRICULUM = [
       }
       /* خطوة «اسمع» ما تقفلش على الطفل أبدًا: أي دوسة بتسيب حارس ٨ ثواني،
          والصوت لو خلص أو وقع الخطوة بتكمّل على طول. */
+      var _playedOnce = false;
       function _listenDone(why) {
         if (!_listenStuck()) return;
+        /* ممنوع تعدية خطوة السماع من غير ما الصوت يتشغّل فعلاً — فتح الدرس
+           مش فعل، والمؤقّت مش دليل. */
+        if (!_playedOnce && why !== 'no-clip' && why !== 'no-voice') return;
         try { console.log('listen_done', ls.id, why); } catch (e) {}
         goStep(1);
       }
-      var _lgStart = setTimeout(function () { _listenDone('mount-8s'); }, 8000);
+      /* مفيش مؤقّت عند الـmount: الخطوة تتحرك بفعل الطفل أو بنهاية الصوت بس. */
+      var _lgStart = null;
       var _lgStall = null;
       function _pickKey(ix) {
         for (var i = 0; i < lk.length; i++) { if (ix[lk[i]]) return lk[i]; }
@@ -3568,7 +3573,7 @@ const CURRICULUM = [
         Voice.loadIndex().then(function (ix) {
           var key = _pickKey(ix);
           if (!key) { _listenDone('no-clip'); return; }
-          var p = Voice.play(key, { onEnd: function () { _listenDone('ended'); } });
+          var p = Voice.play(key, { onStart: function () { _playedOnce = true; }, onEnd: function () { _listenDone('ended'); } });
           if (p && p.catch) p.catch(function () { _listenDone('error'); });
         }).catch(function () { _listenDone('index-error'); });
       });

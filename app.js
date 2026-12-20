@@ -459,6 +459,11 @@ var App = (function () {
     if (!lessonId) return { stars: state.stars, done: false, already: true };
     if (state.learned[key]) return { stars: state.stars, done: true, already: true };
     markLearned(key);
+    /* الحارس الوحيد: نفس مفتاح (طفل، درس). قبل كده كانت بتنده addStars
+       الداخلية على طول، فبتلف حارس curriculum وحارس starAllow مع بعض. */
+    if (typeof window.starAllow === 'function' && !window.starAllow()) {
+      return { stars: state.stars, done: true, already: true };
+    }
     addStars(1);
     try { if (window.Praise && Praise.show) Praise.show(); } catch (e) {}
     /* تسجيل على السيرفر مرة واحدة (لو الـendpoint متاح) — الفشل مش بيوقف الطفل */
