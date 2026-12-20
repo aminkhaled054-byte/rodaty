@@ -3392,7 +3392,7 @@ const CURRICULUM = [
       /* حارس المكافآت: نجمة واحدة لكل (طفل، درس) — مش نجمة لكل خطوة، ومش
          نجمة تانية لو الدرس اتعاد. المفتاح بيتكتب قبل المنح. */
       try {
-        var _lk = (window.__lsKeys && window.__lsKeys[0]) || (function () {
+        var _lk = (/^#\/dars\//.test(location.hash || '') ? (location.hash || '').replace(/^#\//, '').replace(/[\/#]/g, ':') : null) || (window.__lsKeys && window.__lsKeys[0]) || (function () {
           /* مفيش درس نشط (لعبة/مراجعة/شاشة حرف): مفتاح النشاط من الـroute نفسه،
              عشان كل نشاط يبقى ليه مفتاحه بدل ما يتشاركوا مفتاح واحد. */
           var h = location.hash || '';

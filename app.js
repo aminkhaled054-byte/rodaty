@@ -403,8 +403,12 @@ var App = (function () {
   window.starAllow = function (act) {
     try {
       var sc = (typeof childScope === 'function') ? childScope() : null;
-      var a = act || (function () {
-        var h = location.hash || ''; return h ? h.replace(/^#\//, '').replace(/[\/#]/g, ':') : '';
+      var a = (function () {
+        var h = location.hash || '';
+        /* جوّه درس: مفتاح الدرس هو الحارس الوحيد — أي نشاط جوّه الدرس (لعبة،
+           مايك، احتفال النهاية) بيورّث نفس المفتاح، فمستحيل +٢ في درس واحد. */
+        if (/^#\/dars\//.test(h)) return h.replace(/^#\//, '').replace(/[\/#]/g, ':');
+        return act || (h ? h.replace(/^#\//, '').replace(/[\/#]/g, ':') : '');
       })();
       if (!sc || !a) return true;
       var k = 'rodaty_lstar_' + sc + '__' + a;
