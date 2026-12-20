@@ -1735,3 +1735,76 @@ body.in-lesson .letter-page.play-step .play-top .round{
   background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important;
 }
 body.in-lesson .letter-page.play-step .play-top .dots{ display:none !important }
+
+/* ===== مكوّن واحد لزرار الاستماع في كل الألعاب =====
+   نص واحد «اسمع تاني»، مقاس واحد، مكان واحد (تحت السؤال على الشمال)، بدون إيموجي. */
+body.in-lesson .letter-page .game-listen, .game-listen{
+  display:flex !important; align-items:center !important; justify-content:center !important; gap:6px !important;
+  width:fit-content !important; align-self:center !important;
+  min-height:38px !important; height:auto !important; max-height:none !important; padding:6px 14px !important;
+  margin:4px auto 6px !important;
+  border:2px solid var(--line) !important; border-radius:14px !important; background:transparent !important;
+  color:var(--ink) !important; font-size:14px !important; font-weight:800 !important; box-shadow:none !important;
+}
+.game-listen svg{ width:16px !important; height:16px !important }
+
+/* ===== كارت اللعب: ارتفاع واحد لكل الألعاب (كان ٢٥٧ / ٣١٦ / ٣٤٨ / ٣٧١) ===== */
+body.in-lesson .letter-page.play-step .step-node.step-card{ min-height:378px !important }
+@media (max-height:640px){
+  body.in-lesson .letter-page.play-step .step-node.step-card{ min-height:270px !important }
+}
+@media (max-height:600px){
+  body.in-lesson .letter-page.play-step .step-node.step-card{ min-height:258px !important }
+  body.in-lesson .letter-page.play-step .count-row{ padding:2px 0 !important; gap:6px !important }
+}
+
+/* ===== «ابني الكلمة»: الشيبس تاخد عيلة كروت الخيار بالحرف ===== */
+body.in-lesson .letter-page.play-step .letter-pool,
+body.in-lesson .letter-page.play-step .slots{
+  display:flex !important; gap:8px !important; width:100% !important; justify-content:center !important;
+}
+body.in-lesson .letter-page.play-step .pool-btn,
+body.in-lesson .letter-page.play-step .slot{
+  flex:0 0 auto !important; width:min(19vw,72px) !important; min-width:0 !important;
+  height:min(11vh,64px) !important; font-size:min(7.5vw,30px) !important; font-weight:900 !important;
+  border-radius:var(--opt-radius) !important;
+}
+body.in-lesson .letter-page.play-step .pool-btn:nth-child(3n+1){
+  background:var(--bal-a-fill) !important; border-color:var(--bal-a-line) !important;
+  color:var(--bal-a-ink) !important; box-shadow:0 3px 0 var(--bal-a-line) !important;
+}
+body.in-lesson .letter-page.play-step .pool-btn:nth-child(3n+2){
+  background:var(--bal-b-fill) !important; border-color:var(--bal-b-line) !important;
+  color:var(--bal-b-ink) !important; box-shadow:0 3px 0 var(--bal-b-line) !important;
+}
+body.in-lesson .letter-page.play-step .pool-btn:nth-child(3n+3){
+  background:var(--bal-c-fill) !important; border-color:var(--bal-c-line) !important;
+  color:var(--bal-c-ink) !important; box-shadow:0 3px 0 var(--bal-c-line) !important;
+}
+
+/* ===== «العدّ»: أشكال من التطبيق بدل الإيموجي + نفس حبر الحروف ===== */
+.count-row{ display:flex !important; flex-wrap:wrap !important; gap:10px !important; justify-content:center !important;
+  direction:rtl !important; padding:8px 0 4px !important }
+.count-obj{ width:32px !important; height:38px !important; border-radius:50% !important;
+  background:var(--bal-a-fill) !important; border:2px solid var(--bal-a-line) !important;
+  box-shadow:0 2px 0 var(--bal-a-line) !important; display:inline-block !important }
+body.in-lesson .letter-page.play-step .opts .opt{ font-family:inherit !important; font-weight:900 !important }
+
+/* ===== شاشات قصيرة (٥٦٠): الكارت مايتعداش المساحة المتاحة قبل «التالي» ===== */
+@media (max-height:600px){
+  body.in-lesson .letter-page.play-step .pool-btn,
+  body.in-lesson .letter-page.play-step .slot{
+    height:min(8vh,46px) !important; font-size:min(6.4vw,24px) !important;
+  }
+  body.in-lesson .letter-page.play-step .letter-pool,
+  body.in-lesson .letter-page.play-step .slots{ gap:6px !important }
+  body.in-lesson .letter-page.play-step .prompt-pic{ max-height:56px !important; overflow:hidden !important }
+  body.in-lesson .letter-page.play-step .prompt-pic img{ max-height:56px !important }
+  body.in-lesson .letter-page.play-step .game-listen{ min-height:34px !important; padding:4px 12px !important; font-size:13px !important }
+  body.in-lesson .letter-page.play-step .opts{ gap:8px !important }
+  body.in-lesson .letter-page.play-step .build-word{ font-size:26px !important }
+}
+@media (max-height:600px){
+  body.in-lesson .letter-page.play-step .opt{ height:min(14vh,84px) !important }
+  body.in-lesson .letter-page.play-step .prompt .q{ font-size:15px !important; margin:0 0 2px !important }
+}

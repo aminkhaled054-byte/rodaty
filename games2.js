@@ -37,7 +37,7 @@
       else if (_isCanon && W.e && String(W.e).indexOf('<svg') === 0) { var _bp2 = el('div', 'prompt-pic'); _bp2.innerHTML = W.e; p.appendChild(_bp2); }
       else p.appendChild(el('div', 'q build-word', W.w));
       p.appendChild(el('div', 'q', 'رتّب الحروف وابني الكلمة'));
-      var spk = el('button', 'btn sun sm', (window.SVGI ? SVGI('sound', 16) : '') + ' اسمع');
+      var spk = (window.GameListenBtn ? window.GameListenBtn() : el('button', 'btn sun sm game-listen', 'اسمع تاني'));
       spk.type = 'button';
       if (useLG && LG.data.word_key && window.Voice) Voice.bind(spk, LG.data.word_key);
       else if (window.Voice) Voice.bind(spk, Voice.wordKey(W.w));
@@ -242,7 +242,7 @@
       var word = el('div', null, W.w);
       word.style.fontSize = '40px'; word.style.fontWeight = '900'; word.style.color = 'var(--coral-d)';
       p.appendChild(word);
-      var spk = el('button', 'btn sun sm', '🔊 اسمع');
+      var spk = (window.GameListenBtn ? window.GameListenBtn() : el('button', 'btn sun sm game-listen', 'اسمع تاني'));
       spk.type = 'button';
       if (window.Voice) Voice.bind(spk, Voice.wordKey(W.w));
       else spk.style.display = 'none';
@@ -288,7 +288,7 @@
       cur = COLORS[randInt(0, COLORS.length - 1)];
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'q', 'دوس على اللون ' + cur.name));
-      var spk = el('button', 'btn sun', '🔊 اسمع تاني');
+      var spk = (window.GameListenBtn ? window.GameListenBtn() : el('button', 'btn sun sm game-listen', 'اسمع تاني'));
       spk.type = 'button';
       spk.onclick = function () { sayColor(cur); };
       p.appendChild(spk);

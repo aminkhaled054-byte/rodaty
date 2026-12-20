@@ -2706,7 +2706,13 @@ const CURRICULUM = [
         var rounds = 3, r = 0;
         var head = el('div', 'balloon-head', '');
         var field = el('div', 'balloon-field');
-        host.appendChild(head); host.appendChild(field);
+        host.appendChild(head);
+        /* نفس مكوّن الاستماع اللي في باقي الألعاب — البالونات كانت الوحيدة من غير زرار */
+        try {
+          var blLsn = window.GameListenBtn ? window.GameListenBtn() : null;
+          if (blLsn) { blLsn.onclick = function () { sayLetter(); }; host.appendChild(blLsn); }
+        } catch (eBLsn) {}
+        host.appendChild(field);
         /* نفس ألوان الاختيارات في كل الألعاب — من متغيرات theme.css */
         var COLORS = ['var(--bal-a-fill)', 'var(--bal-b-fill)', 'var(--bal-c-fill)'];
         var LINES = ['var(--bal-a-line)', 'var(--bal-b-line)', 'var(--bal-c-line)'];

@@ -48,6 +48,15 @@ var Game = (function () {
     return e;
   }
 
+  /* ===== مكوّن واحد لزرار الاستماع في كل الألعاب =====
+     نص واحد، مقاس واحد، مكان واحد (تحت السؤال على الشمال)، بدون إيموجي. */
+  function gameListenBtn() {
+    var b = el('button', 'btn sun sm game-listen', (window.SVGI ? SVGI('sound', 16) : '') + ' اسمع تاني');
+    b.type = 'button';
+    return b;
+  }
+  try { window.GameListenBtn = gameListenBtn; } catch (eGL) {}
+
   function lockNext(on) {
     try { document.body.classList.toggle('game-locked', !!on); } catch (e) {}
   }
@@ -326,8 +335,7 @@ var Game = (function () {
           if (window.Voice && Voice.letterKey(fallbackLetter || ch)) Voice.play(Voice.letterKey(fallbackLetter || ch));
         });
       }
-      var spk = el('button', 'btn sun', (window.SVGI ? SVGI('sound', 16) : '') + ' اسمع تاني');
-      spk.type = 'button';
+      var spk = gameListenBtn();
       spk.onclick = function () {
         if (LGnum && window.Voice && Voice.play) { try { Voice.play('num-' + target.ch); return; } catch (e) {} }
         if (!isNum) { askQuestion(target.ch); return; }
@@ -465,15 +473,14 @@ var Game = (function () {
       var em = COUNT_EMOJI[randInt(0, COUNT_EMOJI.length - 1)];
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'q', 'عُدّ واضغط الرقم الصح'));
-      var direction = el('button', 'btn sun sm', '🔊 اسمع السؤال');
-      direction.type = 'button';
+      var direction = gameListenBtn();
       if (window.Voice) Voice.bind(direction, 'game-count');
       else direction.style.display = 'none';
       p.appendChild(direction);
-      var box = el('div');
-      box.style.fontSize = '30px'; box.style.lineHeight = '1.5'; box.style.letterSpacing = '4px';
-      box.style.direction = 'rtl'; box.style.wordBreak = 'break-all';
-      box.textContent = new Array(n + 1).join(em);
+      /* أشكال من التطبيق نفسه بدل إيموجي — الإيموجي كان شكله مختلف عن أي حاجة في التطبيق */
+      var box = el('div', 'count-row');
+      box.setAttribute('data-n', String(n));
+      for (var ci = 0; ci < n; ci++) box.appendChild(el('span', 'count-obj', ''));
       p.appendChild(box);
       host.appendChild(p);
       var count = optCount();
@@ -516,8 +523,7 @@ var Game = (function () {
       var em = COUNT_EMOJI[randInt(0, COUNT_EMOJI.length - 1)];
       var p = el('div', 'prompt');
       p.appendChild(el('div', 'q', 'كام واحد مع بعض؟'));
-      var direction = el('button', 'btn sun sm', '🔊 اسمع السؤال');
-      direction.type = 'button';
+      var direction = gameListenBtn();
       if (window.Voice) Voice.bind(direction, 'game-add');
       else direction.style.display = 'none';
       p.appendChild(direction);
