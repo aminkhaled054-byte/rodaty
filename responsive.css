@@ -1689,3 +1689,11 @@ body.in-lesson .letter-page .step-node .say-along .sa-letter-card .sa-letter-ove
   font-family:'LetterAmiri',"Noto Naskh Arabic","Amiri",serif !important;
   font-weight:700 !important; line-height:.9 !important;
 }
+
+/* ===== عقد الهوية البصرية: خيارات الألعاب تاخد عائلة A/B/C زي خطوة ٥ ===== */
+.opts .opt:nth-child(3n+1){ background:var(--opt-a-bg) !important; border-color:var(--opt-a-line) !important; color:var(--opt-a-ink) !important; box-shadow:0 4px 0 var(--opt-a-line) !important }
+.opts .opt:nth-child(3n+2){ background:var(--opt-b-bg) !important; border-color:var(--opt-b-line) !important; color:var(--opt-b-ink) !important; box-shadow:0 4px 0 var(--opt-b-line) !important }
+.opts .opt:nth-child(3n+3){ background:var(--opt-c-bg) !important; border-color:var(--opt-c-line) !important; color:var(--opt-c-ink) !important; box-shadow:0 4px 0 var(--opt-c-line) !important }
+.opts .opt.correct{ background:var(--ok-bg) !important; border-color:var(--ok-line) !important; color:var(--ok-ink) !important; box-shadow:0 4px 0 var(--ok-line) !important }
+.opts .opt.wrong{ background:var(--err-bg) !important; border-color:var(--err-line) !important; color:var(--err-ink) !important; box-shadow:0 4px 0 var(--err-line) !important; animation:gfxShake var(--fx-shake) ease-in-out }
+.opts .opt{ border-radius:var(--opt-radius) !important; border-width:var(--ui-border-w) !important }
