@@ -102,27 +102,33 @@ var Game = (function () {
           onNext: function () { fire('next'); } });
         var _ov = document.querySelector('.cel-overlay');
         if (_ov) {
-          try {
-            host.innerHTML = '';
-            /* ممنوع شريط أبيض تحت الكارت: الأب يترجع ارتفاع ٠ والأوفيرلاي هو اللي بيغطي */
-            host.style.minHeight = '0';
-            host.style.height = '0';
-            host.style.overflow = 'hidden';
-          } catch (eClr) {}
-          /* حارس السباق: لو الأوفيرلاي اختفى قبل ما الطفل يدوس «كمّل» (أو ماظهرش
-             أصلًا) الكارت كان بيفضل فاضي و«التالي» مقفول للأبد. بعد ١.٥ ثانية:
-             مفيش أوفيرلاي + الكارت فاضي + onDone ماتناداتش → نرسم كارت النتيجة. */
+          /* ممنوع نفضّي الكارت قبل ما onDone تشتغل: كان بيتفضّى فورًا، ولو الأوفيرلاي
+             ماظهرش للطفل (أنيميشن ماشتغلش = opacity ٠ وهو لسه واخد الشاشة) الكارت
+             يفضل فاضي و«التالي» مقفول للأبد. دلوقتي الكارت بيفضل مرسوم تحته. */
+          try { host.style.minHeight = '0'; } catch (eClr) {}
+          /* حارس الطريق المسدود: مش «مفيش أوفيرلاي» — «onDone ماتناداتش». حالتين:
+             ١) الأوفيرلاي موجود بس مش ظاهر (opacity < 0.5، أنيميشن ماشتغلش) → نشيله،
+                واللعبة خلصت خلاص فنكمّل الخطوة (أو نرسم كارت النتيجة لو الكارت فاضي).
+             ٢) الكارت فاضي ولسه مفيش إتمام → نرسم كارت النتيجة العادي. */
           setTimeout(function () {
             try {
               if (doneCalled) return;
-              if (document.querySelector('.cel-overlay')) return;
-              if (String(host.innerHTML || '').trim() !== '') return;
-              host.style.height = '';
-              host.style.overflow = '';
-              host.style.minHeight = '';
-              drawBox();
+              var ov2 = document.querySelector('.cel-overlay');
+              var op = 1;
+              try { op = ov2 ? parseFloat(getComputedStyle(ov2).opacity || '1') : 1; } catch (eOp) { op = 1; }
+              var empty = String(host.innerHTML || '').trim() === '';
+              if (ov2 && op < 0.5) {
+                try { ov2.remove(); } catch (eRm) {}
+                host.style.height = ''; host.style.overflow = ''; host.style.minHeight = '';
+                if (empty) { drawBox(); } else { fire('next'); }
+                return;
+              }
+              if (empty) { host.style.height = ''; host.style.overflow = ''; host.style.minHeight = ''; drawBox(); }
             } catch (eRace) {}
           }, 1500);
+          /* الكارت مايفضلش فاضي بعد ما الأوفيرلاي يتقفل: بنرسم كارت النتيجة وراه
+             (من غير نجوم/صوت — دول اتحسبوا في الأوفيرلاي) */
+          try { drawBox(true); } catch (eQB) {}
           return;
         }
         /* شبكة أمان: مفيش كارت نتيجة؟ نرسم الكارت العادي فورًا بدل الفراغ */
@@ -130,7 +136,7 @@ var Game = (function () {
     } catch (eRes) {}
     drawBox();
 
-    function drawBox() {
+    function drawBox(quiet) {
     try { host.innerHTML = ''; } catch (eClr2) {}
     var box = el('div', 'result');
     var win = ok >= 3;
@@ -178,6 +184,7 @@ var Game = (function () {
       var _pkey = win ? 'praise-generic-1' : 'praise-generic-3';
       if (window.Voice && Voice.play) setTimeout(function () { try { Voice.play(_pkey, {}); } catch (eP2) {} }, 250);
     } catch (eP) {}
+    if (quiet) return;   /* مرسوم ورا الأوفيرلاي: النجوم والصوت اتحسبوا هناك */
     if (window.App) {
       App.addStars(ok);
       App.state.plays = (App.state.plays || 0) + 1;

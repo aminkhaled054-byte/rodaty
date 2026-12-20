@@ -3319,6 +3319,8 @@ const CURRICULUM = [
         onLast: function () {
           /* آخر خطوة: الدرس يتعلّم كمكتمل، وبعدها نرجع للرئيسية (مش للدرس اللي بعده) */
           window.__letterGoHome = true;
+          /* مودال الاحتفال يتشال قبل شاشة النهاية */
+          try { var _ovl = document.querySelectorAll('.cel-overlay'); for (var _j = 0; _j < _ovl.length; _j++) _ovl[_j].remove(); } catch (eOv2) {}
           doneBtn.click();
           /* حالة «خلصت ✓» ظاهرة قبل الرجوع للرئيسية */
           try {
@@ -3677,6 +3679,19 @@ const CURRICULUM = [
     if (stepWrite) plan.push(['اكتب', stepWrite]);
     /* خطوتين لعب لدروس التمهيدي — من نفس محرك الألعاب المسجّل (startGame) */
     var preGames = [];
+    /* إتمام خطوة اللعبة: بنقرا حاوية الخطوات الحالية من الـDOM وقت الإتمام.
+       كان الـclosure بيمسك stepsWrap وقت البناء — ولو الشاشة اتعملها render تاني
+       الـwrap القديم بيبقى مفصول، فـ__complete بيروح على حاجة مش في الصفحة
+       والخطوة تفضل مقفولة بعد ما اللعبة تخلص. */
+    function finishCard(box) {
+      try {
+        var w = document.querySelector('.steps');
+        if (!w || !w.__complete) return;
+        var i = [].slice.call(document.querySelectorAll('.step-card')).indexOf(box);
+        if (i >= 0) w.__complete(i);
+      } catch (eFC) {}
+    }
+
     if (Array.isArray(ls.games) && ls.games.length && window.startGame) {
       ls.games.slice(0, 2).forEach(function (gm) {
         if (!gm || !gm.key) return;
@@ -3688,7 +3703,7 @@ const CURRICULUM = [
         box.__mount = function () {
           if (mounted) return;
           mounted = true;
-          try { window.startGame(gm.key, h, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(plan.indexOf(plan.filter(function (x) { return x[1] === box; })[0])); }); } catch (e) {}
+          try { window.startGame(gm.key, h, function () { finishCard(box); }); } catch (e) {}
         };
         box.__mountKey = gm.key;
         preGames.push(box);
@@ -3706,7 +3721,7 @@ const CURRICULUM = [
         if (nmounted) return;
         nmounted = true;
         try { window.__lessonGame = { data: { start: ls.id } }; } catch (e) {}
-        try { window.GameEngine.countTap(numHost, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(plan.indexOf(plan.filter(function (x) { return x[1] === numGame; })[0])); }); } catch (e) {}
+        try { window.GameEngine.countTap(numHost, function () { finishCard(numGame); }); } catch (e) {}
       };
       plan.push(['العب', numGame]);
     }
@@ -3739,6 +3754,8 @@ const CURRICULUM = [
           if (guideG) guideG.arm();
         },
         onLast: function () {
+          /* الدرس خلص: مودال الاحتفال بيتشال — كان بيفضل فوق شاشة النهاية */
+          try { var _ovs = document.querySelectorAll('.cel-overlay'); for (var _i = 0; _i < _ovs.length; _i++) _ovs[_i].remove(); } catch (eOv) {}
           doneBtn.click();
           /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
           var nx1 = nextInLevel(f.level.id, bookId, +idx);

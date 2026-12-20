@@ -12,6 +12,11 @@
           (bk.lessons || []).forEach(function (ls) {
             if (!ls) return;
             var id = String(ls.id || '');
+            var bid0 = String(bk.id || '');
+            /* بيانات السيرفر لسه فيها «ذاكرة حروف» لدروس القرآن والآداب — بنفرض
+               الصح هنا قبل شرط «الدرس ليه ألعاب» (اللي كان بيخلّي التصحيح مايوصلش). */
+            if (/^pre-sur-\d+$/.test(id)) { ls.games = [{ key: 'verse' }, { key: 'memWords' }]; n++; return; }
+            if (/^(kg1-adab2|kg1-manners|kg2-manners)$/.test(bid0)) { ls.games = [{ key: 'pairs' }]; n++; return; }
             if (ls.games && ls.games.length) return;
             if (/^kg[12]-ar-let-\d\d$/.test(id)) { ls.games = [{ key: 'listen' }, { key: 'listenPic' }]; }
             else if (/^kg[12]-ar-num-\d\d$/.test(id)) { ls.games = [{ key: 'countTap' }, { key: 'count' }]; }
