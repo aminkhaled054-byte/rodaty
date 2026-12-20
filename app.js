@@ -13,7 +13,10 @@ var App = (function () {
 
   var AVATARS = ['\uD83E\uDD81', '\uD83D\uDC30', '\uD83D\uDC3C', '\uD83E\uDD8A', '\uD83D\uDC2F',
                  '\uD83D\uDC38', '\uD83D\uDC28', '\uD83E\uDD84', '\uD83D\uDC19', '\uD83D\uDC35'];
-  var COLORS = ['coral', 'teal', 'sun', 'purple', 'blue', 'green'];
+  /* اسم الألوان ده بتاع الأفاتار. لازم اسم مختلف عن COLORS اللي في data.js
+     (قايمة الألوان الحقيقية بالأسماء والـhex) — الاسم المتكرر كان بيخفيها،
+     فقسم «الألوان» في شاشة أرقامي كان بيطبع undefined. */
+  var AV_COLORS = ['coral', 'teal', 'sun', 'purple', 'blue', 'green'];
 
   function uid() {
     return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -33,7 +36,7 @@ var App = (function () {
       id: uid(),
       name: name || 'بَطَل',
       avatar: src.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
-      color: src.color || COLORS[Math.floor(Math.random() * COLORS.length)],
+      color: src.color || AV_COLORS[Math.floor(Math.random() * AV_COLORS.length)],
       stars: src.stars || 0,
       learned: src.learned || {},
       plays: src.plays || 0,
@@ -1294,7 +1297,7 @@ var App = (function () {
     profiles: profiles, fullProfiles: fullProfiles, addProfile: addProfile, switchProfile: switchProfile, clearBoardFlags: clearBoardFlags,
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
     exportProfile: exportProfile, importProfile: importProfile,
-    AVATARS: AVATARS, COLORS: COLORS,
+    AVATARS: AVATARS, COLORS: AV_COLORS,
     settings: settings, save: save, state: state, markLearned: markLearned, awardDone: awardDone,
     el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens, hydrateProgress: hydrateProgress,
     lettersAr: lettersAr, starsAr: starsAr, countAr: countAr,
