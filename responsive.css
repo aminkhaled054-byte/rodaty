@@ -1127,3 +1127,19 @@ body.in-lesson .letter-page.mic-step .mic-wrap > * + *{ margin-top:8px !importan
 /* خطوة الألعاب: نفس المسافة الآمنة تحت زر التالي (كان بيلزق في آخر الشاشة) */
 body.in-lesson .letter-page.play-step .steps-foot,
 body.in-lesson .letter-page.play-step .steps-extra{ padding-bottom: calc(8px + var(--nav-safe)) !important; margin-bottom:0 !important }
+
+/* ===== «التالي» في خطوة اللعب: ثابت في مكانه مهما طال الكارت =====
+   كان بينزل تحت الشاشة (٢١px) أثناء اللعب، وقريب أوي (٦px) على شاشة النتيجة.
+   دلوقتي بيلزق في آخر الشاشة بفجوة ١٢px في كل حالة. */
+body.in-lesson .letter-page.play-step .steps-foot,
+body.in-lesson .letter-page.mic-step .steps-foot{
+  position:sticky !important;
+  bottom:12px !important;
+  z-index:8 !important;
+  padding:8px 0 12px !important;
+  background:linear-gradient(180deg, rgba(255,247,236,0) 0%, #FFF7EC 40%, #FFF7EC 100%) !important;
+}
+body.in-lesson .letter-page.play-step .steps-foot .steps-next,
+body.in-lesson .letter-page.mic-step .steps-foot .steps-next{
+  margin-bottom:0 !important;
+}
