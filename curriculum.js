@@ -3563,6 +3563,11 @@ const CURRICULUM = [
         if (!_playedOnce && why !== 'no-clip' && why !== 'no-voice' &&
             why !== 'error' && why !== 'play-failed' && why !== 'tap-8s') return;
         try { console.log('listen_done', ls.id, why); } catch (e) {}
+        /* بنفتح «التالي» بس — ممنوع نقدّم الخطوة لوحدنا. قبل كده كان
+           goStep(1) بينقل الطفل لخطوة ٢ من غير ما يسمع حاجة. */
+        try {
+          if (stepsWrap && stepsWrap.__complete) { stepsWrap.__complete(0, true); return; }
+        } catch (eLC) {}
         goStep(1);
       }
       /* مفيش مؤقّت عند الـmount: الخطوة تتحرك بفعل الطفل أو بنهاية الصوت بس. */
