@@ -115,7 +115,9 @@
       lock.style.display = (ok || window.__lessonDone) ? 'none' : '';
       /* الزرار ميقولش «خلّص الدرس» وهو مقفول — يقول اللي المفروض يتعمل */
       var last = (cur === steps.length - 1);
-      next.textContent = last ? (ok ? 'خلّص الدرس' : 'العب الأول') : 'التالي ←';
+      /* النص المقفول يقول اللي مطلوب فعلاً — مش «العب الأول» في خطوة المراجعة */
+      var _lockLbl = /العب|لعبتين/.test(todo) ? 'العب الأول' : (/جاوب|مراجعة/.test(todo) ? 'جاوب الأول' : 'كمّل الأول');
+      next.textContent = last ? (ok ? 'خلّص الدرس' : _lockLbl) : 'التالي ←';
     }
     function complete(i, auto) {
       if (i < 0 || i >= steps.length) return;
