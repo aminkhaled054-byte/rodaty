@@ -2606,15 +2606,17 @@ const CURRICULUM = [
               if (String(o) === String(q.answer)) {
                 answered = true;
                 okN++;
-                /* أول إجابة صح بتفتح «خلّص الدرس» — قبل كده الزرار مقفول */
-                if (!_firstOk) { _firstOk = true; try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eQ4) {} }
                 b.classList.add('is-ok');
                 try { if (navigator.vibrate) navigator.vibrate(25); } catch (e1) {}
                 try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
                 /* نجمة بتطير للعدّاد + العدّاد ينبض */
                 try { if (window.Celebrate) { Celebrate.flyStar(b); } } catch (eFs) {}
                 _tStars++; _setCounter(_tStars);
-                setTimeout(function () { if (i + 1 < qs.length) showQ(i + 1); else doneAll(); }, 620);
+                /* «خلّص الدرس» ميفتحش غير بعد آخر سؤال — الطفل مايتخطاش الاختبار */
+                setTimeout(function () {
+                  if (i + 1 < qs.length) { showQ(i + 1); }
+                  else { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eQ4) {} doneAll(); }
+                }, 620);
               } else {
                 b.classList.add('is-try');
                 setTimeout(function () { b.classList.remove('is-try'); }, 650);
