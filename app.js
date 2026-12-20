@@ -18,6 +18,15 @@ var App = (function () {
   function uid() {
     return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   }
+  /* الصف (grade) هو المصدر الحقيقي: بروفايل قديم من غير curLevel كان بيقع على
+     «تمهيدي» بعد ريلود أوفلاين، فالمرحلة تبان غلط لنفس الطفل. */
+  function levelFromGrade(g) {
+    var s = String(g || '').toLowerCase();
+    if (!s) return '';
+    if (/kg2|كيجي\s*٢|كيجي\s*2|تمهيدي\s*٢/.test(s)) return 'kg2';
+    if (/kg1|كيجي\s*١|كيجي\s*1/.test(s)) return 'kg1';
+    return '';
+  }
   function mkProfile(name, src) {
     src = src || {};
     return {
@@ -30,7 +39,7 @@ var App = (function () {
       plays: src.plays || 0,
       games: src.games || {},
       level: src.level || 2,
-      curLevel: src.curLevel || 'pre',   /* الافتراضي تمهيدي — مش kg2 (كان بيطلّع كتب كيجي٢ في أول ثانية) */
+      curLevel: src.curLevel || levelFromGrade(src.grade) || 'pre',   /* الافتراضي تمهيدي — مش kg2 (كان بيطلّع كتب كيجي٢ في أول ثانية) */
       levels: src.levels || null,
       lastBook: src.lastBook || null,
       lastLesson: src.lastLesson || null,
@@ -54,7 +63,7 @@ var App = (function () {
     state.plays = p.plays;
     state.games = p.games;
     state.level = p.level;
-    state.curLevel = p.curLevel;
+    state.curLevel = p.curLevel || levelFromGrade(p.grade) || 'pre';
     state.levels = p.levels || null;
     state.lastBook = p.lastBook;
     state.lastLesson = p.lastLesson || null;

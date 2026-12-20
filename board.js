@@ -8,6 +8,24 @@
   function rows() {
     var list = (App.fullProfiles ? App.fullProfiles() : App.profiles()) || [];
     var out = list.slice();          /* كل الأطفال المسجلين — الترتيب بتاع التطبيق */
+    /* الطفل اللي بيلعب لازم يلاقي نفسه على اللوحة. كان بيحصل إن اللستة فاضية
+       (مفيش بروفايلات) فالشاشة تقول «لسه مفيش أطفال» وهو لاعب دروس. */
+    try {
+      var st = (window.App && App.state) || null;
+      var curId = (App.currentProfileId ? App.currentProfileId() : null);
+      var hasMe = out.some(function (p) { return p && curId && p.id === curId; });
+      /* اسم الطفل ممكن يكون في KidProfile مش في App.state (دخول الضيف) */
+      var kid = null;
+      try { kid = (window.KidProfile && KidProfile.get) ? KidProfile.get() : null; } catch (eK) {}
+      /* اسم الطفل في KidProfile ممكن يكون في charName (شخصية جاهزة) مش name */
+      var nm = (st && st.name) || (kid && (kid.name || kid.charName)) || '';
+      if (!hasMe && nm) {
+        out.push({ id: curId || 'me', name: nm, stars: (st && st.stars) || 0,
+          learned: (st && st.learned) || {}, color: (st && st.color) || (kid && kid.color),
+          avatar: (st && st.avatar) || (kid && kid.avatar),
+          level: st && st.level, curLevel: st && st.curLevel, grade: (st && st.grade) || null });
+      }
+    } catch (eRows) {}
     out.sort(function (a, b) {
       var sa = a.stars || 0, sb = b.stars || 0;
       if (sb !== sa) return sb - sa;
@@ -43,7 +61,7 @@
     var kid = null;
     try { kid = (window.KidProfile && KidProfile.get()) ? KidProfile.get() : null; } catch (e) {}
     var curId = (App.currentProfileId ? App.currentProfileId() : null);
-    if (kid && kid.name && p && p.id === curId) return kid.name;
+    if (kid && (kid.name || kid.charName) && p && p.id === curId) return kid.name || kid.charName;
     return (p && p.name) || 'بَطَل';
   }
 
