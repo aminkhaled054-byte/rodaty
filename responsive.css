@@ -930,7 +930,8 @@ body.in-lesson .letter-page.listen-step .say-along .sa-letter-card{
   display:flex !important; align-items:center !important; justify-content:center !important;
   flex:0 0 100px !important; width:100px !important; min-width:100px !important;
   padding:8px !important; box-sizing:border-box !important;
-  background:#F9EDD3 !important; border:1.5px solid #E8D3AE !important; border-radius:16px !important;
+  background:linear-gradient(165deg,#FFFBF0 0%,#F9EDD3 55%,#F1DFBC 100%) !important; border:1.5px solid #E8D3AE !important; border-radius:16px !important;
+  box-shadow:0 4px 0 #E8D3AE, 0 8px 14px rgba(120,100,70,.12), inset 0 1px 0 #fff !important;
   position:relative !important; overflow:visible !important;
 }
 body.in-lesson .letter-page.listen-step .say-along .sa-letter-card .sa-h{ display:none !important }

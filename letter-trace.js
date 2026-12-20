@@ -219,8 +219,10 @@
       return [x, y];
     }
     function size() {
-      var w = stage.clientWidth || 320;
-      var h = Math.min(Math.round(w * 1.05), Math.round((window.innerHeight || 700) * 0.46));
+      /* بنقيس الصندوق نفسه مش نخمّن — عشان الكانفس ما يطلعش أكبر من الكارت ويتقص */
+      var r0 = stage.getBoundingClientRect();
+      var w = Math.round(r0.width) || stage.clientWidth || 320;
+      var h = Math.round(r0.height) || Math.min(Math.round(w * 1.05), Math.round((window.innerHeight || 700) * 0.46));
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);

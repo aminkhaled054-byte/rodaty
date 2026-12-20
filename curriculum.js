@@ -1836,6 +1836,8 @@ const CURRICULUM = [
       if (!g4.find || !g4.find.answer) g4.find = { answer: isAr ? App.arNum(num) : String(num), choices: poolN, numPool: poolN };
       /* تمهيدي (أرقام عربية): لعبة تانية — اتتبّع الرقم بإيدك */
       if (isAr && !g4.traceNum) g4.traceNum = num;
+      /* أي مفتاح رقم لاتيني يتحوّل لعربي — شاطر عنده ٠–٩ عربية بس */
+      if (isAr && /^[0-9]+$/.test(String(g4.trace || ''))) g4.trace = App.arNum(parseInt(g4.trace, 10));
       g = g4;
     })();
 
@@ -2030,7 +2032,7 @@ const CURRICULUM = [
       add('✍️ اتتبّع ' + g.trace, 'teal', function () { location.hash = '#/trace/' + encodeURIComponent(g.trace); });
     }
     if (g.traceNum) {
-      add('✍️ اتتبّع ' + App.arNum(g.traceNum), 'teal', function () { location.hash = '#/trace/num/' + g.traceNum; });
+      add('✍️ اتتبّع ' + g.traceNum, 'teal', function () { location.hash = '#/trace/num/' + g.traceNum; });
     }
     if (g.find && g.find.answer && (g.find.choices || []).length) {
       add((window.SVGI ? SVGI('sound', 17) : '') + ' اسمع واختار', 'sun', function () {

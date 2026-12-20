@@ -13,7 +13,10 @@
       var N = NUMBERS[+val];
       glyph = N ? App.arNum(N.n) : '٠'; label = N ? N.ar : ''; learnKey = 'num_' + glyph;
     } else {
-      glyph = val || 'ا'; label = 'حَرْف ' + glyph; learnKey = 'ch_' + glyph;
+      glyph = val || 'ا';
+      /* أي رقم لاتيني في المسار يتحوّل عربي — الأرقام في شاطر عربية بس */
+      if (/^[0-9]+$/.test(String(glyph))) glyph = App.arNum(parseInt(glyph, 10));
+      label = 'حَرْف ' + glyph; learnKey = 'ch_' + glyph;
     }
 
     s.appendChild(el('h1', 'page-title', '✍️ اكتب ' + (label || glyph)));
@@ -77,8 +80,22 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       var size = Math.min(W, H) * (kind === 'num' ? 0.72 : 0.78);
-      ctx.font = '900 ' + size + 'px "Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
-      ctx.fillText(glyph, W / 2, H / 2 + H * 0.03);
+      var fam = '"Tajawal","Cairo","Noto Naskh Arabic","Segoe UI",sans-serif';
+      ctx.font = '900 ' + size + 'px ' + fam;
+      /* الحرف ما يطلعش بره الكانفس: بنقيس الصندوق الفعلي ونصغّر لو محتاج */
+      var mt = ctx.measureText(glyph);
+      var asc = Math.abs(mt.actualBoundingBoxAscent || size * 0.72);
+      var desc = Math.abs(mt.actualBoundingBoxDescent || size * 0.18);
+      var wid = Math.abs(mt.actualBoundingBoxLeft || 0) + Math.abs(mt.actualBoundingBoxRight || mt.width);
+      var k2 = Math.min(1, (H * 0.94) / Math.max(1, asc + desc), (W * 0.94) / Math.max(1, wid));
+      if (k2 < 1) {
+        size = size * k2;
+        ctx.font = '900 ' + size + 'px ' + fam;
+        mt = ctx.measureText(glyph);
+        asc = Math.abs(mt.actualBoundingBoxAscent || size * 0.72);
+        desc = Math.abs(mt.actualBoundingBoxDescent || size * 0.18);
+      }
+      ctx.fillText(glyph, W / 2, H / 2 + (asc - desc) / 2);
     }
 
     function point(e) {
