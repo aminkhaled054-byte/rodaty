@@ -2368,7 +2368,7 @@ const CURRICULUM = [
         } }));
     }
     var _hasGuided = false;
-    try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); _hasGuided = !!_tb[ch]; } catch (eHG) {}
+    try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); var _tk = (window.LetterTrace && LetterTrace.keyOf) ? LetterTrace.keyOf(ch) : ch; _hasGuided = !!_tb[_tk] || !!_tb[ch]; } catch (eHG) {}
     if (_hasGuided) mountGuided(); else mountFree();
     /* زر «ارسم لوحدي» اتشال: كان بيتقطع تحت شريط «التالي» ومش ليه لازمة في وضع التعلّم */
     /* أي رسم حقيقي بإيد الطفل بيفتح «التالي» — مش لازم يخلّص الخرز كله */

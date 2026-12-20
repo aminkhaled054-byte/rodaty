@@ -141,7 +141,11 @@ var App = (function () {
       /* مفيش بروفايل/currentId؟ ننشئ واحد من الحالة الحالية.
          قبل كده كل save كان no-op، فالدرجة والمستوى كانوا بيضيعوا مع أول load
          والطفل كان بيقع على «تمهيدي» حتى وهو أونلاين. */
-      try {
+      /* الشخصيات الجاهزة (preset-*) مش بتعمل بروفايل: الهوية سكوب،
+         والاسم زينة. إنشاء بروفايل هنا بينسب نجوم الطفل لبروفايل مشترك. */
+      var _scN = (typeof childScope === 'function') ? childScope() : null;
+      if (_scN && _scN.indexOf('preset-') === 0) { p = null; }
+      else try {
         p = mkProfile(state.name || 'بَطَل', state);
         store.profiles.push(p);
         store.currentId = p.id;
@@ -149,7 +153,11 @@ var App = (function () {
     }
     if (p) {
       p.name = state.name; p.avatar = state.avatar; p.color = state.color;
-      p.stars = state.stars; p.learned = state.learned; p.plays = state.plays;
+      /* النجوم بتتكتب في البروفايل بس لو البروفايل ده هو الطفل الحالي بالسكوب.
+         غير كده (مثلاً preset-*) النجوم مكانها مفتاح السكوب، وممنوع تتنسب للبروفايل المشترك. */
+      var _scS = (typeof childScope === 'function') ? childScope() : null;
+      if (_scS && _scS === p.id) p.stars = state.stars;
+      p.learned = state.learned; p.plays = state.plays;
       p.games = state.games; p.level = state.level; p.curLevel = state.curLevel;
       p.levels = state.levels || null;
       p.lastBook = state.lastBook;
