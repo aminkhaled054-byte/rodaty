@@ -3047,7 +3047,12 @@ const CURRICULUM = [
         var _ht = testBox.querySelector('.step-h'); if (_ht) _ht.textContent = '٥) اختبار النجوم';
         try {
           var _sub = testBox.querySelector('.test-sub');
-          if (!_sub) { _sub = el('div', 'test-sub', 'جاوب ٣ أسئلة وخد نجومك'); testBox.insertBefore(_sub, testBox.querySelector('.step-h').nextSibling); }
+          if (!_sub) {
+            /* العدد من الاختبار نفسه — ممنوع «٣ أسئلة» وفعليًا ٢ */
+            var _qn = (qs && qs.length) ? ((window.App && App.arNum) ? App.arNum(qs.length) : String(qs.length)) : '٣';
+            _sub = el('div', 'test-sub', 'جاوب ' + _qn + ' أسئلة وخد نجومك');
+            testBox.insertBefore(_sub, testBox.querySelector('.step-h').nextSibling);
+          }
         } catch (eSub) {}
         var _hs = playBox.querySelectorAll('.step-h');
         for (var _hi = _hs.length - 1; _hi > 0; _hi--) { if (_hs[_hi].parentNode) _hs[_hi].parentNode.removeChild(_hs[_hi]); }

@@ -19,6 +19,14 @@ cdp.on('Page.screencastFrame', async f=>{ n++; fs.writeFileSync(OUT+'/f'+String(
 await cdp.send('Page.startScreencast',{format:'jpeg',quality:70,maxWidth:360,maxHeight:744,everyNthFrame:2});
 await page.evaluate(()=>{const d=document.querySelector('.step-dot[data-step="5"]'); if(d)d.click();});
 await sleep(2600);
+/* سؤال ١: غلط الأول (هزة + أحمر) وبعدين صح */
+await page.evaluate(()=>{
+  const card=document.querySelector('.quiz-q'); const ans=card&&card.getAttribute('data-answer');
+  const os=[...document.querySelectorAll('.quiz-o')].filter(x=>x.offsetParent&&!x.disabled);
+  const wrong=os.find(o=>(o.textContent||'').trim()!==ans);
+  if(wrong) wrong.click();
+});
+await sleep(1900);
 for(let q=0;q<4;q++){
   const r=await page.evaluate(()=>{
     if(document.querySelector('.cel-overlay')) return 'celeb';
@@ -30,8 +38,9 @@ for(let q=0;q<4;q++){
     hit.click(); return 'click:'+((hit.textContent||'').trim());
   });
   if(r==='celeb') break;
-  await sleep(2200);
+  await sleep(2300);
 }
+await sleep(1200);
 await sleep(2500);
 await page.screenshot({path:'test-artifacts/step5-final.png'});
 await cdp.send('Page.stopScreencast'); await sleep(500);
