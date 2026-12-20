@@ -2081,6 +2081,11 @@ const CURRICULUM = [
         window.__lessonGame = { kind: 'verse', data: g.verse, back: back };
         location.hash = '#/game/verse';
       });
+      /* الذاكرة بكلمات السورة — نفس بيانات الآيات، مش كروت حروف */
+      add('🃏 ذاكرة كلمات السورة', 'teal', function () {
+        window.__lessonGame = { kind: 'verse', data: g.verse, back: back };
+        location.hash = '#/game/memWords';
+      });
     }
     if (g.build && g.build.word) {
       add('🔤 ابني الكلمة', 'coral', function () {

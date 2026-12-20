@@ -26,7 +26,7 @@
           { t: 'p', x: 'سورة ' + name + ' — ' + nAyah + ' آيات. اسمع الآية وكرّر ورا الشيخ.' },
           { t: 'tip', x: 'ابدأ من أول آية، وكل مرة تسمع آية كرّرها بصوت عالي قبل اللي بعدها.' }
         ],
-        games: [{ key: 'pairs' }, { key: 'memory' }]
+        games: [{ key: 'memWords' }, { key: 'pairs' }]
       });
     });
     return lessons;

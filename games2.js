@@ -610,6 +610,75 @@
     round();
   }
 
+  /* ---------- 6ب) الذاكرة بكلمات الآية (دروس القرآن) ----------
+     كان في درس القرآن بيطلع بكروت حروف — لعبة مش بتاعة الدرس. دلوقتي الكروت
+     كلمات من آيات السورة نفسها: كل كلمة كرتين، والطفل يلاقي الزوج.
+     التشكيل بيتحفظ زي المصحف، وكل كلمة معزولة بـ<span> + unicode-bidi:isolate
+     عشان التشكيل مايتكسرش في الـDOM. مفيش صوت خالص — ممنوع TTS لآيات. */
+  function gameMemWords(host, onDone) {
+    var LG = window.__lessonGame;
+    var data = (LG && LG.kind === 'verse' && LG.data) ? LG.data : null;
+    var AY = (data && data.ayahs) ? data.ayahs.slice() : [];
+    var words = [];
+    AY.forEach(function (a) {
+      String(a).split(/\s+/).forEach(function (w) {
+        var t = String(w || '').replace(/[۞۩]/g, '').trim();
+        if (t.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '').length >= 3 && words.indexOf(t) < 0) words.push(t);
+      });
+    });
+    if (words.length < 3) return gameMemory(host, onDone);
+    var lvl = (window.App && App.settings().level) || 2;
+    var pairs = lvl === 1 ? 3 : (lvl === 2 ? 4 : 6);
+    pairs = Math.min(pairs, words.length);
+    var st = { found: 0, moves: 0, first: null, lock: false, pairs: pairs };
+    host.innerHTML = '';
+    var top = el('div', 'play-top');
+    top.appendChild(el('div', 'round', 'الذاكرة · كلمات السورة'));
+    var movesEl = el('div', 'round', 'محاولات: ' + App.arNum(0));
+    top.appendChild(movesEl);
+    host.appendChild(top);
+
+    var chosen = shuffle(words.slice()).slice(0, pairs);
+    var cards = [];
+    chosen.forEach(function (w) { cards.push({ id: w, face: w }); cards.push({ id: w, face: w }); });
+    cards = shuffle(cards);
+    var grid = el('div', 'mem-grid mem-words');
+    grid.style.gridTemplateColumns = 'repeat(4,1fr)';
+    host.appendChild(grid);
+    cards.forEach(function (c) {
+      var b = el('button', 'mem-card mem-word');
+      b.type = 'button';
+      b.innerHTML = '<span class="face" style="unicode-bidi:isolate;direction:rtl">' + c.face + '</span>';
+      b.dataset.id = c.id;
+      b.onclick = function () {
+        if (st.lock || b.classList.contains('flipped') || b.classList.contains('done')) return;
+        b.classList.add('flipped');
+        Sound.sfx.tap();
+        if (!st.first) { st.first = b; return; }
+        st.moves++;
+        movesEl.textContent = 'محاولات: ' + App.arNum(st.moves);
+        if (st.first.dataset.id === b.dataset.id) {
+          st.first.classList.add('done'); b.classList.add('done');
+          st.first = null; st.found++;
+          Sound.sfx.good();
+          if (st.found === st.pairs) {
+            var ok = st.moves <= st.pairs + 2 ? TOTAL : Math.max(1, TOTAL - Math.floor((st.moves - st.pairs) / 2));
+            setTimeout(function () { Game.result(host, 'memWords', Math.min(TOTAL, ok), onDone); }, 700);
+          }
+        } else {
+          st.lock = true;
+          var a = st.first, bb = b;
+          st.first = null;
+          setTimeout(function () {
+            a.classList.remove('flipped'); bb.classList.remove('flipped');
+            st.lock = false;
+          }, 750);
+        }
+      };
+      grid.appendChild(b);
+    });
+  }
+
   window.startGame = function (key, host, onDone) {
     switch (key) {
       case 'find': return Game.find(host, onDone);
@@ -618,6 +687,7 @@
       case 'add': return Game.add(host, onDone);
       case 'build': return gameBuild(host, onDone);
       case 'memory': return gameMemory(host, onDone);
+      case 'memWords': return gameMemWords(host, onDone);
       case 'order': return gameOrder(host, onDone);
       case 'read': return gameRead(host, onDone);
       case 'verse': return gameVerse(host, onDone);

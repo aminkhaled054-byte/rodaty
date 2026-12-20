@@ -20,14 +20,14 @@
             else if (/^pre-col-\d+$/.test(id)) { ls.games = [{ key: 'colors' }, { key: 'shapes' }]; }
             else if (/^pre-shp-\d+$/.test(id)) { ls.games = [{ key: 'shapes' }, { key: 'colors' }]; }
             else if (/^pre-skl-\d+$/.test(id)) { ls.games = [{ key: 'tools' }, { key: 'pairs' }]; }
-            else if (/^pre-sur-\d+$/.test(id)) { ls.games = [{ key: 'verse' }, { key: 'memory' }]; }
+            else if (/^pre-sur-\d+$/.test(id)) { ls.games = [{ key: 'verse' }, { key: 'memWords' }]; }
             else {
               var bid = String(bk.id || '');
               if (/en-letters$/.test(bid)) ls.games = [{ key: 'read' }, { key: 'build' }];
               else if (/en-numbers$/.test(bid)) ls.games = [{ key: 'count' }, { key: 'order' }];
-              else if (bid === 'kg1-adab2' || bid === 'kg2-manners') ls.games = [{ key: 'pairs' }, { key: 'memory' }];
+              else if (bid === 'kg1-adab2' || bid === 'kg2-manners') ls.games = [{ key: 'pairs' }];
               else if (bid === 'tanween') ls.games = [{ key: 'find' }, { key: 'first' }];
-              else if (bid === 'kg1-manners') ls.games = [{ key: 'pairs' }, { key: 'memory' }];
+              else if (bid === 'kg1-manners') ls.games = [{ key: 'pairs' }];
               else return;
             }
             n++;
