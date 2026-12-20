@@ -2106,7 +2106,14 @@ const CURRICULUM = [
     };
     /* الطفل بيقول الكلمة («أسد») أو الحرف — والمطابقة بقت حقيقية، فالكلمة مش بتهرّب */
     var micTargets = [ch];
-    try { var _mw = (window.LETTER_WORDS || {})[ch]; if (_mw && _mw.w) micTargets.push(_mw.w); } catch (eMW) {}
+    try {
+      /* كلمة الحرف: المفاتيح في LETTER_WORDS مكتوبة بالهمزة «ا» مش «أ» — لازم نوحّد قبل البحث */
+      var LW = window.LETTER_WORDS || {};
+      var _mk = ch;
+      if (!LW[_mk]) { _mk = String(ch).replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه'); }
+      var _mw = LW[_mk] || LW[String(ch)] || null;
+      if (_mw && _mw.w) micTargets.push(_mw.w);
+    } catch (eMW) {}
     var _mLabel = micTargets.length > 1 ? micTargets[1] : 'الحرف';
     var micWrapL = micCard(micTargets, _mLabel, 'قول ' + _mLabel, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); });
     step3.appendChild(micWrapL);
