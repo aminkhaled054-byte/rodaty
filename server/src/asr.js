@@ -127,6 +127,17 @@ function engine() {
    أي شك → retry (مش nomatch)، ومفيش احتساب جولة. */
 const UI_WORDS = ['الكلمه المطلوبه', 'حرف', 'فين', 'اسمع', 'اختار', 'جوله', 'قول', 'قل', 'الكلمه', 'اللي', 'فيها', 'ازاي'];
 function normalizeForUi(s) { return normalizeAr(s).replace(/\s+/g, ' ').trim(); }
+/* هلوسة whisper: نص مفيهوش غير كلمة واحدة متكررة ٣ مرات أو أكتر — مش كلام طفل */
+function isHallucination(text) {
+  try {
+    const w = normalizeForUi(text).split(' ').filter(Boolean);
+    if (w.length < 3) return false;
+    const counts = {};
+    w.forEach(x => { counts[x] = (counts[x] || 0) + 1; });
+    const maxN = Math.max.apply(null, Object.keys(counts).map(k => counts[k]));
+    return maxN >= 3 && maxN >= Math.ceil(w.length * 0.5);
+  } catch (e) { return false; }
+}
 function dedupeRepeat(text) {
   const w = normalizeForUi(text).split(' ').filter(Boolean);
   if (w.length >= 4 && w.length % 2 === 0) {
@@ -402,6 +413,14 @@ function mountAsr(app) {
     /* owner 2026-12-20 11:54: a fifth of a second is not a word - answer fast instead of guessing. */
     /* owner 2026-12-20 12:16: voicedMs reads 0/240 on real speech, so it is NOT the gate.
        Gate on what was actually sent (sentMs); voicedMs stays in the log for information only. */
+    /* بوابة طاقة قبل أي سؤال لـwhisper: تسجيل صامت = «مش سامعك»، مش نص متخيّل.
+       (المراجع شاف whisper بيرجّع «أحب أكثر أكثر…» على الصامت والتطبيق عرضها للطفل) */
+    const peakIn = Math.max(0, +(body.peak || 0));
+    const PEAK_MIN = +(process.env.ASR_MIN_PEAK || 0.02);
+    if (peakIn > 0 && peakIn < PEAK_MIN) {
+      _log(200, { error: 'silent', why: 'peak', peak: +peakIn.toFixed(3) });
+      return res.json({ ok: false, error: 'silent', why: 'peak', peak: +peakIn.toFixed(3) });
+    }
     const MIN_SENT_MS = +(process.env.ASR_MIN_SENT_MS || 700);
     const sentMs = Math.max(0, Math.round(+body.sentMs || 0));
     if (sentMs > 0 && sentMs < MIN_SENT_MS) { _log(200, { error: 'too_short' }); return res.json({ ok: false, error: 'too_short', sentMs: sentMs, voicedMs: voicedMs }); }
@@ -423,6 +442,10 @@ function mountAsr(app) {
     } finally { try { fs.unlinkSync(p); } catch (e2) {} }
     const ms = Date.now() - t0;
     if (out.error) { _log(200, { error: 'retry', why: out.error, ms: ms }); return res.json({ ok: false, error: 'retry', why: out.error, ms }); }
+    if (isHallucination(out.text || '')) {
+      _log(200, { error: 'retry', why: 'hallucination', heard: String(out.text || '').slice(0, 60), ms: ms });
+      return res.json({ ok: false, error: 'retry', why: 'hallucination', ms });
+    }
     /* ECHO_GUARD_V1: whisper repeats the prompt back on non-speech. The words "الكلمة المطلوبة" and "حرف"
        exist only in our prompt, never in a child's answer, so their presence means it was an echo. */
     let text = out.text || '';
@@ -462,4 +485,4 @@ function mountAsr(app) {
   });
 }
 
-module.exports = { mountAsr, normalizeAr, cleanWhisper, compare, letterMatch, engine, isWav, doubtReason, dedupeRepeat };
+module.exports = { mountAsr, normalizeAr, cleanWhisper, compare, letterMatch, engine, isWav, doubtReason, dedupeRepeat, isHallucination };

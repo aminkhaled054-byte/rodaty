@@ -1155,6 +1155,7 @@ const CURRICULUM = [
     function liveDiag(v) {
       try {
         var S = (window.AudioRec && window.AudioRec.state) || {};
+        if (!diagOn()) { diag.style.display = 'none'; return; }   /* ممنوع تشخيص على شاشة الطفل */
         diag.style.display = 'block';
         diag.setAttribute('dir', 'rtl');
         /* كل رقم جوّه <bdi> عشان ما يتقلبش ولا يروح الناحية الغلط */
@@ -1297,6 +1298,8 @@ const CURRICULUM = [
       hideSaid();
       stopLive();
       showErr('');
+      /* «قلتها ✓» يعدّي من غير ما يعرض أي نص — «سمعتك» للسمع الحقيقي بس */
+      try { heardBox.style.display = 'none'; heardBox.textContent = ''; } catch (eHB) {}
       mic.disabled = false;
       mic.classList.remove('is-listening');
       /* بديل لما التعرّف مش متاح: بنكمّل، بس من غير نجمة — النجمة للسمع الحقيقي */
@@ -1398,14 +1401,15 @@ const CURRICULUM = [
       }, 15000);
       function startListen() { listenFn(targets, {
         onLevel: function (v) { setLevel(v); liveDiag(v); },
-        onHeard: function (t) { setHeard(t); setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
+        onHeard: function (t) { setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
         onDiag: setDiag
       }).then(function (res) {
         closeMic();   /* المايك يقفل قبل ما «برافو» تظهر */
         micClosed(true);
         setLast((res && (res.ok ? 'ok' : (res.error || 'nomatch'))) || 'nomatch');
         if (hasRec()) { selfPlay.style.display = ''; }
-        try { if (res && res.heard && !res.ok) setHeard(res.heard); } catch (eHd) {}
+        /* ممنوع نعرض «سمعتك» على نتيجة مرفوضة — ده اللي كان بيوري نص الهلوسة للطفل */
+        try { if (res && res.ok && res.heard) setHeard(res.heard); } catch (eHd) {}
         if (res && res.ok) {
           passed = true;
           hideSaid();
