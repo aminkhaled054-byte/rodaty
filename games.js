@@ -262,15 +262,9 @@ var Game = (function () {
         : (picRound ? String(tgtWord.w) : ('فين حرف «' + target.ch + '»؟'))));
       /* سؤال حرف = حروف بس: مفيش صورة كلمة جوه سؤال الحرف */
       var W = (window.LETTER_WORDS || {})[target.ch];
-      if (W && picRound) {
-        /* صورة الكلمة الحقيقية — مفيش إيموجي في وش الطفل */
-        var pic = el('div', 'prompt-pic');
-        var _wp = wordImg(target.ch);
-        if (_wp) pic.innerHTML = '<img class="word-pic" src="' + _wp + '" alt="">';
-        else if (W.svg) pic.innerHTML = W.svg;
-        else pic = null;
-        if (pic) p.appendChild(pic);
-      }
+      /* جولة الصور: الكارت بيوري الكلمة نص بس — لو حطّينا صورة الإجابة فوق
+         والخيارات صور كمان، الطفل بيطابق صورة بصورة من غير ما يسمع الكلمة */
+
       /* خريطة نص السؤال → مفتاح الكليب (assets/sounds/all-required.json) */
       function findQKey(ch, cb) {
         var want = 'فين حرف «' + ch + '»؟';
