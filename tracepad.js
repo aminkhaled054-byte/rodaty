@@ -458,6 +458,16 @@
       /* اللوحة بتتركّب وهي مخفية (كل الخطوات موجودة في الـDOM). أول ما تبان لازم
          setup تشتغل تاني — من غير كده W=0 والمسار ما بيتبنيش والحبر ما بيتسجلش. */
       try { cv.__tpSetup = setup; } catch (eExp) {}
+      /* مسار إكمال للتتبع — للمراجعة الآلية بس، ومحمي بعلامة ?qa=1 في الـURL.
+         من غير العلامة مفيش window.__gt أصلًا، فالطفل العادي مستحيل يوصله. */
+      try {
+        if (new URLSearchParams(location.search).has('qa')) {
+          window.__gt = {
+            complete: function () { try { success(); } catch (e) { return false; } return true; },
+            ready: true
+          };
+        }
+      } catch (eQA) {}
       /* الخط لازم يكون محمّل قبل ما نبني المسار من بكسلاته — من غير كده fillText
          بيرسم فاضي والمسار يطلع نقطة واحدة والحبر ما بيتسجلش. */
       try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { setup(); } catch (eF) {} }); } catch (eFr) {}

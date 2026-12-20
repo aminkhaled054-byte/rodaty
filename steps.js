@@ -2,9 +2,13 @@
    مكوّن واحد لكل الدروس: بيخفي كل خطوة لحد ما الطفل يخلص اللي قبلها. */
 (function () {
   /* R12b: مفتاح الخطوات لكل طفل — عزل بالمفتاح، مش مسح عند التبديل */
+  /* P0: مفتاح الخطوات لكل طفل بمعرّف البروفايل — نفس منطق starsKey في app.js */
   window.stepsKey = function (id) {
     var code = '';
-    try { code = String(JSON.parse(localStorage.getItem('rodaty.srv.cfg') || '{}').kid || '').toUpperCase(); } catch (e) { code = ''; }
+    try { code = (window.childScope && window.childScope()) || ''; } catch (e) { code = ''; }
+    if (!code) {
+      try { code = String(JSON.parse(localStorage.getItem('rodaty.srv.cfg') || '{}').kid || '').toUpperCase(); } catch (e2) { code = ''; }
+    }
     return code ? ('rodaty_steps_' + code + '__' + id) : ('rodaty_steps_' + id);
   };
   window.stepsGet = function (id) {

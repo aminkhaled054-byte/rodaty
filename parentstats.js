@@ -1,6 +1,8 @@
 /* عالم حمزة — أرقام الأهل: نجوم النهارده، الهدف اليومي، وقت راحة العين، مسح التقدم.
    بيلفّ على شاشة الأهل وشاشة الألعاب اللي في app.js/app2.js من غير ما يلمسهم. */
 (function () {
+  /* P0: العدّاد اليومي لكل طفل، مش للجهاز */
+  function dk() { try { return 'rodaty_daily_' + ((window.childScope && window.childScope()) || 'guest'); } catch (e) { return 'rodaty_daily'; } }
   var DK = 'rodaty_daily';
   var FK = 'rodaty_family';
 
@@ -14,12 +16,12 @@
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function dread() {
     try {
-      var o = JSON.parse(localStorage.getItem(DK) || 'null');
+      var o = JSON.parse(localStorage.getItem(dk()) || 'null');
       if (!o || o.day !== today()) o = { day: today(), stars: 0 };
       return o;
     } catch (e) { return { day: today(), stars: 0 }; }
   }
-  function dwrite(o) { try { localStorage.setItem(DK, JSON.stringify(o)); } catch (e) {} }
+  function dwrite(o) { try { localStorage.setItem(dk(), JSON.stringify(o)); } catch (e) {} }
   function fam() {
     try { return JSON.parse(localStorage.getItem(FK) || '{}') || {}; }
     catch (e) { return {}; }

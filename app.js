@@ -288,17 +288,32 @@ var App = (function () {
     }
   }
 
-  /* نجوم الطفل بتتحفظ بكود الطفل على الجهاز — مش بتعدّ جلسة */
-  function starsKey() {
+  /* ===== P0: عزل تقدّم كل طفل =====
+     قبل كده المفتاح كان بيرجع لـ'rodaty_stars_local' لما مفيش كود طفل — مفتاح
+     واحد للجهاز كله، فكل الأطفال بيعرضوا نفس النجوم. دلوقتي كل مفتاح مربوط
+     بمعرّف البروفايل (currentProfileId) — نفس الطفل، نفس المفتاح، دايمًا. */
+  function childScope() {
     var c = '';
+    try { c = String(store.currentId || ''); } catch (e) {}
+    if (!c) { try { c = String(state.name || '').trim(); } catch (e2) {} }
+    c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+    return c || 'guest';
+  }
+  window.childScope = childScope;
+  function starsKey() { return 'rodaty_stars_' + childScope(); }
+  /* ترحيل مرة واحدة: قيمة المفتاح القديم تتنسب للطفل اللي فاتح دلوقتي بس.
+     مفيش نسخ لأطفال تانية (قرار المالك: البيانات القديمة ماتتنسبش لطفل عشوائي). */
+  function starsMigrateOnce() {
     try {
-      if (window.KidSwitch && KidSwitch.current) c = String(KidSwitch.current() || '');
-      if (!c && window.KidHW && KidHW.cfg) c = String((KidHW.cfg() || {}).kid || '');
+      if (localStorage.getItem('rodaty_scope_migrated_v1')) return;
+      var legacy = localStorage.getItem('rodaty_stars_local');
+      var scoped = starsKey();
+      if (legacy !== null && localStorage.getItem(scoped) === null) localStorage.setItem(scoped, legacy);
+      localStorage.setItem('rodaty_scope_migrated_v1', childScope());
     } catch (e) {}
-    c = c.trim().toUpperCase();
-    return c ? ('rodaty_stars_' + c) : 'rodaty_stars_local';
   }
   function starsLoad() {
+    starsMigrateOnce();
     try {
       var v = +(localStorage.getItem(starsKey()) || 0);
       if (isFinite(v) && v > (state.stars || 0)) state.stars = v;
