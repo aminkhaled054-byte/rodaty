@@ -1,0 +1,44 @@
+{
+ "id": "pre-let-14",
+ "kind": "حرف",
+ "title": "حَرْف ش",
+ "letter": "ش",
+ "color": "sun",
+ "img": "assets/letters/let-sheen-1200.webp",
+ "game": {
+  "trace": "ش",
+  "find": {
+   "answer": "ش",
+   "choices": [
+    "س",
+    "ص",
+    "ث"
+   ]
+  },
+  "build": {
+   "word": "شَمْس",
+   "img": "assets/img/word-sheen-600.webp"
+  }
+ },
+ "blocks": [
+  {
+   "t": "p",
+   "x": "هَذَا حَرْف الشِّين — الشَّمْس تَبْدَأ بِهِ"
+  },
+  {
+   "t": "lines",
+   "x": [
+    "ش",
+    "ش ش ش"
+   ]
+  },
+  {
+   "t": "words",
+   "items": [
+    "فِي الأَوَّل شَمْس",
+    "فِي الوَسَط مِشْمِش",
+    "فِي الآخِر رِيش"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,218 @@
+{
+ "voice": "Achernar",
+ "format": "wav",
+ "count": 35,
+ "id_scheme": "word-<الكلمة من غير تشكيل> · sentence-<الجملة من غير تشكيل> · letter-<اسم الحرف> (نفس مفاتيح voice.js)",
+ "items": [
+  {
+   "id": "word-ذئب",
+   "text": "ذِئْب",
+   "kind": "word",
+   "exists": true
+  },
+  {
+   "id": "sentence-هذا حرف الذال — الذئب يبدأ به",
+   "text": "هَذَا حَرْف الذَّال — الذِّئْب يَبْدَأ بِهِ",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الأول ذئب",
+   "text": "فِي الأَوَّل ذِئْب",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الوسط غذاء",
+   "text": "فِي الوَسَط غِذَاء",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الآخر أستاذ",
+   "text": "فِي الآخِر أُسْتَاذ",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "word-زرافة",
+   "text": "زَرَافَة",
+   "kind": "word",
+   "exists": true
+  },
+  {
+   "id": "sentence-هذا حرف الزاي — الزرافة تبدأ به",
+   "text": "هَذَا حَرْف الزَّاي — الزَّرَافَة تَبْدَأ بِهِ",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الأول زرافة",
+   "text": "فِي الأَوَّل زَرَافَة",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الوسط جزر",
+   "text": "فِي الوَسَط جَزَر",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الآخر كنز",
+   "text": "فِي الآخِر كَنْز",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "word-شمس",
+   "text": "شَمْس",
+   "kind": "word",
+   "exists": true
+  },
+  {
+   "id": "sentence-هذا حرف الشين — الشمس تبدأ به",
+   "text": "هَذَا حَرْف الشِّين — الشَّمْس تَبْدَأ بِهِ",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الأول شمس",
+   "text": "فِي الأَوَّل شَمْس",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الوسط مشمش",
+   "text": "فِي الوَسَط مِشْمِش",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الآخر ريش",
+   "text": "فِي الآخِر رِيش",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "word-صقر",
+   "text": "صَقْر",
+   "kind": "word",
+   "exists": true
+  },
+  {
+   "id": "sentence-هذا حرف الصاد — الصقر يبدأ به",
+   "text": "هَذَا حَرْف الصَّاد — الصَّقْر يَبْدَأ بِهِ",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الأول صقر",
+   "text": "فِي الأَوَّل صَقْر",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الوسط عصفور",
+   "text": "فِي الوَسَط عُصْفُور",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الآخر قميص",
+   "text": "فِي الآخِر قَمِيص",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "word-سمكة",
+   "text": "سَمَكَة",
+   "kind": "word",
+   "exists": true
+  },
+  {
+   "id": "sentence-هذا حرف السين — السمكة تبدأ به",
+   "text": "هَذَا حَرْف السِّين — السَّمَكَة تَبْدَأ بِهِ",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الأول سمكة",
+   "text": "فِي الأَوَّل سَمَكَة",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الوسط أسد",
+   "text": "فِي الوَسَط أَسَد",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الآخر جلس",
+   "text": "فِي الآخِر جَلَسَ",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "word-دجاجة",
+   "text": "دَجَاجَة",
+   "kind": "word",
+   "exists": true
+  },
+  {
+   "id": "sentence-هذا حرف الدال — الدجاجة تبدأ به",
+   "text": "هَذَا حَرْف الدَّال — الدَّجَاجَة تَبْدَأ بِهِ",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الأول دجاجة",
+   "text": "فِي الأَوَّل دَجَاجَة",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الوسط قدم",
+   "text": "فِي الوَسَط قَدَم",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الآخر أسد",
+   "text": "فِي الآخِر أَسَد",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "word-رمان",
+   "text": "رُمَّان",
+   "kind": "word",
+   "exists": true
+  },
+  {
+   "id": "sentence-هذا حرف الراء — الرمان يبدأ به",
+   "text": "هَذَا حَرْف الرَّاء — الرُّمَّان يَبْدَأ بِهِ",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الأول رمان",
+   "text": "فِي الأَوَّل رُمَّان",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الوسط قرد",
+   "text": "فِي الوَسَط قِرْد",
+   "kind": "sentence",
+   "exists": false
+  },
+  {
+   "id": "sentence-في الآخر بحر",
+   "text": "فِي الآخِر بَحْر",
+   "kind": "sentence",
+   "exists": false
+  }
+ ]
+}

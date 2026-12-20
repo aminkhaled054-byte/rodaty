@@ -1,0 +1,44 @@
+{
+ "id": "pre-let-15",
+ "kind": "حرف",
+ "title": "حَرْف ص",
+ "letter": "ص",
+ "color": "purple",
+ "img": "assets/letters/let-saad-1200.webp",
+ "game": {
+  "trace": "ص",
+  "find": {
+   "answer": "ص",
+   "choices": [
+    "س",
+    "ض",
+    "ط"
+   ]
+  },
+  "build": {
+   "word": "صَقْر",
+   "img": "assets/img/word-saad-600.webp"
+  }
+ },
+ "blocks": [
+  {
+   "t": "p",
+   "x": "هَذَا حَرْف الصَّاد — الصَّقْر يَبْدَأ بِهِ"
+  },
+  {
+   "t": "lines",
+   "x": [
+    "ص",
+    "ص ص ص"
+   ]
+  },
+  {
+   "t": "words",
+   "items": [
+    "فِي الأَوَّل صَقْر",
+    "فِي الوَسَط عُصْفُور",
+    "فِي الآخِر قَمِيص"
+   ]
+  }
+ ]
+}

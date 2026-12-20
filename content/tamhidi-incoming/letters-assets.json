@@ -1,5 +1,5 @@
 {
- "note": "مصدر الحقيقة: assets/letters/manifest.json + voice.js. الـid بترتيب المالك: 0..7 الموجودين (أ ب م ت س ن د ر)، و8..27 الأبجدية للباقي.",
+ "note": "مصدر الحقيقة: assets/letters/manifest.json + voice.js. الـid بترتيب المالك: 0..7 الموجودين (أ ب م ت س ن د ر)، و8..27 الأبجدية للباقي. الكلمة تتبع صورة الكلمة الموجودة (قرار المالك): ذ = ذُرَة لأن word-dhal-600 صورة كوز ذرة.",
  "letters": [
   {
    "id": "pre-let-0",
@@ -127,7 +127,7 @@
    "letter": "ذ",
    "letter_key": "thal",
    "letter_img": "assets/letters/let-thal-1200.webp",
-   "word": "ذئب",
+   "word": "ذُرَة",
    "word_img": "assets/img/word-dhal-600.webp",
    "letter_audio": "letter-thal"
   },

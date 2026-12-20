@@ -128,6 +128,330 @@ const PRE_LESSONS_SURAHS = PRE_SURAH_NAMES.map(function (nm, i) {
   }
   PRE_LESSONS_LETTERS.sort(function (a, b) { return rank(a) - rank(b); });
 })();
+/* ===== محتوى التمهيدي المدمج من تسليم الوكلاء (مولّد — متعدّلش بإيد) =====
+   المطابقة بالحرف مش بالفهرس: الدروس الموجودة بتتصحّح في مكانها، والجديدة بتتضاف
+   في الآخر بترتيب رقم الـid. (ترتيب المصفوفة ≠ ترتيب الـid في البيانات القديمة.) */
+const PRE_LET_PATCH = [
+ {
+  "id": "pre-let-4",
+  "kind": "حرف",
+  "title": "حَرْف س",
+  "letter": "س",
+  "color": "coral",
+  "img": "assets/letters/let-seen-1200.webp",
+  "game": {
+   "trace": "س",
+   "find": {
+    "answer": "س",
+    "choices": [
+     "ش",
+     "ص",
+     "ن"
+    ]
+   },
+   "build": {
+    "word": "سَمَكَة",
+    "img": "assets/img/word-seen-600.webp"
+   }
+  },
+  "blocks": [
+   {
+    "t": "p",
+    "x": "هَذَا حَرْف السِّين — السَّمَكَة تَبْدَأ بِهِ"
+   },
+   {
+    "t": "lines",
+    "x": [
+     "س",
+     "س س س"
+    ]
+   },
+   {
+    "t": "words",
+    "items": [
+     "فِي الأَوَّل سَمَكَة",
+     "فِي الوَسَط أَسَد",
+     "فِي الآخِر جَلَسَ"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pre-let-6",
+  "kind": "حرف",
+  "title": "حَرْف د",
+  "letter": "د",
+  "color": "sun",
+  "img": "assets/letters/let-dal-1200.webp",
+  "game": {
+   "trace": "د",
+   "find": {
+    "answer": "د",
+    "choices": [
+     "ذ",
+     "ر",
+     "ب"
+    ]
+   },
+   "build": {
+    "word": "دَجَاجَة",
+    "img": "assets/img/word-dal-600.webp"
+   }
+  },
+  "blocks": [
+   {
+    "t": "p",
+    "x": "هَذَا حَرْف الدَّال — الدَّجَاجَة تَبْدَأ بِهِ"
+   },
+   {
+    "t": "lines",
+    "x": [
+     "د",
+     "د د د"
+    ]
+   },
+   {
+    "t": "words",
+    "items": [
+     "فِي الأَوَّل دَجَاجَة",
+     "فِي الوَسَط قَدَم",
+     "فِي الآخِر أَسَد"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pre-let-7",
+  "kind": "حرف",
+  "title": "حَرْف ر",
+  "letter": "ر",
+  "color": "purple",
+  "img": "assets/letters/let-raa-1200.webp",
+  "game": {
+   "trace": "ر",
+   "find": {
+    "answer": "ر",
+    "choices": [
+     "ز",
+     "د",
+     "و"
+    ]
+   },
+   "build": {
+    "word": "رُمَّان",
+    "img": "assets/img/word-raa-600.webp"
+   }
+  },
+  "blocks": [
+   {
+    "t": "p",
+    "x": "هَذَا حَرْف الرَّاء — الرُّمَّان يَبْدَأ بِهِ"
+   },
+   {
+    "t": "lines",
+    "x": [
+     "ر",
+     "ر ر ر"
+    ]
+   },
+   {
+    "t": "words",
+    "items": [
+     "فِي الأَوَّل رُمَّان",
+     "فِي الوَسَط قِرْد",
+     "فِي الآخِر بَحْر"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pre-let-12",
+  "kind": "حرف",
+  "title": "حَرْف ذ",
+  "letter": "ذ",
+  "color": "coral",
+  "img": "assets/letters/let-thal-1200.webp",
+  "game": {
+   "trace": "ذ",
+   "find": {
+    "answer": "ذ",
+    "choices": [
+     "د",
+     "ز",
+     "ر"
+    ]
+   },
+   "build": {
+    "word": "ذِئْب",
+    "img": "assets/img/word-dhal-600.webp"
+   }
+  },
+  "blocks": [
+   {
+    "t": "p",
+    "x": "هَذَا حَرْف الذَّال — الذِّئْب يَبْدَأ بِهِ"
+   },
+   {
+    "t": "lines",
+    "x": [
+     "ذ",
+     "ذ ذ ذ"
+    ]
+   },
+   {
+    "t": "words",
+    "items": [
+     "فِي الأَوَّل ذِئْب",
+     "فِي الوَسَط غِذَاء",
+     "فِي الآخِر أُسْتَاذ"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pre-let-13",
+  "kind": "حرف",
+  "title": "حَرْف ز",
+  "letter": "ز",
+  "color": "teal",
+  "img": "assets/letters/let-zay-1200.webp",
+  "game": {
+   "trace": "ز",
+   "find": {
+    "answer": "ز",
+    "choices": [
+     "ر",
+     "ذ",
+     "ن"
+    ]
+   },
+   "build": {
+    "word": "زَرَافَة",
+    "img": "assets/img/word-zay-600.webp"
+   }
+  },
+  "blocks": [
+   {
+    "t": "p",
+    "x": "هَذَا حَرْف الزَّاي — الزَّرَافَة تَبْدَأ بِهِ"
+   },
+   {
+    "t": "lines",
+    "x": [
+     "ز",
+     "ز ز ز"
+    ]
+   },
+   {
+    "t": "words",
+    "items": [
+     "فِي الأَوَّل زَرَافَة",
+     "فِي الوَسَط جَزَر",
+     "فِي الآخِر كَنْز"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pre-let-14",
+  "kind": "حرف",
+  "title": "حَرْف ش",
+  "letter": "ش",
+  "color": "sun",
+  "img": "assets/letters/let-sheen-1200.webp",
+  "game": {
+   "trace": "ش",
+   "find": {
+    "answer": "ش",
+    "choices": [
+     "س",
+     "ص",
+     "ث"
+    ]
+   },
+   "build": {
+    "word": "شَمْس",
+    "img": "assets/img/word-sheen-600.webp"
+   }
+  },
+  "blocks": [
+   {
+    "t": "p",
+    "x": "هَذَا حَرْف الشِّين — الشَّمْس تَبْدَأ بِهِ"
+   },
+   {
+    "t": "lines",
+    "x": [
+     "ش",
+     "ش ش ش"
+    ]
+   },
+   {
+    "t": "words",
+    "items": [
+     "فِي الأَوَّل شَمْس",
+     "فِي الوَسَط مِشْمِش",
+     "فِي الآخِر رِيش"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pre-let-15",
+  "kind": "حرف",
+  "title": "حَرْف ص",
+  "letter": "ص",
+  "color": "purple",
+  "img": "assets/letters/let-saad-1200.webp",
+  "game": {
+   "trace": "ص",
+   "find": {
+    "answer": "ص",
+    "choices": [
+     "س",
+     "ض",
+     "ط"
+    ]
+   },
+   "build": {
+    "word": "صَقْر",
+    "img": "assets/img/word-saad-600.webp"
+   }
+  },
+  "blocks": [
+   {
+    "t": "p",
+    "x": "هَذَا حَرْف الصَّاد — الصَّقْر يَبْدَأ بِهِ"
+   },
+   {
+    "t": "lines",
+    "x": [
+     "ص",
+     "ص ص ص"
+    ]
+   },
+   {
+    "t": "words",
+    "items": [
+     "فِي الأَوَّل صَقْر",
+     "فِي الوَسَط عُصْفُور",
+     "فِي الآخِر قَمِيص"
+    ]
+   }
+  ]
+ }
+];
+(function () {
+  PRE_LET_PATCH.forEach(function (p) {
+    var cur = null;
+    for (var i = 0; i < PRE_LESSONS_LETTERS.length; i++) {
+      if (PRE_LESSONS_LETTERS[i] && PRE_LESSONS_LETTERS[i].letter === p.letter) { cur = PRE_LESSONS_LETTERS[i]; break; }
+    }
+    if (cur) { if (p.title) cur.title = p.title; if (p.blocks) cur.blocks = p.blocks; if (p.game) cur.game = p.game; return; }
+    PRE_LESSONS_LETTERS.push({ id: p.id, kind: p.kind, title: p.title, letter: p.letter, emoji: p.img || p.letter, color: p.color, game: p.game, blocks: p.blocks });
+  });
+})();
+
 window.PRE_LESSONS_LETTERS = PRE_LESSONS_LETTERS;
 window.PRE_LESSONS_NUMS = PRE_LESSONS_NUMS;
 window.PRE_LESSONS_COLORS = PRE_LESSONS_COLORS;

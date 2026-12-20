@@ -32,7 +32,7 @@ const scan = (d) => {
   const out = [];
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     if (e.isDirectory()) out.push(...scan(path.join(d, e.name)));
-    else if (e.name.endsWith('.json') && e.name !== 'audio-required.json') out.push(path.join(d, e.name));
+    else if (e.name.endsWith('.json') && !['audio-required.json', 'letters-assets.json'].includes(e.name)) out.push(path.join(d, e.name));
   }
   return out;
 };

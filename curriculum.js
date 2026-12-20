@@ -905,10 +905,19 @@ const CURRICULUM = [
     return b;
   }
 
+  /* عنوان من غير تشكيل — أي مقارنة أو ريجيكس على العنوان لازم يمر من هنا.
+     السبب: العنوان المشكّل («حَرْف ذ») كان بيكسر درس الحرف كله (خطوتين بدل ٥،
+     من غير كارت حرف ولا مايك ولا ألعاب). */
+  function plainTitle(t) {
+    var s = String(t || '');
+    try { if (window.stripTashkeel) s = window.stripTashkeel(s); } catch (e) {}
+    return s;
+  }
+
   function lessonLetter(ls) {
-    var m = /^حرف\s+(?:ال)?(.)/.exec(ls.title || '');
+    var m = /^حرف\s+(?:ال)?(.)/.exec(plainTitle(ls.title));
     if (m) return m[1];
-    var m2 = /^Letter\s+([A-Za-z])/.exec(ls.title || '');
+    var m2 = /^Letter\s+([A-Za-z])/.exec(plainTitle(ls.title));
     if (m2) return m2[1];
     return null;
   }
@@ -1801,7 +1810,7 @@ const CURRICULUM = [
 
     /* درس سورة (قرآن): لعبة «رتّب كلمات الآية» — من غير صوت خالص */
     (function () {
-      var mq = String(ls.title || '').match(/^سورة\s+(.+)$/);
+      var mq = plainTitle(ls.title).match(/^سورة\s+(.+)$/);
       if (!mq) return;
       var nmQ = mq[1].trim();
       var S = window.SURAHS || {};
@@ -1815,7 +1824,7 @@ const CURRICULUM = [
 
     /* درس شكل (تمهيدي): لعبة «دوس على الشكل» */
     (function () {
-      var ms = String(ls.title || '').match(/^شكل\s*(.+)$/);
+      var ms = plainTitle(ls.title).match(/^شكل\s*(.+)$/);
       if (!ms) return;
       var EM = { 'دَايْرَة': '⭕', 'مُرَبَّع': '🟥', 'مُثَلَّث': '🔺', 'نَجْمَة': '⭐' };
       var nm = ms[1].trim();
@@ -1829,7 +1838,7 @@ const CURRICULUM = [
 
     /* درس لون (تمهيدي): لعبة «دوس على اللون» */
     (function () {
-      var mc = String(ls.title || '').match(/^لون\s*(.+)$/);
+      var mc = plainTitle(ls.title).match(/^لون\s*(.+)$/);
       if (!mc) return;
       var HEX = { 'أَحْمَر': '#E8453C', 'أَزْرَق': '#2D7FF9', 'أَصْفَر': '#F5C518', 'أَخْضَر': '#35A85B', 'أَبْيَض': '#FFFFFF', 'أَسْوَد': '#1B1B1B' };
       var name = mc[1].trim();
@@ -1843,7 +1852,7 @@ const CURRICULUM = [
 
     /* درس رقم إنجليزي: بنك أرقام كامل للعبة «اسمع واختار» */
     (function () {
-      var mn = String(ls.title || '').match(/^(?:Number|رقم)\s*([0-9٠-٩]+)/);
+      var mn = plainTitle(ls.title).match(/^(?:Number|رقم)\s*([0-9٠-٩]+)/);
       if (!mn) return;
       var isAr = /[٠-٩]/.test(mn[1]);
       var num = parseInt(mn[1].replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10);
@@ -1863,7 +1872,7 @@ const CURRICULUM = [
 
     /* درس حرف إنجليزي: نفس المحرّك ببيانات إنجليزية */
     (function () {
-      var mm = String(ls.title || '').match(/^Letter\s*([A-Za-z])/);
+      var mm = plainTitle(ls.title).match(/^Letter\s*([A-Za-z])/);
       if (!mm) return;
       var ec = mm[1].toUpperCase();
       var CONF2 = ['OQ', 'IL', 'PR', 'MW', 'CG', 'EF', 'UV'];
@@ -1873,7 +1882,7 @@ const CURRICULUM = [
         var chn2 = (window.Unlock && Unlock.chain) ? (Unlock.chain('en-letters') || []) : [];
         for (var z2 = 0; z2 < chn2.length; z2++) {
           if (chn2[z2].lesson && chn2[z2].lesson.id === ls.id) break;
-          var m2 = /^Letter\s*([A-Za-z])/.exec((chn2[z2].lesson && chn2[z2].lesson.title) || '');
+          var m2 = /^Letter\s*([A-Za-z])/.exec(plainTitle(chn2[z2].lesson && chn2[z2].lesson.title));
           if (m2) taught.push(m2[1].toUpperCase());
         }
       } catch (e) {}

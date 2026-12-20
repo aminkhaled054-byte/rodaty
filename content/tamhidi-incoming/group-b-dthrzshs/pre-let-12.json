@@ -1,0 +1,44 @@
+{
+ "id": "pre-let-12",
+ "kind": "حرف",
+ "title": "حَرْف ذ",
+ "letter": "ذ",
+ "color": "coral",
+ "img": "assets/letters/let-thal-1200.webp",
+ "game": {
+  "trace": "ذ",
+  "find": {
+   "answer": "ذ",
+   "choices": [
+    "د",
+    "ز",
+    "ر"
+   ]
+  },
+  "build": {
+   "word": "ذِئْب",
+   "img": "assets/img/word-dhal-600.webp"
+  }
+ },
+ "blocks": [
+  {
+   "t": "p",
+   "x": "هَذَا حَرْف الذَّال — الذِّئْب يَبْدَأ بِهِ"
+  },
+  {
+   "t": "lines",
+   "x": [
+    "ذ",
+    "ذ ذ ذ"
+   ]
+  },
+  {
+   "t": "words",
+   "items": [
+    "فِي الأَوَّل ذِئْب",
+    "فِي الوَسَط غِذَاء",
+    "فِي الآخِر أُسْتَاذ"
+   ]
+  }
+ ]
+}
