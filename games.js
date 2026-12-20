@@ -56,7 +56,7 @@ var Game = (function () {
     lockNext(round <= TOTAL);
     var top = el('div', 'play-top');
     /* العدّاد لاتيني معزول بـbdi في كل التطبيق — الرقم العربي ٥ بيتقري ٠ في الخط ده */
-    var left = el('div', 'round', g.emoji + ' ' + g.name + ' · ');
+    var left = el('div', 'round', g.name + ' · ');
     left.appendChild(el('bdi', 'gd-n', round + ' / ' + TOTAL));
     left.lastChild.setAttribute('dir', 'ltr');
     var dots = el('div', 'dots');
@@ -70,7 +70,7 @@ var Game = (function () {
     host.innerHTML = '';
     var box = el('div', 'result');
     var win = ok >= 3;
-    box.appendChild(el('div', 'big', win ? '🏆' : '🌱'));
+    if (win) box.appendChild(el('div', 'big', window.SVGI ? SVGI('star', 54) : ''));
     box.appendChild(el('h2', null, win ? 'شاطر! خلصت اللعبة' : 'محاولة حلوة!'));
     /* صفر في وش الطفل ممنوع — بنقول النتيجة بس لو فيه حاجة صح */
     var ARW = ['صفر', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
@@ -95,10 +95,10 @@ var Game = (function () {
     if (!window.__playSeq) {
       var row = el('div');
       row.style.display = 'flex'; row.style.gap = '10px'; row.style.justifyContent = 'center'; row.style.flexWrap = 'wrap';
-      var again = el('button', 'btn teal', '🔁 العب تاني');
+      var again = el('button', 'btn teal', 'العب تاني');
       again.type = 'button';
       again.onclick = function () { Sound.sfx.tap(); if (onDone) onDone('again'); };
-      var back = el('button', 'btn ghost', '🎮 كل الألعاب');
+      var back = el('button', 'btn ghost', 'كل الألعاب');
       back.type = 'button';
       back.onclick = function () { Sound.sfx.tap(); if (onDone) onDone('back'); };
       row.appendChild(again);
@@ -138,7 +138,7 @@ var Game = (function () {
     btn.classList.add(ok ? 'correct' : 'wrong');
     if (ok) {
       Sound.sfx.good();
-      flash(host, '⭐ برافو!', true);
+      flash(host, 'برافو!', true);
       if (window.Praise) Praise.show();
     } else {
       Sound.sfx.bad();
@@ -256,9 +256,13 @@ var Game = (function () {
       /* سؤال حرف = حروف بس: مفيش صورة كلمة جوه سؤال الحرف */
       var W = (window.LETTER_WORDS || {})[target.ch];
       if (W && picRound) {
+        /* صورة الكلمة الحقيقية — مفيش إيموجي في وش الطفل */
         var pic = el('div', 'prompt-pic');
-        if (W.svg) { pic.innerHTML = W.svg; } else { pic.textContent = W.e || ''; }
-        p.appendChild(pic);
+        var _wp = wordImg(target.ch);
+        if (_wp) pic.innerHTML = '<img class="word-pic" src="' + _wp + '" alt="">';
+        else if (W.svg) pic.innerHTML = W.svg;
+        else pic = null;
+        if (pic) p.appendChild(pic);
       }
       /* خريطة نص السؤال → مفتاح الكليب (assets/sounds/all-required.json) */
       function findQKey(ch, cb) {
@@ -281,7 +285,7 @@ var Game = (function () {
           if (window.Voice && Voice.letterKey(fallbackLetter || ch)) Voice.play(Voice.letterKey(fallbackLetter || ch));
         });
       }
-      var spk = el('button', 'btn sun', '🔊 اسمع تاني');
+      var spk = el('button', 'btn sun', (window.SVGI ? SVGI('sound', 16) : '') + ' اسمع تاني');
       spk.type = 'button';
       spk.onclick = function () {
         if (LGnum && window.Voice && Voice.play) { try { Voice.play('num-' + target.ch); return; } catch (e) {} }
@@ -375,9 +379,9 @@ var Game = (function () {
       var p = el('div', 'prompt');
       var _wimg = wordImg(L.ch);
       if (_wimg) { var _pi = el('div', 'prompt-pic'); _pi.innerHTML = '<img class="word-pic" src="' + _wimg + '" alt="">'; p.appendChild(_pi); }
-      else p.appendChild(el('div', 'big-emoji', W.e));
+      else if (W && W.svg) { var _svgp = el('div', 'prompt-pic'); _svgp.innerHTML = W.svg; p.appendChild(_svgp); }
       p.appendChild(el('div', 'q', 'إيه أول حرف في «' + W.w + '»؟'));
-      var spk = el('button', 'btn sun sm', '🔊 اسمع الكلمة');
+      var spk = el('button', 'btn sun sm', (window.SVGI ? SVGI('sound', 16) : '') + ' اسمع الكلمة');
       spk.type = 'button';
       if (window.Voice) Voice.bind(spk, Voice.wordKey(W.w));
       else spk.style.display = 'none';

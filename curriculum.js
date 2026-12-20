@@ -2445,9 +2445,9 @@ const CURRICULUM = [
             prog.textContent = '';
             host.innerHTML = '';
             var _stars = (window.App && App.state && App.state.stars) || 0;
-            starRow.innerHTML = '<div class="play-star-big">⭐</div>' +
+            starRow.innerHTML = '<div class="play-star-big">' + (window.SVGI ? SVGI('star', 40) : '') + '</div>' +
               '<div class="play-star-t">خلصت التلات ألعاب</div>' +
-              '<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars) + ' ⭐</div>';
+              '<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars) + '</div>';
             starRow.style.display = '';
             try { var _sw = playBox.closest ? playBox.closest('.steps') : null; if (_sw) _sw.classList.add('is-starred'); } catch (eSt) {}
             window.__playSeq = false;

@@ -451,7 +451,8 @@ var App = (function () {
     }
 
     var stars = +(window.__lessonStars || 0);
-    if (stars > 0) card.appendChild(el('div', 'done-stars', 'نجومك: ' + String(state.stars || 0) + ' ⭐'));
+    var _stN = +(state.stars || 0);
+    if (stars > 0 && _stN > 0) card.appendChild(el('div', 'done-stars', 'نجومك: ' + String(_stN)));
 
     var nx = info.next || null;
     var goBtn = el('button', 'btn sun wide done-next', nx ? ('الدرس الجاي: ' + nx.title + ' ←') : 'يلا نروح الرئيسية ←');

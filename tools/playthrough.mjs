@@ -125,92 +125,229 @@ for (const [book, idx] of LESSONS) {
     if (step === 2) {
       check(`${tag}: مسار الكتابة موجود`, Number(m.beads) > 0, { beads: m.beads });
       check(`${tag}: البيليه جوّه الحبر`, m.beadInside === true, { beadInside: m.beadInside });
-      /* رسم حقيقي: خط عمودي على اللوحة، وبعدها نقيس التغطية */
-      const box = await page.evaluate(() => { const c = document.querySelector('.tp-canvas'); if (!c) return null; const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+      /* رسم حقيقي: نخطّط على مستطيل حبر الحرف كله، وبعدها نقيس التغطية */
+      const box = await page.evaluate(() => { const c = document.querySelector('.tp-canvas'); if (!c) return null; const r = c.getBoundingClientRect(); const mb = (c.getAttribute('data-maskbox') || '').split(',').map(Number); return { x: r.left, y: r.top, w: r.width, h: r.height, mb }; });
       if (box) {
-        const cx = box.x + box.w / 2, y0 = box.y + box.h * 0.2, y1 = box.y + box.h * 0.8;
-        await page.mouse.move(cx, y0); await page.mouse.down();
-        for (let i = 1; i <= 12; i++) { await page.mouse.move(cx, y0 + (y1 - y0) * i / 12); await sleep(18); }
-        await page.mouse.up(); await sleep(500);
-        const cov = await page.evaluate(() => { const r = document.querySelector('.tp-ring'); return r ? r.getAttribute('data-cov') : null; });
-        check(`${tag}: الرسم سجّل حبر وتقدّم`, cov != null && Number(cov) > 0, { cov });
+        const mb2 = (box.mb && box.mb.length === 4 && box.mb[2] > box.mb[0]) ? box.mb : [box.w * 0.2, box.h * 0.15, box.w * 0.8, box.h * 0.85];
+        const x0 = box.x + mb2[0], x1 = box.x + mb2[2], y0 = box.y + mb2[1], y1 = box.y + mb2[3];
+        await page.mouse.move(x0, y0); await page.mouse.down();
+        const rows = 22;
+        for (let i = 0; i <= rows; i++) {
+          const yy = y0 + (y1 - y0) * i / rows;
+          await page.mouse.move(x0, yy); await page.mouse.move(x1, yy);
+          await sleep(14);
+        }
+        await page.mouse.up(); await sleep(700);
+        const cov = await page.evaluate(() => { const r = document.querySelector('.tp-ring'); const c = document.querySelector('.tp-canvas'); return { ring: r ? r.getAttribute('data-cov') : null, cv: c ? c.getAttribute('data-cov') : null }; });
+        check(`${tag}: الرسم سجّل حبر وتقدّم`, cov.ring != null && Number(cov.ring) > 0, cov);
+        check(`${tag}: التغطية وصلت حد النجاح (٥٠٪)`, Number(cov.cv) >= 50, cov);
       }
     }
     await page.screenshot({ path: path.join(OUT, tag + '.png') }).catch(() => {});
 
-    if (step === 3 || step === 4) {
-      const kind = await page.evaluate(`(() => { ${VIS} if (!host) return null; if (host.querySelector('.match-grid')) return 'match'; if (host.querySelector('.quiz-host')) return 'quiz';
-        if (host.querySelector('.q, .opt, .lesson-games, .game')) return 'find'; return 'other'; })()`);
-      if (kind === 'match') {
-        const tiles = await page.evaluate(`(() => { ${VIS}
-          const words = [...host.querySelectorAll('.match-word')];
-          const emo = /[\\u{1F300}-\\u{1FAFF}\\u{2600}-\\u{27BF}]/u;
-          return { pairs: words.length, imgs: words.filter(w => w.querySelector('img.mw-pic')).length,
-            emoji: words.filter(w => emo.test(w.textContent || '')).length,
-            letterEmoji: [...host.querySelectorAll('.match-letter')].filter(w => emo.test(w.textContent || '')).length };
-        })()`);
-        check(`${tag}: «وصّل» كلماتها صور حقيقية`, tiles.pairs > 0 && tiles.imgs === tiles.pairs, tiles);
-        check(`${tag}: «وصّل» مفيش إيموجي`, tiles.emoji === 0 && tiles.letterEmoji === 0, tiles);
-        for (let pi = 0; pi < tiles.pairs; pi++) {
-          await page.evaluate(`(() => { ${VIS} const l = host.querySelector('.match-letter[data-pair="${pi}"]');
-            if (l) { ['pointerdown','pointerup','click'].forEach(t => l.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true }))); l.click(); } })()`).catch(() => {});
-          await sleep(280);
-          await page.evaluate(`(() => { ${VIS} const w = host.querySelector('.match-word[data-pair="${pi}"]');
-            if (w) { ['pointerdown','pointerup','click'].forEach(t => w.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true }))); w.click(); } })()`).catch(() => {});
-          await sleep(480);
+    /* ---------- «التالي» الحقيقي: نفتحه بشرط الخطوة، ندوسه، ونتأكد إنه قدّم ---------- */
+    const readNext = () => page.evaluate(`(() => { ${VIS}
+      const nx = document.querySelector('.steps-foot .steps-next');
+      if (!nx) return { none: true, disabled: true };
+      const r = nx.getBoundingClientRect();
+      const d = document.querySelector('.step-dot.is-on');
+      const lk = document.querySelector('.steps-lock');
+      return { disabled: !!nx.disabled, label: (nx.textContent || '').trim(),
+        lock: lk ? (lk.textContent || '').trim() : '', dot: d ? d.getAttribute('data-step') : null,
+        inView: r.bottom <= innerHeight + 1 }; })()`);
+    let adv = await readNext();
+    if (step === 1 && adv.disabled) {
+      /* خطوة النطق: الطفل بيدوس المايك — أي محاولة (حتى الخطأ) بتفتح التالي */
+      await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
+      for (let t = 0; t < 14 && adv.disabled; t++) { await sleep(500); adv = await readNext(); }
+    }
+    for (let t = 0; t < 6 && adv.disabled; t++) { await sleep(500); adv = await readNext(); }
+    check(`${tag}: زر التالي اتفتح بعد عمل الخطوة`, !adv.disabled, { label: adv.label, lock: adv.lock });
+    if (!adv.disabled) {
+      await page.evaluate(`(() => { const nx = document.querySelector('.steps-foot .steps-next'); if (nx) nx.click(); })()`).catch(() => {});
+      await sleep(step === 4 ? 2600 : 1100);
+      const after = await page.evaluate(() => { const d = document.querySelector('.step-dot.is-on'); return { dot: d ? d.getAttribute('data-step') : null, hash: location.hash }; });
+      if (step < 4) check(`${tag}: «التالي» قدّم للخطوة ${step + 2}`, after.dot === String(step + 2), after);
+      else if (book === LESSONS[LESSONS.length - 1][0] && idx === LESSONS[LESSONS.length - 1][1]) {
+        /* آخر درس: «خلّص الدرس» لازم يوصل لشاشة النهاية بالنجوم */
+        const dn = await page.evaluate(() => {
+          const s = document.querySelector('.done-screen');
+          const txt = s ? (s.innerText || '').replace(/\s+/g, ' ').trim() : '';
+          const emo = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+          const st = s ? s.querySelector('.done-stars') : null;
+          const stT = st ? (st.textContent || '').trim() : null;
+          return { hash: location.hash, has: !!s, txt: txt.slice(0, 140), stars: stT,
+            zero: !!stT && /(^|\D)0(\D|$)/.test(stT), emoji: s ? emo.test(txt) : false,
+            aud: (window.__aud || []).filter(a => a.ev === 'play').map(a => a.src) };
+        });
+        check('النهاية: شاشة «برافو» ظهرت بعد خلّص الدرس', dn.hash === '#/done' && dn.has, { hash: dn.hash, txt: dn.txt });
+        check('النهاية: نجوم ظاهرة ومفيش «٠ نجمة»', !!dn.stars && !dn.zero, { stars: dn.stars });
+        check('النهاية: مفيش إيموجي في نص الشاشة', !dn.emoji, { txt: dn.txt });
+        await page.screenshot({ path: path.join(OUT, 'done.png') }).catch(() => {});
+      }
+    }
+
+    /* ---------- خطوة اللعب: التلات ألعاب بالترتيب (وصّل · اسمع واختار · ابني الكلمة) ---------- */
+    if (step === 3) {
+      const nextRect = () => page.evaluate(`(() => { ${VIS}
+        const nx = document.querySelector('.steps-foot .steps-next');
+        if (!nx) return null;
+        const r = nx.getBoundingClientRect();
+        return { h: Math.round(r.height), bottom: Math.round(r.bottom), gap: Math.round(innerHeight - r.bottom), inView: r.bottom <= innerHeight + 1 }; })()`);
+      const gstate = () => page.evaluate(`(() => { ${VIS} if (!host) return { kind: 'none' };
+        if (host.querySelector('.match-grid')) return { kind: 'match' };
+        if (host.querySelector('.letter-pool')) return { kind: 'build' };
+        if (host.querySelector('.opts')) return { kind: 'find' };
+        if (host.querySelector('.result')) return { kind: 'result' };
+        return { kind: 'wait' }; })()`);
+      const seenFind = new Set(), seenBuild = new Set();
+      for (let gi = 1; gi <= 3; gi++) {
+        const gtag = `${tag}-g${gi}`;
+        let g0 = { kind: 'wait' };
+        for (let t = 0; t < 24; t++) { g0 = await gstate(); if (!['wait', 'none'].includes(g0.kind)) break; await sleep(400); }
+        check(`${gtag}: اللعبة ${gi} ظهرت`, ['match', 'find', 'build'].includes(g0.kind), g0);
+        if (!['match', 'find', 'build'].includes(g0.kind)) break;
+        let nR = await nextRect();
+        check(`${gtag}: التالي جوّه الشاشة أثناء اللعب (${g0.kind})`, !!nR && nR.inView && nR.gap >= 8, nR);
+        if (g0.kind === 'match') {
+          const tiles = await page.evaluate(`(() => { ${VIS}
+            const words = [...host.querySelectorAll('.match-word')];
+            const emo = /[\\u{1F300}-\\u{1FAFF}\\u{2600}-\\u{27BF}]/u;
+            return { pairs: words.length, imgs: words.filter(w => w.querySelector('img.mw-pic')).length,
+              emoji: words.filter(w => emo.test(w.textContent || '')).length,
+              letterEmoji: [...host.querySelectorAll('.match-letter')].filter(w => emo.test(w.textContent || '')).length }; })()`);
+          check(`${gtag}: «وصّل» كلماتها صور حقيقية`, tiles.pairs > 0 && tiles.imgs === tiles.pairs, tiles);
+          check(`${gtag}: «وصّل» مفيش إيموجي`, tiles.emoji === 0 && tiles.letterEmoji === 0, tiles);
+          for (let pi = 0; pi < tiles.pairs; pi++) {
+            await page.evaluate(`(() => { ${VIS} const l = host.querySelector('.match-letter[data-pair="${pi}"]');
+              if (l) { ['pointerdown','pointerup','click'].forEach(t => l.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true }))); l.click(); } })()`).catch(() => {});
+            await sleep(280);
+            await page.evaluate(`(() => { ${VIS} const w = host.querySelector('.match-word[data-pair="${pi}"]');
+              if (w) { ['pointerdown','pointerup','click'].forEach(t => w.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true }))); w.click(); } })()`).catch(() => {});
+            await sleep(480);
+          }
+          const dn = await page.evaluate(`(() => { ${VIS} return { ok: host ? host.querySelectorAll('.match-tile.is-ok').length : 0 }; })()`);
+          check(`${gtag}: «وصّل» اتلعبت كل الأزواج`, tiles.pairs > 0 && dn.ok >= tiles.pairs, dn);
+        } else if (g0.kind === 'find') {
+          for (let rr = 0; rr < 5; rr++) {
+            const rd = await page.evaluate(`(() => { ${VIS} if (!host) return null;
+              const q = host.querySelector('.q');
+              const btns = [...host.querySelectorAll('button.opt')].filter(b => vis(b));
+              return { q: q ? q.textContent.trim() : null, opts: btns.map(b => (b.textContent || '').trim()),
+                imgs: btns.map(b => (b.querySelector('img') || {}).getAttribute ? (b.querySelector('img').getAttribute('src') || '') : ''),
+                target: host.getAttribute('data-target') }; })()`).catch(() => null);
+            if (!rd || !rd.opts.length) break;
+            const key = (rd.q || '') + '|' + rd.opts.slice().sort().join(',');
+            check(`${gtag}: «اسمع واختار» جولة ${rr + 1} مش مكررة`, !seenFind.has(key), { q: rd.q, opts: rd.opts });
+            seenFind.add(key);
+            check(`${gtag}: «اسمع واختار» جولة ${rr + 1} مفيش إيموجي`, !EMOJI.test((rd.q || '') + ' ' + rd.opts.join(' ')), { q: rd.q, opts: rd.opts });
+            if (rd.imgs.some(Boolean)) check(`${gtag}: «اسمع واختار» جولة ${rr + 1} خياراتها صور حقيقية`, rd.imgs.filter(Boolean).every(x => /word-/.test(x)), rd.imgs);
+            const pick = rd.target && rd.opts.includes(rd.target) ? rd.target : rd.opts[0];
+            await page.evaluate((p2) => {
+              const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
+              const host2 = [...document.querySelectorAll('.step-node')].filter(vis)[0];
+              const b = [...host2.querySelectorAll('button.opt')].find(x => (x.textContent || '').trim() === p2);
+              if (b) b.click();
+            }, pick).catch(() => {});
+            await sleep(1500);
+          }
+        } else {
+          for (let rr = 0; rr < 5; rr++) {
+            const rd = await page.evaluate(`(() => { ${VIS} if (!host) return null;
+              const img = host.querySelector('.prompt-pic img');
+              const slots = [...host.querySelectorAll('.slot')];
+              const pool = [...host.querySelectorAll('.pool-btn')].map(b => (b.textContent || '').trim()).sort().join('');
+              return { word: img ? (img.getAttribute('src') || '').split('/').pop() : null, slots: slots.length, pool,
+                filled: slots.filter(s => s.classList.contains('filled')).length,
+                emoji: EMOJI_T.test((host.querySelector('.prompt') || {}).textContent || '') }; })()`.replace('EMOJI_T', EMOJI.toString())).catch(() => null);
+            if (!rd || !rd.slots) break;
+            const wkey = rd.word || ('slots:' + rd.pool);
+            check(`${gtag}: «ابني الكلمة» جولة ${rr + 1} كلمة مختلفة`, !seenBuild.has(wkey), { word: rd.word, seen: [...seenBuild] });
+            seenBuild.add(wkey);
+            check(`${gtag}: «ابني الكلمة» جولة ${rr + 1} مفيش إيموجي`, rd.emoji === false, { word: rd.word });
+            for (let pos = 0; pos < rd.slots; pos++) {
+              for (let at = 0; at < 6; at++) {
+                const res2 = await page.evaluate(`(() => { ${VIS}
+                  const slots = [...host.querySelectorAll('.slot')];
+                  if (!slots[${pos}] || slots[${pos}].classList.contains('filled')) return 'done';
+                  const b = [...host.querySelectorAll('.pool-btn')].filter(x => !x.classList.contains('used') && !x.classList.contains('is-wrong'))[0];
+                  if (!b) return 'none';
+                  b.click(); return 'clicked'; })()`).catch(() => 'none');
+                await sleep(420);
+                if (res2 !== 'clicked') break;
+              }
+            }
+            const doneB = await page.evaluate(`(() => { ${VIS} const s = [...host.querySelectorAll('.slot')]; return { filled: s.filter(x => x.classList.contains('filled')).length, slots: s.length }; })()`);
+            check(`${gtag}: «ابني الكلمة» جولة ${rr + 1} اتبنت`, doneB.slots > 0 && doneB.filled === doneB.slots, doneB);
+            await sleep(1400);
+          }
         }
-        const dn = await page.evaluate(`(() => { ${VIS} return { ok: host ? host.querySelectorAll('.match-tile.is-ok').length : 0 }; })()`);
-        check(`${tag}: «وصّل» اتلعبت كل الأزواج`, tiles.pairs > 0 && dn.ok >= tiles.pairs, dn);
-        await page.screenshot({ path: path.join(OUT, tag + '-done.png') }).catch(() => {});
-      } else if (kind === 'find') {
-        const seen = new Set();
-        for (let rr = 0; rr < 5; rr++) {
-          const rd = await page.evaluate(`(() => { ${VIS} if (!host) return null;
-            const q = host.querySelector('.q');
-            const btns = [...host.querySelectorAll('button')].filter(b => vis(b) && (b.textContent || '').trim());
-            return { q: q ? q.textContent.trim() : null, opts: btns.map(b => (b.textContent || '').trim()),
-              imgs: [...host.querySelectorAll('button img')].map(i => i.getAttribute('src') || ''), target: host.getAttribute('data-target') };
-          })()`).catch(() => null);
-          if (!rd || !rd.opts.length) break;
-          const key = (rd.q || '') + '|' + rd.opts.slice().sort().join(',');
-          check(`${tag}: جولة ${rr + 1} مش مكررة`, !seen.has(key), { q: rd.q, opts: rd.opts });
-          seen.add(key);
-          if (rd.imgs.length) check(`${tag}: جولة ${rr + 1} خياراتها صور`, rd.imgs.every(x => /word-/.test(x)), rd.imgs.length);
-          else check(`${tag}: جولة ${rr + 1} مفيش إيموجي`, !rd.opts.some(o => EMOJI.test(o)), rd.opts);
-          const pick = rd.target && rd.opts.includes(rd.target) ? rd.target : rd.opts[0];
-          await page.evaluate((p2) => {
-            const vis = el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
-            const host = [...document.querySelectorAll('.step-node')].filter(vis)[0];
-            const b = [...host.querySelectorAll('button')].find(x => (x.textContent || '').trim() === p2);
-            if (b) b.click();
-          }, pick).catch(() => {});
-          await sleep(1400);
+        let gR = { kind: 'wait' };
+        for (let t = 0; t < 20; t++) { gR = await gstate(); if (gR.kind === 'result') break; await sleep(400); }
+        check(`${gtag}: شاشة نتيجة اللعبة ${gi}`, gR.kind === 'result', gR);
+        nR = await nextRect();
+        check(`${gtag}: التالي جوّه الشاشة على شاشة النتيجة`, !!nR && nR.inView && nR.gap >= 8, nR);
+        await page.screenshot({ path: path.join(OUT, gtag + '-result.png') }).catch(() => {});
+        await page.evaluate(`(() => { const b = document.querySelector('.play-cont'); if (b) b.click(); })()`).catch(() => {});
+        await sleep(1000);
+      }
+      let starred = null;
+      for (let t = 0; t < 20; t++) {
+        starred = await page.evaluate(`(() => { const s = document.querySelector('.play-star'); return s && s.offsetParent ? (s.textContent || '').replace(/\\s+/g, ' ').trim() : null; })()`);
+        if (starred) break;
+        await sleep(400);
+      }
+      check(`${tag}: «خلصت التلات ألعاب» ظهرت`, !!starred, { starred });
+      const nEnd = await nextRect();
+      check(`${tag}: التالي جوّه الشاشة بعد التلات ألعاب`, !!nEnd && nEnd.inView && nEnd.gap >= 8, nEnd);
+      await page.screenshot({ path: path.join(OUT, tag + '-after-games.png') }).catch(() => {});
+    }
+
+    /* ---------- خطوة المراجعة ---------- */
+    if (step === 4) {
+      const seenR = new Set();
+      for (let rr = 0; rr < 4; rr++) {
+        const kind = await page.evaluate(`(() => { ${VIS} if (!host) return null;
+          if (host.querySelector('.quiz-host')) return 'quiz'; if (host.querySelector('.rv-opts')) return 'rv'; return 'other'; })()`);
+        if (kind === 'rv') {
+          const opts = await page.evaluate(`(() => { ${VIS} return [...host.querySelectorAll('.rv-opt')].map(b => (b.textContent || '').trim()); })()`);
+          check(`${tag}: سؤال المراجعة ظاهر`, opts.length >= 2, opts);
+          check(`${tag}: سؤال المراجعة مفيش إيموجي`, !opts.some(o => EMOJI.test(o)), opts);
+          for (let oi = 0; oi < opts.length; oi++) {
+            const doneOk = await page.evaluate(`(() => { ${VIS}
+              const bs = [...host.querySelectorAll('.rv-opt')].filter(b => !b.disabled);
+              if (!bs.length) return 'locked';
+              bs[0].click(); return !!host.querySelector('.rv-ok'); })()`).catch(() => 'err');
+            await sleep(700);
+            const okNow = await page.evaluate(`(() => { ${VIS} return !!host.querySelector('.rv-ok'); })()`);
+            if (okNow) { check(`${tag}: المراجعة اتجاوبت`, true, { okNow }); break; }
+          }
+          break;
         }
-      } else if (kind === 'quiz') {
-        const seen = new Set();
-        for (let rr = 0; rr < 3; rr++) {
-          const rd = await page.evaluate(`(() => { ${VIS} if (!host) return null;
-            const q = host.querySelector('.quiz-p');
-            const box = host.querySelector('.quiz-q');
+        if (kind === 'quiz') {
+          const rd = await page.evaluate(`(() => { ${VIS}
+            const q = host.querySelector('.quiz-p'); const box = host.querySelector('.quiz-q');
             const opts = [...host.querySelectorAll('.quiz-o')].map(b => (b.textContent || '').trim());
-            return { q: q ? q.textContent.trim() : null, opts, answer: box ? box.getAttribute('data-answer') : null };
-          })()`).catch(() => null);
-          if (!rd || !rd.opts.length) break;
+            return { q: q ? q.textContent.trim() : null, opts, answer: box ? box.getAttribute('data-answer') : null,
+              start: !!host.querySelector('.quiz-start') }; })()`).catch(() => null);
+          if (!rd) break;
+          if (rd.start) { await page.evaluate(`(() => { ${VIS} const b = host.querySelector('.quiz-start'); if (b) b.click(); })()`).catch(() => {}); await sleep(900); continue; }
+          if (!rd.opts.length) break;
           const key = (rd.q || '') + '|' + rd.opts.slice().sort().join(',');
-          check(`${tag}: سؤال ${rr + 1} مش مكرر`, !seen.has(key), { q: rd.q, opts: rd.opts });
-          seen.add(key);
-          check(`${tag}: سؤال ${rr + 1} مفيش إيموجي`, !rd.opts.some(o => EMOJI.test(o)), rd.opts);
+          check(`${tag}: سؤال المراجعة ${rr + 1} مش مكرر`, !seenR.has(key), { q: rd.q, opts: rd.opts });
+          seenR.add(key);
+          check(`${tag}: سؤال المراجعة ${rr + 1} مفيش إيموجي`, !EMOJI.test((rd.q || '') + ' ' + rd.opts.join(' ')), { q: rd.q });
           const pick = rd.answer && rd.opts.includes(rd.answer) ? rd.answer : rd.opts[0];
           await page.evaluate((p2) => {
             const vis = el => el && getComputedStyle(el).display !== 'none';
-            const host = [...document.querySelectorAll('.step-node')].filter(vis)[0];
-            const b = [...host.querySelectorAll('.quiz-o')].find(x => (x.textContent || '').trim() === p2);
+            const host2 = [...document.querySelectorAll('.step-node')].filter(vis)[0];
+            const b = [...host2.querySelectorAll('.quiz-o')].find(x => (x.textContent || '').trim() === p2);
             if (b) b.click();
           }, pick).catch(() => {});
           await sleep(1300);
+          continue;
         }
-      } else if (kind === 'other') {
-        check(`${tag}: نوع اللعبة معروف`, false, kind);
+        break;
       }
     }
   }

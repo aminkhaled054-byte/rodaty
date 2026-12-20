@@ -20,9 +20,11 @@
         : words[randInt(0, words.length - 1)];
       var letters = W.bare.split('');
       var p = el('div', 'prompt');
-      p.appendChild(el('div', 'big-emoji', W.e));
+      var _bw = wordImg(W.bare.charAt(0));
+      if (_bw) { var _bp = el('div', 'prompt-pic'); _bp.innerHTML = '<img class="word-pic" src="' + _bw + '" alt="">'; p.appendChild(_bp); }
+      else if (W.e && String(W.e).indexOf('<svg') === 0) { var _bp2 = el('div', 'prompt-pic'); _bp2.innerHTML = W.e; p.appendChild(_bp2); }
       p.appendChild(el('div', 'q', 'رتّب الحروف وابني الكلمة'));
-      var spk = el('button', 'btn sun sm', '🔊 اسمع');
+      var spk = el('button', 'btn sun sm', (window.SVGI ? SVGI('sound', 16) : '') + ' اسمع');
       spk.type = 'button';
       if (useLG && LG.data.word_key && window.Voice) Voice.bind(spk, LG.data.word_key);
       else if (window.Voice) Voice.bind(spk, Voice.wordKey(W.w));
