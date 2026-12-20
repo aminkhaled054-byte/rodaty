@@ -4,6 +4,7 @@
     book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M19 18v3H6.5A2.5 2.5 0 0 1 4 18.5"/>',
     calc: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><rect x="7.5" y="6.5" width="9" height="3.5" rx="1"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/><circle cx="8.5" cy="17.5" r="1"/><circle cx="12" cy="17.5" r="1"/><circle cx="15.5" cy="17.5" r="1"/>',
     letters: '<path d="M3 18 7.5 6l4.5 12"/><path d="M4.7 14h5.6"/><path d="M14 18V6h3a3 3 0 0 1 0 6h-3"/>',
+    link: '<path d="M4 12h16"/><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/>',
     faith: '<path d="M12 3v18"/><path d="M12 8a4 4 0 0 1 4 4H8a4 4 0 0 1 4-4Z"/><path d="M5 21h14"/>',
     clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/>',
     school: '<path d="M3 10 12 4l9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',

@@ -538,13 +538,17 @@ for (const [book, idx] of LESSONS) {
               letterEmoji: [...host.querySelectorAll('.match-letter')].filter(w => emo.test(w.textContent || '')).length }; })()`);
           check(`${gtag}: «وصّل» كلماتها صور حقيقية`, tiles.pairs > 0 && tiles.imgs === tiles.pairs, tiles);
           check(`${gtag}: «وصّل» مفيش إيموجي`, tiles.emoji === 0 && tiles.letterEmoji === 0, tiles);
+          /* التوصيل بقى بالسحب: بنسحب فعليًا بالماوس من الحرف للصورة */
           for (let pi = 0; pi < tiles.pairs; pi++) {
-            await page.evaluate(`(() => { ${VIS} const l = host.querySelector('.match-letter[data-pair="${pi}"]');
-              if (l) { ['pointerdown','pointerup','click'].forEach(t => l.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true }))); l.click(); } })()`).catch(() => {});
-            await sleep(280);
-            await page.evaluate(`(() => { ${VIS} const w = host.querySelector('.match-word[data-pair="${pi}"]');
-              if (w) { ['pointerdown','pointerup','click'].forEach(t => w.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true }))); w.click(); } })()`).catch(() => {});
-            await sleep(480);
+            const box = await page.evaluate(`(() => { ${VIS} const l = host.querySelector('.match-letter[data-pair="${pi}"]');
+              const w = host.querySelector('.match-word[data-pair="${pi}"]');
+              if (!l || !w) return null;
+              const a = l.getBoundingClientRect(), b = w.getBoundingClientRect();
+              return { ax: a.left + a.width / 2, ay: a.top + a.height / 2, bx: b.left + b.width / 2, by: b.top + b.height / 2 }; })()`);
+            if (!box) continue;
+            await page.mouse.move(box.ax, box.ay); await page.mouse.down(); await sleep(90);
+            for (let st = 1; st <= 6; st++) { await page.mouse.move(box.ax + (box.bx - box.ax) * st / 6, box.ay + (box.by - box.ay) * st / 6); await sleep(45); }
+            await page.mouse.up(); await sleep(520);
           }
           const dn = await page.evaluate(`(() => { ${VIS} return { ok: host ? host.querySelectorAll('.match-tile.is-ok').length : 0 }; })()`);
           check(`${gtag}: «وصّل» اتلعبت كل الأزواج`, tiles.pairs > 0 && dn.ok >= tiles.pairs, dn);

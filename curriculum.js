@@ -2705,7 +2705,7 @@ const CURRICULUM = [
           }
         } catch (eM) {}
         var top = el('div', 'play-top');
-        top.appendChild(el('div', 'round', (window.SVGI ? SVGI('letters', 16) : '') + ' وصّل الحرف بالكلمة'));
+        top.appendChild(el('div', 'round', (window.SVGI ? SVGI('link', 16) : '') + ' وصّل الحرف بالكلمة'));
         host.appendChild(top);
         var grid = el('div', 'match-grid');
         var colL = el('div', 'match-col');
@@ -2722,9 +2722,10 @@ const CURRICULUM = [
         function drawArrow(fromEl, toEl) {
           try {
             var hr = host.getBoundingClientRect(), a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
-            var x1 = a.left - hr.left, y1 = a.top - hr.top + a.height / 2;
-            var x2 = b.right - hr.left, y2 = b.top - hr.top + b.height / 2;
-            var mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - Math.min(46, Math.abs(y1 - y2) * 0.35 + 18);
+            /* من نص الكارت لنص الكارت التاني — العمودين جنب بعض فالحافتين بيلزقوا في بعض */
+            var x1 = a.left - hr.left + a.width / 2, y1 = a.top - hr.top + a.height / 2;
+            var x2 = b.left - hr.left + b.width / 2, y2 = b.top - hr.top + b.height / 2;
+            var mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 34;
             var d = 'M' + x1 + ' ' + y1 + ' Q' + mx + ' ' + my + ' ' + x2 + ' ' + y2;
             var p = document.createElementNS(SVGNS, 'path');
             p.setAttribute('d', d);
@@ -2808,16 +2809,68 @@ const CURRICULUM = [
       }
       /* السحب في لعبة التوصيل بيكمّل المطابقة زي الدوسة */
       try {
-        var _dragSrc = null;
+        var _dragSrc = null, _liveSvg = null, _livePath = null, _liveHead = null;
+        var SVGNS2 = 'http://www.w3.org/2000/svg';
+        function _liveLayer() {
+          if (_liveSvg && _liveSvg.parentNode) return _liveSvg;
+          _liveSvg = document.createElementNS(SVGNS2, 'svg');
+          _liveSvg.setAttribute('class', 'match-arrow-layer match-live');
+          _liveSvg.setAttribute('aria-hidden', 'true');
+          playBox.appendChild(_liveSvg);
+          _livePath = document.createElementNS(SVGNS2, 'path');
+          _livePath.setAttribute('class', 'match-arrow match-arrow-live');
+          _liveSvg.appendChild(_livePath);
+          _liveHead = document.createElementNS(SVGNS2, 'circle');
+          _liveHead.setAttribute('r', '6');
+          _liveHead.setAttribute('class', 'match-arrow-head');
+          _liveSvg.appendChild(_liveHead);
+          return _liveSvg;
+        }
+        function _liveDraw(x, y) {
+          if (!_dragSrc) return;
+          _liveLayer();
+          var hr = playBox.getBoundingClientRect(), a = _dragSrc.getBoundingClientRect();
+          var x1 = a.left - hr.left + a.width / 2, y1 = a.top - hr.top + a.height / 2;
+          var x2 = x - hr.left, y2 = y - hr.top;
+          var mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - Math.min(40, Math.abs(y1 - y2) * 0.3 + 16);
+          _livePath.setAttribute('d', 'M' + x1 + ' ' + y1 + ' Q' + mx + ' ' + my + ' ' + x2 + ' ' + y2);
+          _liveHead.setAttribute('cx', String(x2)); _liveHead.setAttribute('cy', String(y2));
+          _liveSvg.setAttribute('data-drag', '1');
+        }
+        function _liveEnd() {
+          try { if (_liveSvg && _liveSvg.parentNode) _liveSvg.parentNode.removeChild(_liveSvg); } catch (eL0) {}
+          _liveSvg = null; _livePath = null; _liveHead = null;
+        }
         playBox.addEventListener('pointerdown', function (e) {
           var b = e.target && e.target.closest ? e.target.closest('.match-letter') : null;
           _dragSrc = b || null;
+          if (_dragSrc) { try { _dragSrc.classList.add('is-sel'); } catch (eD0) {} _liveDraw(e.clientX, e.clientY); }
         });
+        document.addEventListener('pointermove', function (e) {
+          if (!_dragSrc) return;
+          _liveDraw(e.clientX, e.clientY);
+          try {
+            var under = document.elementFromPoint(e.clientX, e.clientY);
+            var over = under && under.closest ? under.closest('.match-word') : null;
+            [].slice.call(playBox.querySelectorAll('.match-word')).forEach(function (w2) {
+              w2.classList.toggle('is-over', w2 === over);
+            });
+          } catch (eMv) {}
+        }, { passive: true });
         document.addEventListener('pointerup', function (e) {
           if (!_dragSrc) return;
           var el2 = document.elementFromPoint(e.clientX, e.clientY);
           var w = el2 && el2.closest ? el2.closest('.match-word') : null;
-          if (w) { try { _dragSrc.click(); w.click(); } catch (e3) {} }
+          var src = _dragSrc;
+          _liveEnd();
+          try { src.classList.remove('is-sel'); } catch (eD1) {}
+          [].slice.call(playBox.querySelectorAll('.match-word')).forEach(function (w3) { w3.classList.remove('is-over'); });
+          _dragSrc = null;
+          if (w) { try { src.click(); w.click(); } catch (e3) {} }
+        });
+        document.addEventListener('pointercancel', function () {
+          _liveEnd();
+          if (_dragSrc) { try { _dragSrc.classList.remove('is-sel'); } catch (eD2) {} }
           _dragSrc = null;
         });
       } catch (eDrag) {}
@@ -2851,6 +2904,8 @@ const CURRICULUM = [
             return;
           }
           var key = preSeq[idxG];
+          /* هوك للاختبار: نقفز للعبة معينة من غير ما نلعب اللي قبلها */
+          try { playBox.__jump = function (n) { idxG = Math.max(0, Math.min(preSeq.length - 1, +n || 0)); host.innerHTML = ''; runOne(); }; } catch (eJp) {}
           prog.textContent = 'لعبة ' + (App.arNum ? App.arNum(idxG + 1) : String(idxG + 1)) + ' من ' + (App.arNum ? App.arNum(preSeq.length) : '3');
           host.innerHTML = '';
           var pending = false;
