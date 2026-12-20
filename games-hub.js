@@ -187,7 +187,7 @@
     var list = el('div', 'gh-games');
 
     var g1 = el('button', 'gh-game');
-    g1.innerHTML = '<span class="g-ico">🎈</span><span class="g-t"><span class="g-name">البالونات</span>'
+    g1.innerHTML = '<span class="g-ico">' + (window.SVGI ? SVGI('balloon', 24) : '') + '</span><span class="g-t"><span class="g-name">البالونات</span>'
       + '<span class="g-desc">اضرب البالونة اللي عليها الحرف المطلوب</span></span>'
       + '<span class="g-stars">' + starsText(u.id, l.id, 'balloons') + '</span>';
     g1.onclick = function () {

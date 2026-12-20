@@ -482,7 +482,7 @@ const CURRICULUM = [
     var g = el('div', 'game-grid');
     list.forEach(function (gm) {
       var a = el('a', 'game-card ' + gm.color,
-        '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name +
+        '<span class="g-emoji">' + (window.gameIcon ? gameIcon(gm.key) : '') + '</span><span class="g-name">' + gm.name +
         '</span><span class="g-desc">' + gm.desc + '</span>');
       a.href = '#/game/' + gm.key;
       g.appendChild(a);
@@ -494,7 +494,7 @@ const CURRICULUM = [
     var g = el('div', 'game-grid');
     list.forEach(function (gm) {
       var a = el('a', 'game-card ' + gm.color,
-        '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name +
+        '<span class="g-emoji">' + (window.gameIcon ? gameIcon(gm.key) : '') + '</span><span class="g-name">' + gm.name +
         '</span><span class="g-desc">' + gm.desc + '</span>');
       a.href = '#/game/' + gm.key;
       g.appendChild(a);
@@ -3945,7 +3945,7 @@ const CURRICULUM = [
       var gg = el('div', 'game-grid');
       lg.forEach(function (gm) {
         var a = el('a', 'game-card ' + gm.color,
-          '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name +
+          '<span class="g-emoji">' + (window.gameIcon ? gameIcon(gm.key) : '') + '</span><span class="g-name">' + gm.name +
           '</span><span class="g-desc">' + gm.desc + '</span>');
         a.href = '#/game/' + gm.key;
         gg.appendChild(a);
@@ -4001,7 +4001,7 @@ const CURRICULUM = [
       var eg = el('div', 'game-grid');
       extra.forEach(function (gm) {
         var a = el('a', 'game-card ' + gm.color,
-          '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name +
+          '<span class="g-emoji">' + (window.gameIcon ? gameIcon(gm.key) : '') + '</span><span class="g-name">' + gm.name +
           '</span><span class="g-desc">' + gm.desc + '</span>');
         a.href = '#/game/' + gm.key;
         eg.appendChild(a);

@@ -127,7 +127,7 @@
       a.setAttribute('href', '#/games');
       a.addEventListener('click', function (ev) {
         ev.preventDefault();
-        if (App.toast) App.toast('بتتفتح بعد درس «' + u.lesson.title + '» 🔒');
+        if (App.toast) App.toast('بتتفتح بعد درس «' + u.lesson.title + '»');
       });
       var desc = a.querySelector('.g-desc');
       if (desc) {
@@ -145,7 +145,8 @@
       if (name && !a.querySelector('.g-lock')) {
         var lk = document.createElement('span');
         lk.className = 'g-lock';
-        lk.textContent = '🔒';
+        /* قفل SVG بدل الإيموجي — الإيموجي بيطلع مربع فاضي على جهاز مفيهوش خط إيموجي */
+        if (window.SVGI) lk.innerHTML = SVGI('lock', 14); else lk.textContent = '🔒';
         name.appendChild(lk);
       }
     });
@@ -177,7 +178,7 @@
       if (!isOpen(key)) {
         var u = unlocker(key);
         if (u) {
-          if (App.toast) App.toast('اللعبة دي بتتفتح بعد درس «' + u.lesson.title + '» 🔒');
+          if (App.toast) App.toast('اللعبة دي بتتفتح بعد درس «' + u.lesson.title + '»');
           App.go('#/games');
           return App.el('section', 'screen');
         }

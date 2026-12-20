@@ -598,7 +598,7 @@ var App = (function () {
     var trace = el('button', 'btn teal', '✍️ اكتب الحرف');
     trace.type = 'button';
     trace.onclick = function () { Sound.sfx.tap(); go('#/trace/ar/' + idx); };
-    var play = el('button', 'btn purple', '🎮 العب');
+    var play = el('button', 'btn purple', (window.SVGI ? SVGI('star', 18) + ' ' : '') + 'العب');
     play.type = 'button';
     play.onclick = function () { Sound.sfx.tap(); go('#/games'); };
     actions.appendChild(listen); actions.appendChild(trace); actions.appendChild(play);
@@ -664,7 +664,7 @@ var App = (function () {
     });
     s.appendChild(colors);
 
-    s.appendChild(el('h2', 'section-title', '🎮 ألعاب الأرقام'));
+    s.appendChild(el('h2', 'section-title', (window.SVGI ? SVGI('chart', 20) + ' ' : '') + 'ألعاب الأرقام'));
     s.appendChild(el('p', 'sub', 'سبع مهارات من كتاب أرقامي ٢.'));
     s.appendChild(gameCards('num'));
     return s;
@@ -782,7 +782,7 @@ var App = (function () {
       badge.innerHTML = '<span class="badge-soon">قريبًا</span>';
       card.appendChild(badge);
       s.appendChild(card);
-      var backBtn = el('button', 'btn teal wide', '🎮 العب KG1 دلوقتي');
+      var backBtn = el('button', 'btn teal wide', (window.SVGI ? SVGI('star', 18) + ' ' : '') + 'العب KG1 دلوقتي');
       backBtn.type = 'button';
       backBtn.style.marginTop = '16px';
       backBtn.onclick = function () { go('#/games'); };
@@ -846,7 +846,7 @@ var App = (function () {
       return x.group === group && x.key !== 'add';
     }).forEach(function (gm, i) {
       var a = el('a', 'game-card ' + gm.color + (hero && i === 0 ? ' hero' : ''),
-        '<span class="g-emoji">' + gm.emoji + '</span><span class="g-name">' + gm.name + '</span><span class="g-desc">' + gm.desc + '</span>');
+        '<span class="g-emoji">' + (window.gameIcon ? gameIcon(gm.key) : '') + '</span><span class="g-name">' + gm.name + '</span><span class="g-desc">' + gm.desc + '</span>');
       a.href = '#/game/' + gm.key;
       g.appendChild(a);
     });
@@ -858,7 +858,7 @@ var App = (function () {
     var lvName = (typeof CURRICULUM !== 'undefined' && state.curLevel)
       ? (CURRICULUM.filter(function (x) { return x.id === state.curLevel; })[0] || {}).short || ''
       : '';
-    s.appendChild(el('h1', 'page-title', '🎮 ألعاب حرة'));
+    s.appendChild(el('h1', 'page-title', '<span class="ttl-ico">' + (window.SVGI ? SVGI('star', 22) : '') + '</span> ألعاب حرة'));
     s.appendChild(el('p', 'sub', 'كل لعبة بتتفتح بعد درسها' + (lvName ? ' — ' + lvName : '') + '. «الذاكرة» مفتوحة دايمًا.'));
     /* قسم الحروف والحركات — الألعاب التعليمية الجديدة (games-hub) */
     var hubCard = document.createElement('a');
@@ -866,7 +866,7 @@ var App = (function () {
     hubCard.href = 'games-hub.html';
     /* الأرقام بالحساب مش باللاتيني: ٧ وحدات · ١٦ درسًا (٦ حروف + ٣ حركات + ٢ مدود + ١ سكون + ٢ تنوين + ١ شدة + ١ وصل) */
     var hubSub = '٧ وحدات · ١٦ درسًا · بالونات وصيد وذاكرة';
-    hubCard.innerHTML = '<span class="hub-card-emoji">🎈</span><span class="hub-card-txt"><b>الحروف والحركات</b><small></small></span><span class="hub-card-go">ابدأ ➜</span>';
+    hubCard.innerHTML = '<span class="hub-card-emoji">' + (window.SVGI ? SVGI('balloon', 26) : '') + '</span><span class="hub-card-txt"><b>الحروف والحركات</b><small></small></span><span class="hub-card-go">ابدأ ➜</span>';
     hubCard.querySelector('.hub-card-txt small').textContent = hubSub;
     s.appendChild(hubCard);
     /* كل الألعاب لكل المستويات — مفيش شاشة ألعاب فاضية أبدًا */
