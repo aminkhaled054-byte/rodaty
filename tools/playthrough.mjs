@@ -6,7 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
-import puppeteer from '/tmp/wardtest/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js';
+import puppeteer from 'puppeteer-core';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const URL_BASE = process.env.BASE_URL || arg('url', 'http://127.0.0.1:8899');
