@@ -2118,6 +2118,15 @@ const CURRICULUM = [
     return row.children.length ? box : el('div');
   }
 
+  /* ===== مؤقتات الصوت: أي صوت مجدول بيتلغي لما الشاشة أو الخطوة تتغيّر =====
+     العيب اللي اتقاس: playLetter بيسيب setTimeout(6000) من غير clearTimeout،
+     فلو الطفل مشي من الدرس، المؤقت بيفضل شغال وبيعيد كليب الدرس القديم على
+     شاشة تانية (شايف «د» وسامع «باء»). */
+  var _audioTimers = [];
+  function audioLater(fn, ms) { var id = setTimeout(fn, ms); _audioTimers.push(id); return id; }
+  function clearAudioTimers() { for (var i = 0; i < _audioTimers.length; i++) { try { clearTimeout(_audioTimers[i]); } catch (e) {} } _audioTimers = []; }
+  try { window.clearAudioTimers = clearAudioTimers; } catch (e) {}
+
   function letterLessonPage(ls, ch, bookId, idx, hostSection) {
     var s = el('section', 'screen letter-page');
     var LW = window.LETTER_WORDS || {};
@@ -2125,6 +2134,7 @@ const CURRICULUM = [
     var stepsWrap = null;
     try { window.__lessonId = ls.id; } catch (e0) {}
     function goStep(i) {
+      clearAudioTimers();
       if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1);
       if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i);
       /* لوحة الكتابة بتتركّب مخفية — أول ما خطوتها تبان بنعيد تهيئتها */
@@ -2249,7 +2259,7 @@ const CURRICULUM = [
       /* شبكة أمان: إعادة محاولة صامتة مرة واحدة، وبعدها الخطوة تتفتح —
          مفيش أي نص خطأ بيظهر للطفل. */
       var audioDone = false;
-      var guard = setTimeout(function () {
+      var guard = audioLater(function () {
         if (audioDone) return;
         listen.disabled = false;
         listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
@@ -3483,6 +3493,7 @@ const CURRICULUM = [
     /* ---------- خطوات الدرس: ١ اسمع · ٢ افهم · ٣ اكتب · ٤ العب واتكلم ---------- */
     var stepsWrap = null;
     function goStep(i) {
+      clearAudioTimers();
       if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1);
       if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i);
       /* لوحة الكتابة بتتركّب مخفية — أول ما خطوتها تبان بنعيد تهيئتها */
