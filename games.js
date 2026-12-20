@@ -7,6 +7,15 @@ function voiceThen(playFn, capMs, cb) {
   try { playFn(end); } catch (e) { end(); }
 }
 
+/* صور الكلمات: assets/img/word-<key>-600.webp (٢٨ صورة من التصميم، مفاتيح manifest) */
+var WORD_KEY = { 'ا':'alef','ب':'baa','ت':'taa','ث':'thaa','ج':'jeem','ح':'haa','خ':'khaa','د':'dal','ذ':'dhal',
+  'ر':'raa','ز':'zay','س':'seen','ش':'sheen','ص':'saad','ض':'daad','ط':'taa2','ظ':'zaa','ع':'ain','غ':'ghain',
+  'ف':'faa','ق':'qaf','ك':'kaf','ل':'lam','م':'meem','ن':'noon','ه':'haa2','و':'waw','ي':'yaa' };
+function wordImg(ch) {
+  var k = WORD_KEY[baseLetter(ch)] || WORD_KEY[String(ch || '').trim()];
+  return k ? ('assets/img/word-' + k + '-600.webp') : null;
+}
+
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function pickN(arr, n) { return shuffle(arr).slice(0, n); }
 function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
@@ -189,9 +198,16 @@ var Game = (function () {
       /* ممنوع نفس السؤال يتكرر: الجولة الأولى حرف الدرس، وبعدها حروف تانية لسه ما جاتش */
       if (useLG && !LGnum) {
         st.seen = st.seen || {};
-        var _k0 = 'L' + baseLetter(target.ch);
-        if (st.i > 0 || st.seen[_k0]) {
-          var _cands = pool.map(function (x) { return x.ch; }).filter(function (c) { return !st.seen['L' + baseLetter(c)]; });
+        var _picWanted = (st.i % 2 === 1);
+        var _ok = function (c) {
+          if (st.seen['L' + baseLetter(c)]) return false;
+          if (!_picWanted) return true;
+          if (!wordImg(c)) return false;
+          var w = (window.LETTER_WORDS || {})[c];
+          return !!(w && w.w && window.Voice && Voice.wordKey && (Voice.has ? Voice.has(Voice.wordKey(w.w)) : true));
+        };
+        if (st.i > 0 || st.seen['L' + baseLetter(target.ch)] || (_picWanted && !_ok(target.ch))) {
+          var _cands = pool.map(function (x) { return x.ch; }).filter(_ok);
           if (_cands.length) target = { ch: _cands[randInt(0, _cands.length - 1)] };
         }
         st.seen['L' + baseLetter(target.ch)] = 1;
@@ -222,20 +238,20 @@ var Game = (function () {
       var isNum = !!LGnum || /^\d+$/.test(String((LG && LG.data && LG.data.answer) || ''));
       /* جولة صور: الصوت بيسأل عن كلمة والاختيارات صور (مسموح) — عمرها ما تسأل عن كلمة والاختيارات حروف */
       var AW = (LG && (LG.altWords || (LG.data && LG.data.altWords))) || [];
-      /* جولات الصور متوقفة لحد ما تتولد كليبات «فين صورة …؟» —
-         السؤال المكتوب والصوت لازم يكونوا نفس الحاجة بالحرف */
-      var picRound = false;
+      /* جولات الصور بصور حقيقية (assets/img/word-*.webp)، والسؤال المكتوب = نص الكليب بالحرف */
+      var picRound = !!(useLG && !LGnum && (st.i % 2 === 1) && wordImg(target.ch));
       var tgtWord = null;
       if (picRound) {
+        var _lw = (window.LETTER_WORDS || {})[target.ch];
         var cands = AW.filter(function (w) { return baseLetter(w.ch) === baseLetter(target.ch); });
-        tgtWord = cands.length ? cands[0] : AW[0];
+        tgtWord = (_lw && _lw.w) ? { ch: target.ch, w: _lw.w, e: (_lw.e || '') } : (cands.length ? cands[0] : AW[0]);
       }
       var ARNAME = { 'ا':'الألف','ب':'الباء','ت':'التاء','ث':'الثاء','ج':'الجيم','ح':'الحاء','خ':'الخاء','د':'الدال','ذ':'الذال',
         'ر':'الراء','ز':'الزاي','س':'السين','ش':'الشين','ص':'الصاد','ض':'الضاد','ط':'الطاء','ظ':'الظاء','ع':'العين',
         'غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء' };
       var nmL = ARNAME[baseLetter(target.ch)] || ('حرف ' + target.ch);
       p.appendChild(el('div', 'q', isNum ? 'اسمع الرقم واضغط عليه'
-        : (picRound ? ('فين صورة ' + tgtWord.w + '؟') : ('فين حرف «' + target.ch + '»؟'))));
+        : (picRound ? String(tgtWord.w) : ('فين حرف «' + target.ch + '»؟'))));
       /* سؤال حرف = حروف بس: مفيش صورة كلمة جوه سؤال الحرف */
       var W = (window.LETTER_WORDS || {})[target.ch];
       if (W && picRound) {
@@ -281,7 +297,8 @@ var Game = (function () {
         picOpts.forEach(function (w) {
           var b = el('button', 'opt opt-pic');
           b.type = 'button';
-          b.innerHTML = '<span class="pic-e">' + (w.e || '') + '</span>';
+          var _src = wordImg(w.ch);
+          b.innerHTML = _src ? ('<img class="word-pic" src="' + _src + '" alt="">') : ('<span class="pic-e">' + (w.e || '') + '</span>');
           b.onclick = function () {
             if (b.disabled) return;
             var okp = baseLetter(w.ch) === baseLetter(target.ch);
