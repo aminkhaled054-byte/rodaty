@@ -2103,6 +2103,9 @@ const CURRICULUM = [
       if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i);
       /* لوحة الكتابة بتتركّب مخفية — أول ما خطوتها تبان بنعيد تهيئتها */
       try { var _pc = document.querySelector('.step-card .tp-canvas'); if (_pc && _pc.__tpSetup) _pc.__tpSetup(); } catch (ePC) {}
+      /* من خطوة الكتابة ورايح: كارت الدرس الكبير بيتشال عشان اللعبة تلاقي مساحة.
+         (كان بيزق صف الأشكال تحت «التالي» وأزرار الإجابات تحت الشاشة) */
+      try { s.classList.toggle('late-step', i >= 4); } catch (eLS) {}
     }
 
     /* ---------- خطوة ١: اسمع ----------

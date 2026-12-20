@@ -1853,3 +1853,24 @@ body:not(.in-lesson) .screen{ padding-bottom: calc(88px + env(safe-area-inset-bo
 .dars-num .step-card .tp-ghost{ position:absolute !important; inset:0 !important; display:flex !important; align-items:center !important; justify-content:center !important; line-height:1 !important }
 .dars-num .step-card .tp-note{ display:none !important }
 .dars-num .step-card .tp-card{ margin:0 !important; padding:6px 8px !important; background:transparent !important; border:0 !important; box-shadow:none !important }
+
+/* ===== من خطوة الكتابة ورايح: مساحة للعبة =====
+   كارت الدرس الكبير + سطر الهدف كانوا بياخدوا ~٢٥٠px، فصف الأشكال في لعبة العدّ
+   كان بيقع عند y≈٦٠٠ تحت «التالي» (٦٠١) وأزرار الإجابات تحت ٧٢٠. */
+.dars-num.late-step .dars-head{ display:none !important }
+.dars-num.late-step .learn-goal{ display:none !important }
+.dars-num .ge-wrap{ min-height:0 !important; padding:10px !important }
+/* الأشكال تتقاس بالمساحة المتاحة، مش برقم ثابت */
+.dars-num .ge-wrap > div[style*="letter-spacing"]{ font-size:clamp(18px, 5.2vh, 30px) !important; line-height:1.35 !important; margin-bottom:8px !important }
+.dars-num .ge-num{ min-height:clamp(48px, 9vh, 76px) !important; font-size:clamp(22px, 4.6vh, 34px) !important }
+/* من خطوة الكتابة ورايح: جسم الخطوة بيتقاس بالمساحة المتاحة (مش بأرقام ثابتة)
+   — عشان صف الأشكال وأزرار الإجابة يفضلوا فوق «التالي» على أي مقاس شاشة. */
+.dars-num.late-step .steps-body{ max-height:calc(100vh - 200px); overflow-y:auto; overflow-x:hidden }
+.dars-num .count-row{ margin:6px 0 10px !important; flex-wrap:wrap !important; justify-content:center !important }
+.dars-num .count-row .count-obj{ width:clamp(28px, 6.4vh, 46px) !important; height:clamp(28px, 6.4vh, 46px) !important }
+/* «التالي» شريط ثابت تحت، والمحتوى بيتحرك تحته — مفيش حاجة تتخبى وراه */
+.dars-num.late-step .steps-foot{ position:sticky !important; bottom:0 !important; z-index:6 !important; background:linear-gradient(180deg, rgba(255,253,248,0), #FFFDF8 38%) !important }
+.dars-num.late-step .steps-body{ padding-bottom:78px !important; max-height:calc(100vh - 150px) !important; overflow-y:auto !important; overflow-x:hidden !important }
+.dars-num.late-step .step-card{ margin-bottom:0 !important }
+.dars-num.late-step .q{ margin:0 0 6px !important; font-size:15px !important }
+.dars-num.late-step .game-listen{ min-height:44px !important }
