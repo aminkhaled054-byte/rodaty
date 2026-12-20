@@ -1,0 +1,827 @@
+{
+ "at": "2026-12-20T02:54:52.525Z",
+ "url": "http://127.0.0.1:8899",
+ "lessons": [
+  "pre-letters/0/أ",
+  "pre-letters/5/س"
+ ],
+ "failures": 14,
+ "results": [
+  {
+   "name": "pre-letters0-s0: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s0: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 597,
+    "inView": true,
+    "gap": 68
+   }
+  },
+  {
+   "name": "pre-letters0-s0: خطوة «اسمع» فيها صوت",
+   "ok": true,
+   "detail": {
+    "aud": [
+     "play:ui-click.ogg",
+     "play:ui-nav.ogg",
+     "pause:ui-click.ogg",
+     "pause:ui-nav.ogg",
+     "ended:ui-nav.ogg",
+     "play:ui-nav.ogg",
+     "pause:ui-nav.ogg",
+     "ended:ui-nav.ogg",
+     "play:ui-click.ogg",
+     "play:pre-let-0.mp3",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "pause:pre-let-0.mp3",
+     "ended:pre-let-0.mp3"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s1: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s1: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 570,
+    "inView": true,
+    "gap": 95
+   }
+  },
+  {
+   "name": "pre-letters0-s2: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s2: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 570,
+    "inView": true,
+    "gap": 95
+   }
+  },
+  {
+   "name": "pre-letters0-s2: مسار الكتابة موجود",
+   "ok": true,
+   "detail": {
+    "beads": "6"
+   }
+  },
+  {
+   "name": "pre-letters0-s2: البيليه جوّه الحبر",
+   "ok": true,
+   "detail": {
+    "beadInside": true
+   }
+  },
+  {
+   "name": "pre-letters0-s3: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s3: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 512,
+    "inView": true,
+    "gap": 153
+   }
+  },
+  {
+   "name": "pre-letters0-s3: جولة 1 مش مكررة",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🦁أَسَد",
+     "🍌مَوْز"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3: جولة 1 فيها إيموجي بدل صورة",
+   "ok": false,
+   "detail": [
+    "أ",
+    "ب",
+    "م",
+    "🦆بَطَّة",
+    "🦁أَسَد",
+    "🍌مَوْز"
+   ]
+  },
+  {
+   "name": "pre-letters0-s3: جولة 2 مش مكررة",
+   "ok": false,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🦁أَسَد",
+     "🍌مَوْز"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3: جولة 2 فيها إيموجي بدل صورة",
+   "ok": false,
+   "detail": [
+    "أ",
+    "ب",
+    "م",
+    "🦆بَطَّة",
+    "🦁أَسَد",
+    "🍌مَوْز"
+   ]
+  },
+  {
+   "name": "pre-letters0-s3: جولة 3 مش مكررة",
+   "ok": false,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🦁أَسَد",
+     "🍌مَوْز"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s3: جولة 3 فيها إيموجي بدل صورة",
+   "ok": false,
+   "detail": [
+    "أ",
+    "ب",
+    "م",
+    "🦆بَطَّة",
+    "🦁أَسَد",
+    "🍌مَوْز"
+   ]
+  },
+  {
+   "name": "pre-letters0-s3: جولة 1",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🦁أَسَد",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3: جولة 2",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🦁أَسَد",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3: جولة 3",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🦁أَسَد",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3: جولة 4",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🦁أَسَد",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s3: جولة 5",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🦁أَسَد",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s4: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters0-s4: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 562,
+    "inView": true,
+    "gap": 103
+   }
+  },
+  {
+   "name": "pre-letters0-s4: جولة 1 مش مكررة",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "ب",
+     "د",
+     "أ"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s4: جولة 2 مش مكررة",
+   "ok": false,
+   "detail": {
+    "q": null,
+    "opts": [
+     "ب",
+     "د",
+     "أ"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s4: جولة 3 مش مكررة",
+   "ok": false,
+   "detail": {
+    "q": null,
+    "opts": [
+     "ب",
+     "د",
+     "أ"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters0-s4: جولة 1",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "ب",
+     "د",
+     "أ"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s4: جولة 2",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "ب",
+     "د",
+     "أ"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s4: جولة 3",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "ب",
+     "د",
+     "أ"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s4: جولة 4",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "ب",
+     "د",
+     "أ"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters0-s4: جولة 5",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "ب",
+     "د",
+     "أ"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s0: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters5-s0: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 597,
+    "inView": true,
+    "gap": 68
+   }
+  },
+  {
+   "name": "pre-letters5-s0: خطوة «اسمع» فيها صوت",
+   "ok": true,
+   "detail": {
+    "aud": [
+     "play:ui-click.ogg",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "play:ui-click.ogg",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "play:ui-click.ogg",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "play:ui-click.ogg",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "play:ui-click.ogg",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "play:ui-click.ogg",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "play:ui-click.ogg",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "play:ui-click.ogg",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "play:ui-nav.ogg",
+     "pause:ui-nav.ogg",
+     "ended:ui-nav.ogg",
+     "play:ui-click.ogg",
+     "play:pre-let-4.mp3",
+     "pause:ui-click.ogg",
+     "ended:ui-click.ogg",
+     "pause:pre-let-4.mp3",
+     "ended:pre-let-4.mp3"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters5-s1: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters5-s1: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 570,
+    "inView": true,
+    "gap": 95
+   }
+  },
+  {
+   "name": "pre-letters5-s2: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters5-s2: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 570,
+    "inView": true,
+    "gap": 95
+   }
+  },
+  {
+   "name": "pre-letters5-s2: مسار الكتابة موجود",
+   "ok": true,
+   "detail": {
+    "beads": "15"
+   }
+  },
+  {
+   "name": "pre-letters5-s2: البيليه جوّه الحبر",
+   "ok": true,
+   "detail": {
+    "beadInside": true
+   }
+  },
+  {
+   "name": "pre-letters5-s3: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters5-s3: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 512,
+    "inView": true,
+    "gap": 153
+   }
+  },
+  {
+   "name": "pre-letters5-s3: جولة 1 مش مكررة",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "س",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🐟سَمَكَة",
+     "🍌مَوْز"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters5-s3: جولة 1 فيها إيموجي بدل صورة",
+   "ok": false,
+   "detail": [
+    "س",
+    "ب",
+    "م",
+    "🦆بَطَّة",
+    "🐟سَمَكَة",
+    "🍌مَوْز"
+   ]
+  },
+  {
+   "name": "pre-letters5-s3: جولة 2 مش مكررة",
+   "ok": false,
+   "detail": {
+    "q": null,
+    "opts": [
+     "س",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🐟سَمَكَة",
+     "🍌مَوْز"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters5-s3: جولة 2 فيها إيموجي بدل صورة",
+   "ok": false,
+   "detail": [
+    "س",
+    "ب",
+    "م",
+    "🦆بَطَّة",
+    "🐟سَمَكَة",
+    "🍌مَوْز"
+   ]
+  },
+  {
+   "name": "pre-letters5-s3: جولة 3 مش مكررة",
+   "ok": false,
+   "detail": {
+    "q": null,
+    "opts": [
+     "س",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🐟سَمَكَة",
+     "🍌مَوْز"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters5-s3: جولة 3 فيها إيموجي بدل صورة",
+   "ok": false,
+   "detail": [
+    "س",
+    "ب",
+    "م",
+    "🦆بَطَّة",
+    "🐟سَمَكَة",
+    "🍌مَوْز"
+   ]
+  },
+  {
+   "name": "pre-letters5-s3: جولة 1",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "س",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🐟سَمَكَة",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s3: جولة 2",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "س",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🐟سَمَكَة",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s3: جولة 3",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "س",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🐟سَمَكَة",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s3: جولة 4",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "س",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🐟سَمَكَة",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s3: جولة 5",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "س",
+     "ب",
+     "م",
+     "🦆بَطَّة",
+     "🐟سَمَكَة",
+     "🍌مَوْز"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s4: كارت واحد ظاهر",
+   "ok": true,
+   "detail": {
+    "shown": 1,
+    "of": 5
+   }
+  },
+  {
+   "name": "pre-letters5-s4: زر التالي جوّه الشاشة",
+   "ok": true,
+   "detail": {
+    "h": 56,
+    "bottom": 562,
+    "inView": true,
+    "gap": 103
+   }
+  },
+  {
+   "name": "pre-letters5-s4: جولة 1 مش مكررة",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ر",
+     "س"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters5-s4: جولة 2 مش مكررة",
+   "ok": false,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ر",
+     "س"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters5-s4: جولة 3 مش مكررة",
+   "ok": false,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ر",
+     "س"
+    ]
+   }
+  },
+  {
+   "name": "pre-letters5-s4: جولة 1",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ر",
+     "س"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s4: جولة 2",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ر",
+     "س"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s4: جولة 3",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ر",
+     "س"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s4: جولة 4",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ر",
+     "س"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  },
+  {
+   "name": "pre-letters5-s4: جولة 5",
+   "ok": true,
+   "detail": {
+    "q": null,
+    "opts": [
+     "أ",
+     "ر",
+     "س"
+    ],
+    "target": null,
+    "imgs": 0
+   }
+  }
+ ]
+}
