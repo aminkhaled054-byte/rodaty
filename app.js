@@ -480,11 +480,10 @@ var App = (function () {
   function awardDone(lessonId) {
     var key = 'dars_' + String(lessonId || '');
     if (!lessonId) return { stars: state.stars, done: false, already: true };
-    if (state.learned[key]) { try { window.__lastAward = { already: true }; } catch (e0) {} return { stars: state.stars, done: true, already: true }; }
+    /* «الدرس اتعلّم» و«النجمة اتدت» حقيقتين مختلفتين: قبل كده كان
+       state.learned بيوقف المنح، فأي مسار بيعلّم الدرس قبل awardDone
+       كان بيضيّع النجمة (والحارس بيتحرق). الحارس الوحيد بقى rodaty_lstar. */
     markLearned(key);
-    /* الترتيب المهم: نتأكد الأول إن النجمة مسموحة (قراءة بس)، بعدين نمنح،
-       وبعدين نحرق الحارس. قبل كده starAllow كانت بتحرق المفتاح قبل المنح،
-       فلما المنح يتلغى لأي سبب النجمة تضيع للأبد. */
     var _gKey = null;
     try {
       var _sc0 = (typeof childScope === 'function') ? childScope() : null;
@@ -498,8 +497,6 @@ var App = (function () {
     addStars(1);
     try { window.__lastAward = { already: false }; } catch (e1) {}
     if (_gKey) { try { localStorage.setItem(_gKey, '1'); } catch (eG1) {} }
-    try { if (window.Praise && Praise.show) Praise.show(); } catch (e) {}
-    /* تسجيل على السيرفر مرة واحدة (لو الـendpoint متاح) — الفشل مش بيوقف الطفل */
     try {
       var code = (window.KidSwitch && KidSwitch.current) ? KidSwitch.current() : '';
       if (code && window.fetch) {
