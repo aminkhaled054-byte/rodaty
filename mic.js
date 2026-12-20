@@ -65,17 +65,46 @@ const Mic = (function () {
     return AR[ch] || [ch];
   }
 
+  /* مسافة تعديل بسيطة — عشان نقبل نطق الطفل القريب من اسم الحرف */
+  function lev(a, b) {
+    a = String(a || ''); b = String(b || '');
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur[0] = i;
+      for (j = 1; j <= b.length; j++) {
+        var cost = (a.charAt(i - 1) === b.charAt(j - 1)) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      for (j = 0; j <= b.length; j++) prev[j] = cur[j];
+    }
+    return prev[b.length];
+  }
+
+  function stripAl(x) {
+    var v = String(x || '');
+    return (v.length > 3 && v.indexOf('ال') === 0) ? v.slice(2) : v;
+  }
+
   /* هل النص المسموع فيه الحرف؟ */
   function matches(heard, ch) {
     var h = norm(heard);
     if (!h) return false;
+    var h2 = stripAl(h);
     var vs = variantsFor(ch);
     for (var i = 0; i < vs.length; i++) {
       var v = norm(vs[i]);
       if (!v) continue;
       if (h === v) return true;
+      if (h2 === stripAl(v)) return true;
       /* اسم الحرف جوه الكلام («قلت ألف») — ٣ حروف أو أكتر بس */
       if (v.length >= 3 && h.indexOf(v) >= 0) return true;
+      if (v.length >= 3 && h2.indexOf(stripAl(v)) >= 0) return true;
+      /* تسامح مع نطق الطفل: فرق حرف واحد في اسم الحرف (الف/ألف، باء/با) */
+      if (v.length >= 3 && h.length >= 3 && lev(h, v) <= 1) return true;
     }
     /* الحرف نفسه: نقبله لو النطق قصير جدًا (حرف أو حرفين) وبيبدأ بالحرف.
        قبل كده كان أي كلمة فيها «ا» بتعدّي — عشان كده المايك كان بيخرف. */
@@ -162,10 +191,8 @@ const Mic = (function () {
         resolve(res);
       }
       function okNow(t) {
-        var hh = String(t || '').trim();
-        if (matches(t, ch) || matches(heard, ch)) { finish({ ok: true, heard: (heard || t || '').trim() }); return true; }
-        /* متسامح: أي كلام مسموع بيتقبل — التعرف مش شرط للتقدم */
-        if (hh && norm(hh)) { finish({ ok: true, heard: hh }); return true; }
+        /* الشرط الحقيقي: الكلام لازم يطابق الحرف أو كلمته. مفيش «أي كلام = نجاح». */
+        if (matches(t, ch) || matches(heard, ch)) { finish({ ok: true, matched: true, heard: (heard || t || '').trim() }); return true; }
         return false;
       }
 

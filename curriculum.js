@@ -1157,6 +1157,8 @@ const CURRICULUM = [
     dedupeSelf();
     setTimeout(dedupeSelf, 700);
     setTimeout(dedupeSelf, 2000);
+    setTimeout(dedupeSelf, 3500);
+    setTimeout(dedupeSelf, 6000);
     selfPlay.onclick = function (e) {
       e.preventDefault();
       if (window.Mic && Mic.playLast && Mic.playLast()) { hint.textContent = 'اسمع نفسك 🎧'; return; }
@@ -1195,20 +1197,22 @@ const CURRICULUM = [
       showErr('');
       mic.disabled = false;
       mic.classList.remove('is-listening');
-      hint.textContent = 'برافو! كمّل';
+      /* بديل لما التعرّف مش متاح: بنكمّل، بس من غير نجمة — النجمة للسمع الحقيقي */
+      hint.textContent = 'تمام — نكمّل';
       if (onCorrect) onCorrect();
     };
     /* المايك ظاهر دايمًا — لو التعرّف مش مدعوم الطفل يدوس ويشوف رد فعل و«قلتها ✓» */
     if (!window.Mic || !Mic.supported()) {
-      hint.textContent = 'التعرّف على الكلام مش متاح هنا — دوس «قلتها ✓» ونكمّل';
+      hint.textContent = 'المتصفح ده مش بيدعم التعرّف على الكلام';
       wrap.classList.add('is-nospeech');
+      showErr('مفيش تعرّف على الكلام في المتصفح ده — دوس «قلتها ✓» ونكمّل من غير نجمة.');
+      showSaid();
       mic.onclick = function (e) {
         e.preventDefault();
-        /* المتصفح مش بيدعم التعرف: المحاولة حصلت وبنكمّل — مفيش رسالة بتوقف الطفل */
-        showErr('');
+        /* مفيش تعرّف: ممنوع نقول للطفل إنه قالها صح. البديل الوحيد هو «قلتها ✓» */
+        showErr('مفيش تعرّف على الكلام هنا — دوس «قلتها ✓» لو قلت ' + labelText + '.');
         showSaid();
-        hint.textContent = 'تمام — نكمّل';
-        try { if (onCorrect) onCorrect(); } catch (e8) {}
+        hint.textContent = 'مفيش تعرّف — استخدم «قلتها ✓»';
       };
       var typed = el('input', 'mic-typed');
       typed.type = 'text'; typed.dir = 'auto'; typed.setAttribute('autocapitalize', 'off');
@@ -1240,16 +1244,18 @@ const CURRICULUM = [
         if (passed || heardVoice || heardBox.textContent) return;
         heardBox.style.display = ''; heardBox.textContent = 'دوس المايك تاني';
       }, 6000);
-      /* لو مفيش نتيجة خلال ٣.٥ ثانية: المحاولة حصلت وبنكمّل — بنجمة كاملة */
+      /* مفيش نجاح تلقائي: لو التعرّف ما رجّعش نتيجة، بنقول «جرّب تاني» — الطفل مش بيكسب
+         نجمة على محاولة ما اتسمعتش. البديل الوحيد هو «قلتها ✓» وبيعدّي من غير نجمة. */
       setTimeout(function () {
         if (passed) return;
-        passed = true;
-        showErr('');
-        showSaid();
-        if (heardBox.textContent === 'دوس المايك تاني') heardBox.textContent = '';
-        hint.textContent = (window.MediaRecorder ? 'سجلت ✓ — نكمّل' : 'تمام — نكمّل');
-        try { if (onCorrect) onCorrect(); } catch (e7) {}
-      }, 3500);
+        if (!(window.Mic && Mic.srAvailable && Mic.srAvailable())) {
+          showErr('المتصفح ده مش بيدعم التعرّف على الكلام — دوس «قلتها ✓» ونكمّل.');
+          showSaid();
+          hint.textContent = 'مفيش تعرّف على الكلام هنا';
+          return;
+        }
+        hint.textContent = 'لسه ما سمعتكش — دوس المايك تاني وقول ' + labelText;
+      }, 7000);
       heardVoice = false;
       Mic.listen(targets, {
         onLevel: setLevel,
@@ -1266,8 +1272,13 @@ const CURRICULUM = [
           showErr('');
           mic.classList.add('is-ok');
           hint.textContent = 'برافو! سمعتك';
-          if (onCorrect) setTimeout(function () { onCorrect(); }, 900);
-          setTimeout(function () { mic.classList.remove('is-ok'); hint.textContent = base; }, 2200);
+          /* برافو بالصوت + نجمة + تقدّم — الطفل لازم يحس إنه قالها صح */
+          try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (eG) {}
+          try { if (window.Praise) Praise.show(); } catch (eP2) {}
+          try { if (window.App && App.addStars) App.addStars(1); } catch (eSt) {}
+          try { if (window.Mascot && Mascot.react) Mascot.react('win', 'برافو!'); } catch (eM) {}
+          if (onCorrect) setTimeout(function () { onCorrect(); }, 1100);
+          setTimeout(function () { mic.classList.remove('is-ok'); }, 2600);
           return;
         }
         var e2 = (res && res.error) || 'nomatch';
@@ -1298,19 +1309,26 @@ const CURRICULUM = [
           return;
         }
         if (e2 === 'unsupported') {
-          showErr('التعرّف مش مدعوم هنا — دوس «قلتها ✓» ونكمّل.');
+          showErr('المتصفح ده مش بيدعم التعرّف على الكلام — دوس «قلتها ✓» ونكمّل.');
           showSaid();
           retry.style.display = 'none';
-          if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (eP) {} }
-          hint.textContent = 'التعرّف مش متاح';
+          hint.textContent = 'مفيش تعرّف على الكلام هنا';
           return;
         }
-        /* no-speech / nomatch: التعرف مش شرط للتقدم — بنعتبر المحاولة حصلت ونكمّل بنجمة كاملة */
-        showErr('');
-        showSaid();
-        hint.textContent = (window.MediaRecorder ? 'سجلت ✓ — نكمّل' : 'تمام — نكمّل');
+        /* ما طابقش: بنشجّعه يعيد المحاولة — مفيش عقاب ومفيش تقدّم كدب.
+           بعد ٣ محاولات بنفتح «قلتها ✓» كبديل (من غير نجمة) عشان مايتقفلش عليه. */
+        tries++;
         if (window.Mic && Mic.hasRecording && Mic.hasRecording()) selfPlay.style.display = '';
-        if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (e6) {} }
+        var heardTxt = (res && res.heard) ? String(res.heard).trim() : '';
+        if (e2 === 'no-speech' || !heardTxt) {
+          showErr('مش سامعك — قرّب من المايك ودوس تاني.');
+          hint.textContent = 'دوس المايك وقول ' + labelText + ' بصوت واضح';
+        } else {
+          showErr('قربت! جرّب تاني — قول ' + labelText + ' بالراحة.');
+          hint.textContent = 'سمعت «' + heardTxt + '» — جرّب تاني';
+        }
+        if (tries >= 3) showSaid();
+        retry.style.display = '';
       }).catch(function () {
         stopLive(); mic.disabled = false; mic.classList.remove('is-listening');
         showErr('حصلت مشكلة في المايك — دوس «قلتها ✓» ونكمّل.');
@@ -2068,9 +2086,11 @@ const CURRICULUM = [
       e.preventDefault();
       awardLesson(ls, 'pre', doneBtn, hostSection || s, bookId, idx);
     };
-    /* المايك بيطلب الحرف نفسه بس — لو حطّينا الكلمة كان أي نطق للكلمة بيعدّي */
+    /* الطفل بيقول الكلمة («أسد») أو الحرف — والمطابقة بقت حقيقية، فالكلمة مش بتهرّب */
     var micTargets = [ch];
-    var micWrapL = micCard(micTargets, 'الحرف', 'قول الحرف', function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); });
+    try { var _mw = (window.LETTER_WORDS || {})[ch]; if (_mw && _mw.w) micTargets.push(_mw.w); } catch (eMW) {}
+    var _mLabel = micTargets.length > 1 ? micTargets[1] : 'الحرف';
+    var micWrapL = micCard(micTargets, _mLabel, 'قول ' + _mLabel, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); });
     step3.appendChild(micWrapL);
     var skipWrapL = micSkipBtn(function () {
       if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();

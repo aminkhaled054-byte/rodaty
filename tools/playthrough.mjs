@@ -32,7 +32,7 @@ const port = new URL(URL_BASE).port || '8899';
 let server = null;
 if (/127\.0\.0\.1|localhost/.test(URL_BASE)) { server = spawn('python3', ['-m', 'http.server', port], { cwd: process.cwd(), stdio: 'ignore' }); await sleep(1200); }
 
-const browser = await puppeteer.launch({ executablePath: CHROME, protocolTimeout: 240000, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
+const browser = await puppeteer.launch({ executablePath: CHROME, protocolTimeout: 240000, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 360, height: 665, deviceScaleFactor: 1 });
 await page.setRequestInterception(true);
@@ -49,6 +49,23 @@ await page.evaluateOnNewDocument(() => {
     localStorage.clear();
     try { localStorage.setItem('rodaty.srv.guest', '1'); localStorage.setItem('hamza.student.name', 'حمزة'); localStorage.setItem('hamza.student.asked', '1'); } catch (e) {}
     window.__aud = [];
+    /* ستَب Web Speech: الاختبار بيحدّد window.__srSay والنتيجة بترجع منه */
+    try {
+      function FakeSR() {}
+      FakeSR.prototype.start = function () {
+        var self = this;
+        setTimeout(function () {
+          var t = window.__srSay;
+          if (t == null) { try { self.onerror && self.onerror({ error: 'no-speech' }); } catch (e) {} return; }
+          var r = [{ transcript: t }]; r.isFinal = true;
+          try { self.onresult && self.onresult({ resultIndex: 0, results: [r] }); } catch (e2) {}
+        }, 220);
+      };
+      FakeSR.prototype.stop = function () {};
+      FakeSR.prototype.abort = function () {};
+      window.SpeechRecognition = FakeSR;
+      window.webkitSpeechRecognition = FakeSR;
+    } catch (eSR) {}
     const now = () => Math.round(performance.now());
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
@@ -160,6 +177,32 @@ for (const [book, idx] of LESSONS) {
         lock: lk ? (lk.textContent || '').trim() : '', dot: d ? d.getAttribute('data-step') : null,
         inView: r.bottom <= innerHeight + 1 }; })()`);
     let adv = await readNext();
+    if (step === 1) {
+      /* ١) نطق غلط: لازم «جرّب تاني» والتالي يفضل مقفول ومفيش نجمة */
+      const wrong = book === 'kg1-ar-letters' || book === 'pre-letters' ? 'زززز' : 'zzzz';
+      await page.evaluate((w) => { window.__srSay = w; }, wrong);
+      const stars0 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
+      await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
+      for (let t = 0; t < 40; t++) { await sleep(400); const h = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/جرّب تاني|مش سامعك|قربت/.test(h)) break; }
+      const failState = await page.evaluate(`(() => { ${VIS} return { hint: (host.querySelector('.mic-hint') || {}).textContent || '', said: !!host.querySelector('.mic-said') && host.querySelector('.mic-said').offsetParent !== null, err: (host.querySelector('.mic-err') || {}).textContent || '' }; })()`);
+      const stars1 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
+      check(`${tag}: نطق غلط بيقول «جرّب تاني»`, /جرّب تاني|مش سامعك|قربت/.test(failState.hint), failState);
+      check(`${tag}: نطق غلط مبياخدش نجمة`, stars1 === stars0, { stars0, stars1 });
+      check(`${tag}: نطق غلط مبيعدّيش الخطوة`, await page.evaluate(`(() => { const n = document.querySelector('.steps-foot .steps-next'); return !!n && n.disabled; })()`), failState);
+      /* ٢) نطق صح: برافو + نجمة + التالي يفتح */
+      const right = (LESSONS.find(l => l[0] === book && l[1] === idx) || [])[2] || 'أ';
+      /* نستنى المايك يرجع يتفعّل بعد المحاولة الغلط */
+      for (let t = 0; t < 30; t++) { const ready = await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); return !!m && !m.disabled; })()`); if (ready) break; await sleep(400); }
+      await page.evaluate((w) => { window.__srSay = w; }, right);
+      await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
+      let okHint = '';
+      for (let t = 0; t < 30; t++) { await sleep(400); okHint = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/برافو/.test(okHint)) break; }
+      const stars2 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
+      check(`${tag}: نطق صح بيقول «برافو»`, /برافو/.test(okHint), { okHint });
+      check(`${tag}: نطق صح بياخد نجمة`, stars2 > stars1, { stars1, stars2 });
+      await page.screenshot({ path: path.join(OUT, tag + '-mic-ok.png') }).catch(() => {});
+      await page.evaluate(() => { window.__srSay = null; });
+    }
     if (step === 1 && adv.disabled) {
       /* خطوة النطق: الطفل بيدوس المايك — أي محاولة (حتى الخطأ) بتفتح التالي */
       await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
@@ -191,7 +234,7 @@ for (const [book, idx] of LESSONS) {
       }
     }
     };
-    if (step !== 3) await doAdvance();
+    if (step !== 3 && step !== 4) await doAdvance();
 
     /* ---------- خطوة اللعب: التلات ألعاب بالترتيب (وصّل · اسمع واختار · ابني الكلمة) ---------- */
     if (step === 3) {
@@ -424,6 +467,7 @@ for (const [book, idx] of LESSONS) {
         }
         break;
       }
+      await doAdvance();
     }
   }
 }
