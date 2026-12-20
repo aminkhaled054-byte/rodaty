@@ -1697,3 +1697,14 @@ body.in-lesson .letter-page .step-node .say-along .sa-letter-card .sa-letter-ove
 .opts .opt.correct{ background:var(--ok-bg) !important; border-color:var(--ok-line) !important; color:var(--ok-ink) !important; box-shadow:0 4px 0 var(--ok-line) !important }
 .opts .opt.wrong{ background:var(--err-bg) !important; border-color:var(--err-line) !important; color:var(--err-ink) !important; box-shadow:0 4px 0 var(--err-line) !important; animation:gfxShake var(--fx-shake) ease-in-out }
 .opts .opt{ border-radius:var(--opt-radius) !important; border-width:var(--ui-border-w) !important }
+
+/* ===== العقد على «ابني الكلمة» و«وصّل» ===== */
+.pool-btn{ border-radius:var(--opt-radius) !important; border:var(--ui-border-w) solid var(--opt-a-line) !important;
+  background:var(--opt-a-bg) !important; color:var(--opt-a-ink) !important; box-shadow:0 3px 0 var(--opt-a-line) !important }
+.slot{ border-radius:var(--opt-radius) !important; border:var(--ui-border-w) dashed var(--opt-c-line) !important; background:var(--opt-c-bg) !important }
+.slot.filled{ border-style:solid !important; border-color:var(--opt-a-line) !important; color:var(--opt-a-ink) !important }
+.match-tile{ border-radius:var(--opt-radius) !important; border:var(--ui-border-w) solid var(--opt-a-line) !important;
+  background:var(--opt-a-bg) !important; color:var(--opt-a-ink) !important; box-shadow:0 3px 0 var(--opt-a-line) !important }
+.match-tile.match-word{ border-color:var(--opt-b-line) !important; background:var(--opt-b-bg) !important; color:var(--opt-b-ink) !important; box-shadow:0 3px 0 var(--opt-b-line) !important }
+.match-tile.is-ok{ border-color:var(--ok-line) !important; background:var(--ok-bg) !important; color:var(--ok-ink) !important; box-shadow:0 3px 0 var(--ok-line) !important }
+.match-tile.is-try{ border-color:var(--err-line) !important; background:var(--err-bg) !important; color:var(--err-ink) !important; animation:gfxShake var(--fx-shake) ease-in-out }
