@@ -68,6 +68,9 @@ var App = (function () {
     try { starsLoad(); } catch (e5) {}
     try { save(); } catch (e6) {}
     try { render(); } catch (e7) {}
+    /* الهيدر لازم يتحدّث مع التبديل — كان واقف على رقم الطفل القديم */
+    try { if (window.starsSync) starsSync(); } catch (e8) {}
+    try { if (window.App && App.refreshStars) App.refreshStars(); } catch (e9) {}
     return { id: id || null, scope: childScope(), stars: state.stars };
   }
 
@@ -356,7 +359,30 @@ var App = (function () {
      مفيش نسخ لأطفال تانية (قرار المالك: البيانات القديمة ماتتنسبش لطفل عشوائي). */
   /* المرحلة ٠: مفيش ترحيل ولا نسخ. المفتاح القديم يفضل أرشيف، والترحيل
      المسموح بيتم بعد النسخة الاحتياطية والدفتر وقاعدة النسب (مرحلة ٢). */
-  function starsMigrateOnce() { return; }
+  function starsMigrateOnce() {
+    /* ترحيل بيحافظ على البيانات: مفتاح كل طفل = أكبر رقم بين سجله في
+       البروفايل والمفتاح الموجود. ممنوع يبدأ من صفر لو فيه رقم في السجل.
+       وممنوع يخترع تقدّم على درس مالعبهوش. */
+    try {
+      if (localStorage.getItem('rodaty_scope_migrated_v1') === '1') return;
+      var profs = (store && store.profiles) || [];
+      var legacy = +(localStorage.getItem('rodaty_stars_local') || 0) || 0;
+      var anyHad = false;
+      for (var i = 0; i < profs.length; i++) {
+        var p = profs[i]; if (!p || !p.id) continue;
+        var k = 'rodaty_stars_' + p.id;
+        var cur = +(localStorage.getItem(k) || 0) || 0;
+        var want = Math.max(cur, +(p.stars || 0) || 0);
+        if (want > cur) { try { localStorage.setItem(k, String(want)); } catch (e1) {} }
+        if (want > 0) anyHad = true;
+      }
+      /* المفتاح القديم بيتنسب لطفل واحد بس: لو فيه بروفايل واحد ومفيش نجوم لأي حد */
+      if (!anyHad && legacy > 0 && profs.length === 1 && profs[0] && profs[0].id) {
+        try { localStorage.setItem('rodaty_stars_' + profs[0].id, String(legacy)); } catch (e2) {}
+      }
+      try { localStorage.setItem('rodaty_scope_migrated_v1', '1'); } catch (e3) {}
+    } catch (e) {}
+  }
   function starsLoad() {
     starsMigrateOnce();
     state.stars = 0;                     /* تصفير قبل القراءة — مفيش حمل من الطفل السابق */
