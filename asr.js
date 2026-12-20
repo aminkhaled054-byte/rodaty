@@ -138,7 +138,9 @@
           return { ok: false, error: j.error || 'nomatch', heard: j.text || '', text: j.text || '', near: !!j.near, ms: j.ms };
         })
         .catch(function () { return { ok: false, error: 'network' }; });
-      var refP = refWavFor(accept[0] || target || '').then(function (ref) {
+      /* المرجع لازم يكون كليب الكلمة اللي الشاشة طالباها («أَسَد»)،
+         مش اسم الحرف (accept[0] = «أ») — كان بيخلي الإجابة الصح تترفض (dist 0.39). */
+      var refP = refWavFor(word || target || accept[0] || '').then(function (ref) {
         if (!ref) return { skipped: true };
         return fetch('/api/verify', {
           method: 'POST', headers: { 'content-type': 'application/json' },
@@ -161,6 +163,27 @@
         new Promise(function (r) { setTimeout(function () { r({ timeout: true }); }, 2500); })
       ]);
       return verP.then(function (ver) {
+        if (ver && typeof ver.ok === 'boolean' && ver.ok === false) {
+          /* whisper هو الحكم النهائي: لو التعرّف طلع الكلمة صح، بنقبلها
+             حتى لو DTW رفض (كانت الإجابة الصح بتترفض بسبب مرجع غلط). */
+          early = true;
+          return Promise.race([
+            asrSettled,
+            new Promise(function (r) { setTimeout(function () { r(null); }, 6000); })
+          ]).then(function (asr) {
+            if (asr && asr.ok) {
+              return { ok: true, heard: asr.text || asr.heard || '', text: asr.text || asr.heard || '',
+                gate: 'whisper', error: null, msg: '', dist: (typeof ver.dist === 'number') ? ver.dist : null,
+                threshold: (typeof ver.threshold === 'number') ? ver.threshold : null, asrOk: true, ms: asr.ms };
+            }
+            var errV = ver.error || 'far';
+            return { ok: false, heard: '', text: '', gate: 'verify', error: errV,
+              msg: (errV === 'too_short') ? 'قرب من الميك وقولها تاني' : 'مش سامع الكلمة صح — جرّب تاني',
+              dist: (typeof ver.dist === 'number') ? ver.dist : null,
+              threshold: (typeof ver.threshold === 'number') ? ver.threshold : null,
+              asrOk: null, ms: ver.ms };
+          });
+        }
         if (ver && typeof ver.ok === 'boolean') {
           early = true;
           var passV = ver.ok === true;

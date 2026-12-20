@@ -42,7 +42,8 @@ function makeApp(store) {
   const app = express();
   /* ورا Caddy: هوب واحد، عشان req.ip يبقى IP العميل الحقيقي (بيساعد الـrate limit) */
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '256kb' }));
+  /* ٢٥٦kb كانت بتضرب 413/500 لأي تسجيل ≥٣.٥ ثانية (wav + المرجع مع بعض) */
+  app.use(express.json({ limit: '2mb' }));
 
   /* كل route ملفوف: أي throw أو promise مرفوض بيروح لمعالج الأخطاء ويرجع 500 JSON —
      مفيش خطأ غير متلقط يقتل العملية ويوقّع السيرفر كله. */
