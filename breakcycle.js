@@ -241,6 +241,14 @@
     }
     /* جوه درس مفيش شاشة راحة عين: كانت طبقة ثابتة فوق كل حاجة وبتمنع الرسم */
     try { if ((location.hash || '').indexOf('#/dars/') === 0 && !st.until) { st.secs = 0; return; } } catch (eD) {}
+    /* جوّا درس: مفيش طبقة راحة خالص — كانت بتغطي الكانفس وتاخد اللمس،
+       فالطفل يوقف في نص خطوة الكتابة. الراحة بتتأجل لبعد الدرس. */
+    try {
+      if ((location.hash || '').indexOf('#/dars/') === 0) {
+        if (st.until) { st.until += 1000; write(st); }
+        hide(); return;
+      }
+    } catch (eD2) {}
     if (st.until) { paint(); return; }               /* في بريك أو مستني «يلا نلعب» */
     if (document.visibilityState === 'visible') {
       st.secs += 1000;
