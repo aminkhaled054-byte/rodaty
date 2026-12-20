@@ -362,14 +362,17 @@
       draw();
       try { wrap.classList.add('gt-won'); } catch (e) {}
       try { if (window.App && App.confetti) App.confetti(24); } catch (e1) {}
-      try { if (window.App && App.addStars) App.addStars(1); } catch (e2) {}
+      /* مفيش نجمة هنا: النجمة مصدرها الوحيد awardDone عند نهاية الدرس.
+         السطر ده كان بيدي +١ مع الكتابة، فدرس الحرف الكامل كان بيدي +٢. */
       try { if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win(); } catch (e3) {}
       try { if (window.Praise && Praise.show) Praise.show(); } catch (e4) {}
       try { if (typeof opts.onDone === 'function') opts.onDone(); } catch (e5) {}
       head.textContent = 'برافو! كتبت الحرف';
     }
 
+    var hintCalls = 0, lastDown = null;
     function sayHint() {
+      hintCalls++;
       if (hinted) return;
       hinted = true;
       try { if (window.Voice && Voice.play) Voice.play('praise-generic-2', {}); } catch (e) {}
@@ -407,9 +410,11 @@
       e.preventDefault();
       var p = pos(e);
       downAt = Date.now(); downPt = p; travelled = 0; dotPending = false;
+      lastDown = [Math.round(p[0]), Math.round(p[1])];
       var st = strokes[si];
       var cur = st.dot ? u2p(st.dot) : u2p(st.pts[idx]);
-      if (unit(Math.sqrt(Math.pow(cur[0] - p[0], 2) + Math.pow(cur[1] - p[1], 2))) <= tolGrab(st)) {
+      var d0 = unit(Math.sqrt(Math.pow(cur[0] - p[0], 2) + Math.pow(cur[1] - p[1], 2)));
+      if (d0 <= tolGrab(st)) {
         /* النقطة والعلامة القصيرة (همزة/شدة): دوسة واحدة بس — السحب عبرها ما بيكمّلهم */
         if (st.dot || st.len < 14) { dotPending = true; return; }
         grab = true; lastPt = p;
@@ -460,6 +465,18 @@
     }
 
     /* تشخيص للـQA: حالة المسار الحالية */
+    try {
+      window.GuidedTrace = {
+        state: function () {
+          var st = strokes[si] || { len: 0, cum: [0], pts: [] };
+          return { si: si, idx: idx, grab: grab, won: won, strokes: strokes.length,
+                   cov: Math.round((st.cum[Math.min(idx, st.cum.length - 1)] / (st.len || 1)) * 100),
+                   tol: Math.round(tolGrab(st)), lastDown: lastDown, hintCalls: hintCalls };
+        },
+        point: function (u) { var p = u2p(u); var r = cv.getBoundingClientRect(); return [r.left + p[0], r.top + p[1]]; },
+        box: function () { var r = cv.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
+      };
+    } catch (eGT) {}
     try { window.__gtDebug = function () { return { si: si, idx: idx, grab: grab, won: won, strokes: strokes.length, pts: strokes[si] ? strokes[si].pts.length : 0, len: strokes[si] ? Math.round(strokes[si].len) : 0, cum: strokes[si] ? Math.round(strokes[si].cum[idx]) : 0 }; }; } catch (eGD) {}
     /* تحويل إحداثيات مسار الحرف (مربع ١٠٠×١٠٠) لإحداثيات الصفحة — للـQA
        وأي أداة بترسم المسار الصح بدل ما تخمّن المقياس. */

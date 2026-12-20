@@ -5,11 +5,18 @@
 (function () {
   'use strict';
 
+  /* على استضافة ساكنة (GitHub Pages) مفيش سيرفر: مفيش base = مفيش نداء،
+     بدل ما كل درس يرمي 404 في الكونسول. */
+  function apiBase() {
+    try { return (window.KidHW && KidHW.base) ? String(KidHW.base) : ''; } catch (e) { return ''; }
+  }
+
   var state = { checked: false, ready: false, checking: null };
 
   function check() {
     if (state.checking) return state.checking;
-    state.checking = fetch('/api/asr/health', { cache: 'no-store' })
+    if (!apiBase()) { state.ok = false; state.checking = Promise.resolve(false); return state.checking; }
+    state.checking = fetch(apiBase() + '/api/asr/health', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         state.checked = true;
@@ -128,7 +135,7 @@
       if (!rec.wav) return { ok: false, error: 'silent', heard: '', why: rec.why };
       try { beacon(); } catch (eB1) {}
       /* العرض: whisper. الحكم: DTW على كليب الحرف نفسه. الاتنين مع بعض. */
-      var asrP = fetch('/api/asr', {
+      var asrP = apiBase() ? fetch(apiBase() + '/api/asr', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ audio: rec.wav, target: target, accept: accept, voicedMs: Math.round(rec.voicedMs || 0), sentMs: Math.round(rec.sentMs || rec.ms || 0), mic: rec.settings || null, gain: rec.gain || 1, peak: Math.round((rec.peak || 0) * 1000) / 1000 })
       }).then(function (r) { return r.json().catch(function () { return null; }); })
@@ -137,12 +144,13 @@
           if (j.ok) return { ok: true, heard: j.text || '', text: j.text || '', ms: j.ms, near: !!j.near };
           return { ok: false, error: j.error || 'nomatch', heard: j.text || '', text: j.text || '', near: !!j.near, ms: j.ms };
         })
-        .catch(function () { return { ok: false, error: 'network' }; });
+        .catch(function () { return { ok: false, error: 'network' }; }) : Promise.resolve({ ok: false, error: 'no-server' });
       /* المرجع لازم يكون كليب الكلمة اللي الشاشة طالباها («أَسَد»)،
          مش اسم الحرف (accept[0] = «أ») — كان بيخلي الإجابة الصح تترفض (dist 0.39). */
       var refP = refWavFor(word || target || accept[0] || '').then(function (ref) {
         if (!ref) return { skipped: true };
-        return fetch('/api/verify', {
+        if (!apiBase()) return { skipped: true };
+        return fetch(apiBase() + '/api/verify', {
           method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ audio: rec.wav, ref: ref, target: target })
         }).then(function (r) { return r.json().catch(function () { return null; }); })
@@ -246,7 +254,7 @@
     try { return (window.App && App.state && App.state.name) ? String(App.state.name).slice(0, 24) : ''; } catch (e) { return ''; }
   }
   function beacon() {
-    try { fetch('/api/beacon?v=' + encodeURIComponent(appVer()) + '&kid=' + encodeURIComponent(kidId()), { cache: 'no-store' }).catch(function () {}); } catch (e) {}
+    try { if (apiBase()) fetch(apiBase() + '/api/beacon?v=' + encodeURIComponent(appVer()) + '&kid=' + encodeURIComponent(kidId()), { cache: 'no-store' }).catch(function () {}); } catch (e) {}
   }
   try { setTimeout(beacon, 400); } catch (eB0) {}
   window.Asr = { check: check, usable: usable, listen: listen, beacon: beacon, state: state };

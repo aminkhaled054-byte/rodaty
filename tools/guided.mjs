@@ -27,7 +27,7 @@ if (st.canvas) {
     const LT=window.LT_STROKES||window.LetterTrace.strokes; const key=(window.LetterTrace&&LetterTrace.keyOf)?LetterTrace.keyOf('ا'):'ا';
     const strokes=LT[key]; if(!strokes) return {err:'no strokes'};
     const send=(type,x,y)=>cv.dispatchEvent(new PointerEvent(type,{clientX:x,clientY:y,bubbles:true,cancelable:true,pointerId:1,pointerType:'touch',isPrimary:true}));
-    const u2p=(p)=>window.__gtPoint? window.__gtPoint(p) : [r.x+p[0]/100*r.width, r.y+p[1]/100*r.height];
+    const u2p=(p)=>window.GuidedTrace? window.GuidedTrace.point(p) : [r.x+p[0]/100*r.width, r.y+p[1]/100*r.height];
     for (const s of strokes){
       const pts = s.dot ? [s.dot] : (s.pts||[]);
       if(!pts.length) continue;
@@ -38,7 +38,7 @@ if (st.canvas) {
     }
     await new Promise(z=>setTimeout(z,600));
     const nb=document.querySelector('button.btn.sun.wide.steps-next');
-    return {strokes:strokes.length, dbg: (window.__gtDebug? window.__gtDebug(): 'no dbg'), nextDisabled: nb? nb.disabled : 'none', text:(document.querySelector('main')||{}).innerText.slice(0,70)};
+    return {strokes:strokes.length, dbg: (window.GuidedTrace? window.GuidedTrace.state(): 'no api'), nextDisabled: nb? nb.disabled : 'none', text:(document.querySelector('main')||{}).innerText.slice(0,70)};
   });
   console.log('draw', JSON.stringify(res));
 }
