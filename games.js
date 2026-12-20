@@ -435,7 +435,7 @@ var Game = (function () {
         b.onclick = function () {
           if (b.disabled) return;
           var ok = X.ch === L.ch;
-          mark(b, ok);
+          mark(b, ok, host);
           if (ok) { st.ok++; Sound.say([{ t: praise('ar'), lang: 'ar' }, { t: W.w, lang: 'ar' }]); }
           else { Sound.say([{ t: W.w, lang: 'ar' }, { t: 'أَوِّل حَرْف ' + L.sound, lang: 'ar' }]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
@@ -454,6 +454,9 @@ var Game = (function () {
   var COUNT_EMOJI = ['🍎', '🐟', '⭐', '🌸', '🚗', '🐤', '🍌', '🎈', '🦋', '🍓'];
   function gameCount(host, onDone) {
     var st = { i: 0, ok: 0 };
+    /* nextRound لازم تكون في نفس الـscope — كانت معرّفة جوه gameFind بس،
+       فالنداء هنا كان بيرمي ReferenceError واللعبة تلزق بعد أول إجابة */
+    function nextRound(delay) { setTimeout(round, delay); }
     function round() {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'count', st.ok, onDone);
@@ -484,7 +487,7 @@ var Game = (function () {
         b.onclick = function () {
           if (b.disabled) return;
           var ok = v === n;
-          mark(b, ok);
+          mark(b, ok, host);
           if (ok) { st.ok++; Say([n]); }
           else { Say(['g-aldad', n]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
@@ -501,6 +504,8 @@ var Game = (function () {
   /* ---------- 4) اجمع ---------- */
   function gameAdd(host, onDone) {
     var st = { i: 0, ok: 0 };
+    /* نفس سبب gameCount: nextRound مش موجودة في الـscope ده */
+    function nextRound(delay) { setTimeout(round, delay); }
     function round() {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'add', st.ok, onDone);
@@ -537,7 +542,7 @@ var Game = (function () {
         btn.onclick = function () {
           if (btn.disabled) return;
           var ok = v === sum;
-          mark(btn, ok);
+          mark(btn, ok, host);
           if (ok) { st.ok++; Say([sum]); }
           else { Say(['g-egaba', sum]); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
