@@ -50,6 +50,18 @@
     S.ac = null;
   }
 
+  /* يسكّت أي صوت شغّال قبل فتح المايك — وإلا الصوت بيتسجل جوه محاولة الطفل */
+  function silenceAll() {
+    try {
+      var els = document.querySelectorAll('audio,video');
+      for (var i = 0; i < els.length; i++) { try { els[i].pause(); els[i].currentTime = 0; } catch (e) {} }
+    } catch (e0) {}
+    try { if (window.Sound && Sound.stopAll) Sound.stopAll(); } catch (e1) {}
+    try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e2) {}
+    try { if (window.Praise && Praise.stop) Praise.stop(); } catch (e3) {}
+    try { if (S.audioEl) { S.audioEl.pause(); S.audioEl.currentTime = 0; } } catch (e4) {}
+  }
+
   /* يفتح المايك ويبدأ القياس والتسجيل. بيرجّع { ok } أو { ok:false, error } */
   function start(opts) {
     /* عتبة «فيه صوت» بتتحسب من أرضية الضجيج بتاعة المكان، مش رقم ثابت */
@@ -66,6 +78,7 @@
     S.noise = null; S.frames = 0; S.threshold = 0.02;
     S.mime = pickMime();
     S.__done = false;   /* كل جلسة جديدة لازم تقدر تقفل وتسلّم ملفها */
+    silenceAll();       /* ممنوع أي صوت شغّال يتسجل مع صوت الطفل */
     var want = { audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
     return navigator.mediaDevices.getUserMedia(want)
       .catch(function (e0) {
@@ -198,7 +211,8 @@
         try { if (S.sp) S.sp.disconnect(); } catch (eSp) {}
         /* قفل مضمون: كل تراكات الستريم + الـAudioContext */
         releaseStream(); closeCtx();
-        var out = { ok: true, wav: wav, mime: S.mime, ms: ms, peak: S.peak, voicedMs: S.voicedMs, url: S.blobUrl };
+        /* sentMs = طول المقطع اللي اتبعت فعلاً (من أول التسجيل لآخر لحظة) — ده اللي بيقرر */
+        var out = { ok: true, wav: wav, mime: S.mime, ms: ms, sentMs: ms, peak: S.peak, voicedMs: S.voicedMs, url: S.blobUrl };
         if (S.onLevel) { try { S.onLevel(0); } catch (e0) {} }
         resolve(out);
       };
@@ -268,7 +282,7 @@
 
   window.AudioRec = {
     start: start, stop: stop, play: play, abort: abort,
-    hasRecording: hasRecording, active: active, insecure: insecure, stopAll: stopAll,
+    hasRecording: hasRecording, active: active, insecure: insecure, stopAll: stopAll, silenceAll: silenceAll,
     pickMime: pickMime, state: S
   };
 })();

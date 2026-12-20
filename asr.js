@@ -81,7 +81,7 @@
       try { beacon(); } catch (eB1) {}
       return fetch('/api/asr', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ audio: rec.wav, target: target, accept: accept, voicedMs: Math.round(rec.voicedMs || 0) })
+        body: JSON.stringify({ audio: rec.wav, target: target, accept: accept, voicedMs: Math.round(rec.voicedMs || 0), sentMs: Math.round(rec.sentMs || rec.ms || 0) })
       }).then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (j) {
           if (!j) return { ok: false, error: 'network' };

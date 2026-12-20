@@ -194,7 +194,8 @@ function mountAsr(app) {
       tookMs: Date.now() - tStart, status: status,
       bytes: typeof body.audio === 'string' ? Math.round(body.audio.length * 0.75) : 0,
       error: null, target: String(body.target || ''), heard: '', ms: null,
-      voicedMs: Math.max(0, Math.round(+body.voicedMs || 0))
+      voicedMs: Math.max(0, Math.round(+body.voicedMs || 0)),
+      sentMs: Math.max(0, Math.round(+body.sentMs || 0))
     }, extra || {}));
     const b64 = typeof body.audio === 'string' ? body.audio.replace(/^data:[^,]*,/, '') : '';
     const target = typeof body.target === 'string' ? body.target : '';
@@ -207,9 +208,12 @@ function mountAsr(app) {
     if (!engine().enabled) { _log(200, { error: 'engine' }); return res.json({ ok: false, error: 'engine' }); }
 
     const voicedMs = Math.max(0, Math.round(+body.voicedMs || 0));
-    if (voicedMs > 0 && voicedMs < MIN_VOICED_MS) {
+    const sentMs = Math.max(0, Math.round(+body.sentMs || 0));
+    /* البوابة على طول المقطع اللي اتبعت فعلًا — voicedMs لوحده كان بيقصّ محاولات سليمة */
+    const gateMs = sentMs || voicedMs;
+    if (gateMs > 0 && gateMs < MIN_VOICED_MS) {
       _log(200, { error: 'too_short' });
-      return res.json({ ok: false, error: 'too_short', voicedMs: voicedMs, min: MIN_VOICED_MS });
+      return res.json({ ok: false, error: 'too_short', voicedMs: voicedMs, sentMs: sentMs, min: MIN_VOICED_MS });
     }
     const accept = Array.isArray(body.accept) ? body.accept.filter(x => typeof x === 'string') : [];
     const p = tmpFile('.wav');

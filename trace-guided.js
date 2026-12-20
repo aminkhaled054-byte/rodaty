@@ -51,10 +51,45 @@
     return strokes;
   }
 
+
+  /* ===== الأرقام ٠–٩ (مربع ١٠٠×١٠٠، مرتبة من فوق لتحت) =====
+     مسار الرقم مش شكله الحقيقي، فبنحط الرقم بخط نسخ فاتح تحت المسار كمرجع للعين. */
+  function arcD(cx, cy, r, a0, a1, n) {
+    n = n || 24; var out = [];
+    for (var i = 0; i <= n; i++) {
+      var a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return out;
+  }
+  function lnD(x1, y1, x2, y2, n) {
+    n = n || 12; var out = [];
+    for (var i = 0; i <= n; i++) out.push([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]);
+    return out;
+  }
+  var DIGIT_STROKES = {
+    '\u0660': [arcD(50, 50, 16, 20, 340, 26)],                                  /* ٠ */
+    '\u0661': [lnD(50, 22, 50, 78, 16)],                                        /* ١ */
+    '\u0662': [lnD(32, 42, 50, 76, 10).concat(lnD(50, 76, 68, 42, 10).slice(1))], /* ٢ */
+    '\u0663': [lnD(28, 72, 38, 40, 8).concat(lnD(38, 40, 50, 72, 8).slice(1)),
+                lnD(50, 72, 62, 40, 8).concat(lnD(62, 40, 74, 72, 8).slice(1))],  /* ٣ */
+    '\u0664': [arcD(54, 46, 15, 300, 60, 16), lnD(44, 62, 64, 62, 8)],          /* ٤ */
+    '\u0665': [arcD(50, 50, 14, 0, 360, 26)],                                   /* ٥ */
+    '\u0666': [lnD(34, 34, 62, 34, 10).concat(lnD(62, 34, 48, 76, 10).slice(1))], /* ٦ */
+    '\u0667': [lnD(30, 40, 50, 74, 10).concat(lnD(50, 74, 70, 40, 10).slice(1))], /* ٧ */
+    '\u0668': [lnD(30, 70, 50, 36, 10).concat(lnD(50, 36, 70, 70, 10).slice(1))], /* ٨ */
+    '\u0669': [arcD(46, 42, 14, 0, 360, 24), lnD(60, 42, 60, 76, 10)]           /* ٩ */
+  };
+  var AR_DIGITS = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  function toLatin(ch) { var i = AR_DIGITS.indexOf(ch); return i >= 0 ? String(i) : null; }
+
   function GuidedTrace(opts) {
     opts = opts || {};
     var table = window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {};
-    var raw = table[opts.guide] || null;
+    var gch = String(opts.guide || '');
+    var latin = toLatin(gch);
+    var isDigit = latin !== null;
+    var raw = table[gch] || (isDigit ? DIGIT_STROKES[gch] : null) || null;
     var wrap = el('div', 'gt-card');
     if (!raw) {
       wrap.appendChild(el('div', 'gt-missing', 'مفيش بيانات للرسم ده'));
@@ -122,6 +157,18 @@
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
+      /* الأرقام: الرقم الحقيقي بخط نسخ فاتح تحت المسار */
+      if (isDigit) {
+        try {
+          var fs = B.h * kFit * 0.78;
+          ctx.save();
+          ctx.font = '700 ' + fs + 'px "Noto Naskh Arabic","Amiri","Tajawal",serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(120,100,70,.10)';
+          ctx.fillText(gch, ox + box / 2, oy + box / 2 + fs * 0.06);
+          ctx.restore();
+        } catch (eG) {}
+      }
       var lw = Math.max(6, kFit * LANE);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       /* المسار كله: قناة فاتحة + حافة */

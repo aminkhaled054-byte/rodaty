@@ -81,6 +81,32 @@ await page.evaluate(() => document.getElementById('next').click());
 await sleep(500);
 await page.screenshot({ path: 'test-artifacts/guided-start-360x745.png' }).catch(() => {});
 
+/* ===== كل الأرقام ٠–٩: لازم كل رقم يكتمل ١٠٠٪ بالسحب على مساره ===== */
+const digits = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+let digitsOk = 0;
+for (const d of digits) {
+  await page.goto('http://127.0.0.1:' + PORT + '/tracedemo.html?letter=' + encodeURIComponent(d) + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction('!!window.__g && !!window.__g.__state', { timeout: 10000 });
+  await sleep(350);
+  const cnt = await page.evaluate(() => window.__g.__count());
+  if (!cnt) { check('الرقم ' + d + ': فيه مسار', false, { cnt }); continue; }
+  for (let k = 0; k < cnt; k++) {
+    const sp = await page.evaluate(k2 => window.__g.__pts(k2), k);
+    if (sp.length === 1) { await page.mouse.move(sp[0][0], sp[0][1]); await page.mouse.down(); await page.mouse.up(); await sleep(90); continue; }
+    await page.mouse.move(sp[0][0], sp[0][1]); await page.mouse.down();
+    for (const pt of sp) await page.mouse.move(pt[0], pt[1], { steps: 1 });
+    await page.mouse.up(); await sleep(90);
+  }
+  const gs = await page.evaluate(() => window.__g.__state());
+  check('الرقم ' + d + ': اكتمل ١٠٠٪', gs.won === true && gs.progress === 100, gs);
+  if (gs.won) digitsOk++;
+}
+check('كل الأرقام ٠–٩ اكتملت', digitsOk === 10, { digitsOk });
+await page.goto('http://127.0.0.1:' + PORT + '/tracedemo.html?letter=' + encodeURIComponent('٥') + '&t=' + Date.now(), { waitUntil: 'domcontentloaded' });
+await page.waitForFunction('!!window.__g', { timeout: 10000 });
+await sleep(400);
+await page.screenshot({ path: 'test-artifacts/guided-digit-5-360x745.png' }).catch(() => {});
+
 await browser.close();
 srv.kill();
 console.log(fails ? ('FAIL — ' + fails + ' فشل') : 'PASS — الوضع المُوجَّه سليم');

@@ -41,15 +41,17 @@
   var q = /[?&]letter=([^&]+)/.exec(location.search);
   var want = q ? decodeURIComponent(q[1]) : '';
   var i = Math.max(0, LETTERS.indexOf(want));
+  /* لو الحرف/الرقم المطلوب مش في القائمة (زي ٠-٩) بنستخدمه زي ما هو */
+  function curChar() { return (want && LETTERS.indexOf(want) < 0) ? want : LETTERS[i]; }
   function render(){
     var host = document.getElementById('host');
     host.innerHTML = '';
-    var g = GuidedTrace({ guide: LETTERS[i], title: 'علّم الحرف بإيدك', onDone: function(){ document.body.setAttribute('data-done','1'); } });
+    var g = GuidedTrace({ guide: curChar(), title: 'علّم الحرف بإيدك', onDone: function(){ document.body.setAttribute('data-done','1'); } });
     host.appendChild(g);
     window.__g = g;
   }
-  document.getElementById('next').onclick = function(){ i = (i+1) % LETTERS.length; render(); };
-  document.getElementById('prev').onclick = function(){ i = (i-1+LETTERS.length) % LETTERS.length; render(); };
+  document.getElementById('next').onclick = function(){ want = ''; i = (i+1) % LETTERS.length; render(); };
+  document.getElementById('prev').onclick = function(){ want = ''; i = (i-1+LETTERS.length) % LETTERS.length; render(); };
   render();
 </script>
 </body>
