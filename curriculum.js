@@ -2736,7 +2736,7 @@ const CURRICULUM = [
                 b.classList.add('is-done', 'is-ok');
                 /* صح = تعبئة خضراء واضحة (الأخضر هو لون الحالة الصح في التطبيق) */
                 try {
-                  b.style.setProperty('background', '#DCF3EA', 'important');
+                  b.style.setProperty('background', '#BFE8D8', 'important');
                   b.style.setProperty('border-color', '#0F766E', 'important');
                   b.style.setProperty('color', '#0F4D34', 'important');
                 } catch (eGr) {}
