@@ -351,6 +351,22 @@ var App = (function () {
   function starsSave() {
     try { var k = starsKey(); if (!k) return; localStorage.setItem(k, String(state.stars || 0)); } catch (e) {}
   }
+  /* حارس المكافآت: نجمة واحدة لكل (طفل، نشاط). بيستخدمه مسارات المنح
+     اللي مش بتعدي على الدرس (الألعاب، المراجعة، شاشة الحرف). */
+  window.starAllow = function (act) {
+    try {
+      var sc = (typeof childScope === 'function') ? childScope() : null;
+      var a = act || (function () {
+        var h = location.hash || ''; return h ? h.replace(/^#\//, '').replace(/[\/#]/g, ':') : '';
+      })();
+      if (!sc || !a) return true;
+      var k = 'rodaty_lstar_' + sc + '__' + a;
+      if (localStorage.getItem(k) === '1') return false;
+      try { localStorage.setItem(k, '1'); } catch (e2) {}
+      return true;
+    } catch (e) { return true; }
+  };
+
   function addStars(n) {
     starsLoad();
     state.stars += n;
