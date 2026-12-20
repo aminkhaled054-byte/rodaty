@@ -2946,6 +2946,14 @@ const CURRICULUM = [
       /* البداية من أول خطوة مضمونة جوّه LessonSteps نفسها (startAt = 0) —
          مؤقّت هنا كان بيرجّع الطفل لأول خطوة بعد ما يكون اتنقل، فمنع الألعاب من الظهور. */
       stepsWrap = LessonSteps({ steps: stepList,
+        /* الهيدر بيقول حرف الدرس الحالي — مش صيغة غريبة */
+        label: (function () {
+          try {
+            var L = lessonLetterOf(ls); if (!L) return '';
+            var nm = (window.letterName && window.letterName(L)) || '';
+            return nm ? ('حرف ' + nm) : ('حرف ' + L);
+          } catch (eLb) { return ''; }
+        })(),
         /* التمهيدي: خطوتين (كلمة+صورة وصفحة الكتاب) بيتضافوا بعد البناء —
            بنحجز مكانهم في المؤشر عشان يبان ٧ من أول فريم */
         extraDots: 0,

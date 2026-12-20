@@ -51,6 +51,11 @@
     try { window.__titlesFixed = n; } catch (e) {}
   }
   window.stripTashkeel = stripTashkeel;
+  /* اسم الحرف: «أ» → «الألف» — بيستخدمه هيدر الدرس */
+  window.letterName = function (ch) {
+    var k = stripTashkeel(ch).charAt(0);
+    return NAMES[k] || '';
+  };
   window.fixLessonTitle = fixLessonTitle;
   window.fixLessonTitles = fix;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix);

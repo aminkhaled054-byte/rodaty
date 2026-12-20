@@ -896,6 +896,8 @@ body.in-lesson .letter-page.writing-step .tp-canvas{
 /* شريط المراحل: دوس على أي نقطة + «من الأول» */
 body.in-lesson .steps-dots .step-dot{ cursor:pointer; pointer-events:auto !important; min-width:14px; min-height:14px }
 body.in-lesson .steps-dots .step-dot.is-ghost{ pointer-events:none !important }
+.steps-lesson{ background:#F6EEE1; color:#26534B; border-radius:999px; padding:7px 13px; font-weight:800;
+  font-size:13px; line-height:1.2; white-space:nowrap; display:inline-flex; align-items:center; }
 .steps-restart{ margin-inline-start:auto; background:#FFFDF8; border:1.5px solid #E3C89C; color:#8A5A00;
   font-family:inherit; font-size:12.5px; font-weight:900; border-radius:999px; padding:5px 10px; min-height:30px; white-space:nowrap }
 /* مفيش حرف كبير شارد في المراجعة */

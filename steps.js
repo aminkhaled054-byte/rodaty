@@ -46,19 +46,8 @@
     lock.setAttribute('aria-live', 'polite');
 
     var lbl = el('span', 'steps-lbl', '');
-    /* الأيقونة ↺ بتترسم في خط التطبيق بشكل «ى» — بنستخدم سهم SVG بدلها */
-    var restart = el('button', 'steps-restart', '');
-    try {
-      var _ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      _ic.setAttribute('viewBox', '0 0 24 24'); _ic.setAttribute('width', '15'); _ic.setAttribute('height', '15');
-      _ic.setAttribute('aria-hidden', 'true'); _ic.style.verticalAlign = '-2px'; _ic.style.marginLeft = '4px';
-      var _pa = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      _pa.setAttribute('d', 'M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H4a8 8 0 1 0 8-7z');
-      _pa.setAttribute('fill', 'currentColor');
-      _ic.appendChild(_pa);
-      restart.appendChild(_ic);
-    } catch (eIc) {}
-    restart.appendChild(document.createTextNode('من الأول'));
+    /* الأيقونة الصغيرة كانت بتتقري كحرف عربي («س»/«د») — شيلناها، الزر نص واضح */
+    var restart = el('button', 'steps-restart', 'من الأول');
     restart.type = 'button';
     restart.setAttribute('aria-label', 'ابدأ الدرس من مرحلة ١');
     restart.onclick = function (e) {
@@ -68,6 +57,12 @@
       try { window.scrollTo({ top: 0 }); } catch (e2) {}
     };
     bar.appendChild(lbl);
+    /* اسم الدرس: «حرف الألف» — من نفس مصدر حرف الدرس */
+    if (opts.label) {
+      var lname = el('span', 'steps-lesson', String(opts.label));
+      lname.setAttribute('dir', 'rtl');
+      bar.appendChild(lname);
+    }
     bar.appendChild(restart);
     function arNum(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
     var dots = [];
