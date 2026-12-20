@@ -110,9 +110,65 @@
     hint.textContent = 'قولها بصوت عالي — وانتَ بتشاور على الصورة';
     hint.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B;text-align:center;margin-top:4px';
     c.appendChild(hint);
+
+    /* الكارت ده مالوش زرار خالص: الصوت بينطق لوحده والخطوة بتتفتح على نهايته */
+    armWord(c, ls);
     return c;
   }
 
+  /* خطوة ٢ «شوف الكلمة وقولها»: كانت بتتفتح بمؤقت ٤٥٠ms (خطوة مفيهاش زرار)
+     فالطفل كان حاسس إنها مقفولة ومحتاجة دوسة. دلوقتي بننطق الكلمة أول ما الخطوة
+     تبان، والخطوة بتكمّل على نهاية الصوت — وحارس ٨ ثواني لو الصوت وقع أو مفيش
+     كليب، فمافيش خطوة تقفل على الطفل. */
+  function armWord(c, ls) {
+    var wrap = document.querySelector('.steps');
+    if (!wrap || !wrap.__complete || c.__armed) return;
+    c.__armed = true;
+    try { c.dataset.noAuto = '1'; } catch (eNA) {}   /* مفيش إتمام تلقائي بعد ٤٥٠ms */
+    var fired = false, guard = null, spoke = false;
+    function idx() { return [].slice.call(document.querySelectorAll('.step-card')).indexOf(c); }
+    function finish(why) {
+      if (fired) return;
+      fired = true;
+      if (guard) { clearTimeout(guard); guard = null; }
+      var i = idx();
+      try { if (i >= 0 && wrap.__complete) wrap.__complete(i, true); } catch (e) {}
+      try { console.log('word_done', ls.id, why); } catch (e2) {}
+    }
+    function keys() {
+      var w = String(ls.title || '').replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
+      var AR = '٠١٢٣٤٥٦٧٨٩', n = -1;
+      if (w.length === 1 && AR.indexOf(w) >= 0) n = AR.indexOf(w);
+      var out = [];
+      if (n > 0 && window.numKey) out.push(window.numKey(n));
+      if (window.Voice) out.push(Voice.wordKey(w));
+      out.push(ls.id + '-word', 'dars-' + ls.id + '-word', ls.id);
+      return out.filter(Boolean);
+    }
+    function playWord(onEnd) {
+      var end = function () { try { onEnd && onEnd(); } catch (e) {} };
+      if (!window.Voice) { end(); return; }
+      Voice.loadIndex().then(function () { return Voice.pick(keys()); }).then(function (k) {
+        if (!k) { setTimeout(end, 2400); return; }   /* مفيش كليب: وقت يتفرّج على الصورة */
+        var p = Voice.play(k, { onEnd: end });
+        if (p && p.catch) p.catch(end);
+      }).catch(end);
+    }
+    function speak() {
+      if (spoke || fired) return;
+      spoke = true;
+      if (!guard) guard = setTimeout(function () { finish('guard-8s'); }, 8000);
+      playWord(function () { finish('ended'); });
+    }
+    c.__sayAgain = function () { if (!fired) playWord(null); };
+    /* الكارت بيتفتح بزرار «التالي» جوّه steps.js (مش عن طريق __show)، فبنراقب
+       ظهوره: أول ما يبان بننطق الكلمة مرة واحدة. */
+    var ticks = 0;
+    var watch = setInterval(function () {
+      if (fired || spoke || ++ticks > 1500) { clearInterval(watch); return; }
+      try { if (c.offsetParent !== null) { clearInterval(watch); speak(); } } catch (e) {}
+    }, 120);
+  }
 
   /* نجوم لكل خطوة + خطوة أخيرة فيها النجوم وزر الدرس الجاي */
   function hookStars(wrap, bookId, idx, count) {

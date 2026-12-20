@@ -1870,7 +1870,7 @@ body:not(.in-lesson) .screen{ padding-bottom: calc(88px + env(safe-area-inset-bo
 .dars-num.late-step .steps-dots{ order:1 !important; flex:0 0 auto !important }
 .dars-num.late-step .steps-body{ order:2 !important; display:flex !important; flex-direction:column !important;
   flex:1 1 auto !important; min-height:0 !important; max-height:none !important; padding-bottom:0 !important;
-  overflow-y:auto !important; overflow-x:hidden !important }
+  overflow:visible !important }
 /* الكارت بيتوسّط بالمساحة الفاضية — مش بأرقام ثابتة */
 .dars-num.late-step .steps-body > .step-card{ flex:0 0 auto !important; margin-block:auto !important }
 .dars-num.late-step .steps-lock{ order:3 !important; flex:0 0 auto !important; margin:2px 0 0 !important; font-size:12px !important }
@@ -1886,3 +1886,9 @@ body:not(.in-lesson) .screen{ padding-bottom: calc(88px + env(safe-area-inset-bo
 .dars-num .count-row .count-obj{ width:clamp(22px, min(6.4vh, 7.6vw), 46px) !important; height:clamp(22px, min(6.4vh, 7.6vw), 46px) !important }
 .dars-num.late-step .q{ margin:0 0 6px !important; font-size:15px !important }
 .dars-num.late-step .game-listen{ min-height:44px !important }
+
+/* ===== سطر «فاضل: …» ميتحوّلش لطبقة بتبلع اللمس =====
+   كان بيقع فوق أزرار لعبة العدّ (elementFromPoint على كل زرار إجابة كان بيرجّع
+   DIV.steps-lock، فمفيش لعبة بتتقدّم). السطر ده نص إرشادي مش زرار — مفيش ليه
+   لازمة يمسك لمس أصلًا. */
+.steps-lock{ pointer-events:none !important }

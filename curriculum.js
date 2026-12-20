@@ -3724,7 +3724,15 @@ const CURRICULUM = [
     }
     if (window.LessonSteps) {
       stepsWrap = LessonSteps({ steps: plan.map(function (pp) { return { node: pp[1] }; }), extraDots: /^pre-/.test(String(ls.id || '')) ? 2 : 0,
-        onStep: function (i) { if (numGame && plan[i] && plan[i][1] === numGame && numGame.__mount) numGame.__mount(); if (plan[i] && plan[i][1] && plan[i][1].__mount) plan[i][1].__mount(); if (guideG) guideG.arm(); },
+        onStep: function (i) {
+          /* من خطوة الكتابة ورايح: صورة الدرس وسطر الهدف بيتشالوا عشان اللعبة تلاقي مساحة.
+             لازم هنا مش في goStep — «التالي» بينادي show() جوّه steps.js ومش بيعدّي على
+             goStep، فكان الكلاس مايتحطش خالص واللعبة تفضل مضغوطة تحت «التالي». */
+          try { s.classList.toggle('late-step', i >= 4); } catch (eLS) {}
+          if (numGame && plan[i] && plan[i][1] === numGame && numGame.__mount) numGame.__mount();
+          if (plan[i] && plan[i][1] && plan[i][1].__mount) plan[i][1].__mount();
+          if (guideG) guideG.arm();
+        },
         onLast: function () {
           doneBtn.click();
           /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
