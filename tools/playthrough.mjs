@@ -204,15 +204,20 @@ for (const [book, idx] of LESSONS) {
       /* تقاطع مستطيل «التالي» مع أي عنصر تفاعلي في الخطوة = FAIL */
       const overlap = () => page.evaluate(`(() => { ${VIS}
         const nx = document.querySelector('.steps-foot .steps-next');
-        if (!nx || !host) return null;
-        const r = nx.getBoundingClientRect();
+        const body = document.querySelector('.steps-body');
+        if (!nx || !host || !body) return null;
+        const r = nx.getBoundingClientRect(), br = body.getBoundingClientRect();
         const bad = [];
         [...host.querySelectorAll('button, .opt, .pool-btn, .slot, .match-tile, canvas')].forEach(el => {
           if (!vis(el)) return;
           if (nx.contains(el) || el.closest('.steps-foot')) return;
           const b = el.getBoundingClientRect();
-          if (b.bottom > r.top + 1 && b.top < r.bottom - 1 && b.right > r.left + 1 && b.left < r.right - 1) {
-            bad.push({ cls: (el.className || '').toString().slice(0, 24), txt: (el.textContent || '').trim().slice(0, 10), top: Math.round(b.top), bottom: Math.round(b.bottom) });
+          /* الجزء الظاهر فعلاً = تقاطع العنصر مع صندوق السكرول (اللي برّه مخفي) */
+          const top = Math.max(b.top, br.top), bottom = Math.min(b.bottom, br.bottom);
+          const left = Math.max(b.left, br.left), right = Math.min(b.right, br.right);
+          if (bottom <= top || right <= left) return;
+          if (bottom > r.top + 1 && top < r.bottom - 1 && right > r.left + 1 && left < r.right - 1) {
+            bad.push({ cls: (el.className || '').toString().slice(0, 24), txt: (el.textContent || '').trim().slice(0, 10), top: Math.round(top), bottom: Math.round(bottom) });
           }
         });
         return { btnTop: Math.round(r.top), bad: bad.slice(0, 4), n: bad.length }; })()`);
