@@ -130,8 +130,10 @@ const PRE_LESSONS_SURAHS = PRE_SURAH_NAMES.map(function (nm, i) {
 (function () {
   var ORDER = 'أابتثجحخدذرزسشصضطظعغفقكلمنهوي';
   function rank(ls) {
-    var m = /^حرف\s+(.)/.exec(ls.title || '');
-    var ch = m ? m[1] : '';
+    /* الحرف من حقل letter — قبل كده كان بيتقرا أول حرف من العنوان («حرف الباء»
+       بيدي «ا»)، فكل الدروس رتبتها واحدة والألف راحت آخر القايمة. */
+    var ch = ls.letter || '';
+    if (!ch) { var m = /^حرف\s+(.)/.exec(ls.title || ''); ch = m ? m[1] : ''; }
     var i = ORDER.indexOf(ch);
     return i < 0 ? 999 : i;
   }
