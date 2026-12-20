@@ -3534,7 +3534,7 @@ const CURRICULUM = [
       var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
       var dig = nm2 ? arNum(parseInt(nm2[1], 10) || nm2[1]) : '';
       stepWrite = el('div', 'step-card');
-      stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم بإيدك', note: 'اكتب الحرف بإيدك', onDone: function () { goStep(3); } }));
+      stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم بإيدك', note: 'اكتب الرقم بإيدك', onDone: function () { goStep(3); } }));
     } else if (window.TracePad && f.level.id === 'pre' && ls.kind === 'مهارة يد') {
       var g = 'free';
       if (/المستقيم/.test(ls.title)) g = 'line-v';

@@ -446,10 +446,20 @@
       var r = cv.getBoundingClientRect();
       dpr = Math.max(2, window.devicePixelRatio || 1);
       W = Math.round(r.width); H = Math.round(r.height);
+      if (!W || !H) return;      /* الخطوة مخفية لسه — بنستنى تبان */
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ov.width = cv.width; ov.height = cv.height;
       try { setupCover(); } catch (eSC) { drawGuide(); buildPath(); paint(); }
     }
+    /* في دروس الأرقام الخطوة بتتركّب وهي مخفية، فكانت بتقيس 0×0 وتفضل كده.
+       مراقب حجم + محاولات قصيرة أول ٦ ثواني بيعيدوا التهيئة أول ما تبان. */
+    try {
+      var _trySetup = function () { try { if (cv.getBoundingClientRect().width > 0 && cv.width < 10) setup(); } catch (eTS) {} };
+      if (window.ResizeObserver) { var _ro = new ResizeObserver(_trySetup); _ro.observe(cv); }
+      var _n = 0, _iv = setInterval(function () { _trySetup(); if (++_n > 24) clearInterval(_iv); }, 250);
+      window.addEventListener('resize', _trySetup);
+      window.addEventListener('orientationchange', _trySetup);
+    } catch (eRsz) {}
 
     /* ===== وضع التغطية: حبر الطفل بس، والنجاح بنسبة تغطية الحرف ===== */
     var THRESH = 0.50;          /* ٥٠٪ تغطية = نجاح (مقيسة) */
