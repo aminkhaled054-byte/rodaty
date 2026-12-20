@@ -13,7 +13,10 @@
       if (!src || !src.letter) return;
       var c = {};
       for (var k in src) if (Object.prototype.hasOwnProperty.call(src, k)) c[k] = src[k];
-      var n = src.order || 0;
+      /* رقم الملف من معرّف الدرس نفسه (kg1-ar-let-08 → 08)، مش من order:
+         order مش متسلسل مع أرقام الملفات (ت = order ٣ وملفه ٠٨)، فالصورة كانت بتتطلب برقم غلط */
+      var _m = /-(\d{2})$/.exec(String(src.id || ''));
+      var n = _m ? +_m[1] : (src.order || 0);
       if (!n) return;
       c.id = 'kg2-ar-let-' + ('0' + n).slice(-2);
       var L = {};
