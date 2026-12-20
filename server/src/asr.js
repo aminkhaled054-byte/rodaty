@@ -313,7 +313,9 @@ function mountAsr(app) {
       voicedMs: Math.max(0, Math.round(+body.voicedMs || 0)),
       rawMs: Math.max(0, Math.round(+body.ms || 0)),
       sentMs: Math.max(0, Math.round(+body.sentMs || 0)),
-      playBlocked: Math.max(0, Math.round(+body.playBlocked || 0))
+      playBlocked: Math.max(0, Math.round(+body.playBlocked || 0)),
+      mic: body.mic && typeof body.mic === 'object' ? body.mic : null,
+      gain: Math.round((+body.gain || 1) * 100) / 100
     }, extra || {}));
     const b64 = typeof body.audio === 'string' ? body.audio.replace(/^data:[^,]*,/, '') : '';
     const target = typeof body.target === 'string' ? body.target : '';

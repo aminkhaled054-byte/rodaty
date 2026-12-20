@@ -130,7 +130,7 @@
       /* العرض: whisper. الحكم: DTW على كليب الحرف نفسه. الاتنين مع بعض. */
       var asrP = fetch('/api/asr', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ audio: rec.wav, target: target, accept: accept, voicedMs: Math.round(rec.voicedMs || 0), sentMs: Math.round(rec.sentMs || rec.ms || 0) })
+        body: JSON.stringify({ audio: rec.wav, target: target, accept: accept, voicedMs: Math.round(rec.voicedMs || 0), sentMs: Math.round(rec.sentMs || rec.ms || 0), mic: rec.settings || null, gain: rec.gain || 1 })
       }).then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (j) {
           if (!j) return { ok: false, error: 'network' };

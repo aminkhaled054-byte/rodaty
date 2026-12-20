@@ -79,7 +79,9 @@
     S.mime = pickMime();
     S.__done = false;   /* كل جلسة جديدة لازم تقدر تقفل وتسلّم ملفها */
     silenceAll();       /* ممنوع أي صوت شغّال يتسجل مع صوت الطفل */
-    var want = { audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
+    /* أندرويد كروم مع echoCancellation/noiseSuppression الافتراضيين بيرجّع صوت شبه صامت (rms 0.0003)
+       مع ٤ ثواني كلام. بنقفلهم، ونسيب autoGainControl شغال. */
+    var want = { audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } };
     return navigator.mediaDevices.getUserMedia(want)
       .catch(function (e0) {
         var n = (e0 && e0.name) || '';
@@ -90,6 +92,14 @@
       .then(function (st) {
         S.stream = st;
         S.startedAt = Date.now();
+        /* القيم اللي الموبايل قبِلها فعلًا — مش اللي طلبناها */
+        try {
+          var _tr = st.getAudioTracks && st.getAudioTracks()[0];
+          if (_tr && _tr.getSettings) {
+            S.settings = _tr.getSettings();
+            try { console.log('[mic] settings ' + JSON.stringify(S.settings)); } catch (eLg) {}
+          }
+        } catch (eSet) {}
         var AC = window.AudioContext || window.webkitAudioContext;
         try {
           S.ac = new AC();
@@ -179,6 +189,13 @@
     var src = new Float32Array(to - from), off = 0;
     for (var i = first; i <= last; i++) { src.set(S.pcm[i], off); off += S.pcm[i].length; }
     if (off > src.length) src = src.subarray(0, src.length);
+    /* تطبيع قبل الإرسال: لو الصوت واطي جدًا نكبّره بدل ما نبع صمت للسيرفر */
+    var _pk = 0;
+    for (var _i = 0; _i < src.length; _i++) { var _a = src[_i] < 0 ? -src[_i] : src[_i]; if (_a > _pk) _pk = _a; }
+    var _gain = 1;
+    if (_pk > 0 && _pk < 0.02) _gain = Math.min(8, 0.2 / _pk);
+    S.gain = _gain;
+    try { if (_gain > 1) console.log('[mic] gain x' + Math.round(_gain * 100) / 100 + ' (peak ' + Math.round(_pk * 1000) / 1000 + ')'); } catch (eLg2) {}
     var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
     function w(o, s2) { for (var k2 = 0; k2 < s2.length; k2++) v.setUint8(o + k2, s2.charCodeAt(k2)); }
     w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE');
@@ -187,7 +204,7 @@
     w(36, 'data'); v.setUint32(40, n * 2, true);
     var o = 44;
     for (var j = 0; j < n; j++) {
-      var sm = src[Math.floor(j * ratio)] || 0;
+      var sm = (src[Math.floor(j * ratio)] || 0) * _gain;
       if (sm > 1) sm = 1; if (sm < -1) sm = -1;
       v.setInt16(o, Math.round(sm * 32767), true); o += 2;
     }
@@ -212,7 +229,7 @@
         /* قفل مضمون: كل تراكات الستريم + الـAudioContext */
         releaseStream(); closeCtx();
         /* sentMs = طول المقطع اللي اتبعت فعلاً (من أول التسجيل لآخر لحظة) — ده اللي بيقرر */
-        var out = { ok: true, wav: wav, mime: S.mime, ms: ms, sentMs: ms, peak: S.peak, voicedMs: S.voicedMs, url: S.blobUrl };
+        var out = { ok: true, wav: wav, mime: S.mime, ms: ms, sentMs: ms, peak: S.peak, voicedMs: S.voicedMs, url: S.blobUrl, settings: S.settings || null, gain: S.gain || 1 };
         if (S.onLevel) { try { S.onLevel(0); } catch (e0) {} }
         resolve(out);
       };
