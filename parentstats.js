@@ -182,12 +182,15 @@
   function goalStrip() {
     var d = dread();
     var g = goal();
+    /* حماية: هدف ٠ (أو NaN) كان بيطلّع «٥ من ٠» + «خلصت هدف النهارده» في نفس الشاشة */
+    if (!(g >= 1 && g <= 50)) g = 5;
+    var done = Math.max(0, Math.min(+d.stars || 0, g));
     var strip = el('div', 'goal-strip');
-    strip.appendChild(el('div', 'gs-t', 'هدف النهارده: ' + arNum(Math.min(d.stars, g)) + ' من ' + arNum(g)));
+    strip.appendChild(el('div', 'gs-t', 'هدف النهارده: ' + arNum(done) + ' من ' + arNum(g)));
     var stars = '';
-    for (var i = 0; i < g && i < 10; i++) stars += (i < d.stars ? '⭐' : '☆');
+    for (var i = 0; i < g && i < 10; i++) stars += (i < done ? '⭐' : '☆');
     strip.appendChild(el('div', 'gs-s', stars));
-    if (d.stars >= g) strip.appendChild(el('div', 'gs-ok', 'أحسنت يا بطل! خلصت هدف النهارده'));
+    if (done >= g) strip.appendChild(el('div', 'gs-ok', 'أحسنت يا بطل! خلصت هدف النهارده'));
     return strip;
   }
   window.__goalStrip = goalStrip;
