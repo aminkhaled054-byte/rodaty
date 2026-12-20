@@ -3591,7 +3591,10 @@ const CURRICULUM = [
     function _padDone(card) {
       var i = _cardIndex(card);
       try { console.log('pad_done', i); } catch (e) {}
-      goStep(i >= 0 ? i + 1 : 3);
+      /* مدح قبل الانتقال: كان بيعدّي على طول لخطوة اللعب فالطفل مايشوفش
+         «برافو». بنشغّل نفس مدح دروس الحروف (Praise الموجود) ونستنى لحظة. */
+      try { if (window.Praise && Praise.show) Praise.show(); } catch (ePr) {}
+      setTimeout(function () { goStep(i >= 0 ? i + 1 : 3); }, 1100);
     }
     if (window.TracePad && f.level.id === 'pre' && ls.kind === 'رقم') {
       var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');
