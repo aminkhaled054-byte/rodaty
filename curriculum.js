@@ -2446,8 +2446,9 @@ const CURRICULUM = [
       { say: function () { try { playLetter(true); } catch (eS0) {} } });
     step3.appendChild(micWrapL);
     var skipWrapL = micSkipBtn(function () {
-      if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
-      doneBtn.click();
+      /* «كمّل من غير مايك» بتعدّي خطوة النطق بس — قبل كده كانت بتنهي الدرس
+         كله وتدّي نجمة، فالطفل يخلص وهو ماعملش التلوين ولا اللعب. */
+      if (stepsWrap && stepsWrap.__complete) { try { stepsWrap.__complete(1); } catch (eSC) {} }
     });
     /* التخطي مخفي لحد ٣ محاولات مايك */
     skipWrapL.classList.add('mic-skip-sm');
@@ -2472,7 +2473,8 @@ const CURRICULUM = [
     var guideL = attachMicGuide(micWrapL, skipWrapL, ch, ls.id);
     /* المايك اتقفل أو مش موجود: الزرار يتفتح تلقائيًا بدل ما الطفل يقف مكانه */
     document.addEventListener('micblocked', function () {
-      if (stepsWrap && stepsWrap.__finish) { try { stepsWrap.__finish(); } catch (e) {} }
+      /* المايك مقفول: نفتح «كمّل» بس — مش ننهي الدرس. */
+      try { window.__micSkipShow && window.__micSkipShow(); } catch (eMB) {}
     });
     /* R5: إذن المايك — بنطلبه مرة واحدة. مرفوض = بنكمّل تلقائي،
        ولو المتصفح ما ردّش خلال ٢ ثانية بنظهر «كمّل من غير مايك» عشان مفيش طريق مسدود. */
