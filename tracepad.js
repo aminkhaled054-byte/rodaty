@@ -616,14 +616,20 @@
       var p = pos(e);
       strokeTo(p.x, p.y, false);
       var now = Date.now();
-      if (now - lastCovT > 120) { lastCovT = now; measure(); }
+      if (now - lastCovT > 120) {
+        lastCovT = now;
+        var c2 = measure();
+        /* الإكمال مايتعلّقش بـtouchend: لو التغطية وصلت، الخطوة تخلص على طول */
+        if (c2 >= THRESH && !fired) { fired = true; try { success(); } catch (eS2) {} }
+      }
     }
     function end(e) {
       if (e && e.preventDefault) e.preventDefault();
       if (!dragging) return;
       dragging = false;
       var c = measure();
-      if (c >= THRESH && !fired) { fired = true; won = true; try { success(); } catch (eS) {} }
+      /* success() نفسها بتقفل بـ won — فماينفعش نحط won هنا قبلها وإلا ترجع فورًا */
+      if (c >= THRESH && !fired) { fired = true; try { success(); } catch (eS) {} }
     }
 
     cv.addEventListener('touchstart', begin, { passive: false });
