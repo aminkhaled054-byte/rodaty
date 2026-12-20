@@ -1533,7 +1533,8 @@ const CURRICULUM = [
     var verLine = el('div', 'mic-ver', '');
     try { verLine.textContent = 'نسخة ' + appVer(); } catch (eV) { verLine.textContent = 'نسخة v?'; }
     moreRow.appendChild(verLine);
-    moreRow.appendChild(said);
+    /* «قلتها ✓» مينفعش تتحبس جوه صف مخفي — لما زرار «⋯» اتشال من الـDOM، الزرار
+       بقى جوه صندوق مخفي ومحدش يقدر يوصله. البديل الوحيد لو التعرّف مش شغال لازم يبان. */
     moreRow.appendChild(selfPlay);
     wrap.appendChild(moreRow);
     wrap.appendChild(cont);

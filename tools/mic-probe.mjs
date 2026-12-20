@@ -4,7 +4,7 @@ const CHROME='/opt/google/chrome/chrome', PORT=9023, B='http://127.0.0.1:'+PORT;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
 const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu',
-  '--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture=/tmp/fake_tiny.wav',
+  '--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture=/tmp/fake_quiet.wav',
   '--autoplay-policy=no-user-gesture-required']});
 const page=await br.newPage(); await page.setViewport({width:360,height:745,deviceScaleFactor:1});
 await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2600);
