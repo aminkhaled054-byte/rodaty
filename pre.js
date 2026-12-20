@@ -741,7 +741,7 @@ const PRE_LET_PATCH = [
       if (PRE_LESSONS_LETTERS[i] && PRE_LESSONS_LETTERS[i].letter === p.letter) { cur = PRE_LESSONS_LETTERS[i]; break; }
     }
     if (cur) { if (p.title) cur.title = p.title; if (p.blocks) cur.blocks = p.blocks; if (p.game) cur.game = p.game; return; }
-    PRE_LESSONS_LETTERS.push({ id: p.id, kind: p.kind, title: p.title, letter: p.letter, emoji: p.img || p.letter, color: p.color, game: p.game, blocks: p.blocks });
+    PRE_LESSONS_LETTERS.push({ id: p.id, kind: p.kind, title: p.title, letter: p.letter, emoji: p.letter, color: p.color, game: p.game, blocks: p.blocks });
   });
 })();
 

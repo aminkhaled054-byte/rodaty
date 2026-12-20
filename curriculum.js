@@ -560,7 +560,7 @@ const CURRICULUM = [
       var locked = !done && !!prev;
       var a = el('a', 'dars-card ' + ls.color + (done ? ' done' : '') + (locked ? ' locked' : ''));
       a.href = locked ? '#/book/' + bk.id : '#/dars/' + bk.id + '/' + i;
-      a.innerHTML = '<span class="dc-e">' + ls.emoji + '</span>' +
+      a.innerHTML = '<span class="dc-e">' + (ls.emoji || ls.letter || '📘') + '</span>' +
         '<span class="dc-main"><span class="dc-t' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + ls.title + '</span>' +
         '<span class="dc-k' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + (locked ? 'بعد «' + prev.title + '»' : ls.kind) + '</span></span>' +
         '<span class="dc-n">' + (locked ? '🔒' : done ? '✅' : arNum(i + 1)) + '</span>';
