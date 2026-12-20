@@ -1058,7 +1058,22 @@ const CURRICULUM = [
     /* سطر تشخيص صغير: كود خطأ التعرّف الفعلي + حالة إذن المايك */
     var diag = el('div', 'mic-diag', '');
     diag.style.display = 'none';
-    function setDiag(t) { var v = String(t || '').trim(); if (!v) return; diag.style.display = ''; diag.textContent = v; }
+    var dp = { perm: '—', sr: '—', gum: '—', chars: '—' };
+    function paintDiag() {
+      diag.style.display = '';
+      diag.textContent = 'إذن: ' + dp.perm + ' · SR: ' + dp.sr + ' · gUM: ' + dp.gum + ' · حروف: ' + dp.chars;
+    }
+    function setDiag(t) {
+      var v = String(t || '').trim(); if (!v) return;
+      var m;
+      if (/^SR\.onerror=/.test(v)) dp.sr = v.replace('SR.onerror=', '');
+      else if (/^getUserMedia=/.test(v)) dp.gum = v.replace('getUserMedia=', '');
+      else if (/^إذن المايك: /.test(v)) dp.perm = v.replace('إذن المايك: ', '');
+      else if ((m = /^نتيجة: (\d+)/.exec(v))) dp.chars = m[1];
+      else if (v === 'سمعت صوتك') { heardVoice = true; }
+      else dp.sr = v;
+      paintDiag();
+    }
     var heardBox = el('div', 'mic-heard', '');
     heardBox.style.display = 'none';
     function setHeard(t) { var v = String(t || '').trim(); if (!v) return; heardBox.style.display = ''; heardBox.textContent = 'سمعتك: ' + v; }
@@ -1067,6 +1082,10 @@ const CURRICULUM = [
     var selfPlay = el('button', 'btn ghost sm mic-self', '🔊 اسمع نفسك');
     selfPlay.type = 'button';
     selfPlay.style.display = 'none';
+    /* مفيش «اسمع نفسك» تاني على الشاشة: نشيل أي زرار مشغّل صوت مسجّل من برّه الكارت */
+    try {
+      document.querySelectorAll('.vm-play, .mic-self').forEach(function (x) { if (x !== selfPlay) x.style.display = 'none'; });
+    } catch (eDup) {}
     selfPlay.onclick = function (e) {
       e.preventDefault();
       if (window.Mic && Mic.playLast && Mic.playLast()) { hint.textContent = 'اسمع نفسك 🎧'; return; }
@@ -1085,7 +1104,7 @@ const CURRICULUM = [
     function hideSaid() { if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; } said.style.display = 'none'; }
     function showErr(msg) { err.textContent = msg || ''; err.style.display = msg ? '' : 'none'; if (msg) { retry.style.display = ''; } else { retry.style.display = 'none'; } }
     function setLevel(v) {
-      if (!heardVoice && (v || 0) > 0.02) { heardVoice = true; setDiag('سمعت صوتك'); }
+      if (!heardVoice && (v || 0) > 0.02) { heardVoice = true; dp.gum = (dp.gum === '—' ? 'ok' : dp.gum); paintDiag(); }
       var bs = wave.children;
       for (var i = 0; i < bs.length; i++) {
         var h = 6 + Math.round((v || 0) * 26 * (0.45 + 0.55 * Math.abs(Math.sin((i + 1) * 1.1))));
@@ -1146,7 +1165,7 @@ const CURRICULUM = [
       setTimeout(function () { if (said.style.display === 'none') showSaid(); }, 3200);
       /* ٦ ثواني من غير أي كلمة: نقول «مش سامع — دوس تاني» — والتقدم مفتوح برضه */
       setTimeout(function () {
-        if (heardBox.textContent) return;
+        if (passed || heardVoice || heardBox.textContent) return;
         heardBox.style.display = ''; heardBox.textContent = 'مش سامع — دوس تاني';
       }, 6000);
       /* لو مفيش نتيجة خلال ٣.٥ ثانية: المحاولة حصلت وبنكمّل — بنجمة كاملة */
@@ -1155,6 +1174,7 @@ const CURRICULUM = [
         passed = true;
         showErr('');
         showSaid();
+        if (heardBox.textContent === 'مش سامع — دوس تاني') heardBox.textContent = '';
         hint.textContent = (window.MediaRecorder ? 'سجلت ✓ — نكمّل' : 'تمام — نكمّل');
         try { if (onCorrect) onCorrect(); } catch (e7) {}
       }, 3500);
