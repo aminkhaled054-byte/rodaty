@@ -208,7 +208,7 @@
       var r = stage.getBoundingClientRect();
       dpr = Math.max(2, window.devicePixelRatio || 1);
       S = Math.round(Math.min(r.width || side, r.height || side) || 300);
-      box = S * 0.86;   /* الحرف يملأ الكارت — كان ٠.٧٠٦ وسايب فراغ كبير */
+      box = S * 0.96;   /* مربع الحرف ٩٦٪ من الكانفس ومتوسّط رأسيًا */
       ox = (S - box) / 2; oy = (S - box) / 2;
       computeFit();
       /* كانفس مربّع بالظبط — الحرف ما يبقاش مزحوط لفوق أو لتحت */
@@ -245,7 +245,9 @@
         }
         var p0 = u2p(s.pts[0]);
         /* العلامة (همزة/مدّة) بتترسم أرفع من الحرف — عشان تبان خطاف مش بلوك */
-        var lwS = lw;   /* الهمزة قلم كامل زي شاطر — مش أرفع */
+        /* الهمزة أرفع من العمود (٧٪) عشان تبان خطاف مش بلوبة */
+        var isHamzaStroke = (k === strokes.length - 1) && '\u0623\u0625\u0622\u0624\u0626'.indexOf(gch) >= 0 && k > 0;
+        var lwS = isHamzaStroke ? Math.max(4, box * 0.07) : lw;
         ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
         for (var i = 1; i < s.pts.length; i++) { var p = u2p(s.pts[i]); ctx.lineTo(p[0], p[1]); }
         ctx.lineWidth = lwEdge; ctx.strokeStyle = '#E0D2B8'; ctx.stroke();
@@ -324,7 +326,8 @@
           ang = isMarkStroke ? Math.PI / 2 : Math.atan2(dy0, dx0);
         }
         if (!isFinite(ang)) ang = 0;
-        ctx.save(); ctx.translate(cur[0], cur[1]); ctx.rotate(ang);
+        /* السهم فوق الحلقة مش جواها — كان بيبان كخط بين الحلقة والحرف */
+        ctx.save(); ctx.translate(cur[0], cur[1] - (rBase + arH + 3)); ctx.rotate(ang);
         /* المقاس محسوب فوق: نص الحجم (٧٪×٨٪) */
         ctx.beginPath(); ctx.moveTo(arW, 0); ctx.lineTo(-arW * 0.8, -arH); ctx.lineTo(-arW * 0.8, arH); ctx.closePath();
         ctx.fillStyle = '#3FA34D'; ctx.fill();

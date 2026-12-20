@@ -28,4 +28,6 @@ const m=await page.evaluate(()=>{
 });
 console.log(JSON.stringify(m));
 await page.screenshot({path:OUT});
+const cr=await page.evaluate(()=>{const cv=document.querySelector('.gt-canvas'); const r=cv.getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height*0.55};});
+await page.screenshot({path:'test-artifacts/alef-trace-top.png', clip:{x:Math.max(0,cr.x),y:Math.max(0,cr.y),width:cr.w,height:cr.h}});
 await browser.close(); srv.kill();
