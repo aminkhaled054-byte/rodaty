@@ -3425,12 +3425,14 @@ const CURRICULUM = [
         if (_lk && _sc) {
           var _key = 'rodaty_lstar_' + _sc + '__' + _lk;
           if (localStorage.getItem(_key) === '1') _add = 0;
-          else { _add = 1; try { localStorage.setItem(_key, '1'); } catch (e4) {} }
         } else if (_add > 1) { _add = 1; }
       } catch (e5) {}
       try { window.__lessonStars = (window.__lessonStars || 0) + _add; } catch (e) {}
       if (!_add) return;
-      return orig.call(App, _add);
+      /* المفتاح بيتكتب بعد المنح بس — قبل كده كان بيتحرق لو المنح ماحصلش. */
+      var _res = orig.call(App, _add);
+      try { if (_key) localStorage.setItem(_key, '1'); } catch (e4) {}
+      return _res;
     };
   }
 
