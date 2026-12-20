@@ -1827,3 +1827,6 @@ body.in-lesson .letter-page.play-step .opts .opt{ font-family:inherit !important
 .sub, .kid-sub{ color:#6A4C2F !important }
 /* التاب النشط له فيل تيل → النص لازم أبيض (كان تيل على تيل = ١:١) */
 #tabs a.active, #tabs a.active .t-label{ color:#FFFFFF !important }
+
+/* عنوان الدرس جوّه جملة RTL: اتجاهه معزول */
+.g-desc bdi, .g-desc bdi *{ unicode-bidi:plaintext !important; direction:auto !important }

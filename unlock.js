@@ -130,7 +130,17 @@
         if (App.toast) App.toast('بتتفتح بعد درس «' + u.lesson.title + '» 🔒');
       });
       var desc = a.querySelector('.g-desc');
-      if (desc) desc.textContent = 'بعد درس «' + u.lesson.title + '»';
+      if (desc) {
+        /* عنوان الدرس فيه أرقام وعلامات («رقم ٦ · سِتَّة») — بيدخل في جملة RTL
+           فبيتقلب ترتيبه. <bdi> + unicode-bidi:plaintext بيعزل اتجاهه عن الجملة. */
+        desc.textContent = '';
+        desc.appendChild(document.createTextNode('بعد درس «'));
+        var bdi = document.createElement('bdi');
+        bdi.textContent = u.lesson.title;
+        bdi.style.unicodeBidi = 'plaintext';
+        desc.appendChild(bdi);
+        desc.appendChild(document.createTextNode('»'));
+      }
       var name = a.querySelector('.g-name');
       if (name && !a.querySelector('.g-lock')) {
         var lk = document.createElement('span');
