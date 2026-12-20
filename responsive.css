@@ -1389,3 +1389,7 @@ body.in-lesson .step-node .say-again{
   min-height:48px !important; font-size:16px !important; font-weight:800 !important;
   box-shadow:0 4px 0 #E8D3AE !important;
 }
+
+/* بالونات «فين حرف X؟»: الحرف أبيض رفيع على لون قوي كان صعب يتقري — بقى أكبر وأتخن بظل خفيف */
+.balloon{ color:#FFFCF4 !important; font-size:40px !important; font-weight:900 !important;
+  font-family:"Noto Naskh Arabic","Amiri",serif !important; text-shadow:0 2px 0 rgba(90,50,30,.35) !important }
