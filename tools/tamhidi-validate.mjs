@@ -20,6 +20,13 @@ const TATWEEL = /\u0640/;
 const LATIN = /[A-Za-z]/;
 const sha = t => crypto.createHash('sha1').update(String(t).trim()).digest('hex').slice(0, 10);
 const errs = [], warn = [], audio = new Map();
+/* الجدول الرسمي للأصول — مصدر الحقيقة للكلمة والصورة */
+let TABLE = null;
+try {
+  const tp = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'content/tamhidi-incoming/letters-assets.json');
+  TABLE = JSON.parse(fs.readFileSync(tp, 'utf8')).letters;
+} catch (e) { warn.push('مفيش letters-assets.json — فحص الأصول الرسمي متعطّل'); }
+const tableRow = id => (TABLE || []).find(x => x.id === id) || null;
 const ids = new Map();
 const scan = (d) => {
   const out = [];
@@ -82,6 +89,18 @@ for (const fp of files) {
     }
   }
   if (j.img && !fs.existsSync(j.img)) errs.push(f + ' · صورة مش موجودة: ' + j.img);
+  /* مطابقة الجدول الرسمي: الحرف والكلمة والصورة لازم يبقوا بتوع نفس الدرس */
+  const row = tableRow(j.id);
+  if (row && j.kind === 'حرف') {
+    if (j.letter && j.letter !== row.letter) errs.push(f + ' · الحرف مش بتاع الـid: ' + j.letter + ' ≠ ' + row.letter);
+    if (j.img && j.img !== row.letter_img) errs.push(f + ' · صورة الحرف مش من الجدول: ' + j.img + ' (الصح ' + row.letter_img + ')');
+    if (j.game && j.game.build) {
+      const bw = String(j.game.build.word || '').replace(/[\u064B-\u0652\u0670]/g, '');
+      const rw = String(row.word).replace(/[\u064B-\u0652\u0670]/g, '');
+      if (bw && bw !== rw) errs.push(f + ' · كلمة الحرف مش الرسمية: ' + bw + ' (الرسمية ' + rw + ')');
+      if (j.game.build.img && j.game.build.img !== row.word_img) errs.push(f + ' · صورة الكلمة مش من الجدول: ' + j.game.build.img + ' (الصح ' + row.word_img + ')');
+    }
+  }
   if (j.blocks) {
     if (!Array.isArray(j.blocks)) errs.push(f + ' · blocks لازم مصفوفة');
     else {

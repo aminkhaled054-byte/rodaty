@@ -1,9 +1,9 @@
 {
- "note": "مصدر الحقيقة: assets/letters/manifest.json + voice.js. الوكيل ينسخ من هنا بالحرف — ممنوع يخمّن اسم الملف.",
+ "note": "مصدر الحقيقة: assets/letters/manifest.json + voice.js. الـid بترتيب المالك: 0..7 الموجودين (أ ب م ت س ن د ر)، و8..27 الأبجدية للباقي.",
  "letters": [
   {
    "id": "pre-let-0",
-   "order": 1,
+   "idx": 0,
    "letter": "أ",
    "letter_key": "alef",
    "letter_img": "assets/letters/let-alef-1200.webp",
@@ -13,7 +13,7 @@
   },
   {
    "id": "pre-let-1",
-   "order": 2,
+   "idx": 1,
    "letter": "ب",
    "letter_key": "baa",
    "letter_img": "assets/letters/let-baa-1200.webp",
@@ -23,217 +23,7 @@
   },
   {
    "id": "pre-let-2",
-   "order": 3,
-   "letter": "ت",
-   "letter_key": "taa",
-   "letter_img": "assets/letters/let-taa-1200.webp",
-   "word": "تفاح",
-   "word_img": "assets/img/word-taa-600.webp",
-   "letter_audio": "letter-ta"
-  },
-  {
-   "id": "pre-let-3",
-   "order": 4,
-   "letter": "ث",
-   "letter_key": "thaa",
-   "letter_img": "assets/letters/let-thaa-1200.webp",
-   "word": "ثعلب",
-   "word_img": "assets/img/word-thaa-600.webp",
-   "letter_audio": "letter-tha"
-  },
-  {
-   "id": "pre-let-4",
-   "order": 5,
-   "letter": "ج",
-   "letter_key": "jeem",
-   "letter_img": "assets/letters/let-jeem-1200.webp",
-   "word": "جمل",
-   "word_img": "assets/img/word-jeem-600.webp",
-   "letter_audio": "letter-jeem"
-  },
-  {
-   "id": "pre-let-5",
-   "order": 6,
-   "letter": "ح",
-   "letter_key": "haa",
-   "letter_img": "assets/letters/let-haa-1200.webp",
-   "word": "حصان",
-   "word_img": "assets/img/word-haa-600.webp",
-   "letter_audio": "letter-hha"
-  },
-  {
-   "id": "pre-let-6",
-   "order": 7,
-   "letter": "خ",
-   "letter_key": "khaa",
-   "letter_img": "assets/letters/let-khaa-1200.webp",
-   "word": "خروف",
-   "word_img": "assets/img/word-khaa-600.webp",
-   "letter_audio": "letter-kha"
-  },
-  {
-   "id": "pre-let-7",
-   "order": 8,
-   "letter": "د",
-   "letter_key": "dal",
-   "letter_img": "assets/letters/let-dal-1200.webp",
-   "word": "دجاجة",
-   "word_img": "assets/img/word-dal-600.webp",
-   "letter_audio": "letter-dal"
-  },
-  {
-   "id": "pre-let-8",
-   "order": 9,
-   "letter": "ذ",
-   "letter_key": "thal",
-   "letter_img": "assets/letters/let-thal-1200.webp",
-   "word": "ذئب",
-   "word_img": "assets/img/word-dhal-600.webp",
-   "letter_audio": "letter-thal"
-  },
-  {
-   "id": "pre-let-9",
-   "order": 10,
-   "letter": "ر",
-   "letter_key": "raa",
-   "letter_img": "assets/letters/let-raa-1200.webp",
-   "word": "رمان",
-   "word_img": "assets/img/word-raa-600.webp",
-   "letter_audio": "letter-ra"
-  },
-  {
-   "id": "pre-let-10",
-   "order": 11,
-   "letter": "ز",
-   "letter_key": "zay",
-   "letter_img": "assets/letters/let-zay-1200.webp",
-   "word": "زرافة",
-   "word_img": "assets/img/word-zay-600.webp",
-   "letter_audio": "letter-zay"
-  },
-  {
-   "id": "pre-let-11",
-   "order": 12,
-   "letter": "س",
-   "letter_key": "seen",
-   "letter_img": "assets/letters/let-seen-1200.webp",
-   "word": "سمكة",
-   "word_img": "assets/img/word-seen-600.webp",
-   "letter_audio": "letter-seen"
-  },
-  {
-   "id": "pre-let-12",
-   "order": 13,
-   "letter": "ش",
-   "letter_key": "sheen",
-   "letter_img": "assets/letters/let-sheen-1200.webp",
-   "word": "شمس",
-   "word_img": "assets/img/word-sheen-600.webp",
-   "letter_audio": "letter-sheen"
-  },
-  {
-   "id": "pre-let-13",
-   "order": 14,
-   "letter": "ص",
-   "letter_key": "saad",
-   "letter_img": "assets/letters/let-saad-1200.webp",
-   "word": "صقر",
-   "word_img": "assets/img/word-saad-600.webp",
-   "letter_audio": "letter-sad"
-  },
-  {
-   "id": "pre-let-14",
-   "order": 15,
-   "letter": "ض",
-   "letter_key": "daad",
-   "letter_img": "assets/letters/let-daad-1200.webp",
-   "word": "ضفدع",
-   "word_img": "assets/img/word-daad-600.webp",
-   "letter_audio": "letter-dad"
-  },
-  {
-   "id": "pre-let-15",
-   "order": 16,
-   "letter": "ط",
-   "letter_key": "taa-emphatic",
-   "letter_img": "assets/letters/let-taa-emphatic-1200.webp",
-   "word": "طاووس",
-   "word_img": "assets/img/word-taa2-600.webp",
-   "letter_audio": "letter-taa"
-  },
-  {
-   "id": "pre-let-16",
-   "order": 17,
-   "letter": "ظ",
-   "letter_key": "zaa",
-   "letter_img": "assets/letters/let-zaa-1200.webp",
-   "word": "ظرف",
-   "word_img": "assets/img/word-zaa-600.webp",
-   "letter_audio": "letter-zaa"
-  },
-  {
-   "id": "pre-let-17",
-   "order": 18,
-   "letter": "ع",
-   "letter_key": "ain",
-   "letter_img": "assets/letters/let-ain-1200.webp",
-   "word": "عنب",
-   "word_img": "assets/img/word-ain-600.webp",
-   "letter_audio": "letter-ain"
-  },
-  {
-   "id": "pre-let-18",
-   "order": 19,
-   "letter": "غ",
-   "letter_key": "ghain",
-   "letter_img": "assets/letters/let-ghain-1200.webp",
-   "word": "غزال",
-   "word_img": "assets/img/word-ghain-600.webp",
-   "letter_audio": "letter-ghain"
-  },
-  {
-   "id": "pre-let-19",
-   "order": 20,
-   "letter": "ف",
-   "letter_key": "fa",
-   "letter_img": "assets/letters/let-fa-1200.webp",
-   "word": "فيل",
-   "word_img": "assets/img/word-faa-600.webp",
-   "letter_audio": "letter-fa"
-  },
-  {
-   "id": "pre-let-20",
-   "order": 21,
-   "letter": "ق",
-   "letter_key": "qaf",
-   "letter_img": "assets/letters/let-qaf-1200.webp",
-   "word": "قمر",
-   "word_img": "assets/img/word-qaf-600.webp",
-   "letter_audio": "letter-qaf"
-  },
-  {
-   "id": "pre-let-21",
-   "order": 22,
-   "letter": "ك",
-   "letter_key": "kaf",
-   "letter_img": "assets/letters/let-kaf-1200.webp",
-   "word": "كتاب",
-   "word_img": "assets/img/word-kaf-600.webp",
-   "letter_audio": "letter-kaf"
-  },
-  {
-   "id": "pre-let-22",
-   "order": 23,
-   "letter": "ل",
-   "letter_key": "lam",
-   "letter_img": "assets/letters/let-lam-1200.webp",
-   "word": "ليمون",
-   "word_img": "assets/img/word-lam-600.webp",
-   "letter_audio": "letter-lam"
-  },
-  {
-   "id": "pre-let-23",
-   "order": 24,
+   "idx": 2,
    "letter": "م",
    "letter_key": "meem",
    "letter_img": "assets/letters/let-meem-1200.webp",
@@ -242,8 +32,28 @@
    "letter_audio": "letter-meem"
   },
   {
-   "id": "pre-let-24",
-   "order": 25,
+   "id": "pre-let-3",
+   "idx": 3,
+   "letter": "ت",
+   "letter_key": "taa",
+   "letter_img": "assets/letters/let-taa-1200.webp",
+   "word": "تفاح",
+   "word_img": "assets/img/word-taa-600.webp",
+   "letter_audio": "letter-ta"
+  },
+  {
+   "id": "pre-let-4",
+   "idx": 4,
+   "letter": "س",
+   "letter_key": "seen",
+   "letter_img": "assets/letters/let-seen-1200.webp",
+   "word": "سمكة",
+   "word_img": "assets/img/word-seen-600.webp",
+   "letter_audio": "letter-seen"
+  },
+  {
+   "id": "pre-let-5",
+   "idx": 5,
    "letter": "ن",
    "letter_key": "noon",
    "letter_img": "assets/letters/let-noon-1200.webp",
@@ -252,8 +62,198 @@
    "letter_audio": "letter-noon"
   },
   {
+   "id": "pre-let-6",
+   "idx": 6,
+   "letter": "د",
+   "letter_key": "dal",
+   "letter_img": "assets/letters/let-dal-1200.webp",
+   "word": "دجاجة",
+   "word_img": "assets/img/word-dal-600.webp",
+   "letter_audio": "letter-dal"
+  },
+  {
+   "id": "pre-let-7",
+   "idx": 7,
+   "letter": "ر",
+   "letter_key": "raa",
+   "letter_img": "assets/letters/let-raa-1200.webp",
+   "word": "رمان",
+   "word_img": "assets/img/word-raa-600.webp",
+   "letter_audio": "letter-ra"
+  },
+  {
+   "id": "pre-let-8",
+   "idx": 8,
+   "letter": "ث",
+   "letter_key": "thaa",
+   "letter_img": "assets/letters/let-thaa-1200.webp",
+   "word": "ثعلب",
+   "word_img": "assets/img/word-thaa-600.webp",
+   "letter_audio": "letter-tha"
+  },
+  {
+   "id": "pre-let-9",
+   "idx": 9,
+   "letter": "ج",
+   "letter_key": "jeem",
+   "letter_img": "assets/letters/let-jeem-1200.webp",
+   "word": "جمل",
+   "word_img": "assets/img/word-jeem-600.webp",
+   "letter_audio": "letter-jeem"
+  },
+  {
+   "id": "pre-let-10",
+   "idx": 10,
+   "letter": "ح",
+   "letter_key": "haa",
+   "letter_img": "assets/letters/let-haa-1200.webp",
+   "word": "حصان",
+   "word_img": "assets/img/word-haa-600.webp",
+   "letter_audio": "letter-hha"
+  },
+  {
+   "id": "pre-let-11",
+   "idx": 11,
+   "letter": "خ",
+   "letter_key": "khaa",
+   "letter_img": "assets/letters/let-khaa-1200.webp",
+   "word": "خروف",
+   "word_img": "assets/img/word-khaa-600.webp",
+   "letter_audio": "letter-kha"
+  },
+  {
+   "id": "pre-let-12",
+   "idx": 12,
+   "letter": "ذ",
+   "letter_key": "thal",
+   "letter_img": "assets/letters/let-thal-1200.webp",
+   "word": "ذئب",
+   "word_img": "assets/img/word-dhal-600.webp",
+   "letter_audio": "letter-thal"
+  },
+  {
+   "id": "pre-let-13",
+   "idx": 13,
+   "letter": "ز",
+   "letter_key": "zay",
+   "letter_img": "assets/letters/let-zay-1200.webp",
+   "word": "زرافة",
+   "word_img": "assets/img/word-zay-600.webp",
+   "letter_audio": "letter-zay"
+  },
+  {
+   "id": "pre-let-14",
+   "idx": 14,
+   "letter": "ش",
+   "letter_key": "sheen",
+   "letter_img": "assets/letters/let-sheen-1200.webp",
+   "word": "شمس",
+   "word_img": "assets/img/word-sheen-600.webp",
+   "letter_audio": "letter-sheen"
+  },
+  {
+   "id": "pre-let-15",
+   "idx": 15,
+   "letter": "ص",
+   "letter_key": "saad",
+   "letter_img": "assets/letters/let-saad-1200.webp",
+   "word": "صقر",
+   "word_img": "assets/img/word-saad-600.webp",
+   "letter_audio": "letter-sad"
+  },
+  {
+   "id": "pre-let-16",
+   "idx": 16,
+   "letter": "ض",
+   "letter_key": "daad",
+   "letter_img": "assets/letters/let-daad-1200.webp",
+   "word": "ضفدع",
+   "word_img": "assets/img/word-daad-600.webp",
+   "letter_audio": "letter-dad"
+  },
+  {
+   "id": "pre-let-17",
+   "idx": 17,
+   "letter": "ط",
+   "letter_key": "taa-emphatic",
+   "letter_img": "assets/letters/let-taa-emphatic-1200.webp",
+   "word": "طاووس",
+   "word_img": "assets/img/word-taa2-600.webp",
+   "letter_audio": "letter-taa"
+  },
+  {
+   "id": "pre-let-18",
+   "idx": 18,
+   "letter": "ظ",
+   "letter_key": "zaa",
+   "letter_img": "assets/letters/let-zaa-1200.webp",
+   "word": "ظرف",
+   "word_img": "assets/img/word-zaa-600.webp",
+   "letter_audio": "letter-zaa"
+  },
+  {
+   "id": "pre-let-19",
+   "idx": 19,
+   "letter": "ع",
+   "letter_key": "ain",
+   "letter_img": "assets/letters/let-ain-1200.webp",
+   "word": "عنب",
+   "word_img": "assets/img/word-ain-600.webp",
+   "letter_audio": "letter-ain"
+  },
+  {
+   "id": "pre-let-20",
+   "idx": 20,
+   "letter": "غ",
+   "letter_key": "ghain",
+   "letter_img": "assets/letters/let-ghain-1200.webp",
+   "word": "غزال",
+   "word_img": "assets/img/word-ghain-600.webp",
+   "letter_audio": "letter-ghain"
+  },
+  {
+   "id": "pre-let-21",
+   "idx": 21,
+   "letter": "ف",
+   "letter_key": "fa",
+   "letter_img": "assets/letters/let-fa-1200.webp",
+   "word": "فيل",
+   "word_img": "assets/img/word-faa-600.webp",
+   "letter_audio": "letter-fa"
+  },
+  {
+   "id": "pre-let-22",
+   "idx": 22,
+   "letter": "ق",
+   "letter_key": "qaf",
+   "letter_img": "assets/letters/let-qaf-1200.webp",
+   "word": "قمر",
+   "word_img": "assets/img/word-qaf-600.webp",
+   "letter_audio": "letter-qaf"
+  },
+  {
+   "id": "pre-let-23",
+   "idx": 23,
+   "letter": "ك",
+   "letter_key": "kaf",
+   "letter_img": "assets/letters/let-kaf-1200.webp",
+   "word": "كتاب",
+   "word_img": "assets/img/word-kaf-600.webp",
+   "letter_audio": "letter-kaf"
+  },
+  {
+   "id": "pre-let-24",
+   "idx": 24,
+   "letter": "ل",
+   "letter_key": "lam",
+   "letter_img": "assets/letters/let-lam-1200.webp",
+   "word": "ليمون",
+   "word_img": "assets/img/word-lam-600.webp",
+   "letter_audio": "letter-lam"
+  },
+  {
    "id": "pre-let-25",
-   "order": 26,
+   "idx": 25,
    "letter": "ه",
    "letter_key": "haa-final",
    "letter_img": "assets/letters/let-haa-final-1200.webp",
@@ -263,7 +263,7 @@
   },
   {
    "id": "pre-let-26",
-   "order": 27,
+   "idx": 26,
    "letter": "و",
    "letter_key": "waw",
    "letter_img": "assets/letters/let-waw-1200.webp",
@@ -273,7 +273,7 @@
   },
   {
    "id": "pre-let-27",
-   "order": 28,
+   "idx": 27,
    "letter": "ي",
    "letter_key": "yaa",
    "letter_img": "assets/letters/let-yaa-1200.webp",
