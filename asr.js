@@ -254,7 +254,22 @@
     try { return (window.App && App.state && App.state.name) ? String(App.state.name).slice(0, 24) : ''; } catch (e) { return ''; }
   }
   function beacon() {
-    try { if (apiBase()) fetch(apiBase() + '/api/beacon?v=' + encodeURIComponent(appVer()) + '&kid=' + encodeURIComponent(kidId()), { cache: 'no-store' }).catch(function () {}); } catch (e) {}
+    try {
+      if (apiBase()) {
+        /* cid = معرّف الطفل الثابت (مش الاسم) · stars = رصيده · lstar = آخر درس خد نجمة */
+        var _q = '?v=' + encodeURIComponent(appVer()) + '&kid=' + encodeURIComponent(kidId());
+        try { if (window.__sid) _q += '&cid=' + encodeURIComponent(window.__sid); } catch (e1) {}
+        try { if (window.App && App.state && typeof App.state.stars === 'number') _q += '&stars=' + encodeURIComponent(App.state.stars); } catch (e2) {}
+        try {
+          var _sc = (typeof window.childScope === 'function') ? window.childScope() : '';
+          var _pre = 'rodaty_lstar_' + _sc + '__';
+          var _last = '';
+          for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i) || ''; if (k.indexOf(_pre) === 0) _last = k.slice(_pre.length); }
+          if (_last) _q += '&lstar=' + encodeURIComponent(_last);
+        } catch (e3) {}
+        fetch(apiBase() + '/api/beacon' + _q, { cache: 'no-store' }).catch(function () {});
+      }
+    } catch (e) {}
   }
   try { setTimeout(beacon, 400); } catch (eB0) {}
   window.Asr = { check: check, usable: usable, listen: listen, beacon: beacon, state: state };

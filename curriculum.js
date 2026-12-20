@@ -3706,8 +3706,8 @@ const CURRICULUM = [
       micWrapG = micCard(rt.targets, rt.label, rt.aria, function () { setTimeout(function () { if (doneBtn) doneBtn.click(); }, 700); });
       stepPlay.appendChild(micWrapG);
       skipWrapG = micSkipBtn(function () {
-        if (stepsWrap && stepsWrap.__finish) stepsWrap.__finish();
-        if (doneBtn) doneBtn.click();
+        /* تعدية خطوة النطق بس — مش إنهاء الدرس */
+        if (stepsWrap && stepsWrap.__complete) { try { stepsWrap.__complete(1); } catch (eMS) {} }
       });
       stepPlay.appendChild(skipWrapG);
       guideG = attachMicGuide(micWrapG, skipWrapG, (rt.targets && rt.targets[0]) || ls.title, ls.id);

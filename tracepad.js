@@ -436,7 +436,7 @@
       try { wrap.classList.add('tp-won'); } catch (e) {}
       try { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); } catch (e0) {}
       try { if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win(); } catch (e3) {}
-      try { if (window.App && App.awardDone && window.__lessonId) App.awardDone(window.__lessonId); } catch (e7) {}
+      /* مفيش نجمة هنا: الكتابة خطوة، والنجمة عند نهاية الدرس. */
       try { if (typeof opts.onWin === 'function') opts.onWin(); } catch (e8) {}
       /* الانتقال تلقائي بعد ثانيتين — مفيش زرار تحت */
       if (opts.onDone) setTimeout(function () { opts.onDone(); }, 2000);
