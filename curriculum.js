@@ -1045,6 +1045,10 @@ const CURRICULUM = [
     live.appendChild(sec);
     var err = el('div', 'mic-err', '');
     err.style.display = 'none';
+    /* صندوق الكلام المسموع: بيكتب اللي الطفل بيقوله لحظة بلحظة (interim) وبعده النهائي */
+    var heardBox = el('div', 'mic-heard', '');
+    heardBox.style.display = 'none';
+    function setHeard(t) { var v = String(t || '').trim(); if (!v) return; heardBox.style.display = ''; heardBox.textContent = 'سمعتك: ' + v; }
     var tries = 0, liveTimer = null;
     var said = el('button', 'btn ghost sm mic-said', 'قلتها ✓');
     said.type = 'button';
@@ -1092,7 +1096,11 @@ const CURRICULUM = [
         hint.textContent = 'تمام — نكمّل';
         try { if (onCorrect) onCorrect(); } catch (e8) {}
       };
-      wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(err); wrap.appendChild(said);
+      var typed = el('input', 'mic-typed');
+      typed.type = 'text'; typed.dir = 'auto'; typed.setAttribute('autocapitalize', 'off');
+      typed.placeholder = 'اكتب اللي قلته (اختياري)';
+      typed.oninput = function () { setHeard(typed.value); };
+      wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(err); wrap.appendChild(heardBox); wrap.appendChild(said); wrap.appendChild(typed);
       return wrap;
     }
     mic.onclick = function (e) {
@@ -1113,6 +1121,11 @@ const CURRICULUM = [
          و«قلتها ✓» بيظهر لوحده بعد ٣ ثواني لو مفيش نتيجة */
       saidTimer = setTimeout(showSaid, 3000);
       setTimeout(function () { if (said.style.display === 'none') showSaid(); }, 3200);
+      /* ٦ ثواني من غير أي كلمة: نقول «مش سامع — دوس تاني» — والتقدم مفتوح برضه */
+      setTimeout(function () {
+        if (heardBox.textContent) return;
+        heardBox.style.display = ''; heardBox.textContent = 'مش سامع — دوس تاني';
+      }, 6000);
       /* لو مفيش نتيجة خلال ٣.٥ ثانية: المحاولة حصلت وبنكمّل — بنجمة كاملة */
       setTimeout(function () {
         if (passed) return;
@@ -1124,7 +1137,7 @@ const CURRICULUM = [
       }, 3500);
       Mic.listen(targets, {
         onLevel: setLevel,
-        onHeard: function (t) { if (t) hint.textContent = 'سمعت: ' + t; }
+        onHeard: function (t) { setHeard(t); }
       }).then(function (res) {
         stopLive();
         mic.disabled = false;
@@ -1184,6 +1197,7 @@ const CURRICULUM = [
     wrap.appendChild(err);
     wrap.appendChild(mic);
     wrap.appendChild(live);
+    wrap.appendChild(heardBox);
     wrap.appendChild(said);
     wrap.appendChild(retry);
     return wrap;
