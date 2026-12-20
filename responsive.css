@@ -1357,3 +1357,13 @@ body.in-lesson .letter-page .play-box, body.in-lesson .letter-page .step-card:ha
 .match-live .match-arrow-head{ fill:#1FB84C }
 .match-word.is-over{ outline:3px solid #1FB84C; outline-offset:2px }
 .match-letter{ min-height:44px; min-width:44px; touch-action:none }
+
+/* شاشة التتبع: التلات أزرار في سطر واحد — التالت كان بينزل تحت ويستخبى ورا التاب بار */
+.trace-wrap ~ .actions{flex-wrap:nowrap;gap:8px}
+.trace-wrap ~ .actions .btn{flex:0 1 auto;min-width:0;padding-left:10px;padding-right:10px;font-size:15px;white-space:nowrap}
+@media (max-width:340px){
+  .trace-wrap ~ .actions .btn{font-size:13px;padding-left:4px;padding-right:4px}
+}
+
+/* نجمة المساعد ثابتة تحت شمال وبتركب على أزرار شاشة التتبع — بنخفيها هنا بس */
+body:has(.trace-wrap) #mascot-host{display:none}

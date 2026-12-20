@@ -34,7 +34,7 @@
   }
   function dot(x, y) { return [[x, y], [x, y]]; }
   /* الهمزة: خطاف (قوس) عرضه ~٢٢ وحدة — مش نقطة ولا دايرة. نفس شكلها في الحرف المعروض */
-  function hamza(cx, cy) { return arc(cx, cy, 11, 200, 345, 16); }
+  function hamza(cx, cy) { return arc(cx, cy, 16, 195, 350, 20); }
 
   var BOWL = function () { return arc(50, 50, 20, 0, 180, 22); };        /* قصعة ب */
   var D = Math.PI;

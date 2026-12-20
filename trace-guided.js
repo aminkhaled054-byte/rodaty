@@ -90,7 +90,8 @@
     var gch = String(opts.guide || '');
     var latin = toLatin(gch);
     var isDigit = latin !== null;
-    var raw = table[gch] || (isDigit ? DIGIT_STROKES[gch] : null) || null;
+    /* الأرقام من جدول الأرقام الأول — جدول الحروف فيه مدخلات بتشوّه شكل الرقم (١ كان بيطلع منحني) */
+    var raw = (isDigit ? DIGIT_STROKES[gch] : null) || table[gch] || null;
     var wrap = el('div', 'gt-card');
     if (!raw) {
       wrap.appendChild(el('div', 'gt-missing', 'مفيش بيانات للرسم ده'));
@@ -186,41 +187,44 @@
       var wrapTop = wrap.getBoundingClientRect().top;
       var headH = head.offsetHeight || 0, barH = bar.offsetHeight || 0;
       var foot = document.querySelector('.steps-foot');
-      var limit = foot ? foot.getBoundingClientRect().top : window.innerHeight;
+      var tabs = document.getElementById('tabs');
+      var limit = foot ? foot.getBoundingClientRect().top
+        : (tabs ? tabs.getBoundingClientRect().top : window.innerHeight);
       var modeBtn = wrap.querySelector('.write-mode');
       var modeH = modeBtn ? modeBtn.offsetHeight + 10 : 0;   /* زر «ارسم لوحدي» بيلزم مساحته */
-      var avail = Math.floor(limit - wrapTop - headH - barH - 46 - modeH);
-      var side = Math.max(110, Math.min(r0.width || 300, avail || 300));
+      /* الأزرار والتلميح تحت الكارت بيلزموا مساحتهم — من غيرهم الكارت بيدفعهم تحت التاب بار */
+      var scr = wrap.closest('.screen');
+      var actEl = scr ? scr.querySelector('.actions') : null;
+      var hintEl2 = scr ? scr.querySelector('.trace-hint') : null;
+      var actH = actEl ? actEl.getBoundingClientRect().height + 14 : 46;
+      var hintH = hintEl2 ? hintEl2.getBoundingClientRect().height + 10 : 0;
+      /* ٢٦px زيادة: نجمة المساعد ثابتة تحت شمال وبتغطي آخر زرار لو الأزرار نزلت عليها */
+      var avail = Math.floor(limit - wrapTop - headH - barH - Math.max(46, actH) - hintH - modeH - 26);
+      /* العرض من الكارت نفسه (مش من الستيدج) — الستيدج بيلتقط قياس قبل ما اللّيأوت يستقر */
+      var wr0 = wrap.getBoundingClientRect();
+      var availW = Math.max(110, Math.min(wr0.width || r0.width || 300, avail || 300));
+      var side = availW;
       if (Math.abs((parseFloat(stage.style.height) || 0) - side) > 1 || !stage.style.height) {
         stage.style.height = side + 'px';
         stage.style.maxWidth = side + 'px';
       }
       var r = stage.getBoundingClientRect();
       dpr = Math.max(2, window.devicePixelRatio || 1);
-      S = Math.min(r.width, r.height) || 300;
+      S = Math.round(Math.min(r.width || side, r.height || side) || 300);
       box = S * 0.706;   /* مربع الحرف زي شاطر: ٢٤٠ من ٣٤٠ */
-      ox = (r.width - box) / 2; oy = (r.height - box) / 2;
+      ox = (S - box) / 2; oy = (S - box) / 2;
       computeFit();
-      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-      cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
+      /* كانفس مربّع بالظبط — الحرف ما يبقاش مزحوط لفوق أو لتحت */
+      cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr);
+      cv.style.width = S + 'px'; cv.style.height = S + 'px';
+      stage.style.height = S + 'px'; stage.style.maxWidth = S + 'px';
       draw();
     }
 
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
-      /* الأرقام: الرقم الحقيقي بخط نسخ فاتح تحت المسار */
-      if (isDigit) {
-        try {
-          var fs = B.h * kFit * 0.78;
-          ctx.save();
-          ctx.font = '700 ' + fs + 'px "Noto Naskh Arabic","Amiri","Tajawal",serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillStyle = 'rgba(120,100,70,.10)';
-          ctx.fillText(gch, ox + box / 2, oy + box / 2 + fs * 0.06);
-          ctx.restore();
-        } catch (eG) {}
-      }
+      /* مفيش نص مرجعي تحت المسار — محرّك واحد: كل حاجة من مسارات (fillText اتشال) */
       var lw = Math.max(6, box * 0.125);        /* لين ١٢.٥٪ من مربع الحرف */
       var lwInk = Math.max(5, box * 0.10);      /* حبر ١٠٪ */
       var lwEdge = Math.max(7, box * 0.146);    /* حافة ١٤.٦٪ */
@@ -456,7 +460,9 @@
     cv.addEventListener('pointerup', up, { passive: false });
     cv.addEventListener('pointercancel', up, { passive: false });
 
-    try { if (window.ResizeObserver) new ResizeObserver(fit).observe(stage); } catch (eR) {}
+    try { if (window.ResizeObserver) { var _ro = new ResizeObserver(fit); _ro.observe(stage); _ro.observe(wrap); } } catch (eR) {}
+    /* قياس تاني بعد ما اللّيأوت يستقر — أول قياس بييجي والكارت لسه مش متقاس */
+    try { requestAnimationFrame(function () { fit(); requestAnimationFrame(fit); }); } catch (eF) {}
     setTimeout(fit, 30); setTimeout(fit, 200);
     window.addEventListener('resize', function () { setTimeout(fit, 60); });
 
