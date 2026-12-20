@@ -518,7 +518,21 @@ const CURRICULUM = [
   function lessonList(bk, subjectId) {
     var wrap = el('div', 'dars-list');
     /* الترتيب المعتمد في المنهج هو `order` مش ترتيب الملف — «دَال» كان بيطلع في مكان غلط */
-    if ((bk.lessons || []).some(function (l) { return l && l.order != null; })) {
+    /* كتاب حروف: الترتيب الصح هو ترتيب الأبجدية (أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي).
+       `order` في بعض الكتب كان مبعوج (أ ب م ح ج خ ت …) وحروف زيادة (ث ذ ر) كانت بتنزل آخر الكتاب. */
+    var ARORD = 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي';
+    function _arRank(l) {
+      var ch = (l && l.letter) ? String(l.letter) : '';
+      ch = ch.replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647');
+      var i = ARORD.indexOf(ch.charAt(0));
+      return (i >= 0) ? i : ((l && l.order != null) ? 100 + (+l.order) : 999);
+    }
+    var _allLetters = (bk.lessons || []).length > 1 && (bk.lessons || []).every(function (l) {
+      return l && l.letter && String(l.letter).length === 1;
+    });
+    if (_allLetters) {
+      bk.lessons = bk.lessons.slice().sort(function (a, b) { return _arRank(a) - _arRank(b); });
+    } else if ((bk.lessons || []).some(function (l) { return l && l.order != null; })) {
       bk.lessons = bk.lessons.slice().sort(function (a, b) {
         var x = (a && a.order != null) ? +a.order : 999, y = (b && b.order != null) ? +b.order : 999;
         return x - y;
