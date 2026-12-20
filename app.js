@@ -688,7 +688,7 @@ var App = (function () {
     s.appendChild(el('h2', 'section-title', '🎨 الألوان'));
     var colors = el('div', 'tile-grid');
     COLORS.forEach(function (c) {
-      var b = el('div', 'tile',
+      var b = el('div', 'tile color-tile',
         '<span class="t-emoji"><i style="display:inline-block;width:40px;height:40px;border-radius:50%;background:' + c.hex + '"></i></span><span class="t-title">' + c.ar + '</span><span class="t-sub">' + c.en + '</span>');
       b.type = 'button';
       colors.appendChild(b);

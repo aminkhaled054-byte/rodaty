@@ -1941,3 +1941,9 @@ body:not(.in-lesson) .screen{ padding-bottom: calc(88px + env(safe-area-inset-bo
     gap: 16px !important;
   }
 }
+
+/* بند ٢٨ — كروت الألوان: النص كان أبيض على كارت كريمي (كان زمان خلفيته لون).
+   النص بقى لون النص الأساسي، والتباين مقاس تحت. */
+.tile.color-tile{ color: var(--c-3b3226) !important }
+.tile.color-tile .t-title{ color: var(--c-3b3226) !important }
+.tile.color-tile .t-sub{ color: var(--c-7a5b3c) !important }
