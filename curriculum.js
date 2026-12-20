@@ -2653,7 +2653,7 @@ const CURRICULUM = [
           field.innerHTML = '';
           head.textContent = 'فين حرف «' + ch + '»؟';
           opts.forEach(function (L, k) {
-            var b = el('button', 'balloon', String(L));
+            var b = el('button', 'balloon'); b.appendChild(letterGlyph(String(L)));
             b.type = 'button';
             b.style.background = COLORS[k % COLORS.length];
             b.style.animationDelay = (k * 0.4) + 's';
@@ -2675,6 +2675,31 @@ const CURRICULUM = [
           sayLetter();
         }
         setTimeout(round, 250);
+      }
+
+      /* الحرف في البالون بيتـرسم بمسارات (SVG) مش بخط — الخط بيكسر «أ» */
+      var BALLOON_PATHS = {
+        '\u0623': ['M60 8 C46 6 40 14 52 18 L62 26', 'M52 34 L52 94']
+      };
+      function letterGlyph(ch) {
+        var paths = BALLOON_PATHS[ch];
+        if (!paths) return document.createTextNode(ch);
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('class', 'letter-svg');
+        svg.setAttribute('aria-hidden', 'true');
+        paths.forEach(function (d) {
+          var pt = document.createElementNS(ns, 'path');
+          pt.setAttribute('d', d);
+          pt.setAttribute('fill', 'none');
+          pt.setAttribute('stroke', 'currentColor');
+          pt.setAttribute('stroke-width', '11');
+          pt.setAttribute('stroke-linecap', 'round');
+          pt.setAttribute('stroke-linejoin', 'round');
+          svg.appendChild(pt);
+        });
+        return svg;
       }
 
       function matchGame(host, onDone) {

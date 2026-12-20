@@ -1428,3 +1428,6 @@ body.in-lesson .letter-page.play-step .balloon{
 /* ٤) الفراغ الميت: المحتوى يتوسّط في المساحة المتاحة */
 body.in-lesson .letter-page.play-step .steps-body{ flex:1 1 auto !important; display:flex !important; flex-direction:column !important }
 body.in-lesson .letter-page.play-step .step-node.step-card{ margin:auto !important }
+
+/* حرف البالون بمسارات SVG — مش بخط */
+body.in-lesson .letter-page.play-step .balloon .letter-svg{ width:60% !important; height:60% !important; color:#FFFCF4 !important; display:block !important }
