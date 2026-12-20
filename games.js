@@ -178,6 +178,13 @@ var Game = (function () {
             if (m2 && m2[1] && out.indexOf(m2[1]) < 0) out.push(m2[1]);
           }
         }
+        /* ٥ جولات = ٥ حروف مختلفة: لو حروف الدرس واللي قبله أقل من ٥،
+           نكمّل من باقي حروف نفس الكتاب (مش حروف من برّه المنهج) */
+        for (var k5 = 0; k5 < bk.lessons.length && out.length < 5; k5++) {
+          var ls5 = bk.lessons[k5] || {};
+          var m5 = ls5.letter ? [0, ls5.letter] : /حرف\s*(\S)/.exec(ls5.title || '');
+          if (m5 && m5[1] && out.indexOf(m5[1]) < 0) out.push(m5[1]);
+        }
         return out.length ? out : null;
       } catch (e) { return null; }
     }
