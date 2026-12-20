@@ -21,7 +21,15 @@ const LATIN = /[A-Za-z]/;
 const sha = t => crypto.createHash('sha1').update(String(t).trim()).digest('hex').slice(0, 10);
 const errs = [], warn = [], audio = new Map();
 const ids = new Map();
-const files = fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'audio-required.json').sort();
+const scan = (d) => {
+  const out = [];
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    if (e.isDirectory()) out.push(...scan(path.join(d, e.name)));
+    else if (e.name.endsWith('.json') && e.name !== 'audio-required.json') out.push(path.join(d, e.name));
+  }
+  return out;
+};
+const files = scan(dir).sort();
 if (!files.length) { console.error('FAIL: مفيش ملفات JSON في ' + dir); process.exit(2); }
 
 function arabicWords(s) { return String(s).split(/[\s،.؛:!?()«»"']+/).filter(w => /[\u0621-\u064A]/.test(w)); }
@@ -39,13 +47,16 @@ function checkText(where, s, strict) {
   }
   if (LATIN.test(s) && arabicWords(s).length) warn.push(where + ' · فيه لاتيني جوه نص عربي: ' + s.slice(0, 26));
 }
-for (const f of files) {
-  const p = path.join(dir, f);
+for (const fp of files) {
+  const f = path.basename(fp);
   let j;
-  try { j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { errs.push(f + ' · JSON غلط: ' + e.message.slice(0, 60)); continue; }
+  try { j = JSON.parse(fs.readFileSync(fp, 'utf8')); } catch (e) { errs.push(f + ' · JSON غلط: ' + e.message.slice(0, 60)); continue; }
   for (const k of Object.keys(j)) if (!ALLOWED[k]) errs.push(f + ' · مفتاح ممنوع: ' + k);
   for (const k of ['id', 'kind', 'title', 'color', 'blocks']) if (!(k in j)) errs.push(f + ' · مفتاح ناقص: ' + k);
+  const RANGE = { let: [8, 27], num: [1, 10], col: [0, 5], shp: [0, 3], skl: [0, 5], sur: [0, 3] };
   if (j.id) { if (!ID_RE.test(j.id)) errs.push(f + ' · id مش على الصيغة: ' + j.id);
+    else { const m = /^pre-(let|num|col|shp|skl|sur)-(\d+)$/.exec(j.id); const [lo, hi] = RANGE[m[1]];
+      if (+m[2] < lo || +m[2] > hi) errs.push(f + ' · id برة النطاق (' + m[1] + ' ' + lo + '..' + hi + '): ' + j.id); }
     if (ids.has(j.id)) errs.push(f + ' · id مكرر مع ' + ids.get(j.id)); else ids.set(j.id, f);
     if (f !== j.id + '.json') errs.push(f + ' · اسم الملف لازم يكون ' + j.id + '.json'); }
   if (j.kind && !KINDS.includes(j.kind)) errs.push(f + ' · kind مش مسموح: ' + j.kind);
@@ -65,7 +76,8 @@ for (const f of files) {
       if (!g.build || !g.build.word) errs.push(f + ' · game.build.word ناقص');
       if (g.build && g.build.word) { checkText(f + ' · build.word', g.build.word, true);
         if (g.build.word[0] !== j.letter) errs.push(f + ' · كلمة الحرف لازم تبدأ بالحرف: ' + g.build.word + ' vs ' + j.letter);
-        audio.set('word-' + sha(g.build.word), { id: 'word-' + sha(g.build.word), text: g.build.word, kind: 'word' }); }
+        const bare = String(g.build.word).replace(/[\u064B-\u0652\u0670]/g, '');
+        audio.set('word-' + bare, { id: 'word-' + bare, text: g.build.word, kind: 'word' }); }
       if (g.build && g.build.img && !fs.existsSync(g.build.img)) errs.push(f + ' · صورة مش موجودة: ' + g.build.img);
     }
   }
@@ -82,19 +94,24 @@ for (const f of files) {
         else if (b.t === 'words') {
           if ('x' in b) errs.push(w + ' · words بياخد items مش x');
           if (!Array.isArray(b.items) || b.items.length < 2 || b.items.length > 6) errs.push(w + ' · words.items لازم ٢–٦ كلمات');
-          else b.items.forEach(it => { checkText(w + '.items', it, true); audio.set('sentence-' + sha(it), { id: 'sentence-' + sha(it), text: it, kind: 'sentence' }); });
+          else b.items.forEach(it => { checkText(w + '.items', it, true); audio.set('sentence-' + String(it).replace(/[\u064B-\u0652\u0670]/g, ''), { id: 'sentence-' + String(it).replace(/[\u064B-\u0652\u0670]/g, ''), text: it, kind: 'sentence' }); });
         }
         else {
           checkText(w, b.x, true);
           if (typeof b.x === 'string' && b.x.length > 90) errs.push(w + ' · أطول من ٩٠ حرف');
-          if (typeof b.x === 'string' && b.x.trim()) audio.set('sentence-' + sha(b.x), { id: 'sentence-' + sha(b.x), text: b.x, kind: 'sentence' });
+          if (typeof b.x === 'string' && b.x.trim()) { const sb = b.x.replace(/[\u064B-\u0652\u0670]/g, ''); audio.set('sentence-' + sb, { id: 'sentence-' + sb, text: b.x, kind: 'sentence' }); }
         }
       });
     }
   }
   checkText(f + ' · title', j.title, true);
 }
-const audioOut = { voice: 'Achernar', format: 'wav', count: audio.size, id_scheme: 'kind + "-" + sha1(text.trim())[:10]', items: [...audio.values()] };
+const LETTER_KEY = { 'ا': 'alef', 'أ': 'alef', 'إ': 'alef', 'آ': 'alef', 'ب': 'ba', 'ت': 'ta', 'ث': 'tha', 'ج': 'jeem', 'ح': 'hha', 'خ': 'kha', 'د': 'dal', 'ذ': 'thal', 'ر': 'ra', 'ز': 'zay', 'س': 'seen', 'ش': 'sheen', 'ص': 'sad', 'ض': 'dad', 'ط': 'taa', 'ظ': 'zaa', 'ع': 'ain', 'غ': 'ghain', 'ف': 'fa', 'ق': 'qaf', 'ك': 'kaf', 'ل': 'lam', 'م': 'meem', 'ن': 'noon', 'ه': 'ha', 'و': 'waw', 'ي': 'ya' };
+let index = [];
+try { index = JSON.parse(fs.readFileSync('assets/sounds/index.json', 'utf8')); } catch (e) {}
+const audioOut = { voice: 'Achernar', format: 'wav', count: audio.size,
+  id_scheme: 'word-<الكلمة من غير تشكيل> · sentence-<الجملة من غير تشكيل> · letter-<اسم الحرف> (نفس مفاتيح voice.js)',
+  items: [...audio.values()].map(it => ({ ...it, exists: index.includes(it.id) })) };
 fs.writeFileSync(path.join(dir, 'audio-required.json'), JSON.stringify(audioOut, null, 1) + '\n', 'utf8');
 console.log('ملفات: ' + files.length + ' · أخطاء: ' + errs.length + ' · تحذيرات: ' + warn.length + ' · أصوات مطلوبة: ' + audio.size);
 errs.slice(0, 40).forEach(e => console.log('  ✗ ' + e));
