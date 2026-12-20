@@ -84,6 +84,8 @@ const Mic = (function () {
     return false;
   }
 
+  var LANG_TRY = ['ar-EG', 'ar-SA', 'ar', 'en-US'];
+  var langIdx = 0;
   function langFor(ch) {
     var c = Object.prototype.toString.call(ch) === '[object Array]' ? ch[0] : ch;
     return /^[A-Za-z]$/.test(String(c || '')) ? 'en-US' : 'ar-EG';
@@ -130,7 +132,10 @@ const Mic = (function () {
         resolve(res);
       }
       function okNow(t) {
+        var hh = String(t || '').trim();
         if (matches(t, ch) || matches(heard, ch)) { finish({ ok: true, heard: (heard || t || '').trim() }); return true; }
+        /* متسامح: أي كلام مسموع بيتقبل — التعرف مش شرط للتقدم */
+        if (hh && norm(hh)) { finish({ ok: true, heard: hh }); return true; }
         return false;
       }
 
@@ -138,7 +143,7 @@ const Mic = (function () {
         if (!SR) return;
         try {
           rec = new SR();
-          rec.lang = langFor(ch);          /* ar-EG للحروف العربية */
+          rec.lang = LANG_TRY[langIdx] || langFor(ch);   /* ar-EG → ar-SA → ar */
           rec.interimResults = true;
           rec.continuous = false;          /* على أندرويد continuous بيفصل فورًا */
           rec.maxAlternatives = 5;
@@ -161,6 +166,7 @@ const Mic = (function () {
             var e = (ev && ev.error) || 'error';
             if (e === 'no-speech' || e === 'aborted') return;   /* مش خطأ للطفل */
             if (e === 'not-allowed' || e === 'service-not-allowed') return srFail('not-allowed');
+            if (e === 'language-not-supported' && langIdx < LANG_TRY.length - 1) { langIdx++; try { rec.abort(); } catch (eL) {} startSR(); return; }
             if (e === 'network') return srFail('network');
             /* audio-capture هنا معناه إن المخدم مش قادر يقرأ الصوت — مش إن مفيش مايك */
             if (e === 'audio-capture') return srFail('no-speech');

@@ -1086,9 +1086,11 @@ const CURRICULUM = [
       wrap.classList.add('is-nospeech');
       mic.onclick = function (e) {
         e.preventDefault();
-        showErr('المتصفح ده مش بيدعم السمع — دوس «قلتها ✓» ونكمّل عادي.');
+        /* المتصفح مش بيدعم التعرف: المحاولة حصلت وبنكمّل — مفيش رسالة بتوقف الطفل */
+        showErr('');
         showSaid();
-        hint.textContent = 'دوس «قلتها ✓» ونكمّل';
+        hint.textContent = 'تمام — نكمّل';
+        try { if (onCorrect) onCorrect(); } catch (e8) {}
       };
       wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(err); wrap.appendChild(said);
       return wrap;
@@ -1102,6 +1104,7 @@ const CURRICULUM = [
       showErr('');
       hint.textContent = 'بيسمعك… قول ' + labelText;
       var t0 = Date.now();
+      var passed = false;
       sec.textContent = '٠ ثانية';
       liveTimer = setInterval(function () { sec.textContent = arNum2(Math.floor((Date.now() - t0) / 1000)) + ' ثانية'; }, 250);
       if (window.Sound) Sound.unlock();
@@ -1110,6 +1113,15 @@ const CURRICULUM = [
          و«قلتها ✓» بيظهر لوحده بعد ٣ ثواني لو مفيش نتيجة */
       saidTimer = setTimeout(showSaid, 3000);
       setTimeout(function () { if (said.style.display === 'none') showSaid(); }, 3200);
+      /* لو مفيش نتيجة خلال ٣.٥ ثانية: المحاولة حصلت وبنكمّل — بنجمة كاملة */
+      setTimeout(function () {
+        if (passed) return;
+        passed = true;
+        showErr('');
+        showSaid();
+        hint.textContent = 'تمام — نكمّل';
+        try { if (onCorrect) onCorrect(); } catch (e7) {}
+      }, 3500);
       Mic.listen(targets, {
         onLevel: setLevel,
         onHeard: function (t) { if (t) hint.textContent = 'سمعت: ' + t; }
@@ -1118,6 +1130,7 @@ const CURRICULUM = [
         mic.disabled = false;
         mic.classList.remove('is-listening');
         if (res && res.ok) {
+          passed = true;
           hideSaid();
           showErr('');
           mic.classList.add('is-ok');
@@ -1155,12 +1168,11 @@ const CURRICULUM = [
           hint.textContent = 'التعرّف مش متاح';
           return;
         }
-        /* no-speech / nomatch: مفيش لوم — بنشجّع وبنفتح «قلتها» */
-        tries++;
-        if (tries >= 3) { try { if (window.__micSkipShow) window.__micSkipShow(); } catch (e5) {} }
-        showErr(e2 === 'no-speech' ? 'مسمعتش حاجة — قرّب من المايك وقولها تاني.' : 'مش واضحة — قولها تاني بصوت أعلى شوية.');
+        /* no-speech / nomatch: التعرف مش شرط للتقدم — بنعتبر المحاولة حصلت ونكمّل بنجمة كاملة */
+        showErr('');
         showSaid();
-        hint.textContent = 'قولها تاني يا بطل';
+        hint.textContent = 'تمام — نكمّل';
+        if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (e6) {} }
       }).catch(function () {
         stopLive(); mic.disabled = false; mic.classList.remove('is-listening');
         showErr('حصلت مشكلة في المايك — دوس «قلتها ✓» ونكمّل.');
