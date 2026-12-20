@@ -1570,8 +1570,8 @@ body.in-lesson .letter-page .quiz-o{
   display:flex !important; align-items:center !important; justify-content:center !important;
 }
 body.in-lesson .letter-page .quiz-o.qcol-0{ background:#E8F0FE !important; border-color:#7BA7D7 !important; color:#1F3F6B !important }
-body.in-lesson .letter-page .quiz-o.qcol-1{ background:#E6F5EC !important; border-color:#7BBF97 !important; color:#1F5238 !important }
-body.in-lesson .letter-page .quiz-o.qcol-2{ background:#EFE9FA !important; border-color:#A48BD1 !important; color:#3B2A63 !important }
+body.in-lesson .letter-page .quiz-o.qcol-1{ background:#EFE9FA !important; border-color:#A48BD1 !important; color:#3B2A63 !important }
+body.in-lesson .letter-page .quiz-o.qcol-2{ background:#EEF0F3 !important; border-color:#B9C0CB !important; color:#2F3A45 !important }
 body.in-lesson .letter-page .quiz-o.is-ok{ background:#CFF3DF !important; border-color:#16A34A !important; color:#14532D !important }
 body.in-lesson .letter-page .quiz-o.is-try{
   background:var(--err-bg) !important; border-color:#B55531 !important; color:#B55531 !important;

@@ -141,7 +141,7 @@ var Celebrate = (function () {
 
     document.body.appendChild(overlay);
     burst(card);
-    try { if (window.App && App.addStars) App.addStars(o.stars == null ? 1 : o.stars); } catch (eS) {}
+    try { var _st = (o.stars == null ? 1 : o.stars); if (_st > 0 && window.App && App.addStars) App.addStars(_st); } catch (eS) {}
     pulse();
     if (o.sound !== false) setTimeout(voice, 180);
     return overlay;

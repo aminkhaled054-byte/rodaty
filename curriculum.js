@@ -2482,6 +2482,10 @@ const CURRICULUM = [
         } catch (eQF) {}
         qs = qs.slice(0, 3);
         var arN = function (n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); };
+        /* عدّاد النجوم في الاختبار بيعرض نجوم الاختبار بس، وينتهي مساوي «جبت X من X» */
+        var _tStars = 0;
+        function _setCounter(n) { try { var _sc = document.getElementById('star-count'); if (_sc) { _sc.setAttribute('dir', 'ltr'); _sc.textContent = String(n); } } catch (eSC) {} }
+        _setCounter(0);
         /* الزرار القديم بتاع الاختبار مالوش لازمة والأسئلة بقت جوه الخطوة */
         try { var _old = document.querySelector('.dh-test'); if (_old) _old.style.display = 'none'; } catch (e9) {}
         if (!qs.length) {
@@ -2558,7 +2562,9 @@ const CURRICULUM = [
           prog.textContent = '';
           try {
             if (window.Celebrate) {
-              Celebrate.win({ host: host, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح', onNext: function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } });
+              try { if (window.App && App.addStars && _tStars > 0) App.addStars(_tStars); } catch (eAs2) {}
+              _setCounter(_tStars);
+              Celebrate.win({ host: host, stars: 0, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح', onNext: function () { try { if (window.App && App.refreshStars) App.refreshStars(); } catch (eRS) {} if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } });
               try { if (navigator.vibrate) navigator.vibrate(30); } catch (eV) {}
               return;
             }
@@ -2607,7 +2613,7 @@ const CURRICULUM = [
                 try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
                 /* نجمة بتطير للعدّاد + العدّاد ينبض */
                 try { if (window.Celebrate) { Celebrate.flyStar(b); } } catch (eFs) {}
-                try { if (window.App && App.addStars) App.addStars(1); } catch (eAs) {}
+                _tStars++; _setCounter(_tStars);
                 setTimeout(function () { if (i + 1 < qs.length) showQ(i + 1); else doneAll(); }, 620);
               } else {
                 b.classList.add('is-try');

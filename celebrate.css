@@ -8,7 +8,7 @@
 @keyframes celebFly{0%{transform:translate(0,0) scale(.35) rotate(0);opacity:0}22%{opacity:1}100%{transform:translate(var(--dx,0),var(--dy,-90px)) scale(1) rotate(var(--rot,120deg));opacity:0}}
 .celeb-mascot{animation:celebPop .46s cubic-bezier(.2,1.35,.4,1) both;line-height:0}
 @keyframes celebPop{0%{transform:scale(.25) rotate(-14deg);opacity:0}70%{transform:scale(1.07) rotate(4deg);opacity:1}100%{transform:scale(1);opacity:1}}
-.celeb-title{font-size:23px;font-weight:900;color:#3E3226;line-height:1.25}
+.celeb-title{font-size:23px;font-weight:900;color:#3E3226;line-height:1.25;word-spacing:.18em}
 .celeb-sub{font-size:15px;color:#8A7358;font-weight:700}
 .celeb-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:2px}
 .celeb-acts .btn{min-height:54px;border-radius:16px;font-size:19px;font-weight:900}
