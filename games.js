@@ -78,7 +78,8 @@ var Game = (function () {
     if (window.__playSeq) {
       var cont = el('button', 'btn sun wide play-cont', 'كمّل ←');
       cont.type = 'button';
-      cont.onclick = function (e) { e.preventDefault(); Sound.sfx.tap(); if (onDone) onDone('next'); };
+      /* مفيش صوت للزرار — الصوت الوحيد اللي بيتشغّل هو صوت اللي انتقل ليه */
+      cont.onclick = function (e) { e.preventDefault(); if (onDone) onDone('next'); };
       box.appendChild(cont);
     }
     if (!window.__playSeq) {
@@ -98,6 +99,11 @@ var Game = (function () {
         box.appendChild(row);
     }
     host.appendChild(box);
+    /* شاشة النتيجة مسموعة: مدح مناسب للنتيجة، مرة واحدة، من غير ما يقطع أي حاجة شغالة */
+    try {
+      var _pkey = win ? 'praise-generic-1' : 'praise-generic-3';
+      if (window.Voice && Voice.play) setTimeout(function () { try { Voice.play(_pkey, {}); } catch (eP2) {} }, 250);
+    } catch (eP) {}
     if (window.App) {
       App.addStars(ok);
       App.state.plays = (App.state.plays || 0) + 1;
