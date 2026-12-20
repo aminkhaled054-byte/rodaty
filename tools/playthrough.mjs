@@ -54,6 +54,11 @@ page.on('request', r => {
 });
 await page.evaluateOnNewDocument(() => {
   try {
+    window.__audioTrace = [];
+    try {
+      var OA0 = window.Audio;
+      window.Audio = new Proxy(OA0, { construct: function (t, args) { try { window.__audioTrace.push({ src: 'new Audio ' + String(args[0] || ''), t: Date.now() }); } catch (e) {} return new t(...args); } });
+    } catch (eA0) {}
     localStorage.clear();
     try { localStorage.setItem('rodaty.srv.guest', '1'); localStorage.setItem('hamza.student.name', 'حمزة'); localStorage.setItem('hamza.student.asked', '1'); } catch (e) {}
     window.__aud = [];
@@ -237,9 +242,29 @@ for (const [book, idx] of LESSONS) {
       const wrong = book === 'kg1-ar-letters' || book === 'pre-letters' ? 'زززز' : 'zzzz';
       await page.evaluate((w) => { window.__srSay = w; }, wrong);
       asrText = wrong; asrOK = false;
+      /* أثر الصوت: أي كليب يتشغّل من لحظة دوسة المايك = عيب */
+      await page.evaluate(() => {
+        window.__audioTrace = [];
+        if (!window.__aw) {
+          window.__aw = 1;
+          try {
+            var OA = window.Audio;
+            window.Audio = new Proxy(OA, { construct: function (t, args) { try { window.__audioTrace.push({ src: 'new Audio ' + String(args[0] || ''), t: Date.now() }); } catch (e) {} return new t(...args); } });
+          } catch (e0) {}
+          try { if (window.Voice && Voice.play && !Voice.__aw) { var op = Voice.play.bind(Voice); Voice.play = function (n, o) { try { window.__audioTrace.push({ src: 'Voice.play ' + n, t: Date.now() }); } catch (e) {} return op(n, o); }; Voice.__aw = 1; } } catch (e1) {}
+          try { if (window.Sound && Sound.play && !Sound.__aw) { var sp = Sound.play.bind(Sound); Sound.play = function (n, o) { try { window.__audioTrace.push({ src: 'Sound.play ' + n, t: Date.now() }); } catch (e) {} return sp(n, o); }; Sound.__aw = 1; } } catch (e2) {}
+        }
+      });
       const stars0 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
       await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
       /* صورة لحالة التسجيل نفسها (والتشخيص الحي ظاهر) قبل ما الرد يوصل */
+      /* التلميح المسموع: اتنطق مرة واحدة عند دخول الخطوة (قبل المايك) */
+      const hintPlays = await page.evaluate(() => (window.__audioTrace || []).filter(a => /Voice\.play|new Audio/.test(a.src)));
+      check(`${tag}: التلميح المسموع اتنطق مرة واحدة قبل المايك`, hintPlays.length <= 1, { hintPlays });
+      /* المصفوفة لازم تفضل فاضية بعد دوسة المايك */
+      await sleep(500);
+      const audioAtMic = await page.evaluate(() => (window.__audioTrace || []).slice());
+      check(`${tag}: مفيش صوت بيتشغّل من دوسة المايك`, audioAtMic.length === 0, { audioAtMic });
       /* بداية التسجيل مش لحظية (فيه انتظار ٣٠٠ms لسكوت الصوت) — بنستنى لحد ٤ ثواني */
       let recDiag = null;
       for (let w = 0; w < 20; w++) {

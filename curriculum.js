@@ -1327,9 +1327,8 @@ const CURRICULUM = [
       /* المسار: سيرفرنا لو متاح، وإلا التعرّف بتاع المتصفح */
       var SRV_ASR = srvAsr();
       var triedFallback = false;
-      /* النطق الصح بيتشغّل قبل التسجيل — الطفل يسمع الموديل وبعدها يقول */
-      var sayDelay = 0;
-      try { if (typeof extra.say === 'function') { extra.say(); sayDelay = 900; } } catch (eSay) {}
+      /* ممنوع أي صوت من هنا: دوسة المايك كانت بتنطق الكلمة («أسد») — ده كان سبب شكوى أمين.
+         النطق بقى عند دخول الخطوة (دوسة «التالي»)، والتسجيل يبدأ فورًا. */
       if (saidTimer) clearTimeout(saidTimer);
       /* شبكة أمان: أي دوسة على المايك ليها رد فعل مرئي خلال ثانية،
          و«قلتها ✓» بيظهر لوحده بعد ٣ ثواني لو مفيش نتيجة */
@@ -1355,7 +1354,7 @@ const CURRICULUM = [
       }, 20000);
       heardVoice = false;
       var listenFn = (SRV_ASR && !triedFallback) ? function (t, o) { return window.Asr.listen(t, o); } : Mic.listen;
-      if (sayDelay) { setTimeout(function () { if (!passed) startListen(); }, sayDelay); } else startListen();
+      startListen();
       /* مؤشر إن المايك اتقفل فعلًا */
       function micClosed(okClosed) {
         try {
@@ -2819,6 +2818,16 @@ const CURRICULUM = [
         storeKey: (window.stepsKey ? window.stepsKey(ls.id) : ('rodaty_steps_' + ls.id)),
         doneUpTo: (function () { try { return +((window.stepsGet ? window.stepsGet(ls.id) : localStorage.getItem('rodaty_steps_' + ls.id)) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
+          /* تلميح مسموع مرة واحدة عند دخول خطوة المايك — من دوسة الطفل نفسه، ومش هيتكرر */
+          try {
+            if (i === 1 && !window.__micHintSaid) {
+              var ua = navigator.userActivation;
+              if (!ua || ua.isActive) {
+                window.__micHintSaid = true;
+                setTimeout(function () { try { playLetter(true); } catch (eHL) {} }, 120);
+              }
+            }
+          } catch (eHS) {}
           window.__inTestStep = (i === 4);
           if (i === 4) { try { testBox.__mount(); } catch (e) {} }
           if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();
