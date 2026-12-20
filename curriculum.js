@@ -1741,7 +1741,7 @@ const CURRICULUM = [
         starWrap.innerHTML = svg + '<span class="wc-sp s1">✦</span><span class="wc-sp s2">✦</span><span class="wc-sp s3">✦</span>';
         wc.appendChild(starWrap);
         wc.appendChild(el('div', 'wc-t', 'برافو يا بَطَل!'));
-        wc.appendChild(el('div', 'wc-s', 'خلصت الدرس وكسبت نجمة'));
+        wc.appendChild(el('div', 'wc-s', (window.__lastAward && window.__lastAward.already) ? 'خلصت الدرس' : 'خلصت الدرس وكسبت نجمة'));
         /* R11: عدد نجوم الدرس (كل خطوة = نجمة) — مقيس من نقاط الخطوات نفسها */
         var stN = 0, stD = 0;
         try {
@@ -2453,6 +2453,21 @@ const CURRICULUM = [
     skipWrapL.classList.add('mic-skip-sm');
     skipWrapL.classList.add('is-locked');
     window.__micSkipShow = function () { try { skipWrapL.classList.remove('is-locked'); skipWrapL.style.display = ''; } catch (e) {} };
+    /* __show لازم تشيل is-locked — قبل كده كانت بتظهر النص والزرار يفضل
+       مقاسه ٠×٠ (الكلاس بيخفيه)، فالطفل من غير مايك ماكانش يقدر يعدّي. */
+    try {
+      var _origSkipShow = skipWrapL.__show;
+      skipWrapL.__show = function (msg) {
+        if (typeof _origSkipShow === 'function') { try { _origSkipShow(msg); } catch (e9) {} }
+        /* بعد الأصل: الأصل ممكن يخفي الزرار لو المحاولات أقل من ٣، وده اللي
+           كان بيخليه ٠×٠ في حالة «مفيش مايك». */
+        try {
+          skipWrapL.classList.remove('is-locked'); skipWrapL.classList.remove('mic-skip-sm');
+          skipWrapL.style.display = '';
+          if (msg) skipWrapL.textContent = msg;
+        } catch (e0) {}
+      };
+    } catch (eSS2) {}
     try { step3.insertBefore(skipWrapL, micWrapL.nextSibling); } catch (e) { step3.appendChild(skipWrapL); }
     var guideL = attachMicGuide(micWrapL, skipWrapL, ch, ls.id);
     /* المايك اتقفل أو مش موجود: الزرار يتفتح تلقائيًا بدل ما الطفل يقف مكانه */

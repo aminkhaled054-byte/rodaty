@@ -480,7 +480,7 @@ var App = (function () {
   function awardDone(lessonId) {
     var key = 'dars_' + String(lessonId || '');
     if (!lessonId) return { stars: state.stars, done: false, already: true };
-    if (state.learned[key]) return { stars: state.stars, done: true, already: true };
+    if (state.learned[key]) { try { window.__lastAward = { already: true }; } catch (e0) {} return { stars: state.stars, done: true, already: true }; }
     markLearned(key);
     /* الترتيب المهم: نتأكد الأول إن النجمة مسموحة (قراءة بس)، بعدين نمنح،
        وبعدين نحرق الحارس. قبل كده starAllow كانت بتحرق المفتاح قبل المنح،
@@ -496,6 +496,7 @@ var App = (function () {
       }
     } catch (eG0) { _gKey = null; }
     addStars(1);
+    try { window.__lastAward = { already: false }; } catch (e1) {}
     if (_gKey) { try { localStorage.setItem(_gKey, '1'); } catch (eG1) {} }
     try { if (window.Praise && Praise.show) Praise.show(); } catch (e) {}
     /* تسجيل على السيرفر مرة واحدة (لو الـendpoint متاح) — الفشل مش بيوقف الطفل */
@@ -618,7 +619,9 @@ var App = (function () {
     var card = el('div', 'done-card');
     card.appendChild(el('div', 'done-star', '<svg viewBox="0 0 24 24" width="104" height="104" aria-hidden="true"><path d="M12 1.8l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.6 5.8 20.9 7 14 2 9.1l6.9-1z" fill="#F5B731" stroke="#C98F00" stroke-width="1.1" stroke-linejoin="round"/></svg>'));
     card.appendChild(el('div', 'done-t', nm ? ('برافو يا ' + nm + '!') : 'برافو يا بَطَل!'));
-    card.appendChild(el('div', 'done-s', 'خلصت الدرس وكسبت نجمة'));
+    /* لو الدرس كان مكتمل قبل كده مفيش نجمة جديدة — النص مايقولش «كسبت نجمة». */
+    var _gotStar = !(window.__lastAward && window.__lastAward.already);
+    card.appendChild(el('div', 'done-s', _gotStar ? 'خلصت الدرس وكسبت نجمة' : 'خلصت الدرس'));
 
     /* شخصية الطفل المختارة — هي اللي بتقول برافو */
     if (kid && kid.img) {
