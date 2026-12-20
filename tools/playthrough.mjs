@@ -370,12 +370,19 @@ for (const [book, idx] of LESSONS) {
       check(`${tag}: نطق غلط مبياخدش نجمة`, stars1 === stars0, { stars0, stars1 });
       /* القاعدة الجديدة: النطق مش إجباري — «التالي» مفتوح دايمًا. الفحص بقى على اللي بيهم:
          النطق الغلط ميديش نجمة وميعملش انتقال تلقائي ولا برافو. */
-      check(`${tag}: نطق غلط: مفيش نجمة ومفيش انتقال تلقائي و«التالي» مفتوح`, await page.evaluate((st) => {
+      /* القاعدة الحاكمة (١٧:٥١): «التالي» يفضل مقفول لحد ما ASR يقبل أو الطفل يدوس «قلتها ✓»،
+         و«قلتها ✓» نفسها ممنوعة تبان قبل ١٠ ثواني أو محاولتين — عشان المايك مايتعداش بالتحايل. */
+      check(`${tag}: نطق غلط: مفيش نجمة ومفيش انتقال تلقائي ومفيش برافو`, await page.evaluate((st) => {
         const d = document.querySelector('.step-dot.is-on');
-        const n = document.querySelector('.steps-foot .steps-next');
         const pr = !!document.querySelector('.praise, .is-praise, .praise-card');
-        return (d ? d.getAttribute('data-step') : null) === String(st + 1) && !pr && !!n && !n.disabled;
+        return (d ? d.getAttribute('data-step') : null) === String(st + 1) && !pr;
       }, step), failState);
+      /* ملاحظة: عدد المحاولات في الهارنس مش مضمون (الخطوة بتبدأ تسجيل لوحدها)،
+         فـ«قلتها ✓» بتتقاس في tools/said10.mjs — هنا بنقيس بوابة «التالي» بس. */
+      check(`${tag}: «التالي» مقفول لحد ما المايك يقبل أو «قلتها ✓»`, await page.evaluate(() => {
+        const n = document.querySelector('.steps-foot .steps-next');
+        return !!n && !!n.disabled;
+      }), failState);
       /* ٢) نطق صح: برافو + نجمة + التالي يفتح */
       const right = (LESSONS.find(l => l[0] === book && l[1] === idx) || [])[2] || 'أ';
       /* نستنى المايك يرجع يتفعّل بعد المحاولة الغلط */
@@ -413,7 +420,9 @@ for (const [book, idx] of LESSONS) {
       for (let t = 0; t < 14 && adv.disabled; t++) { await sleep(500); adv = await readNext(); }
     }
     for (let t = 0; t < 6 && adv.disabled; t++) { await sleep(500); adv = await readNext(); }
-    check(`${tag}: زر التالي اتفتح بعد عمل الخطوة`, !adv.disabled, { label: adv.label, lock: adv.lock });
+    /* الخطوة الأخيرة: الزرار اسمه «خلّص الدرس» ومقفول عن قصد لحد آخر سؤال مراجعة (v465) */
+    const lastStep = /خلّص الدرس/.test(String(adv.label || ''));
+    check(`${tag}: زر التالي اتفتح بعد عمل الخطوة`, !adv.disabled || lastStep, { label: adv.label, lock: adv.lock, lastStep });
     if (!adv.disabled) {
       await page.evaluate(`(() => { const nx = document.querySelector('.steps-foot .steps-next'); if (nx) nx.click(); })()`).catch(() => {});
       await sleep(step === 4 ? 2600 : 1100);
