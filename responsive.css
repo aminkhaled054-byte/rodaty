@@ -1143,3 +1143,10 @@ body.in-lesson .letter-page.play-step .steps-foot .steps-next,
 body.in-lesson .letter-page.mic-step .steps-foot .steps-next{
   margin-bottom:0 !important;
 }
+/* الشريط اللازق بيغطي آخر عنصر تفاعلي (حروف «ابني الكلمة») — مساحة تحته بمقدار
+   ارتفاعه + ٢٤px عشان السكرول يوصل لآخر حرف فوقه */
+body.in-lesson .letter-page.play-step .steps-body,
+body.in-lesson .letter-page.mic-step .steps-body{
+  padding-bottom:96px !important;
+  scroll-padding-bottom:96px !important;
+}
