@@ -7,7 +7,7 @@ let srv=null;
 if (LOCAL){ srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1200); }
 const b=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],protocolTimeout:60000});
 const p=await b.newPage(); await p.setViewport({width:360,height:745,deviceScaleFactor:2});
-for (const ch of ['أ','س','ع','٣','٧']) {
+for (const ch of ['١','٢','٤','٥','٦','٨','٩','٠']) {
   await p.goto(B+'/tracedemo.html?letter='+encodeURIComponent(ch)+'&t='+Date.now(),{waitUntil:'domcontentloaded'});
   await p.waitForFunction('!!window.__g && !!window.__g.__state',{timeout:15000}); await sleep(500);
   const info = await p.evaluate(()=>{ const g=window.__g; const n=g.__count(); const o={n, demo:g.__demo(), strokes:[]};
