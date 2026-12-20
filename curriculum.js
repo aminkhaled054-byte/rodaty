@@ -1255,7 +1255,7 @@ const CURRICULUM = [
     };
     function techFail(show) { cont.style.display = show ? '' : 'none'; }
     var saidTimer = null;
-    function showSaid() { said.style.display = ''; }
+    function showSaid() { try { if (said.parentNode !== wrap) wrap.appendChild(said); } catch (eS1) {} said.style.display = ''; }
     /* ممنوع يتخفي: الطفل محتاجه في أي لحظة (قرار أمين) */
     function hideSaid() { if (saidTimer) { clearTimeout(saidTimer); saidTimer = null; } said.style.display = ''; }
     /* مفيش زرار «حاول مرة أخرى» منفصل: المايك نفسه هو زرار المحاولة */
@@ -1526,9 +1526,7 @@ const CURRICULUM = [
     wrap.appendChild(heardBox);
     wrap.appendChild(said);
     /* قائمة صغيرة: «قلتها» و«اسمع نفسك» مش على الشاشة الرئيسية — زحمة على طفل ٤ سنين */
-    var moreBtn = el('button', 'btn ghost sm mic-more-btn', '⋯');
-    moreBtn.type = 'button';
-    moreBtn.setAttribute('aria-label', 'خيارات أكتر');
+    /* زرار «⋯» اتشال من الـDOM خالص — كان بيبان للطفل كصندوق فاضي بتلات نقط */
     var moreRow = el('div', 'mic-more-row');
     moreRow.style.display = 'none';
     /* أهم سطر في اللوحة: رقم النسخة اللي الموبايل شغّال عليها */
@@ -1537,11 +1535,6 @@ const CURRICULUM = [
     moreRow.appendChild(verLine);
     moreRow.appendChild(said);
     moreRow.appendChild(selfPlay);
-    moreBtn.onclick = function (e) {
-      e.preventDefault();
-      moreRow.style.display = (moreRow.style.display === 'none') ? 'flex' : 'none';
-    };
-    wrap.appendChild(moreBtn);
     wrap.appendChild(moreRow);
     wrap.appendChild(cont);
     wrap.appendChild(sendNow);

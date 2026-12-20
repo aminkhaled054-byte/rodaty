@@ -648,7 +648,7 @@ body.in-lesson .letter-page.mic-step .mic-err{ font-size:12.5px; padding:6px 9px
 body.in-lesson .letter-page.mic-step .mic-wave{ height:28px }
 /* نص تعليمة المايك لازم يبان — كان بلون فاتح قوي على خلفية كريمي */
 body.in-lesson .letter-page.mic-step .mic-wrap .mic-hint{ color:#4A3A2A !important; font-weight:900 !important; font-size:15px !important }
-body.in-lesson .letter-page.mic-step .mic-wrap .mic-err{ display:block !important }
+body.in-lesson .letter-page.mic-step .mic-wrap .mic-err:not(:empty){ display:block !important }
 /* في خطوة المايك: الزرار في التدفق مش ثابت — عشان رسالة السبب و«قلتها» يبانوا فوقه */
 body.in-lesson .letter-page.mic-step .steps-next{ position:static !important; left:auto !important; right:auto !important; bottom:auto !important; top:auto !important; margin:8px auto 0 !important; z-index:auto !important }
 body.in-lesson .letter-page.mic-step .mic-wrap{ padding-bottom:0 !important; margin-bottom:0 !important }
@@ -1508,3 +1508,28 @@ body.in-lesson .letter-page.play-step .opts{ width:100% !important }
 
 /* زرار «⋯» بتاع خيارات المايك مش للطفل — بيبان في خطوة النطق كصندوق فاضي */
 body.in-lesson .mic-more-btn{ display:none !important }
+
+/* صندوق الخطأ الفاضي (بيضة كريمي) ميتعرضش أصلاً */
+body.in-lesson .mic-err:empty{ display:none !important }
+body.in-lesson .mic-more-row{ display:none !important }
+body.in-lesson .mic-more-btn{ display:none !important }
+
+/* خطوة «اسمع»: الكارت والصورة ياخدوا المساحة بدل الفراغ تحت «اسمع تاني» */
+body.in-lesson .letter-page .say-along{ min-height:min(40vh,300px) !important }
+body.in-lesson .letter-page .say-along .scene-img,
+body.in-lesson .letter-page .say-along .sa-letter-card{ min-height:min(37vh,278px) !important }
+@media (max-height:640px){
+  body.in-lesson .step-node .say-along .sa-pic{ height:min(26vh,150px) !important }
+  body.in-lesson .step-node .say-along .sa-ch{ font-size:74px !important; min-height:120px !important; min-width:110px !important }
+  body.in-lesson .letter-page .say-along{ min-height:min(26vh,190px) !important }
+  body.in-lesson .letter-page .say-along .scene-img,
+  body.in-lesson .letter-page .say-along .sa-letter-card{ min-height:min(24vh,175px) !important }
+}
+
+/* شاشات قصيرة: كارت الحرف في خطوة «اسمع» يتصغّر (قاعدة مستقلة — مش جوّه ميديا تانية) */
+@media (max-height:640px){
+  body.in-lesson .letter-page .say-along .sa-pic{ height:min(26vh,150px) !important; width:120px !important; min-width:120px !important; max-width:120px !important }
+  body.in-lesson .letter-page .say-along .sa-pic img{ height:100% !important }
+  body.in-lesson .letter-page .say-along .sa-ch{ font-size:72px !important; min-height:116px !important; min-width:104px !important }
+  body.in-lesson .letter-page .say-along{ min-height:0 !important; max-height:none !important }
+}
