@@ -1,0 +1,15 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9150, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:360,height:745});
+let nav=0; const logs=[];
+page.on('framenavigated',f=>{ if(f===page.mainFrame()) nav++; });
+page.on('console',m=>{const t=m.text(); if(/APP_VER|selfupd/.test(t)) logs.push(t);});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'});
+await sleep(8000);
+const st=await page.evaluate(()=>({ver:window.APP_VER||null, flags:Object.keys(sessionStorage).filter(k=>k.indexOf('hamza.selfupd')===0).map(k=>k+'='+sessionStorage.getItem(k)), dbg:window.__suDbg||null}));
+console.log('OLD-VER TEST', JSON.stringify({nav, ver:st.ver, flags:st.flags, dbg:st.dbg, logs}));
+await br.close(); srv.kill();

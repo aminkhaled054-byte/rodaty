@@ -98,6 +98,24 @@ await page.evaluateOnNewDocument(() => {
   } catch (e) {}
 });
 await page.goto(URL_BASE + '/index.html?t=' + Date.now(), { waitUntil: 'domcontentloaded' });
+
+/* رقم النسخة: CACHE في sw.js = version.json = <meta app-ver> = window.APP_VER
+   — عشان مايحصلش نشر برقمين (كان meta مكتوب بإيد وفضل v432). */
+try {
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  const mSw = /CACHE\s*=\s*'([^']+)'/.exec(swSrc);
+  const cacheVer = mSw ? mSw[1] : null;
+  let jsonVer = null;
+  try { jsonVer = JSON.parse(fs.readFileSync('version.json', 'utf8')).ver; } catch (eJ) { jsonVer = null; }
+  await sleep(400);
+  const metaVer = await page.evaluate(() => { const e = document.querySelector('meta[name="app-ver"]'); return e ? e.getAttribute('content') : null; });
+  const appVer = await page.evaluate(() => window.APP_VER || null);
+  check('رقم النسخة مصدر واحد (sw = version.json = meta = APP_VER)',
+    !!cacheVer && cacheVer === jsonVer && cacheVer === metaVer && cacheVer === appVer,
+    { sw: cacheVer, json: jsonVer, meta: metaVer, appVer });
+} catch (eV) {
+  check('رقم النسخة مصدر واحد (sw = version.json = meta = APP_VER)', false, { err: String(eV).slice(0, 90) });
+}
 await sleep(4200);
 await page.evaluate((k) => {
   const i = document.querySelector('#kid-entry input'); if (i) { i.value = k; i.dispatchEvent(new Event('input', { bubbles: true })); }

@@ -58,3 +58,35 @@ for (const f of fs.readdirSync(root)) {
   if (out !== src) fs.writeFileSync(p, out);
 }
 console.log('versioned', cssCount, 'font urls in css');
+
+/* ٣) رقم النسخة: مصدر واحد هو CACHE في sw.js — منه بنولّد version.json
+   (اللي التطبيق بيقارن بيه) وapp-ver.js (اللي بيطبع APP_VER في الكونسول). */
+try {
+  const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const m = /CACHE\s*=\s*'([^']+)'/.exec(swSrc) || /CACHE\s*=\s*"([^"]+)"/.exec(swSrc);
+  const ver = m ? m[1] : null;
+  if (!ver) { console.error('FAIL: مفيش CACHE في sw.js — مفيش رقم نسخة'); process.exit(1); }
+  /* توكن <meta name="app-ver"> لازم يبقى نفس الرقم — كان مكتوب بإيد وفضل v432 */
+  let hmeta = fs.readFileSync(idxPath, 'utf8');
+  if (!/<meta\s+name="app-ver"[^>]*>/i.test(hmeta)) { console.error('FAIL: مفيش <meta name="app-ver"> في index.html'); process.exit(1); }
+  hmeta = hmeta.replace(/(<meta\s+name="app-ver"\s+content=")[^"]*(")/i, '$1' + ver + '$2');
+  fs.writeFileSync(idxPath, hmeta);
+  if (ver) {
+    fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify({ ver: ver, built: new Date().toISOString() }, null, 2) + '\n');
+    fs.writeFileSync(path.join(root, 'app-ver.js'),
+      "/* مولّد من tools/versions.mjs — ممنوع يتعدّل بإيد */\nwindow.APP_VER = '" + ver + "';\n" +
+      "try { console.log('APP_VER', window.APP_VER); } catch (e) {}\n");
+    /* تحقق نهائي: CACHE = version.json = meta = app-ver.js */
+    const _vj = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8'));
+    const _html = fs.readFileSync(idxPath, 'utf8');
+    const _mm = /<meta\s+name="app-ver"\s+content="([^"]*)"/i.exec(_html);
+    const _av = fs.readFileSync(path.join(root, 'app-ver.js'), 'utf8');
+    const _am = /APP_VER\s*=\s*'([^']+)'/.exec(_av);
+    const bad = [];
+    if (_vj.ver !== ver) bad.push('version.json=' + _vj.ver);
+    if (!_mm || _mm[1] !== ver) bad.push('meta=' + (_mm ? _mm[1] : 'none'));
+    if (!_am || _am[1] !== ver) bad.push('app-ver.js=' + (_am ? _am[1] : 'none'));
+    if (bad.length) { console.error('FAIL: رقم النسخة مش متطابق — CACHE=' + ver + ' · ' + bad.join(' · ')); process.exit(1); }
+    console.log('version', ver, '(CACHE = version.json = meta = app-ver.js)');
+  }
+} catch (e) { console.log('version skip', e.message); }
