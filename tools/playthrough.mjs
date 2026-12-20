@@ -185,6 +185,37 @@ for (const [book, idx] of LESSONS) {
       await page.evaluate(`(() => { ${VIS} const m = host.querySelector('.mic-round'); if (m) m.click(); })()`).catch(() => {});
       for (let t = 0; t < 40; t++) { await sleep(400); const h = await page.evaluate(`(() => { ${VIS} return (host.querySelector('.mic-hint') || {}).textContent || ''; })()`); if (/جرّب تاني|مش سامعك|قربت/.test(h)) break; }
       const failState = await page.evaluate(`(() => { ${VIS} return { hint: (host.querySelector('.mic-hint') || {}).textContent || '', said: !!host.querySelector('.mic-said') && host.querySelector('.mic-said').offsetParent !== null, err: (host.querySelector('.mic-err') || {}).textContent || '' }; })()`);
+      /* قياس هندسي لحالة الفشل: «قلتها ✓» لازم تبان كاملة ومتتقاطعش مع المايك أو «التالي» */
+      const failGeo = await page.evaluate(`(() => { ${VIS}
+        const R = s => { const e = host.querySelector(s); if (!e || e.offsetParent === null) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) }; };
+        const said = R('.mic-said'), mic = R('.mic-round'), err = R('.mic-err'), next = document.querySelector('.steps-foot .steps-next');
+        const nr = next ? next.getBoundingClientRect() : null;
+        const ov = (a, b) => !!a && !!b && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        return { vh: innerHeight, said, mic, err, next: nr ? { top: Math.round(nr.top), bottom: Math.round(nr.bottom), h: Math.round(nr.height) } : null,
+          saidCut: !!said && said.bottom > innerHeight + 1,
+          saidOnMic: ov(said, mic), saidOnNext: !!said && !!nr && ov(said, { top: nr.top, bottom: nr.bottom }),
+          saidOnErr: ov(said, err), docH: document.documentElement.scrollHeight };
+      })()`);
+      check(`${tag}: «قلتها ✓» بتبان كاملة مش مقطوعة`, !!failGeo.said && !failGeo.saidCut, failGeo);
+      check(`${tag}: «قلتها ✓» مش فوق زرار المايك ولا «التالي»`, !failGeo.saidOnMic && !failGeo.saidOnNext, failGeo);
+      /* القاعدة: أي شاشة اتلمست تتقاس على ٣ مقاسات */
+      for (const vh of [695, 640, 560]) {
+        await page.setViewport({ width: 360, height: vh, deviceScaleFactor: 1 });
+        await sleep(450);
+        const g = await page.evaluate(`(() => { ${VIS}
+          const R = s => { const e = host.querySelector(s); if (!e || e.offsetParent === null) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width) }; };
+          const said = R('.mic-said'), mic = R('.mic-round'), err = R('.mic-err'), next = document.querySelector('.steps-foot .steps-next');
+          const nr = next ? next.getBoundingClientRect() : null;
+          const ov = (a, b) => !!a && !!b && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          return { vh: innerHeight, said, mic, err, next: nr ? { top: Math.round(nr.top), bottom: Math.round(nr.bottom) } : null,
+            saidCut: !!said && said.bottom > innerHeight + 1, saidOnMic: ov(said, mic),
+            saidOnNext: !!said && !!nr && ov(said, { top: nr.top, bottom: nr.bottom }), docH: document.documentElement.scrollHeight };
+        })()`);
+        check(`${tag}@${vh}: «قلتها ✓» كاملة ومش متقاطعة`, !!g.said && !g.saidCut && !g.saidOnMic && !g.saidOnNext, g);
+        await page.screenshot({ path: path.join(OUT, tag + '-mic-fail-' + vh + '.png') }).catch(() => {});
+      }
+      await page.setViewport({ width: 360, height: 665, deviceScaleFactor: 1 });
+      await sleep(300);
       const stars1 = await page.evaluate(() => +(window.App && App.state && App.state.stars) || 0);
       check(`${tag}: نطق غلط بيقول «جرّب تاني»`, /جرّب تاني|مش سامعك|قربت/.test(failState.hint), failState);
       check(`${tag}: نطق غلط مبياخدش نجمة`, stars1 === stars0, { stars0, stars1 });
