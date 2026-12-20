@@ -22,7 +22,8 @@
   function d2(a, b) { var dx = a[0] - b[0], dy = a[1] - b[1]; return Math.sqrt(dx * dx + dy * dy); }
 
   /* يدمج المقاطع المتصلة في نفس الخط في ضربة واحدة فيزيائية (زي «د»: قوس + خط + خط) */
-  function mergeStrokes(list) {
+  function mergeStrokes(list, gapMax) {
+    var GAP = (gapMax == null) ? 3 : gapMax;
     var out = [];
     for (var i = 0; i < list.length; i++) {
       var s = list[i];
@@ -31,7 +32,7 @@
       if (isDot) { out.push({ dot: s[0] }); continue; }
       var pts = s.slice();
       /* لو المقطع اللي قبله مش نقطة وبيوصل بيه — نلزقهم */
-      if (out.length && !out[out.length - 1].dot && d2(out[out.length - 1].pts[out[out.length - 1].pts.length - 1], pts[0]) <= 3) {
+      if (out.length && !out[out.length - 1].dot && d2(out[out.length - 1].pts[out[out.length - 1].pts.length - 1], pts[0]) <= GAP) {
         out[out.length - 1].pts = out[out.length - 1].pts.concat(pts.slice(1));
       } else {
         out.push({ pts: pts });
@@ -95,7 +96,8 @@
       wrap.appendChild(el('div', 'gt-missing', 'مفيش بيانات للرسم ده'));
       return wrap;
     }
-    var strokes = prep(mergeStrokes(raw));
+    /* مسارات شاطر جاهزة ومفصولة: مفيش دمج (كان بيحوّل «س» من ٤ ضربات لـ٣) */
+    var strokes = prep(mergeStrokes(raw, -1));
     var totalW = strokes.reduce(function (a, s) { return a + s.len; }, 0);
 
     var bar = el('div', 'gt-bar');
