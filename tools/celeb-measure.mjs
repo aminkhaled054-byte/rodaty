@@ -1,0 +1,20 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=8997, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1000);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:360,height:745,deviceScaleFactor:1});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(4500);
+const pre=await page.evaluate(()=>({has:typeof window.Celebrate, scripts:[...document.querySelectorAll('script[src*=celebrate]')].map(s=>s.src.split('/').pop())}));
+console.log('pre',JSON.stringify(pre));
+const out=await page.evaluate(()=>{
+  const host=document.createElement('div'); host.style.cssText='position:relative;width:320px;min-height:340px';
+  document.body.appendChild(host);
+  const c=window.Celebrate?Celebrate.win({host:host,title:'شاطر يا حمزة!',sub:'جبت ٤ من ٥ صح'}):null;
+  if(!c) return {err:'no celebrate'};
+  const r=c.getBoundingClientRect(); const cs=getComputedStyle(c);
+  return {w:Math.round(r.width),h:Math.round(r.height),pos:cs.position,left:cs.left,right:cs.right,inset:cs.inset,display:cs.display,width:cs.width, cssLoaded:[...document.styleSheets].some(s=>(s.href||'').indexOf('celebrate.css')>=0)};
+});
+console.log(JSON.stringify(out));
+await br.close(); srv.kill();

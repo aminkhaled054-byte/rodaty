@@ -83,6 +83,19 @@ var Celebrate = (function () {
     if (!host) return null;
     if (host.__celebDone) return host.__celebDone;
     host.__celebDone = true;
+    /* الكارت بيتعلّق على أوسع حاوية متاحة (كارت الخطوة) — مضيف اللعبة ممكن يكون ضيّق
+       أو inline بعد ما اللعبة بتتمسح، فالكارت كان بيطلع نحيف (~٩٢px) */
+    var surf = host;
+    try {
+      var sc = host.closest ? host.closest('.step-card') : null;
+      if (sc && sc.getBoundingClientRect().width >= 240) surf = sc;
+      else if (host.getBoundingClientRect().width < 240) {
+        var pa = host.parentElement;
+        while (pa && pa.getBoundingClientRect().width < 240 && pa !== document.body) pa = pa.parentElement;
+        if (pa) surf = pa;
+      }
+    } catch (eSurf) {}
+    host = surf;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     /* المضيف ممكن يكون اتفرّغ (width=0) بعد ما اللعبة اتمسحت — الكارت لازم ياخد عرض الشاشة */
     try { if (host.clientWidth < 240) host.style.width = '100%'; if (!host.clientHeight || host.clientHeight < 260) host.style.minHeight = '320px'; } catch (eW) {}
