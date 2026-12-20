@@ -122,10 +122,7 @@
     var gch0 = (opts.guide || '');
     var color = ALEF_FAMILY.indexOf(gch0) >= 0 ? '#D97B5A' : COLORS[gch0.charCodeAt(0) % COLORS.length];
     /* الهمزة/المدّة = آخر ضربة في الحروف دي، وبتتاخد بدوسة زي النقطة (مش سحب) */
-    try {
-      var _HM = '\u0623\u0625\u0622\u0624\u0626';
-      if (strokes.length && _HM.indexOf(String(opts.guide || '')) >= 0) strokes[strokes.length - 1].mark = true;
-    } catch (eHM) {}
+    /* الهمزة/المدّة ضربة سحب كاملة زي العمود — مفيش «دوسة = خلصت» */
 
     /* حدود الحرف كلها — بنكبّر ونوسّط عشان الحرف يملأ الصندوق بدل ما يبقى صغير على جنب */
     var B = (function () {
@@ -211,7 +208,7 @@
       var r = stage.getBoundingClientRect();
       dpr = Math.max(2, window.devicePixelRatio || 1);
       S = Math.round(Math.min(r.width || side, r.height || side) || 300);
-      box = S * 0.706;   /* مربع الحرف زي شاطر: ٢٤٠ من ٣٤٠ */
+      box = S * 0.86;   /* الحرف يملأ الكارت — كان ٠.٧٠٦ وسايب فراغ كبير */
       ox = (S - box) / 2; oy = (S - box) / 2;
       computeFit();
       /* كانفس مربّع بالظبط — الحرف ما يبقاش مزحوط لفوق أو لتحت */
@@ -407,7 +404,7 @@
       var cur = st.dot ? u2p(st.dot) : u2p(st.pts[idx]);
       if (unit(Math.sqrt(Math.pow(cur[0] - p[0], 2) + Math.pow(cur[1] - p[1], 2))) <= tolGrab(st)) {
         /* النقطة والعلامة القصيرة (همزة/شدة): دوسة واحدة بس — السحب عبرها ما بيكمّلهم */
-        if (st.dot || st.mark || st.len < 22) { dotPending = true; return; }
+        if (st.dot || st.len < 14) { dotPending = true; return; }
         grab = true; lastPt = p;
         if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
       } else {

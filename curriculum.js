@@ -2151,22 +2151,27 @@ const CURRICULUM = [
       sayAlong.insertBefore(saTxt, stamped);
       /* الحرف لازم يقعد جوه الكارت من غير ما يتقص: نقيس العرض الحقيقي ونصغّر لو محتاج */
       var fitLetter = function () {
-        var inner = saTxt.clientWidth - 16;
-        if (!(inner > 0)) return;
-        over.style.fontSize = '';
+        var innerW = saTxt.clientWidth - 16;
+        var innerH = saTxt.clientHeight - 16;
+        if (!(innerW > 0) || !(innerH > 0)) return;
+        over.style.removeProperty('font-size');
         var cs = getComputedStyle(over);
         var fs = parseFloat(cs.fontSize) || 64;
-        var ink = 0;
+        var inkW = 0, inkH = 0;
         try {
           var cx = document.createElement('canvas').getContext('2d');
           cx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
           var m = cx.measureText(String(ch));
-          ink = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0);
-        } catch (e) { ink = over.scrollWidth; }
-        if (!(ink > 0)) ink = over.scrollWidth;
-        var target = inner * 0.90;
-        if (ink > target) over.style.fontSize = Math.max(28, Math.floor(fs * target / ink)) + 'px';
-        over.setAttribute('data-fit', Math.round(over.getBoundingClientRect().width) + 'x' + Math.round(over.getBoundingClientRect().height) + ' in ' + Math.round(inner));
+          inkW = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0) || m.width;
+          inkH = (m.actualBoundingBoxAscent || fs * 0.7) + (m.actualBoundingBoxDescent || 0);
+        } catch (e) { inkW = over.scrollWidth || fs; inkH = fs * 0.7; }
+        if (!(inkW > 0)) inkW = fs;
+        if (!(inkH > 0)) inkH = fs * 0.7;
+        /* الحرف يملأ ٦٨٪ من ارتفاع الكارت و٨٦٪ من عرضه — ده أهم عنصر في الدرس */
+        var k = Math.min((innerH * 0.60) / inkH, (innerW * 0.80) / inkW);
+        var next = Math.max(28, Math.round(fs * k));
+        over.style.setProperty('font-size', next + 'px', 'important');
+        over.setAttribute('data-fit', Math.round(over.getBoundingClientRect().width) + 'x' + Math.round(over.getBoundingClientRect().height) + ' in ' + Math.round(innerW) + 'x' + Math.round(innerH) + ' fs ' + next);
       };
       requestAnimationFrame(fitLetter);
       setTimeout(fitLetter, 250);
@@ -2276,18 +2281,7 @@ const CURRICULUM = [
     var _hasGuided = false;
     try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); _hasGuided = !!_tb[ch]; } catch (eHG) {}
     if (_hasGuided) mountGuided(); else mountFree();
-    if (window.TracePad && window.GuidedTrace && _hasGuided) {
-      var _modeBtn = el('button', 'btn ghost sm write-mode', '✍️ ارسم لوحدي');
-      _modeBtn.type = 'button';
-      _modeBtn.onclick = function (e) {
-        e.preventDefault();
-        if (_modeBtn.getAttribute('data-mode') === 'free') { _modeBtn.setAttribute('data-mode', 'guided'); _modeBtn.textContent = '✍️ ارسم لوحدي'; mountGuided(); }
-        else { _modeBtn.setAttribute('data-mode', 'free'); _modeBtn.textContent = '👆 علّمني'; mountFree(); }
-      };
-      _modeBtn.setAttribute('data-mode', 'guided');
-      _padWrap.appendChild(_modeBtn);   /* جوه الكارت — مش تحته عشان ما يتقطعش */
-    }
-
+    /* زر «ارسم لوحدي» اتشال: كان بيتقطع تحت شريط «التالي» ومش ليه لازمة في وضع التعلّم */
     /* أي رسم حقيقي بإيد الطفل بيفتح «التالي» — مش لازم يخلّص الخرز كله */
     try {
       var _tpCv = step2.querySelector('.tp-canvas');

@@ -1367,3 +1367,25 @@ body.in-lesson .letter-page .play-box, body.in-lesson .letter-page .step-card:ha
 
 /* نجمة المساعد ثابتة تحت شمال وبتركب على أزرار شاشة التتبع — بنخفيها هنا بس */
 body:has(.trace-wrap) #mascot-host{display:none}
+
+/* ===== خطوة «اسمع»: كارت الحرف يبقى كارت حقيقي مش شريط ===== */
+@media (min-width:520px){
+  body.in-lesson .letter-page.listen-step .say-along{
+    max-width:min(620px, 92vw) !important; gap:14px !important;
+  }
+  body.in-lesson .letter-page.listen-step .say-along .sa-letter-card{
+    flex:0 0 40% !important; width:40% !important; min-width:0 !important;
+    min-height:288px !important; max-height:288px !important; padding:10px !important;
+    overflow:hidden !important;
+  }
+  body.in-lesson .letter-page.listen-step .say-along .sa-pic{
+    min-height:288px !important; max-height:288px !important;
+  }
+}
+/* «اسمع تاني» زرار ثانوي — الأساسي في الشاشة «التالي» بس */
+body.in-lesson .step-node .say-again{
+  background:#FFFCF4 !important; color:#26534B !important;
+  border:1.5px solid #E8D3AE !important; border-radius:18px !important;
+  min-height:48px !important; font-size:16px !important; font-weight:800 !important;
+  box-shadow:0 4px 0 #E8D3AE !important;
+}
