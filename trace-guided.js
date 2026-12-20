@@ -447,7 +447,9 @@
         if (b.dist > tolAdv(strokes[si])) continue;
         var st = strokes[si];
         if (b.i > idx) idx = b.i;
-        if (st.len - st.cum[idx] <= tolDone(st)) { lastPt = p; completeStroke(); return; }
+        /* خلاص لو الطفل غطّى ٩٠٪ من الشوط — مش لازم آخر ٣ نقط بالحرف.
+           الباء كانت بتقف عند ٩٢٪ و«التالي» مقفول. */
+        if ((st.len - st.cum[idx]) <= tolDone(st) || (st.len > 0 && (st.cum[idx] / st.len) >= 0.90)) { lastPt = p; completeStroke(); return; }
       }
       lastPt = p;
       draw();
