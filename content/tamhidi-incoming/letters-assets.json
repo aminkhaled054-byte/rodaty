@@ -1,5 +1,5 @@
 {
- "note": "مصدر الحقيقة: assets/letters/manifest.json + voice.js. الـid بترتيب المالك: 0..7 الموجودين (أ ب م ت س ن د ر)، و8..27 الأبجدية للباقي. الكلمة تتبع صورة الكلمة الموجودة (قرار المالك): ذ = ذُرَة لأن word-dhal-600 صورة كوز ذرة.",
+ "note": "الكلمة = اللي بيقولها letter-<name>.mp3 (الصوت المسجّل هو الحكم، مش الجدول ولا الصورة).",
  "letters": [
   {
    "id": "pre-let-0",
@@ -127,9 +127,10 @@
    "letter": "ذ",
    "letter_key": "thal",
    "letter_img": "assets/letters/let-thal-1200.webp",
-   "word": "ذُرَة",
-   "word_img": "assets/img/word-dhal-600.webp",
-   "letter_audio": "letter-thal"
+   "word": "ذِئْب",
+   "word_img": null,
+   "letter_audio": "letter-thal",
+   "note": "صورة word-dhal-600 كوز ذرة — مش ذئب. الصورة الناقصة مفتوحة لحد ما تتوفر صورة ذئب."
   },
   {
    "id": "pre-let-13",
