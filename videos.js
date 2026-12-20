@@ -69,8 +69,10 @@
       '.watch-stage video{display:block;width:100%;height:auto;max-height:70vh;background:#000;aspect-ratio:16/9}',
       '.watch-stage.is-frame{aspect-ratio:16/9}',
       '.watch-frame{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#000}',
-      '.watch-meta{display:flex;align-items:center;gap:10px;margin:10px 2px 0;color:#CFE3D8;font-size:12.5px}',
-      '.watch-meta .w-dur{background:rgba(255,255,255,.10);padding:4px 9px;border-radius:999px;white-space:nowrap}',
+      '.watch-meta{display:flex;align-items:center;gap:10px;margin:10px 2px 0;color:#CFE3D8;font-size:12.5px;flex-wrap:wrap;max-width:100%;min-width:0}',
+      /* شريحة المدة كانت بتخرج برة الشاشة على ٣٧٥ (٣ من ٥) — بتلف بدل ما تتعدّى */
+      '.watch-meta .w-dur{background:rgba(255,255,255,.10);padding:4px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto;max-width:100%}',
+      '.watch-meta > *{min-width:0}',
       '.watch-note{margin:10px 2px 0;font-size:12.5px;line-height:1.7;color:#A9C6B7}',
       '.watch-nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}',
       '.watch-nav button{flex:1 1 140px;border:0;border-radius:16px;padding:14px 12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(160deg,#E9C877,#C79E4E);color:#0E3B2E}',
