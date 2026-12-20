@@ -108,8 +108,10 @@
       next.disabled = !ok;
       next.classList.toggle('is-locked', !ok);
       next.setAttribute('aria-disabled', ok ? 'false' : 'true');
-      /* الأرقام العربية كانت بتتقري غلط على الشاشة («من ٠») — أرقام لاتينية معزولة بـbdi */
-      lbl.innerHTML = 'خطوة <bdi class="stp-n" dir="ltr">' + Math.min(cur + 1, steps.length) + ' / ' + steps.length + '</bdi>';
+      /* أرقام عربية-هندية (قاعدة المحتوى: أي رقم بيشوفه الطفل = ١٢٣).
+         الـbdi + dir=ltr بيتحفظوا عشان ترتيب «١ / ٥» مايتقلبش. */
+      var _an = function (v) { try { return (window.App && App.arNum) ? App.arNum(v) : String(v); } catch (e) { return String(v); } };
+      lbl.innerHTML = 'خطوة <bdi class="stp-n" dir="ltr">' + _an(Math.min(cur + 1, steps.length)) + ' / ' + _an(steps.length) + '</bdi>';
       var ghosts = bar.querySelectorAll('.step-dot.is-ghost');
       for (var gi = ghosts.length - 1; gi >= 0; gi--) { if (ghosts[gi].parentNode) ghosts[gi].parentNode.removeChild(ghosts[gi]); }
       /* «اختبر نفسك» ميظهرش قبل ما الطفل يخلّص كل خطوات الدرس */

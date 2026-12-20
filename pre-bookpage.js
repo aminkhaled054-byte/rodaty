@@ -261,7 +261,12 @@
     }
     if (!body.querySelector('[data-book-page="' + ls.id + '"]')) {
       /* مكانها ٤: بعد يسمع → كلمة+صورة → يرسم/يكتب */
-      var bpCard = card(ls, 1);
+      /* رقم الصفحة كان ثابت «صفحة ١» في كل الدروس — بياخد رقم الدرس في كتابه من الـid */
+      var bpNum = (function () {
+        var m = /^pre-[a-z]+-(\d+)$/.exec(String(ls.id || ''));
+        return m ? (+m[1] + 1) : 1;
+      })();
+      var bpCard = card(ls, bpNum);
       /* الدوس على صفحة الكتاب = فعل الطفل اللي بياخد النجمة (مش إتمام تلقائي) */
       bpCard.style.cursor = 'pointer';
       bpCard.addEventListener('click', function () {
