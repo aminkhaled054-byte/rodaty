@@ -14,24 +14,24 @@
   background:var(--c-f6f1e4); color:var(--c-b55531);
   border:2px solid var(--c-e7cba0); border-radius:16px;
   padding:11px 13px;
-  font-family:inherit; font-size: var(--fs-15); font-weight:800; line-height:1.45;
+  font-family:inherit; font-size: var(--fs-sm); font-weight:800; line-height:1.45;
   text-align:right; direction:rtl;
   box-shadow:0 10px 26px rgba(120,90,50,.18);
   animation:warnIn .12s ease-out;
 }
-.warn-card .warn-ic{ font-size: var(--fs-19); flex:0 0 auto; }
+.warn-card .warn-ic{ font-size: var(--fs-md); flex:0 0 auto; }
 .warn-card .warn-tx{ flex:1; min-width:0; display:flex; flex-direction:column; }
-.warn-card .warn-title{ font-size: var(--fs-15); font-weight:900; }
-.warn-card .warn-text{ font-size: var(--fs-15); font-weight:800; }
-.warn-card .warn-sub{ font-size: var(--fs-12_5); font-weight:700; opacity:.95; margin-top:3px; }
+.warn-card .warn-title{ font-size: var(--fs-sm); font-weight:900; }
+.warn-card .warn-text{ font-size: var(--fs-sm); font-weight:800; }
+.warn-card .warn-sub{ font-size: var(--fs-xs); font-weight:700; opacity:.95; margin-top:3px; }
 .warn-card .warn-btn{
-  flex:0 0 auto; font-family:inherit; font-size: var(--fs-13_5); font-weight:900;
+  flex:0 0 auto; font-family:inherit; font-size: var(--fs-sm); font-weight:900;
   background:var(--c-0f766e); color:var(--c-ffffff); border:0; border-radius:12px; padding:9px 13px;
   cursor:pointer; min-height:38px;
 }
 .warn-card .warn-btn[disabled]{ opacity:.6; }
 .warn-card .warn-x{
-  flex:0 0 auto; background:none; border:0; color:var(--c-b55531); font-size: var(--fs-22); line-height:1;
+  flex:0 0 auto; background:none; border:0; color:var(--c-b55531); font-size: var(--fs-lg); line-height:1;
   padding:4px 6px; cursor:pointer; font-family:inherit;
 }
 .warn-card.ok{ background:var(--c-0f766e); border-color:var(--c-0b5a54); box-shadow:0 10px 26px rgba(6,70,64,.28); }
@@ -46,19 +46,19 @@
 }
 .warn-f-msg{
   display:flex; align-items:center; gap:6px;
-  color:var(--c-b92812); font-family:inherit; font-size: var(--fs-13); font-weight:800;
+  color:var(--c-b92812); font-family:inherit; font-size: var(--fs-xs); font-weight:800;
   margin:5px 2px 0; line-height:1.4; text-align:right; direction:rtl;
 }
-.warn-f-msg .warn-ic{ font-size: var(--fs-14); }
+.warn-f-msg .warn-ic{ font-size: var(--fs-sm); }
 
 /* رسالة جوه كارت (حفظ/تحميل) */
 .warn-inline{
   display:flex; align-items:center; gap:6px;
-  color:var(--c-b92812); font-family:inherit; font-size: var(--fs-13_5); font-weight:800;
+  color:var(--c-b92812); font-family:inherit; font-size: var(--fs-sm); font-weight:800;
   margin:6px 0; line-height:1.45; text-align:right; direction:rtl;
 }
 .warn-inline.ok{ color:var(--c-0f766e); }
-.warn-inline .warn-ic{ font-size: var(--fs-15); }
+.warn-inline .warn-ic{ font-size: var(--fs-sm); }
 
 /* زرار شغال دلوقتي — مقفول ضد الضغط المزدوج */
 .warn-busy{ opacity:.65; cursor:progress; }

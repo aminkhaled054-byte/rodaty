@@ -17,12 +17,12 @@ body{
   padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
   background:rgba(8,37,28,.92);backdrop-filter:blur(8px);color:var(--c-f6f1e4);
 }
-.gh-top h1{font-size: var(--fs-16);margin:0;flex:1;text-align:center;font-weight:700}
+.gh-top h1{font-size: var(--fs-base);margin:0;flex:1;text-align:center;font-weight:700}
 .gh-back{
   width:38px;height:38px;border-radius:12px;display:grid;place-items:center;text-decoration:none;
-  background:rgba(255,255,255,.12);color:var(--c-f6f1e4);font-size: var(--fs-17);transform:scaleX(-1)
+  background:rgba(255,255,255,.12);color:var(--c-f6f1e4);font-size: var(--fs-base);transform:scaleX(-1)
 }
-.gh-stars{font-size: var(--fs-13);background:rgba(255,255,255,.10);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.gh-stars{font-size: var(--fs-xs);background:rgba(255,255,255,.10);padding:6px 10px;border-radius:999px;white-space:nowrap}
 
 main{max-width:640px;margin:0 auto;padding:14px 12px 0}
 
@@ -31,10 +31,10 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
   background:linear-gradient(160deg,var(--c-fffdf6),var(--c-f6f1e4));border-radius:22px;padding:16px 16px 14px;
   box-shadow:var(--shadow);margin-bottom:14px
 }
-.gh-hero h2{margin:0 0 4px;font-size: var(--fs-19);color:var(--green);display:flex;align-items:center;gap:8px}
+.gh-hero h2{margin:0 0 4px;font-size: var(--fs-md);color:var(--green);display:flex;align-items:center;gap:8px}
 .gh-hero h2 .h-ico{display:inline-flex;flex:0 0 auto}
 .gh-hero h2 .h-ico svg{width:26px;height:26px}
-.gh-hero p{margin:0;font-size: var(--fs-13);color:var(--c-5b6b62);line-height:1.6}
+.gh-hero p{margin:0;font-size: var(--fs-xs);color:var(--c-5b6b62);line-height:1.6}
 .gh-units{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (min-width:520px){ .gh-units{grid-template-columns:1fr 1fr 1fr} }
 .gh-unit{
@@ -43,9 +43,9 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
   display:flex;flex-direction:column;gap:6px;transition:transform .12s ease
 }
 .gh-unit:active{transform:scale(.97)}
-.gh-unit .u-emoji{font-size: var(--fs-24);line-height:1}
-.gh-unit .u-name{font-size: var(--fs-15);font-weight:700;color:var(--green)}
-.gh-unit .u-sub{font-size: var(--fs-11_5);color:var(--c-6b7c73)}
+.gh-unit .u-emoji{font-size: var(--fs-lg);line-height:1}
+.gh-unit .u-name{font-size: var(--fs-sm);font-weight:700;color:var(--green)}
+.gh-unit .u-sub{font-size: var(--fs-xs);color:var(--c-6b7c73)}
 .gh-unit .u-bar{height:6px;border-radius:99px;background:rgba(18,35,28,.08);overflow:hidden}
 .gh-unit .u-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--gold));width:0}
 
@@ -57,12 +57,12 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
 }
 .gh-lesson .l-num{
   width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
-  background:linear-gradient(160deg,var(--green2),var(--green));color:var(--c-f6f1e4);font-weight:700;font-size: var(--fs-15)
+  background:linear-gradient(160deg,var(--green2),var(--green));color:var(--c-f6f1e4);font-weight:700;font-size: var(--fs-sm)
 }
 .gh-lesson .l-body{flex:1;min-width:0}
-.gh-lesson .l-title{display:block;font-size: var(--fs-15);font-weight:700;color:var(--green);margin-bottom:2px}
-.gh-lesson .l-meta{display:block;font-size: var(--fs-11_5);color:var(--c-6b7c73)}
-.gh-lesson .l-go{font-size: var(--fs-18);color:var(--gold)}
+.gh-lesson .l-title{display:block;font-size: var(--fs-sm);font-weight:700;color:var(--green);margin-bottom:2px}
+.gh-lesson .l-meta{display:block;font-size: var(--fs-xs);color:var(--c-6b7c73)}
+.gh-lesson .l-go{font-size: var(--fs-base);color:var(--gold)}
 
 /* ===== شاشة ألعاب الدرس ===== */
 .gh-games{display:flex;flex-direction:column;gap:10px}
@@ -71,27 +71,27 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
   border:1px solid rgba(18,35,28,.08);box-shadow:0 6px 16px rgba(8,37,28,.10);cursor:pointer;font:inherit;color:inherit;text-align:start
 }
 .gh-game .g-ico{
-  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size: var(--fs-22);flex:0 0 auto;
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size: var(--fs-lg);flex:0 0 auto;
   background:linear-gradient(160deg,var(--c-ffe9c9),var(--c-f3d59b))
 }
 .gh-game .g-t{flex:1;min-width:0}
-.gh-game .g-name{font-size: var(--fs-15);font-weight:700;color:var(--green)}
-.gh-game .g-desc{font-size: var(--fs-11_5);color:var(--c-6b7c73);margin-top:2px}
-.gh-game .g-stars{font-size: var(--fs-12);color:var(--c-b8860b);white-space:nowrap}
+.gh-game .g-name{font-size: var(--fs-sm);font-weight:700;color:var(--green)}
+.gh-game .g-desc{font-size: var(--fs-xs);color:var(--c-6b7c73);margin-top:2px}
+.gh-game .g-stars{font-size: var(--fs-xs);color:var(--c-b8860b);white-space:nowrap}
 .gh-game[data-soon="1"]{opacity:.62}
 
 /* ===== شاشة اللعب (بالونات) ===== */
 .play{position:fixed;inset:0;background:linear-gradient(180deg,var(--c-bfe9ff) 0%,var(--c-eaf4fd) 45%,var(--c-fffdf6) 100%);display:flex;flex-direction:column;z-index:40}
 .play-top{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:var(--c-0e3b2e)}
-.play-top .p-close{width:36px;height:36px;border-radius:11px;border:0;background:rgba(14,59,46,.10);font-size: var(--fs-16);cursor:pointer}
-.play-top .p-round{flex:1;text-align:center;font-size: var(--fs-14);font-weight:700}
-.play-top .p-score{font-size: var(--fs-13);font-weight:700;background:rgba(199,158,78,.22);padding:5px 9px;border-radius:999px}
-.play-ask{text-align:center;font-size: var(--fs-15);color:var(--c-134e3e);padding:0 16px 6px;font-weight:700}
-.play-ask b{font-size: var(--fs-26);color:var(--c-c0392b);display:inline-block;margin:0 6px}
+.play-top .p-close{width:36px;height:36px;border-radius:11px;border:0;background:rgba(14,59,46,.10);font-size: var(--fs-base);cursor:pointer}
+.play-top .p-round{flex:1;text-align:center;font-size: var(--fs-sm);font-weight:700}
+.play-top .p-score{font-size: var(--fs-xs);font-weight:700;background:rgba(199,158,78,.22);padding:5px 9px;border-radius:999px}
+.play-ask{text-align:center;font-size: var(--fs-sm);color:var(--c-134e3e);padding:0 16px 6px;font-weight:700}
+.play-ask b{font-size: var(--fs-lg);color:var(--c-c0392b);display:inline-block;margin:0 6px}
 .field{position:relative;flex:1;overflow:hidden}
 .balloon{
   position:absolute;bottom:-120px;width:74px;height:92px;border-radius:50% 50% 46% 46%;
-  display:grid;place-items:center;font-size: var(--fs-26);font-weight:700;color:var(--c-112233);
+  display:grid;place-items:center;font-size: var(--fs-lg);font-weight:700;color:var(--c-112233);
   box-shadow:inset -8px -10px 18px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.10);
   cursor:pointer;will-change:transform;user-select:none
 }
@@ -109,17 +109,17 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
 /* ===== النتيجة ===== */
 .result{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,37,28,.55);z-index:60;padding:20px}
 .result-card{background:var(--paper);border-radius:24px;padding:22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.result-card .r-emoji{font-size: var(--fs-46)}
-.result-card h3{margin:6px 0 4px;font-size: var(--fs-20);color:var(--green)}
-.result-card .r-stars{font-size: var(--fs-30);letter-spacing:4px;color:var(--c-d8a32b);margin:6px 0}
-.result-card .r-line{font-size: var(--fs-19);font-weight:700;color:var(--c-20463a);margin-bottom:14px;line-height:1.7}
+.result-card .r-emoji{font-size: var(--fs-2xl)}
+.result-card h3{margin:6px 0 4px;font-size: var(--fs-md);color:var(--green)}
+.result-card .r-stars{font-size: var(--fs-xl);letter-spacing:4px;color:var(--c-d8a32b);margin:6px 0}
+.result-card .r-line{font-size: var(--fs-md);font-weight:700;color:var(--c-20463a);margin-bottom:14px;line-height:1.7}
 .result-card .r-btns{display:flex;gap:8px}
 .result-card button{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;cursor:pointer}
 .result-card .r-again{background:linear-gradient(160deg,var(--c-17594a),var(--c-0e3b2e));color:var(--c-f6f1e4)}
 .result-card .r-back{background:rgba(14,59,46,.10);color:var(--green)}
 .gh-toast{
   position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;
-  background:rgba(14,59,46,.95);color:var(--c-f6f1e4);padding:10px 16px;border-radius:999px;font-size: var(--fs-13);
+  background:rgba(14,59,46,.95);color:var(--c-f6f1e4);padding:10px 16px;border-radius:999px;font-size: var(--fs-xs);
   transition:all .25s ease;z-index:80;pointer-events:none
 }
 .gh-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -135,16 +135,16 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
   font-family:'HubPlex','Segoe UI',Tahoma,sans-serif;
   font-variant-numeric:normal;
 }
-.play-ask b{font-size: var(--fs-30);line-height:1.4;padding:0 4px}
-.balloon{font-size: var(--fs-30);line-height:1}
-.play-top .p-round{font-size: var(--fs-20);letter-spacing:.5px}
-.play-top .p-score{font-size: var(--fs-16)}
+.play-ask b{font-size: var(--fs-xl);line-height:1.4;padding:0 4px}
+.balloon{font-size: var(--fs-xl);line-height:1}
+.play-top .p-round{font-size: var(--fs-md);letter-spacing:.5px}
+.play-top .p-score{font-size: var(--fs-base)}
 
 /* ===== لعبة صيد الصوت ===== */
 .field.sea{background:linear-gradient(var(--c-bfe9ff) 0%,var(--c-eaf4fd) 55%,var(--c-c8f2df) 100%);overflow:hidden}
 .fish{
   position:absolute;left:-110px;width:84px;height:84px;border:0;border-radius:50% 50% 46% 46%;
-  display:grid;place-items:center;font-size: var(--fs-32);font-weight:700;color:var(--c-112233);cursor:pointer;
+  display:grid;place-items:center;font-size: var(--fs-xl);font-weight:700;color:var(--c-112233);cursor:pointer;
   font-family:'HubAmiri','Segoe UI',Tahoma,sans-serif;
   box-shadow:inset -8px -10px 18px rgba(0,0,0,.10),0 6px 14px rgba(0,0,0,.12);
   will-change:transform;user-select:none
@@ -157,10 +157,10 @@ main{max-width:640px;margin:0 auto;padding:14px 12px 0}
   50%{box-shadow:0 0 0 7px rgba(214,69,69,.55),inset -8px -10px 18px rgba(0,0,0,.10)}
 }
 .p-hear{
-  border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size: var(--fs-15);font-weight:700;
+  border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size: var(--fs-sm);font-weight:700;
   background:linear-gradient(160deg,var(--c-17594a),var(--c-0e3b2e));color:var(--c-f6f1e4);cursor:pointer;margin-inline-end:8px
 }
 .p-hear:active{transform:scale(.97)}
-.ask-txt{display:inline-block;vertical-align:middle;font-size: var(--fs-15)}
+.ask-txt{display:inline-block;vertical-align:middle;font-size: var(--fs-sm)}
 /* البالونة الغلط: وميض بدل ما تتحرك من مكانها */
 .balloon.wrong{animation:wrongFlash .34s ease}

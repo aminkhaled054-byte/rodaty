@@ -8,15 +8,15 @@
 @keyframes celebFly{0%{transform:translate(0,0) scale(.35) rotate(0);opacity:0}22%{opacity:1}100%{transform:translate(var(--dx,0),var(--dy,-90px)) scale(1) rotate(var(--rot,120deg));opacity:0}}
 .celeb-mascot{animation:celebPop .46s cubic-bezier(.2,1.35,.4,1) both;line-height:0}
 @keyframes celebPop{0%{transform:scale(.25) rotate(-14deg);opacity:0}70%{transform:scale(1.07) rotate(4deg);opacity:1}100%{transform:scale(1);opacity:1}}
-.celeb-title{font-size: var(--fs-23);font-weight:900;color:var(--c-3b3226);line-height:1.25;word-spacing:.18em}
-.celeb-sub{font-size: var(--fs-15);color:var(--c-8a7358);font-weight:700}
+.celeb-title{font-size: var(--fs-lg);font-weight:900;color:var(--c-3b3226);line-height:1.25;word-spacing:.18em}
+.celeb-sub{font-size: var(--fs-sm);color:var(--c-8a7358);font-weight:700}
 .celeb-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:2px}
-.celeb-acts .btn{min-height:54px;border-radius:16px;font-size: var(--fs-19);font-weight:900}
+.celeb-acts .btn{min-height:54px;border-radius:16px;font-size: var(--fs-md);font-weight:900}
 .celeb-acts .celeb-go{background:var(--c-f2c14e);color:var(--c-3b3226);border:none;box-shadow:0 5px 0 var(--c-d8a32b);flex:1 1 62%}
 .celeb-acts .celeb-again{background:var(--c-ffffff);color:var(--c-5b4636);border:3px solid var(--c-e8cfa9);box-shadow:none;flex:0 1 32%}
 .celeb-shake{animation:celebShake .44s ease-in-out}
 @keyframes celebShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(7px)}54%{transform:translateX(-5px)}72%{transform:translateX(5px)}90%{transform:translateX(-2px)}}
-@media (max-width:340px){.celeb-title{font-size: var(--fs-20)}.celeb-mascot svg{width:88px;height:88px}}
+@media (max-width:340px){.celeb-title{font-size: var(--fs-md)}.celeb-mascot svg{width:88px;height:88px}}
 
 /* نجمة طايرة من الإجابة لعدّاد النجوم */
 .cel-fly{position:fixed;z-index:70;pointer-events:none;animation:celFly .6s cubic-bezier(.3,.8,.4,1) forwards}
