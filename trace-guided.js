@@ -459,6 +459,8 @@
       armHint();
     }
 
+    /* تشخيص للـQA: حالة المسار الحالية */
+    try { window.__gtDebug = function () { return { si: si, idx: idx, grab: grab, won: won, strokes: strokes.length, pts: strokes[si] ? strokes[si].pts.length : 0, len: strokes[si] ? Math.round(strokes[si].len) : 0, cum: strokes[si] ? Math.round(strokes[si].cum[idx]) : 0 }; }; } catch (eGD) {}
     cv.addEventListener('pointerdown', down, { passive: false });
     cv.addEventListener('pointermove', move, { passive: false });
     cv.addEventListener('pointerup', up, { passive: false });

@@ -63,13 +63,13 @@ var App = (function () {
     try { if (window.__clearAutoNext) window.__clearAutoNext(); } catch (e2) {}
     store.currentId = id || null;
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e3) {}
+    state.stars = 0;                                   /* ١) صفّر قبل أي قراءة */
     if (id) { try { loadProfile(id); } catch (e4) {} }
-    state.stars = 0;
-    try { starsLoad(); } catch (e5) {}
-    try { save(); } catch (e6) {}
+    state.stars = 0;                                   /* ٢) تاني، بعد تحميل البروفايل */
+    try { starsLoad(); } catch (e5) {}                 /* ٣) اقرا مفتاح الطفل الجديد بس */
+    try { if (window.starsSync) starsSync(); } catch (e8) {}   /* ٤) ارسم الهيدر */
+    try { save(); } catch (e6) {}                      /* ٥) اكتب اللي اتقرا */
     try { render(); } catch (e7) {}
-    /* الهيدر لازم يتحدّث مع التبديل — كان واقف على رقم الطفل القديم */
-    try { if (window.starsSync) starsSync(); } catch (e8) {}
     try { if (window.App && App.refreshStars) App.refreshStars(); } catch (e9) {}
     return { id: id || null, scope: childScope(), stars: state.stars };
   }
@@ -80,7 +80,9 @@ var App = (function () {
     state.name = p.name;
     state.avatar = p.avatar;
     state.color = p.color;
-    state.stars = p.stars;
+    /* النجوم مصدرها مفتاح الطفل (rodaty_stars_<scope>) مش سجل البروفايل —
+       السجل بيتكتب منه، مش بيتقرا. */
+    state.stars = 0;
     state.learned = p.learned;
     state.plays = p.plays;
     state.games = p.games;
