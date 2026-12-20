@@ -2054,9 +2054,9 @@ body.in-lesson .writing-step .steps-body,
 .game-opt{ border:var(--ui-border-w) solid var(--opt-c-line); border-radius:var(--opt-radius);
   min-height:var(--opt-min-h); background:var(--opt-c-bg); color:var(--opt-c-ink);
   font-weight:900; box-shadow:0 4px 0 var(--opt-c-line) }
-.game-opt.is-a{ background:var(--opt-a-bg); border-color:var(--opt-a-line); color:var(--opt-a-ink); box-shadow:0 4px 0 var(--opt-a-line) }
-.game-opt.is-b{ background:var(--opt-b-bg); border-color:var(--opt-b-line); color:var(--opt-b-ink); box-shadow:0 4px 0 var(--opt-b-line) }
-.game-opt.is-c{ background:var(--opt-c-bg); border-color:var(--opt-c-line); color:var(--opt-c-ink); box-shadow:0 4px 0 var(--opt-c-line) }
+.game-opt.is-a{ background:var(--bal-a-fill); border-color:var(--bal-a-line); color:var(--bal-a-ink); box-shadow:0 4px 0 var(--bal-a-line) }
+.game-opt.is-b{ background:var(--bal-b-fill); border-color:var(--bal-b-line); color:var(--bal-b-ink); box-shadow:0 4px 0 var(--bal-b-line) }
+.game-opt.is-c{ background:var(--bal-c-fill); border-color:var(--bal-c-line); color:var(--bal-c-ink); box-shadow:0 4px 0 var(--bal-c-line) }
 .game-opt.is-ok{ background:var(--ok-bg) !important; border-color:var(--ok-line) !important; color:var(--ok-ink) !important; box-shadow:0 4px 0 var(--ok-line) !important }
 .game-opt.is-try{ background:var(--err-bg) !important; border-color:var(--err-line) !important; color:var(--err-ink) !important; box-shadow:0 4px 0 var(--err-line) !important; animation:gfxShake var(--fx-shake) ease-in-out }
 /* عناوين واحدة */
