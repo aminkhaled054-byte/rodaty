@@ -173,9 +173,22 @@ var App = (function () {
       var _scN = (typeof childScope === 'function') ? childScope() : null;
       if (_scN && _scN.indexOf('preset-') === 0) { p = null; }
       else try {
-        p = mkProfile(state.name || 'بَطَل', state);
-        store.profiles.push(p);
-        store.currentId = p.id;
+        /* ممنوع بروفايل جديد لو فيه واحد بنفس الاسم — كان بيعمل «بَطَل» تاني
+           والتطبيق يتنقل بينهم، فالنجوم والعدّاد يروحوا لطفل تاني. */
+        var _nm0 = String(state.name || '').trim();
+        var _dup0 = null;
+        if (_nm0) {
+          for (var _di = 0; _di < store.profiles.length; _di++) {
+            var _q = store.profiles[_di];
+            if (_q && String(_q.name || '').trim() === _nm0) { _dup0 = _q; break; }
+          }
+        }
+        if (_dup0) { p = _dup0; store.currentId = p.id; }
+        else {
+          p = mkProfile(state.name || 'بَطَل', state);
+          store.profiles.push(p);
+          if (!store.currentId) store.currentId = p.id;
+        }
       } catch (e0) { p = null; }
     }
     if (p) {
