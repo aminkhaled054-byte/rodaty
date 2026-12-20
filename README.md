@@ -46,3 +46,10 @@ python3 -m http.server 8080
 
 ## لو نقلته لاستضافة تانية
 الموقع ستاتيك بالكامل: انسخ الملفات على أي هوست (Netlify، Cloudflare Pages، سيرفر بـnginx). غير مسارات `?v=` مش مطلوبة، بس سيب `sw.js` في الجذر و`index.html` هو نقطة الدخول. الروابط الداخلية كلها hash (`#/...`) فمحتاجش rewrites.
+
+## الاختبار الآلي
+```bash
+npm i
+BASE_URL=http://127.0.0.1:8899 node tools/playthrough.mjs   # أو BASE_URL=https://hamza.187-127-85-232.sslip.io
+```
+بيطلع تقرير JSON + سكرين لكل خطوة في `test-artifacts/`، وكود الخروج ١ لو أي شرط وقع.
