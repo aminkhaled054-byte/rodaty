@@ -573,7 +573,7 @@
             var rDot = Math.max(2.5, S * 0.011), coveredN = 0, lastDot = null;
             gPath.forEach(function (o, oi) {
               var p = o.p, passedDot = oi < gIdx;
-              if (passedDot) { coveredN++; return; }   /* اللي عدّى بيختفي — الحبر هو اللي يبان */
+              if (passedDot) { coveredN++; dotTick(); return; }   /* تكة + هزة مع كل نقطة بتعدّي */
               /* النقط ماتتراكبش: لو أقرب من قطرها، اتخطّى */
               if (lastDot && Math.hypot(p[0] - lastDot[0], p[1] - lastDot[1]) < rDot * 2.6) return;
               lastDot = p;
@@ -627,9 +627,9 @@
       if (now - _lastHap < 80) return;      /* مفيش رجّة مستمرة */
       _lastHap = now;
       haptic(6);
-      try { if (soundOn() && window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (eT) {}
+      try { if (soundOn() && window.Sound && Sound.sfx) { (Sound.sfx.popDot || Sound.sfx.pop).call(Sound.sfx); } } catch (eT) {}
     }
-    function tick() { haptic([12, 20, 12]); try { if (soundOn() && window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (e) {} }
+    function tick() { haptic([12, 20, 12]); try { if (soundOn() && window.Sound && Sound.sfx) { (Sound.sfx.popEnd || Sound.sfx.pop).call(Sound.sfx); } } catch (e) {} }
 
     function completeStroke() {
       tick();
