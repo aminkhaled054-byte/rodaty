@@ -1973,3 +1973,41 @@ body.in-lesson .steps-foot, body.dars-mode .steps-foot{ position:sticky !importa
 body.in-lesson .steps-body:has(.mic-round), body.dars-mode .steps-body:has(.mic-round){
   padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
 }
+
+/* v600: خطوة «العب واتكلم» كانت أطول من الشاشة (المحتوى ٦٧٦px على شاشة ٦٤٠)
+   فزراير المايك و«قلتها» و«كمّل من غير مايك» كانت بره الشاشة.
+   بنضغط الكارت: معاينة الشكل أصغر، بلاطات اللون أصغر، والمايك في صف واحد. */
+body.in-lesson .step-card:has(.mic-round) .cp-stage{ max-height:78px !important }
+body.in-lesson .step-card:has(.mic-round) .cp-stage svg{ max-height:74px !important }
+body.in-lesson .step-card:has(.mic-round) .cp-tile{ width:34px !important; height:34px !important; min-width:34px !important; min-height:34px !important }
+body.in-lesson .step-card:has(.mic-round) .cp-tiles{ gap:6px !important }
+body.in-lesson .step-card:has(.mic-round) .mic-wrap{
+  flex-direction:row !important; flex-wrap:wrap !important; justify-content:center !important;
+  align-items:center !important; gap:6px !important; margin-top:2px !important; padding:0 !important;
+}
+body.in-lesson .step-card:has(.mic-round) .mic-round{ width:54px !important; height:54px !important; min-width:54px !important }
+body.in-lesson .step-card:has(.mic-round) .mic-said{ min-height:40px !important; margin:0 !important; flex:0 0 auto !important }
+body.in-lesson .step-card:has(.mic-round) .mic-hint{ order:5 !important; flex:1 0 100% !important; margin:0 !important; font-size:var(--fs-xs) !important }
+body.in-lesson .step-card:has(.mic-round) .mic-skip{ order:6 !important; flex:1 0 100% !important }
+body.in-lesson .step-card:has(.mic-round) .cp-msg{ font-size:var(--fs-xs) !important; margin:2px 0 !important }
+
+/* v600-ب: ضغط زيادة لخطوة «العب واتكلم» على الشاشات القصيرة (360×549 و382×753) */
+@media (max-height: 780px){
+  body.in-lesson .step-card:has(.mic-round) .cp-stage{ max-height:56px !important }
+  body.in-lesson .step-card:has(.mic-round) .cp-stage svg{ max-height:52px !important }
+  body.in-lesson .step-card:has(.mic-round) .cp-tile{ width:30px !important; height:30px !important; min-width:30px !important; min-height:30px !important }
+  body.in-lesson .step-card:has(.mic-round) .mic-round{ width:48px !important; height:48px !important; min-width:48px !important }
+  body.in-lesson .step-card:has(.mic-round) .mic-said{ min-height:36px !important; font-size:var(--fs-xs) !important }
+  body.in-lesson .step-card:has(.mic-round) .step-h{ margin:2px 0 !important }
+  body.in-lesson .steps-foot, body.dars-mode .steps-foot{ margin-top:4px !important }
+}
+@media (max-height: 780px){
+  body.in-lesson .steps-foot, body.dars-mode .steps-foot{ margin-bottom:4px !important }
+}
+body.in-lesson .step-card:has(.mic-round), body.dars-mode .step-card:has(.mic-round){ padding-bottom:14px !important }
+body.in-lesson .steps-body:has(.mic-round), body.dars-mode .steps-body:has(.mic-round){ padding-bottom:8px !important }
+@media (max-height: 600px){
+  /* شاشة قصيرة جدًا (360×549): سطر إرشاد المايك بيتشال — الأيقونة والزرار واضحين */
+  body.in-lesson .step-card:has(.mic-round) .mic-hint{ display:none !important }
+  body.in-lesson .step-card:has(.mic-round) .mic-err:empty{ display:none !important }
+}
