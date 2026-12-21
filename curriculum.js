@@ -215,6 +215,8 @@ const CURRICULUM = [
     }
     return null;
   }
+  /* معرّضة من لحظة التعريف — مش من أول نداء (كانت بتفشل لو الراوتر مامشاش) */
+  window.__findBook = findBook;
   function gamesOf(book) {
     var all = (typeof GAME_LIST !== 'undefined' && GAME_LIST) ? GAME_LIST : [];
     return (book.games || []).map(function (key) {
