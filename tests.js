@@ -103,7 +103,9 @@
       '.ts-chip{background:#E6FFFA;color:#0F766E;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800}',
       '.ts-hear{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:44px;border:1.5px solid #BFEDE6;background:#E6FFFA;color:#0F766E;border-radius:13px;font-family:inherit;font-weight:800;font-size:15px;margin-bottom:8px}',
       '.ts-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:6px}',
-      '.ts-glyph{display:flex;align-items:center;justify-content:center;font-family:"LetterAmiri","HubAmiri",serif;font-weight:700;font-size:84px;line-height:1.05;color:#1F5D50;margin:2px 0 6px}',
+      /* الهمزة بتطلع فوق الصندوق: ارتفاع السطر 1.05 (88px) والحبر محتاج 117px،
+         فأعلى العنصر كان واقع على حد الكارت والهمزة بتتقص. سطر أطول + overflow ظاهر. */
+      '.ts-glyph{display:flex;align-items:center;justify-content:center;font-family:"LetterAmiri","HubAmiri",serif;font-weight:700;font-size:80px;line-height:1.5;color:#1F5D50;margin:2px 0 6px;overflow:visible;padding:2px 0 4px}',
       '.ts-tile{position:relative;min-height:104px;border-radius:18px;border:2px solid #E4D8C3;background:#FFF9EE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-family:inherit;font-weight:800;color:#243B34;margin:0}',
       '.ts-tile .ts-tile-tx{font-size:34px;line-height:1.1;text-align:center}',
       '.ts-tile .ts-tile-tx.sm{font-size:17px;line-height:1.25}',
@@ -337,6 +339,8 @@
   function run(title, qs, key, backHash) {
     var s = el('section', 'screen ts-screen');
     var i = 0, firstTry = 0, tried = false;
+    /* لو في الاختبار سؤال «اسم الحرف» ⇒ الترويسة «اختبار الحروف» من أول سؤال لآخره */
+    var _nameQTest = (qs || []).some(function (q) { return q && /اسم الحرف/.test(String(q.prompt || '')); });
     var top = el('div', 'ts-top');
     s.appendChild(top);
     /* سطر «مرحلة الاختبار»: ثابت فوق لحد ما الطفل يجاوب أول سؤال */
@@ -350,11 +354,9 @@
     function paintTop() {
       top.innerHTML = '';
       /* سؤال «اسم الحرف»: الهيدر ميكتبش اسم الحرف قبل ما الطفل يجاوب */
-      var _tt = title;
-      try {
-        var _q0 = qs[i];
-        if (_q0 && /اسم الحرف/.test(String(_q0.prompt || ''))) _tt = 'اختبار الحروف';
-      } catch (eT0) {}
+      /* الترويسة ثابتة طول الاختبار والنتيجة — قبل كده كانت بتتقلب بين
+         «اختبار: حرف أَلِف» و«اختبار الحروف» حسب السؤال المعروض. */
+      var _tt = _nameQTest ? 'اختبار الحروف' : title;
       top.appendChild(el('b', null, _tt));
       top.appendChild(el('span', null, 'سؤال ' + bdi(Math.min(i + 1, qs.length)) + ' من ' + bdi(qs.length)));
     }
