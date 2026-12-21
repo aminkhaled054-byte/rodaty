@@ -420,8 +420,7 @@
         if (gPassed && gPassed.length > 1) {
           var gmC = glyphGeom(gch, box * 0.92);
           ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-          /* الحبر جوّه الحرف بس — زي شاطر */
-          if (gmC) { try { ctx.clip(glyphPath(gmC, S / 2, S / 2)); } catch (eCl) {} }
+          /* زي شاطر: مفيش قصّ — خط تخين ملوّن، والنقط اللي الإصبع عدّى جنبها بتتعلّم */
           var seg = [];
           var flush = function () {
             if (seg.length > 1) {
@@ -432,7 +431,11 @@
             }
             seg = [];
           };
-          seg = gPassed.slice();
+          /* كل ضربة من إصبع الطفل زي ما هي (شاطر: brush نصف قطره ١٦px على كانفس ٣٠٠) */
+          for (var ip2 = 0; ip2 < inkPts.length; ip2++) {
+            if (inkPts[ip2] === null) { flush(); continue; }
+            seg.push(inkPts[ip2]);
+          }
           flush();
           ctx.restore();
         }
@@ -448,7 +451,16 @@
           comps.forEach(function (c) {
             c.pts.forEach(function (q) {
               var p = toPx(q); count++;
-              var passedDot = (count - 1) < gIdx;
+              var passedDot = false;
+              try {
+                if (inkPts && inkPts.length) {
+                  var lim = Math.max(12, S * 0.055);
+                  for (var iq = 0; iq < inkPts.length; iq++) {
+                    var qq = inkPts[iq]; if (!qq) continue;
+                    if (Math.hypot(qq[0] - p[0], qq[1] - p[1]) <= lim) { passedDot = true; break; }
+                  }
+                }
+              } catch (ePD) {}
               ctx.beginPath(); ctx.arc(p[0], p[1], rDot, 0, Math.PI * 2);
               ctx.fillStyle = passedDot ? '#2f8f45' : (first ? '#1FB84C' : '#7a6142'); ctx.fill();
               ctx.lineWidth = Math.max(1, S * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
