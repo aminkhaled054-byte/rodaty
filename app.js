@@ -1645,3 +1645,36 @@ document.addEventListener('DOMContentLoaded', App.init);
     try { sessionStorage.removeItem(FLAG); } catch (e8) {}
   });
 })();
+
+/* ---------- تحديث ذاتي ----------
+   الجهاز اللي عليه نسخة قديمة (اتشاف: آيفون لسه بيقول v732) بيلحق نفسه:
+   بنقارن النسخة اللي في الصفحة بـversion.json (no-store) — لو السيرفر أحدث،
+   نمسح الكاش القديم ونعيد التحميل مرة واحدة للنسخة دي. الحارس في localStorage
+   بيمنع أي لفّ لا نهائي لو السيرفر رجّع نفس الرقم تاني. */
+(function () {
+  try {
+    var meta = document.querySelector('meta[name="app-ver"]');
+    var mine = meta ? String(meta.content || '') : '';
+    if (!mine) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var srv = String((j && j.version) || '');
+        if (!srv || srv === mine) return;
+        var key = 'rodaty_selfheal_for', last = '';
+        try { last = localStorage.getItem(key) || ''; } catch (e) {}
+        if (last === srv) return;
+        try { localStorage.setItem(key, srv); } catch (e) {}
+        var done = function () { try { location.reload(); } catch (e) {} };
+        try {
+          if (window.caches && caches.keys) {
+            caches.keys().then(function (ks) {
+              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+            }).then(done, done);
+            return;
+          }
+        } catch (e) {}
+        done();
+      }).catch(function () {});
+  } catch (e) {}
+})();

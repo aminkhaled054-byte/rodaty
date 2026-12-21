@@ -3700,7 +3700,7 @@ const CURRICULUM = [
           lpTest.style.display = 'none';   /* بيظهر بعد ما يخلّص خطوات الدرس */
           lpTest.type = 'button';
           lpTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
-          lpTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
+          lpTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; window.__quickTest = 3; App.go('#/test/' + ls.id); };
           /* مكانه في التدفق جوه كارت الخطوة اللي فيه «اسمع تاني» — مش فوق الرسم */
           /* الليبل «قولها معايا» بره الكادر — عشان حرف زي «أ» ما يلمسوش */
           try {
@@ -3752,7 +3752,7 @@ const CURRICULUM = [
         dhTest.style.display = 'none';   /* بيظهر بعد ما يخلّص خطوات الدرس */
         dhTest.type = 'button';
         dhTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
-        dhTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; App.go('#/test/' + ls.id); };
+        dhTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; window.__quickTest = 3; App.go('#/test/' + ls.id); };
         tools().appendChild(dhTest);
       }
       /* درس سورة: زرار يفتح صفحة السورة (سماع وترديد آية آية) */

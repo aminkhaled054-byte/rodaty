@@ -547,14 +547,17 @@
       var nm = (window.KidName && window.KidName()) || kid.name || 'بطل';
       var pic = kid.img || 'img/hamza.png';
       var ratio = qs.length ? (firstTry / qs.length) : 1;
-      var full = ratio >= 1, mid = ratio >= 0.5 && ratio < 1;
+      /* المدح مشروط بالنسبة (قرار المالك): فوق ٨٠٪ مدح · ٥٠–٨٠ تشجيع · أقل «يلا نجرب تاني».
+         قبل كده أي نتيجة من ٥٠٪ لفوق كانت بتاخد «حلو يا» — والطفل اللي جاوب ١ من ٨ كان
+         بياخد نفس المدح اللي واخده اللي جاوب ٨. */
+      var pct = ratio * 100;
+      var full = pct > 80, mid = (pct >= 50 && pct <= 80);
       var filled = full ? 5 : (mid ? Math.max(1, Math.round(ratio * 5)) : 0);
       var head = full ? ('برافو يا ' + nm + '!') : (mid ? ('حلو يا ' + nm + '!') : ('تعالى نجرب تاني يا ' + nm));
       /* الكلام يتبع النتيجة: ٤ من ٥ مش «فاضل شوية»، و٢ من ٣ مش «محاولة تانية» */
-      var sub = full ? 'كله صح من أول مرة'
-        : (ratio >= 0.9 ? ('قربت من الكمال — ' + ar(firstTry) + ' من ' + ar(qs.length))
-        : (mid ? ('جبت ' + ar(firstTry) + ' من ' + ar(qs.length) + ' من أول مرة')
-        : ('يلا نجرب تاني — ' + ar(firstTry) + ' من ' + ar(qs.length))));
+      var sub = full ? (firstTry >= qs.length ? 'كله صح من أول مرة' : ('جبت ' + ar(firstTry) + ' من ' + ar(qs.length) + ' — شغل حلو'))
+        : (mid ? ('جبت ' + ar(firstTry) + ' من ' + ar(qs.length) + ' — قرّبت، كمّل')
+        : ('جبت ' + ar(firstTry) + ' من ' + ar(qs.length) + '. يلا نعيد الدرس الأول وبعدها نجرّب تاني'));
       var starHtml = '';
       for (var si = 0; si < 5; si++) {
         var one = window.SVGI ? SVGI('star', 26) : '★';
@@ -590,10 +593,12 @@
         (filled ? ('<div class="stars">' + starHtml + '</div>') : '');
       host.appendChild(cel);
       /* صوت الاحتفال: كليب جاهز لو موجود، وإلا صوت الجهاز */
+      /* الصوت كمان بيتبع النتيجة: كليب المدح للنتيجة العالية بس، والنتيجة الضعيفة
+         بتسمع دعوة للإعادة — قبل كده كان «برافو» بيتشغّل على ١ من ٨. */
       try {
-        if (window.Voice && Voice.play) Voice.play('praise-generic-1');
-        else if (window.Speak && Speak.arabic) Speak.arabic('برافو يا ' + nm);
-      } catch (e) { try { if (window.Speak) Speak.arabic('برافو يا ' + nm); } catch (e2) {} }
+        if (full && window.Voice && Voice.play) Voice.play('praise-generic-1');
+        else if (window.Speak && Speak.arabic) Speak.arabic(full ? ('برافو يا ' + nm) : (mid ? ('حلو يا ' + nm + '، كمّل') : 'تعالى نجرب تاني، نعيد الدرس الأول'));
+      } catch (e) { try { if (window.Speak) Speak.arabic(full ? ('برافو يا ' + nm) : 'تعالى نجرب تاني'); } catch (e2) {} }
       var nh = nextHashFor(backHash);
       /* النتيجة الضعيفة: الأولوية إنه يعيد، مش إنه يعدّي */
       var nx = null;
@@ -606,12 +611,19 @@
       again.type = 'button';
       again.onclick = function () { i = 0; firstTry = 0; tried = false; paint(); };
       cel.appendChild(again);
+      /* النتيجة الضعيفة: دعوة صريحة لإعادة الدرس نفسه، مش الاختبار بس */
+      if (!full && !mid && backHash) {
+        var redo = el('button', 'ts-btn', 'أعد الدرس');
+        redo.type = 'button';
+        redo.onclick = function () { App.go(backHash); };
+        cel.appendChild(redo);
+      }
       if (nx) cel.appendChild(nx);
       var back = el('button', 'ts-btn alt', 'ارجع');
       back.type = 'button';
       back.onclick = function () { App.go(backHash || '#/home'); };
       cel.appendChild(back);
-      if (window.confetti) { try { confetti(50); } catch (e) {} }
+      if ((full || mid) && window.confetti) { try { confetti(50); } catch (e) {} }
     }
 
     paint();
@@ -749,6 +761,12 @@
   App.Screens.test = function (lessonId) {
     var qs = byLesson(lessonId);
     if (!qs.length) return App.Screens.home();
+    /* «اختبر نفسك» من خطوة ٤ = جولة قصيرة: ٣ أسئلة عشوائية من البنك، مش الـ٨ كلهم.
+       الاختبار الكامل (زرار «ابدأ الاختبار» في البطاقة الفاصلة) بيفضل على البنك كله. */
+    if (window.__quickTest && qs.length > window.__quickTest) {
+      qs = shuffle(qs).slice(0, window.__quickTest);
+    }
+    window.__quickTest = 0;
     /* عدد أسئلة الاختبار = عدد أسئلة البنك بالحرف. مفيش تكرار سؤال في نفس الاختبار:
        لو الدرس عنده ٣، الاختبار ٣. (كان بيكمّل لـ٥ بتكرار الأسئلة) */
     var t = '';
