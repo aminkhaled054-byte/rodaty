@@ -219,6 +219,18 @@
     }
 
     var inkDotsCache = null;
+    var GD = null;
+    function loadDots() {
+      if (window.__GLYPHDOTS) { GD = window.__GLYPHDOTS; return Promise.resolve(GD); }
+      return fetch('assets/glyph-dots.json').then(function (r) { return r.json(); })
+        .then(function (j) { window.__GLYPHDOTS = j; GD = j; return j; }).catch(function () { return null; });
+    }
+    /* نقاط التتبع من الملف — مفيش حساب في الرانتايم ولا قناع */
+    function dotsFor(ch) {
+      if (!GD) return null;
+      var L = GD[ch] || GD['أ'];
+      return (L && L.length) ? L : null;
+    }
     /* نقاط التتبع على محور الحبر: لكل جزء، منتصف الحبر في كل صف */
     function inkDots() {
       if (inkDotsCache) return inkDotsCache;
@@ -372,23 +384,28 @@
         ctx.fillStyle = done ? color : 'rgba(31,184,76,.18)'; ctx.fill();
         ctx.lineWidth = Math.max(2, kFit * 1.4); ctx.strokeStyle = done ? '#fff' : '#1FB84C'; ctx.stroke();
       });
-      /* نقاط التتبع جوه الحبر — هي دليل الحركة */
+      /* نقاط التتبع جوه الحبر — من assets/glyph-dots.json */
       try {
-        var dts = inkDots();
-        if (dts && dts.length) {
-          var rDot = Math.max(2.5, S * 0.011);
-          var flat = [];
-          dts.forEach(function (seg) { seg.forEach(function (q) { flat.push(q); }); });
-          flat.forEach(function (q, ii) {
-            ctx.beginPath(); ctx.arc(q[0], q[1], rDot, 0, Math.PI * 2);
-            ctx.fillStyle = ii === 0 ? '#1FB84C' : '#8a6f4a'; ctx.fill();
-            ctx.lineWidth = Math.max(1, S * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+        var gmP = glyphGeom(gch, box * 0.92);
+        var comps = dotsFor(gch);
+        if (!comps) { loadDots().then(function () { draw(); }); }
+        else if (gmP) {
+          var toPx = function (q) { return [S / 2 + gmP.k * (q[0] - gmP.cx), S / 2 - gmP.k * (q[1] - gmP.cy)]; };
+          var rDot = Math.max(2.5, S * 0.011), first = true, count = 0;
+          comps.forEach(function (c) {
+            c.pts.forEach(function (q) {
+              var p = toPx(q); count++;
+              ctx.beginPath(); ctx.arc(p[0], p[1], rDot, 0, Math.PI * 2);
+              ctx.fillStyle = first ? '#1FB84C' : '#7a6142'; ctx.fill();
+              ctx.lineWidth = Math.max(1, S * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+              if (first) {
+                ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(6, S * 0.030), 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(63,163,77,.85)'; ctx.lineWidth = Math.max(2, S * 0.008); ctx.stroke();
+                first = false;
+              }
+            });
           });
-          /* الحلقة الخضراء على أول نقطة */
-          var f0 = flat[0];
-          ctx.beginPath(); ctx.arc(f0[0], f0[1], Math.max(6, S * 0.032), 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(63,163,77,.85)'; ctx.lineWidth = Math.max(2, S * 0.008); ctx.stroke();
-          window.__dotCount = flat.length;
+          window.__dotCount = count;
         }
       } catch (eDT) {}
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
