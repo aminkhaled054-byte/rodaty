@@ -23,6 +23,11 @@ for (const route of ['#/dars/kg1-ar-letters/0','#/dars/pre-letters/1']) {
   const cs=await p.evaluate(()=>{ const b=[...document.querySelectorAll('.br-btn.play')][0]; if(!b) return null; const c=getComputedStyle(b); const par=b.parentElement; const pc=getComputedStyle(par);
     return {h:c.height, flex:c.flex, bg:c.backgroundColor, disp:c.display, par:par.className, parDisp:pc.display, parFlex:pc.flexDirection, parH:pc.height}; });
   console.log(route, JSON.stringify(st), 'CSS', JSON.stringify(cs));
+  await p.evaluate(()=>{ const b=document.querySelector('.br-btn.play'); if(b) b.click(); });
+  await sleep(1800);
+  const g=await p.evaluate(()=>{ const h=document.querySelector('.br-game'); return h? {kids:h.querySelectorAll('canvas,svg,img,button').length, h:h.getBoundingClientRect().height, txt:(h.textContent||'').replace(/\s+/g,' ').slice(0,80)} : null; });
+  console.log('GAME', route, JSON.stringify(g));
+  await p.screenshot({path:'/downloads/tour/v700'+(route.indexOf('pre')>0?'-pre':'-kg1')+'.png'});
 }
 console.log('ERRS', JSON.stringify(errs.slice(0,4)));
 await br.close(); srv.kill();
