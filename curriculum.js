@@ -2140,10 +2140,31 @@ const CURRICULUM = [
 
   /* عدّاد النجوم وقت فتح الدرس — شاشة النهاية بتقارن بيه بدل __lastAward */
   function starsNow() { try { return +((window.App && App.state && App.state.stars) || 0); } catch (eSN) { return 0; } }
+  /* الحقيقة المباشرة: هل مفتاح نجمة الدرس اتكتب في الجلسة دي؟
+     العدّاد مصدر غير مباشر (اتقاس إنه بيفضل ١٥ والكارت يقول «كسبت نجمة»). */
   function lessonStarsGained() {
-    try { var o = window.__starsAtOpen; if (o == null) return false; return starsNow() > +o; } catch (eLG2) { return false; }
+    try {
+      var before = window.__lstarKeysAtOpen;
+      if (!before) return false;
+      for (var k in localStorage) {
+        if (!Object.prototype.hasOwnProperty.call(localStorage, k)) continue;
+        if (k.indexOf('rodaty_lstar_') !== 0) continue;
+        if (!before[k]) return true;   /* مفتاح نجمة جديد = نجمة اتكسبت دلوقتي */
+      }
+      return false;
+    } catch (eLG2) { return false; }
   }
-  function lessonStarsSnapshot() { try { window.__starsAtOpen = starsNow(); } catch (eLS) {} }
+  function lessonStarsSnapshot() {
+    try {
+      window.__starsAtOpen = starsNow();
+      var snap = {};
+      for (var k in localStorage) {
+        if (!Object.prototype.hasOwnProperty.call(localStorage, k)) continue;
+        if (k.indexOf('rodaty_lstar_') === 0) snap[k] = 1;
+      }
+      window.__lstarKeysAtOpen = snap;
+    } catch (eLS) {}
+  }
   try { window.__lessonStarsGained = lessonStarsGained; } catch (eLG3) {}
 
   function letterLessonPage(ls, ch, bookId, idx, hostSection) {
