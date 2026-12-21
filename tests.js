@@ -287,6 +287,16 @@
       if (/اسم الحرف/.test(t)) {
         var _g = t.replace(/[:：]?\s*«[^»]*»/g, '').replace(/\s+/g, ' ').trim();
         if (_g) {
+          /* الكليب المسجّل بصوت التطبيق الأول (سؤال عام من غير حرف)، والـTTS fallback بس */
+          var _rec = window.__SMAP && window.__SMAP[_g];
+          if (_rec && window.Voice) { try { Voice.play(_rec); return true; } catch (eRG) {} }
+          if (!window.__SMAP && window.__SMAP_P) {
+            window.__SMAP_P.then(function (m2) {
+              var k3 = m2 && m2[_g];
+              if (k3 && window.Voice) { try { Voice.play(k3); } catch (e3b) {} }
+            });
+            return true;
+          }
           if (window.Speak && Speak.arabic) { try { if (Speak.arabic(_g)) return true; } catch (eSG) {} }
           return false;
         }
