@@ -520,7 +520,7 @@
       paintTop();
       /* الهيدر في شاشة النتيجة ميقولش «سؤال ٣ من ٣» — ده عنوان النتيجة */
       top.innerHTML = '';
-      top.appendChild(el('b', null, title));
+      top.appendChild(el('b', null, _nameQTest ? 'اختبار الحروف' : title));
       top.appendChild(el('span', null, 'خلصت!'));
       host.innerHTML = '';
       var kid = {};

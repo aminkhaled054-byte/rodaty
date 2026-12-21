@@ -4844,6 +4844,9 @@ const CURRICULUM = [
   function once() {
     var host = pick();
     if (!host) return;
+    /* التلميح لخطوة السماع بس: pick() بيلاقي زرار «اسمع» في خطوات مخفية كمان،
+       فكان بيظهر «دوس تاني عشان تسمع» في خطوة الكتابة والنطق. */
+    try { if (host.offsetParent === null) return; } catch (eVis) {}
     /* مرة واحدة لكل راوت — مش مربوط بنص الزرار (النص بيتغير وقت التشغيل) */
     var key = (location.hash || '');
     if (key === lastKey || key === pendingKey) return;

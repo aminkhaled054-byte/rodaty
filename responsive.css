@@ -805,7 +805,15 @@ body.in-lesson .steps-next[disabled], body.dars-mode .steps-next[disabled]{
   opacity:1 !important; filter:none !important;
 }
 body.in-lesson .steps-next[style*="display: none"], body.dars-mode .steps-next[style*="display: none"]{ display:none !important }
-.steps-extra{ flex:0 0 auto !important; display:flex !important; align-items:center !important; gap:8px !important }
+.steps-extra{ flex:0 0 auto !important; display:flex !important; align-items:center !important; gap:8px !important; position:relative !important }
+/* «دوس تاني عشان تسمع» كانت بتتحشر جوّه صف الأزرار وتتدفن تحت «التالي».
+   بقت شارة فوق زرار «اسمع تاني» — من غير ما تاخد ارتفاع من الشريط. */
+.steps-extra .say-hint{
+  position:absolute !important; bottom:calc(100% + 6px) !important; left:50% !important; transform:translateX(-50%) !important;
+  white-space:nowrap !important; font-size:12px !important; font-weight:700 !important;
+  background:#FFF3D6 !important; color:#8A5A00 !important; border:1px solid #F5D48A !important;
+  padding:3px 10px !important; border-radius:999px !important; z-index:70 !important;
+}
 .steps-extra:empty{ display:none !important }
 .steps-extra .say-again{
   height:56px !important; min-height:56px !important; margin:0 !important; padding:0 16px !important;
