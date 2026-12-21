@@ -255,7 +255,33 @@
       return out;
     }
 
-    var inkPts = [], moveT = 0;            /* نقاط إصبع الطفل بنفس إحداثيات الكانفس */
+    var inkPts = [], moveT = 0;
+    /* السحب الموجّه: الطفل بيسحب النقطة على مسارها بالترتيب */
+    var gPath = null, gIdx = 0, gPassed = [];
+    function buildGuide() {
+      var gm = glyphGeom(gch, box * 0.92), comps = dotsFor(gch);
+      if (!gm || !comps) return null;
+      var flat = [], comp = [];
+      comps.forEach(function (c, ci) {
+        comp.push(ci);
+        c.pts.forEach(function (q) {
+          flat.push({ p: [S / 2 + gm.k * (q[0] - gm.cx), S / 2 - gm.k * (q[1] - gm.cy)], c: ci });
+        });
+      });
+      gPath = flat; gIdx = 0; gPassed = []; window.__guide = flat;
+      return flat;
+    }
+    function guideStep(p) {
+      if (!gPath) buildGuide();
+      if (!gPath) return false;
+      var tol = Math.max(14, S * 0.075), moved = false;
+      while (gIdx < gPath.length) {
+        var q = gPath[gIdx].p;
+        if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol) { gPassed.push(q); gIdx++; moved = true; }
+        else break;
+      }
+      return moved;
+    }            /* نقاط إصبع الطفل بنفس إحداثيات الكانفس */
     var glyphCv = null, glyphMask = null;
     /* الحرف نفسه على طبقة منفصلة → القناع منها. هندسة واحدة، مفيش تحويلات. */
 
@@ -391,7 +417,7 @@
       });
       /* حبر الطفل: خط إصبعه — لازم يشوفه وهو بيسحب */
       try {
-        if (inkPts && inkPts.length > 1) {
+        if (gPassed && gPassed.length > 1) {
           var gmC = glyphGeom(gch, box * 0.92);
           ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           /* الحبر جوّه الحرف بس — زي شاطر */
@@ -406,10 +432,7 @@
             }
             seg = [];
           };
-          for (var ip = 0; ip < inkPts.length; ip++) {
-            if (inkPts[ip] === null) { flush(); continue; }
-            seg.push(inkPts[ip]);
-          }
+          seg = gPassed.slice();
           flush();
           ctx.restore();
         }
@@ -425,15 +448,7 @@
           comps.forEach(function (c) {
             c.pts.forEach(function (q) {
               var p = toPx(q); count++;
-              var passedDot = false;
-              try {
-                if (inkPts && inkPts.length) {
-                  var lim = Math.max(10, S * 0.045);
-                  for (var iq = 0; iq < inkPts.length; iq++) {
-                    if (Math.hypot(inkPts[iq][0] - p[0], inkPts[iq][1] - p[1]) <= lim) { passedDot = true; break; }
-                  }
-                }
-              } catch (ePD) {}
+              var passedDot = (count - 1) < gIdx;
               ctx.beginPath(); ctx.arc(p[0], p[1], rDot, 0, Math.PI * 2);
               ctx.fillStyle = passedDot ? '#2f8f45' : (first ? '#1FB84C' : '#7a6142'); ctx.fill();
               ctx.lineWidth = Math.max(1, S * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
@@ -536,8 +551,9 @@
     function move(e) {
       if (won) return;
       try { var _mp = pos(e); inkPts.push([_mp[0], _mp[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.move++; window.__touch.pts = inkPts.length;
-        /* ارسم حبر الإصبع فورًا — حتى لو مش ماسك المسار الموجّه */
-        if (Date.now() - moveT > 25) { moveT = Date.now(); try { draw(); } catch (eDr) {} }
+        /* السحب الموجّه: النقطة بتتقدم على مسارها بالترتيب */
+        var _moved = guideStep(_mp);
+        if (Date.now() - moveT > 16) { moveT = Date.now(); try { draw(); } catch (eDr) {} }
       } catch (eIP2) {}
       if (dotPending) {
         var pd = pos(e);
