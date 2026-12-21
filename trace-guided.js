@@ -221,42 +221,48 @@
     var inkPts = [];            /* نقاط إصبع الطفل بنفس إحداثيات الكانفس */
     var glyphCv = null, glyphMask = null;
     /* الحرف نفسه على طبقة منفصلة → القناع منها. هندسة واحدة، مفيش تحويلات. */
+
+    /* ===== الحرف من مسار SVG مستخرج من الخط — مفيش نص في الرانتايم ===== */
+    var GL = null;
+    function loadGlyphs() {
+      if (window.__GLYPHS) { GL = window.__GLYPHS; return Promise.resolve(GL); }
+      return fetch('assets/glyph-paths.json').then(function (r) { return r.json(); })
+        .then(function (j) { window.__GLYPHS = j; GL = j; return j; }).catch(function () { return null; });
+    }
+    function glyphGeom(ch, targetH) {
+      if (!GL) return null;
+      var g = GL[ch] || GL['أ'];
+      if (!g) return null;
+      var b = g.box, w = b[2] - b[0], h = b[3] - b[1];
+      var k = targetH / Math.max(1, h);
+      return { d: g.d, k: k, w: w * k, h: h * k, bx: b[0], by: b[1] };
+    }
+    function glyphPath(gm, cx, cy) {
+      var p = new Path2D();
+      var tx = cx - gm.w / 2, ty = cy - gm.h / 2;
+      p.addPath(new Path2D(gm.d), new DOMMatrix([gm.k, 0, 0, -gm.k, tx - gm.bx * gm.k, ty + (gm.by + (gm.h / gm.k)) * gm.k]));
+      return p;
+    }
+
     function buildGlyphLayer() {
       try {
         if (!window.TraceInk || !S) return;
-        /* ١) ارسم الحرف كبير على طبقة مؤقتة وقيس حبره */
-        var R = 600, tmp = document.createElement('canvas');
-        tmp.width = R; tmp.height = R;
-        var tx = tmp.getContext('2d');
-        tx.fillStyle = '#000'; tx.textAlign = 'center'; tx.textBaseline = 'middle';
-        tx.font = Math.round(R * 0.80) + "px 'AppArabic',system-ui";
-        tx.fillText(gch, R / 2, R / 2);
-        var d = tx.getImageData(0, 0, R, R).data;
-        var gx0 = R, gy0 = R, gx1 = -1, gy1 = -1;
-        for (var i = 0, p = 0; i < d.length; i++, p += 4) {
-          if (d[p + 3] > 110) { var px = i % R, py = (i / R) | 0;
-            if (px < gx0) gx0 = px; if (px > gx1) gx1 = px; if (py < gy0) gy0 = py; if (py > gy1) gy1 = py; }
-        }
-        /* ٢) مربع المسار اللي الطفل شايفه (نفس u2p) */
-        var sx0 = 1e9, sy0 = 1e9, sx1 = -1e9, sy1 = -1e9;
-        strokes.forEach(function (s) { (s.pts || []).forEach(function (q) {
-          var m = u2p(q);
-          if (m[0] < sx0) sx0 = m[0]; if (m[0] > sx1) sx1 = m[0];
-          if (m[1] < sy0) sy0 = m[1]; if (m[1] > sy1) sy1 = m[1];
-        }); });
-        if (gx1 < 0 || sx1 < sx0) return;
-        /* ٣) حط الحبر على مربع المسار بالظبط — هندسة واحدة */
-        var g = document.createElement('canvas');
-        g.width = S; g.height = S;
-        var x = g.getContext('2d');
-        var kx = (sx1 - sx0) / Math.max(1, gx1 - gx0), ky = (sy1 - sy0) / Math.max(1, gy1 - gy0);
-        x.drawImage(tmp, gx0, gy0, gx1 - gx0, gy1 - gy0, sx0, sy0, (gx1 - gx0) * kx, (gy1 - gy0) * ky);
-        glyphCv = g; glyphMask = TraceInk.maskFromCanvas(g);
+        var gm = glyphGeom(gch, box * 0.92);
+        if (!gm) { loadGlyphs().then(function () { glyphMask = null; draw(); }); return; }
+        glyphK = cv.width / S;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.scale(glyphK, glyphK);
+        ctx.fillStyle = '#000';
+        ctx.fill(glyphPath(gm, S / 2, S / 2));
+        ctx.restore();
+        glyphMask = TraceInk.maskFromCanvas(cv);
+        glyphCv = true;
         window.__inkDbg = { mask: !!glyphMask, ink: glyphMask && glyphMask.ink, S: S, gch: gch,
           box: glyphMask && [glyphMask.x0, glyphMask.y0, glyphMask.x1, glyphMask.y1],
-          path: [Math.round(sx0), Math.round(sy0), Math.round(sx1), Math.round(sy1)],
-          parts: (TraceInk.parts(glyphMask)||[]).map(function(pp){return {a:pp.area,x:Math.round(pp.cx),y:Math.round(pp.cy)};}) };
-      } catch (eBG) { glyphCv = null; glyphMask = null; window.__inkErr = String(eBG); }
+          parts: (TraceInk.parts(glyphMask) || []).map(function (pp) { return { a: pp.area, x: Math.round(pp.cx), y: Math.round(pp.cy) }; }) };
+      } catch (eBG) { glyphMask = null; glyphCv = null; window.__inkErr = String(eBG); }
     }
 
     function draw() {
