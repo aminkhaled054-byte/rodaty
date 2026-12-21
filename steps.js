@@ -102,9 +102,13 @@
     });
 
     var cur = 0;
+    /* القفل أحادي الاتجاه: أي خطوة اتفتحت مرة مابتتقفلش تاني في نفس الجولة.
+       (كان الصوت اللي يفشل بعد الفتح بيرجّع «التالي» مقفول والطفل يتحبس.) */
+    var unlockedOnce = [];
     /* «التالي» مقفول فعليًا (disabled) لحد ما شرط الخطوة يتحقق */
     function refresh() {
-      var ok = !!done[cur];
+      if (done[cur]) unlockedOnce[cur] = true;
+      var ok = !!(done[cur] || unlockedOnce[cur]);
       next.disabled = !ok;
       next.classList.toggle('is-locked', !ok);
       next.setAttribute('aria-disabled', ok ? 'false' : 'true');
@@ -163,6 +167,7 @@
       /* قناة صوت واحدة: أي صوت من الخطوة اللي فاتت بيتوقف قبل ما الجديدة تبدأ */
       try { if (window.AudioBus) AudioBus.stopAll(); } catch (eAB) {}
       cur = i;
+      unlockedOnce = [];   /* إعادة الضبط عند تغيير الخطوة بس */
       /* الخطوة اللي مش نشطة: تتشال من الشجرة الوظيفية — مش بس display:none.
          كل زرار/إنبت جوّاها بيتقفل (disabled + tabindex -1 + inert) عشان
          «خلّصت الحرف» أو «قلتها» مايتداسوش وانت في اللعبة. */

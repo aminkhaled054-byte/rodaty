@@ -3591,6 +3591,13 @@ const CURRICULUM = [
         if (!_playedOnce && why !== 'no-clip' && why !== 'no-voice' &&
             why !== 'error' && why !== 'play-failed' && why !== 'tap-8s') return;
         try { console.log('listen_done', ls.id, why); } catch (e) {}
+        /* الزر اللي مش بيعمل حاجة: بعد فشلين بيقول الحقيقة وبيعدّي */
+        try {
+          if (why === 'error' || why === 'play-failed' || why === 'tap-8s' || why === 'no-clip') {
+            window.__listenFails = (window.__listenFails || 0) + 1;
+            if (window.__listenFails >= 2 && all && all.textContent.indexOf('تخطي') < 0) all.textContent = '⏭ تخطي السماع';
+          }
+        } catch (eLF) {}
         /* بنفتح «التالي» بس — ممنوع نقدّم الخطوة لوحدنا. قبل كده كان
            goStep(1) بينقل الطفل لخطوة ٢ من غير ما يسمع حاجة. */
         try {
@@ -3609,7 +3616,8 @@ const CURRICULUM = [
         if (_lgStart) { clearTimeout(_lgStart); _lgStart = null; }
         if (_lgStall) { clearTimeout(_lgStall); _lgStall = null; }
         /* حارس نهائي: ٨ ثواني من الدوسة والخطوة تكمّل، مهما حصل في الصوت */
-        _lgStall = setTimeout(function () { _listenDone('tap-8s'); }, 8000);
+        /* ٣ ثواني مش ٨: الصوت اللي مابدأش بسرعة = نت وحش، مش ذنب الطفل */
+        _lgStall = setTimeout(function () { _listenDone('tap-8s'); }, 3000);
         if (!window.Voice) { _listenDone('no-voice'); return; }
         Voice.loadIndex().then(function (ix) {
           var key = _pickKey(ix);
