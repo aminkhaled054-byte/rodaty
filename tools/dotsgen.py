@@ -65,6 +65,33 @@ for ch,g in paths.items():
             else: pick=min(cand,key=lambda q:math.hypot(q[0]-prev[0],q[1]-prev[1]))
             line.append(toF(pick[0],pick[1])); prev=pick
         if line: letters.append({'c':ci,'pts':line})
+    # النقط/الدوائر: حلقة على محيط الحرف نفسه من الـfont (دقة أعلى من الراستر)
+    try:
+        glyf=f['glyf']; cmap=f.getBestCmap(); gname=cmap.get(ord(ch))
+        if gname and gname in glyf:
+            gg=glyf[gname]; _c=gg.getCoordinates(glyf); co,ends=_c[0],_c[1]
+            pts_all=[(c[0],c[1]) for c in co]
+            s0=0; rings=[]
+            for e in ends:
+                cont=pts_all[s0:e+1]; s0=e+1
+                if len(cont)<6: continue
+                xs=[q[0] for q in cont]; ys=[q[1] for q in cont]
+                w=max(xs)-min(xs); h=max(ys)-min(ys)
+                mx=max(w,h); mn=min(w,h)
+                if mx>0 and mx<160 and mn>0.45*mx:
+                    rings.append(cont)
+            def _big(c):
+                xs=[q[0] for q in c['pts']]; ys=[q[1] for q in c['pts']]
+                return max(max(xs)-min(xs),max(ys)-min(ys))>=160
+            big=[c for c in letters if _big(c)]
+            for ci,cont in enumerate(rings):
+                step=max(1,len(cont)//16)
+                ring=[cont[i] for i in range(0,len(cont),step)]
+                if ring[0]!=ring[-1]: ring.append(ring[0])
+                big.append({'c':100+ci,'pts':[[round(q[0],1),round(q[1],1)] for q in ring],'ring':1})
+            if rings: letters=big
+    except Exception as ex:
+        print('ring skip',ch,ex)
     out[ch]=letters
     # تحقق: أقصى مسافة من نقطة لأقرب بكسل حبر (بالبكسل على ٣٠٠px)
     sc=300.0/max(1,(b[3]-b[1]))

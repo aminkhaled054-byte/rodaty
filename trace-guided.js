@@ -259,6 +259,29 @@
     /* السحب الموجّه: الطفل بيسحب النقطة على مسارها بالترتيب */
     var gPath = null, gIdx = 0, gPassed = [];
     function buildGuide() {
+      /* ===== مسارات شاطر (strokes-shater.js) — المرجع، مربع ٠..١٠٠ ===== */
+      try {
+        var SH = window.STROKES && window.STROKES[gch];
+        if (SH && SH.length && typeof strokePoints === 'function') {
+          var bx = S * 0.86, off = (S - bx) / 2, kk = bx / 100, flat2 = [];
+          window.__guideSrc = 'shater';
+          SH.forEach(function (s, ci) {
+            var r = strokePoints(s);
+            if (r.dot) {
+              var dcx = off + r.pts[0][0] * kk, dcy = off + r.pts[0][1] * kk;
+              var dr = Math.max(7, S * 0.036), NP = 16;
+              for (var ni = 0; ni <= NP; ni++) {
+                var an = -Math.PI / 2 + (ni / NP) * Math.PI * 2;
+                flat2.push({ p: [dcx + dr * Math.cos(an), dcy + dr * Math.sin(an)], c: ci, dot: true });
+              }
+            } else {
+              r.pts.forEach(function (q) { flat2.push({ p: [off + q[0] * kk, off + q[1] * kk], c: ci }); });
+            }
+          });
+          if (flat2.length > 1) { gPath = flat2; gIdx = 0; gPassed = []; window.__guide = flat2; return flat2; }
+        }
+      } catch (eSh) {}
+      window.__guideSrc = 'font';
       var gm = glyphGeom(gch, box * 0.92), comps = dotsFor(gch);
       if (!gm || !comps) return null;
       var flat = [], comp = [];
@@ -375,10 +398,27 @@
         else { if (!gPath) buildGuide(); if (!glyphMask) buildGlyphLayer(); ctx.save();
           var gw = Math.max(10, S * 0.085);              /* عرض المجرى */
           ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-          ctx.strokeStyle = '#d3c09b'; ctx.lineWidth = gw;          /* الحافة */
-          ctx.stroke(glyphPath(gmD, S / 2, S / 2));
-          ctx.strokeStyle = '#efe2c6'; ctx.lineWidth = gw * 0.72;   /* السطح الغاطس */
-          ctx.stroke(glyphPath(gmD, S / 2, S / 2));
+          if (window.__guideSrc === 'shater' && gPath && gPath.length > 1) {
+            /* كل خطوة من مسارات شاطر = مجرى محفور لوحده */
+            var byC = {};
+            gPath.forEach(function (o) { (byC[o.c] = byC[o.c] || []).push(o.p); });
+            Object.keys(byC).forEach(function (ci) {
+              var pp = byC[ci];
+              var mk = function () {
+                ctx.beginPath(); ctx.moveTo(pp[0][0], pp[0][1]);
+                for (var i3 = 1; i3 < pp.length; i3++) ctx.lineTo(pp[i3][0], pp[i3][1]);
+                if (pp.length < 2) ctx.lineTo(pp[0][0] + 0.01, pp[0][1]);
+              };
+              mk(); ctx.strokeStyle = '#d3c09b'; ctx.lineWidth = gw; ctx.stroke();
+              mk(); ctx.strokeStyle = '#efe2c6'; ctx.lineWidth = gw * 0.72; ctx.stroke();
+            });
+            window.__grooves = Object.keys(byC).length;
+          } else {
+            ctx.strokeStyle = '#d3c09b'; ctx.lineWidth = gw;          /* الحافة */
+            ctx.stroke(glyphPath(gmD, S / 2, S / 2));
+            ctx.strokeStyle = '#efe2c6'; ctx.lineWidth = gw * 0.72;   /* السطح الغاطس */
+            ctx.stroke(glyphPath(gmD, S / 2, S / 2));
+          }
           ctx.restore(); }
       } catch (eGD) {}
       var SKIP_BLOCKS = true;
@@ -516,14 +556,26 @@
               ctx.fillStyle = passedDot ? '#2f8f45' : '#c9b48f'; ctx.fill();
               ctx.lineWidth = Math.max(1, S * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
             });
-            /* المقبض على النقطة الحالية */
+            /* المقبض: سهم أخضر في اتجاه المسار (زي شاطر) */
             if (gIdx < gPath.length) {
               var hp = gPath[gIdx].p;
-              var hR = Math.max(6, S * 0.085 * 0.72 * 0.35);
-              ctx.beginPath(); ctx.arc(hp[0], hp[1], hR, 0, Math.PI * 2);
-              ctx.strokeStyle = '#1FB84C'; ctx.lineWidth = Math.max(2.5, S * 0.010); ctx.stroke();
-              ctx.beginPath(); ctx.arc(hp[0], hp[1], Math.max(4, S * 0.017), 0, Math.PI * 2);
-              ctx.fillStyle = '#1FB84C'; ctx.fill();
+              if (window.__guideSrc === 'shater') {
+                var pa = gPath[gIdx > 0 ? gIdx - 1 : 0].p, pb = gPath[gIdx > 0 ? gIdx : Math.min(1, gPath.length - 1)].p;
+                var ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
+                if (!isFinite(ang)) ang = 0;
+                var asz = Math.max(7, S * 0.030);
+                ctx.save(); ctx.translate(hp[0], hp[1]); ctx.rotate(ang);
+                ctx.beginPath(); ctx.moveTo(asz, 0); ctx.lineTo(-asz * 0.75, asz * 0.8); ctx.lineTo(-asz * 0.75, -asz * 0.8); ctx.closePath();
+                ctx.fillStyle = '#1FB84C'; ctx.fill();
+                ctx.lineWidth = Math.max(1.5, S * 0.006); ctx.strokeStyle = '#fff'; ctx.stroke();
+                ctx.restore();
+              } else {
+                var hR = Math.max(6, S * 0.085 * 0.72 * 0.35);
+                ctx.beginPath(); ctx.arc(hp[0], hp[1], hR, 0, Math.PI * 2);
+                ctx.strokeStyle = '#1FB84C'; ctx.lineWidth = Math.max(2.5, S * 0.010); ctx.stroke();
+                ctx.beginPath(); ctx.arc(hp[0], hp[1], Math.max(4, S * 0.017), 0, Math.PI * 2);
+                ctx.fillStyle = '#1FB84C'; ctx.fill();
+              }
             }
             window.__dotCount = gPath.length; window.__coveredCount = coveredN;
           }
