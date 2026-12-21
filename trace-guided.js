@@ -450,15 +450,26 @@
         if (inkPts && inkPts.length > 1) {
           var gmC = glyphGeom(gch, box * 0.92);
           ctx.save(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-          /* كليب على شكل الحرف: الحبر مستحيل يطلع برّه بالهندسة */
-          try { if (gmC) ctx.clip(glyphPath(gmC, S / 2, S / 2)); } catch (eCl) {}
+          /* الـpolygon نفسه جوّه المجرى — مفيش كليب */
           /* زي شاطر: مفيش قصّ — خط تخين ملوّن، والنقط اللي الإصبع عدّى جنبها بتتعلّم */
           var seg = [];
+          var lwInk = Math.max(8, S * 0.085 * 0.72), hw = lwInk / 2;
+          /* الحبر شكل ممتلئ (polygon) بعرض المجرى بالظبط — من غير كاب ولا join */
           var flush = function () {
             if (seg.length > 1) {
-              ctx.beginPath(); ctx.moveTo(seg[0][0], seg[0][1]);
-              for (var s2 = 1; s2 < seg.length; s2++) ctx.lineTo(seg[s2][0], seg[s2][1]);
-              ctx.strokeStyle = '#3f9d55'; ctx.lineWidth = Math.max(8, S * 0.085 * 0.72); ctx.stroke();
+              var Lp = [], Rp = [], i, a, b, dx, dy, dl, nx, ny;
+              for (i = 0; i < seg.length; i++) {
+                a = seg[Math.max(0, i - 1)]; b = seg[Math.min(seg.length - 1, i + 1)];
+                dx = b[0] - a[0]; dy = b[1] - a[1]; dl = Math.sqrt(dx * dx + dy * dy) || 1;
+                nx = -dy / dl * hw; ny = dx / dl * hw;
+                Lp.push([seg[i][0] + nx, seg[i][1] + ny]);
+                Rp.push([seg[i][0] - nx, seg[i][1] - ny]);
+              }
+              ctx.beginPath(); ctx.moveTo(Lp[0][0], Lp[0][1]);
+              for (i = 1; i < Lp.length; i++) ctx.lineTo(Lp[i][0], Lp[i][1]);
+              for (i = Rp.length - 1; i >= 0; i--) ctx.lineTo(Rp[i][0], Rp[i][1]);
+              ctx.closePath(); ctx.fillStyle = '#3f9d55'; ctx.fill();
+              window.__inkPx = (window.__inkPx || 0) + 1;
               window.__trail = (window.__trail || 0) + seg.length;
             }
             seg = [];
