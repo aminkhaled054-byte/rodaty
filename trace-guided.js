@@ -91,7 +91,8 @@
     var latin = toLatin(gch);
     var isDigit = latin !== null;
     /* الأرقام من جدول الأرقام الأول — جدول الحروف فيه مدخلات بتشوّه شكل الرقم (١ كان بيطلع منحني) */
-    var raw = (isDigit ? DIGIT_STROKES[gch] : null) || table[gch] || null;
+    /* مسارات شاطر (STROKES) مرجع كمان — الحروف اللي مش في جدول letter-trace */
+    var raw = (isDigit ? DIGIT_STROKES[gch] : null) || table[gch] || (window.STROKES && window.STROKES[gch]) || null;
     var wrap = el('div', 'gt-card');
     if (!raw) {
       wrap.appendChild(el('div', 'gt-missing', 'مفيش بيانات للرسم ده'));

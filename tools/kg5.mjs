@@ -11,7 +11,8 @@ await p.evaluate(()=>{ const b=[...document.querySelectorAll('button,[role=butto
 for (const i of [28,29,30,31,32]) {
   await p.evaluate(k=>{ location.hash='#/dars/kg1-ar-letters/'+k; }, i); await sleep(1900);
   await p.evaluate(()=>{ const w=document.querySelector('.steps'); if(w&&w.__complete){w.__complete(0);w.__complete(1);} });
-  for(let k=0;k<2;k++){ await p.evaluate(()=>{ const b=[...document.querySelectorAll('.steps-next')].find(x=>x.offsetParent); if(b&&!b.disabled)b.click(); }); await sleep(700); }
+  for(let k=0;k<2;k++){ await p.evaluate(()=>{ const b=[...document.querySelectorAll('.steps-next')].find(x=>x.offsetParent); if(b&&!b.disabled)b.click(); }); await sleep(900); }
+  await sleep(1200);
   const ch=await p.evaluate(()=>window.__gch||'');
   const r=await p.evaluate(()=>{ const c=document.querySelector('.gt-canvas'); if(!c) return null; const q=c.getBoundingClientRect(); return {x:q.x,y:q.y}; });
   const g=await p.evaluate(()=>window.__guide||[]);
@@ -24,7 +25,7 @@ for (const i of [28,29,30,31,32]) {
   for(const it of path){ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r.x+it[0],y:r.y+it[1],id:1}]}); await sleep(6); }
   await sleep(300);
   const st=await p.evaluate(()=>({cov:window.__coveredCount||0, bar:(document.querySelector('.gt-bar-fill')||{}).style?document.querySelector('.gt-bar-fill').style.width:''}));
-  if(i===29) await p.screenshot({path:'/downloads/tour/v694-hamza.png'});
+  if(i===29||i===30) await p.screenshot({path:'/downloads/tour/v696-'+i+'.png'});
   console.log(i, ch, st.cov+'/'+g.length, st.bar);
 }
 await br.close(); srv.kill();
