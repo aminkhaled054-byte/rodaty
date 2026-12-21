@@ -106,7 +106,34 @@ const Sound = (function () {
     try { var p = s2.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
   }
 
-  /* Legacy call sites still advance, without asking the OS to speak. */
+  /* Sound.say كان no-op تمامًا (٢٨ نداء في التطبيق بيطلبوا نطق ومش بيحصل حاجة).
+     ممنوع TTS، فبنوصّل النص لكليب موجود: حرف واحد → كليب الحرف، وإلا كليب الكلمة.
+     لو مفيش كليب، بيرجع null من غير صوت (والزرار اللي بيعتمد عليه يفضل زي ما هو). */
+  function sayText(list, opts) {
+    try {
+      if (!window.Voice) { if (opts && opts.onEnd) opts.onEnd(); return Promise.resolve(null); }
+      var text = Array.isArray(list) ? list.map(function (x) { return (x && x.t) || ''; }).join(' ').trim() : String(list || '').trim();
+      if (!text) { if (opts && opts.onEnd) opts.onEnd(); return Promise.resolve(null); }
+      var keys = [];
+      var isEn = !/[\u0600-\u06FF]/.test(text);
+      if (isEn) {
+        /* إنجليزي: حرف → en-l1-a · كلمة → en-word-<lower> · رقم → en-num-N */
+        if (text.length === 1) keys.push('en-l1-' + text.toLowerCase());
+        if (/^[0-9]+$/.test(text)) keys.push('en-num-' + text);
+        else keys.push('en-word-' + text.toLowerCase().replace(/\s+/g, ' '));
+      } else {
+        if (text.length === 1 && Voice.letterKey) keys.push(Voice.letterKey(text));
+        if (Voice.wordKey) keys.push(Voice.wordKey(text));
+        if (/^[\u0660-\u0669]+$/.test(text)) {
+          var n = +text.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+          if (n >= 1 && n <= 10) keys.push('ar-num-l' + ('0' + n).slice(-2));
+        }
+      }
+      var p = Voice.playFirst(keys.filter(Boolean));
+      if (opts && opts.onEnd) p.then(function (k) { if (!k) opts.onEnd(); });
+      return p;
+    } catch (e) { return Promise.resolve(null); }
+  }
   function silent(_text, opts) { if (opts && opts.onEnd) opts.onEnd(); }
   function stop() {}
   function unlock() {
@@ -116,8 +143,8 @@ const Sound = (function () {
   }
 
   return {
-    say: silent,
-    speak: silent,
+    say: sayText,
+    speak: sayText,
     stop: stop,
     sfx: sfx,
     unlock: unlock,

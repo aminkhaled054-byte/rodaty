@@ -398,7 +398,8 @@
             b.classList.add('ok');
             fb.className = 'ts-fb ok';
             fb.textContent = 'برافو يا ' + ((window.KidName && window.KidName()) || 'بطل') + '! 💚';
-            try { if (window.Speak && Speak.arabic) Speak.arabic('برافو يا ' + ((window.KidName && window.KidName()) || 'بطل')); } catch (eSp) {}
+            /* كان بيكتب «برافو» من غير أي كليب — المدح بقى صوت كمان */
+            try { if (window.Praise && Praise.show) Praise.show(); } catch (eSp) {}
             if (!tried) firstTry++;
             if (window.Sound && Sound.sfx && Sound.sfx.win) { try { Sound.sfx.win(); } catch (e) {} }
             Array.prototype.forEach.call(card.querySelectorAll('.ts-opt'), function (x) { x.disabled = true; });

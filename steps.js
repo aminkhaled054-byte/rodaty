@@ -121,7 +121,9 @@
       lbl.innerHTML = 'خطوة <bdi class="stp-n" dir="ltr">' + _an(Math.min(cur + 1, steps.length)) +
         (_settled ? (' / ' + _an(steps.length)) : '') + '</bdi>';
       if (!_settled && !wrap.__settleT) {
-        wrap.__settleT = setTimeout(function () { wrap.__settleT = null; try { show(cur); } catch (eST) {} }, 1250);
+        /* إعادة الرسم (show) كانت بتعيد بناء DOM الخطوة، والصوت اللي جوّاها بيتقطع
+           (مقيس: pre-let-0.mp3 اتقطع عند ٠٫٥٤ و٠٫٦٨ و٢٫٥٢ث). تحديث العدد محتاج refresh بس. */
+        wrap.__settleT = setTimeout(function () { wrap.__settleT = null; try { refresh(); } catch (eST) {} }, 1250);
       }
       var ghosts = bar.querySelectorAll('.step-dot.is-ghost');
       for (var gi = ghosts.length - 1; gi >= 0; gi--) { if (ghosts[gi].parentNode) ghosts[gi].parentNode.removeChild(ghosts[gi]); }
