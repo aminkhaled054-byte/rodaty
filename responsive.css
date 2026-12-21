@@ -2058,3 +2058,26 @@ body.in-lesson .step-card:has(.mic-skip.is-shown) .cp-stage svg,
 body.dars-mode .step-card:has(.mic-skip.is-shown) .cp-stage svg{ max-height:14px !important }
 body.in-lesson .step-card:has(.mic-skip.is-shown) .mic-skip,
 body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-skip{ min-height:34px !important }
+
+/* ============================================================
+   تابلت (٧٦٨+): الكارت يتوسّط · مساحة الكتابة تاخد الارتفاع المتاح ·
+   سطر «فاضل: …» فوق المساحة مش تحت الشاشة · مفيش سكرول أفقي جوّه اللوحة
+   ============================================================ */
+@media (min-width:700px){
+  body.in-lesson .steps, body.dars-mode .steps{
+    display:flex !important; flex-direction:column !important;
+    width:100% !important; max-width:720px !important; margin:0 auto !important;
+  }
+  body.in-lesson .steps-body{ width:100% !important }
+  body.in-lesson .steps-dots{ order:0 !important }
+  body.in-lesson .steps-lock{ order:1 !important; margin:0 auto 6px !important; text-align:center !important; font-size:15px !important }
+  body.in-lesson .steps-body{ order:2 !important; flex:1 1 auto !important; justify-content:center !important; min-height:0 !important }
+  body.in-lesson .steps-foot{ order:3 !important }
+  body.in-lesson .step-card{ width:100% !important; max-width:720px !important; margin-left:auto !important; margin-right:auto !important }
+  body.in-lesson .letter-page, body.in-lesson .step-node .letter-page{ width:100% !important; max-width:720px !important; margin-left:auto !important; margin-right:auto !important }
+  body.in-lesson .write-wrap{
+    flex:1 1 auto !important; min-height:300px !important; max-height:none !important;
+    overflow-x:hidden !important; overflow-y:hidden !important; touch-action:none !important;
+  }
+  body.in-lesson .write-wrap canvas, body.in-lesson .write-wrap svg{ max-width:100% !important }
+}
