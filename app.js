@@ -1554,7 +1554,22 @@ var App = (function () {
       var _h = String(location.hash || '');
       var _m = /^#\/dars\/([^\/?]+)/.exec(_h);
       if (_m) { go('#/dars/' + _m[1]); return; }   /* درس · نتيجة · جسر الكتاب → قائمة دروس الكتاب */
-      if (/^#\/(bridge|test)\//.test(_h)) { go('#/home'); return; }
+      if (/^#\/(bridge|test)\//.test(_h)) {
+        /* شاشة الاختبار/النتيجة: نرجع لقائمة دروس الكتاب اللي الدرس بتاعه —
+           كانت بتروح #/home. بنوصل من id الدرس لـid الكتاب. */
+        var _lid = String(_h).split('/')[2] || '';
+        var _bk2 = '';
+        try {
+          (typeof CURRICULUM !== 'undefined' ? CURRICULUM : []).forEach(function (L) {
+            (L.subjects || []).forEach(function (su) {
+              (su.books || []).forEach(function (b) {
+                (b.lessons || []).forEach(function (ls) { if (String(ls.id) === _lid) _bk2 = b.id; });
+              });
+            });
+          });
+        } catch (eBk) {}
+        go(_bk2 ? ('#/dars/' + _bk2) : '#/home'); return;
+      }
       if (history.length > 1) history.back(); else go('#/home');
     });
     document.getElementById('btn-parents').addEventListener('click', function () {
