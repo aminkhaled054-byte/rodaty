@@ -496,6 +496,12 @@ var Game = (function () {
          عشان اللعبة تقدر تعرض اختيارات). */
       var _cap = (window.Unlock && Unlock.numberMax) ? Unlock.numberMax() : 9;
       var _hi = Math.max(1, Math.min((window.App && App.settings().level) === 1 ? 5 : 9, _cap));
+      /* سقف الدرس: في دروس «pre-numbers» الطفل لسه ماعرفش غير الرقم اللي في درسه.
+         كان بيسأله عن ٢ و٣ في درس «١» (Unlock.numberMax أرضيتها ٣). */
+      try {
+        var _lm = /#\/dars\/pre-numbers\/(\d+)/.exec(location.hash || '');
+        if (_lm) _hi = Math.max(1, Math.min(_hi, (+_lm[1] || 0) + 1));
+      } catch (eLC) {}
       var n = randInt(1, _hi);
       var em = COUNT_EMOJI[randInt(0, COUNT_EMOJI.length - 1)];
       var p = el('div', 'prompt');
