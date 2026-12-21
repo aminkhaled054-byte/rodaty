@@ -349,54 +349,38 @@
         ctx.fillStyle = done ? color : 'rgba(31,184,76,.18)'; ctx.fill();
         ctx.lineWidth = Math.max(2, kFit * 1.4); ctx.strokeStyle = done ? '#fff' : '#1FB84C'; ctx.stroke();
       });
-      /* السهم + دايرة البداية */
+      /* علامة البداية: بره الحبر — الشرط صفر تداخل مع القناع */
       if (!won && si < strokes.length) {
         var st = strokes[si];
-        var cur = st.dot ? u2p(st.dot) : u2p(st.pts[idx]);
-        /* العلامة القصيرة (همزة/مدّة): السهم فوقها مش فوقها بالحرف — عشان شكلها يبان */
-        var isMarkStroke = !st.dot && st.len < 22;
-        if (isMarkStroke) {
-          var xs = st.pts.map(function (q) { return u2p(q)[0]; });
-          var ys = st.pts.map(function (q) { return u2p(q)[1]; });
-          var mcx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
-          var mtop = Math.min.apply(null, ys);
-          cur = [mcx, mtop - Math.max(10, kFit * 12)];
-        }
-        /* السهم بقى نص الحجم وفوق نقطة البداية بره منطقة الحبر */
-        var arW = box * 0.030, arH = box * 0.031;
-        cur = [cur[0], cur[1] - (lw * 0.5 + arH + Math.max(4, box * 0.02))];
-        /* حلقة البداية */
-        var rBase = Math.max(4, box * 0.045);
-        ctx.beginPath(); ctx.arc(cur[0], cur[1], rBase, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(63,163,77,.45)'; ctx.lineWidth = Math.max(2, kFit * 2); ctx.stroke();
-        /* سهم الاتجاه: ٣٤×٣٨px أخضر #3FA34D بحافة بيضا ٤px */
-        var ang = 0;
-        if (!st.dot && st.pts.length > 1) {
-          /* اتجاه السهم = من النقطة الحالية للنقطة اللي بعدها (الخط المستقيم ممكن يكون نقطتين بس) */
-          var j2 = Math.min(st.pts.length - 1, idx + 2);
-          if (j2 === idx) j2 = Math.min(st.pts.length - 1, idx + 1);
-          var a = u2p(st.pts[j2]);
-          var dx0 = a[0] - cur[0], dy0 = a[1] - cur[1];
-          if (Math.abs(dx0) < 0.5 && Math.abs(dy0) < 0.5) { var a2 = u2p(st.pts[st.pts.length - 1]); dx0 = a2[0] - cur[0]; dy0 = a2[1] - cur[1]; }
-          ang = isMarkStroke ? Math.PI / 2 : Math.atan2(dy0, dx0);
-        }
-        if (!isFinite(ang)) ang = 0;
-        /* السهم فوق الحلقة مش جواها — كان بيبان كخط بين الحلقة والحرف */
-        ctx.save(); ctx.translate(cur[0], cur[1] - (rBase + arH + 3)); ctx.rotate(ang);
-        /* المقاس محسوب فوق: نص الحجم (٧٪×٨٪) */
-        ctx.beginPath(); ctx.moveTo(arW, 0); ctx.lineTo(-arW * 0.8, -arH); ctx.lineTo(-arW * 0.8, arH); ctx.closePath();
-        ctx.fillStyle = '#3FA34D'; ctx.fill();
-        ctx.lineWidth = Math.max(1.6, box * 0.0167); ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke();
-        ctx.restore();
+        var sp0 = st.dot ? u2p(st.dot) : u2p(st.pts[0]);
+        var mBox = glyphMask ? { x0: glyphMask.x0 / (glyphK || 1), y0: glyphMask.y0 / (glyphK || 1),
+                                 x1: glyphMask.x1 / (glyphK || 1), y1: glyphMask.y1 / (glyphK || 1) } : null;
+        var mrk = mBox ? [Math.min(S - 26, mBox.x1 + 30), Math.max(26, mBox.y0 + 16)] : [S - 40, 40];
+        var rBase = Math.max(7, box * 0.05);
+        ctx.beginPath(); ctx.arc(mrk[0], mrk[1], rBase, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(63,163,77,.75)'; ctx.lineWidth = Math.max(2, kFit * 1.6); ctx.stroke();
+        /* سهم صغير من العلامة لنقطة البداية */
+        var dx = sp0[0] - mrk[0], dy = sp0[1] - mrk[1], dl = Math.hypot(dx, dy) || 1;
+        var ax = mrk[0] + dx / dl * (rBase + 3), ay = mrk[1] + dy / dl * (rBase + 3);
+        var bx = sp0[0] - dx / dl * (rBase * 0.6), by = sp0[1] - dy / dl * (rBase * 0.6);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+        ctx.setLineDash([3, 5]); ctx.lineWidth = Math.max(2, kFit * 1.2);
+        ctx.strokeStyle = 'rgba(63,163,77,.55)'; ctx.stroke(); ctx.setLineDash([]);
+        /* قياس التداخل: نسبة بكسل العلامة جوه الحبر */
+        try {
+          if (glyphMask) {
+            var hit = 0, tot = 0, kk = glyphK || 1;
+            for (var yy = -rBase; yy <= rBase; yy += 2) for (var xx = -rBase; xx <= rBase; xx += 2) {
+              if (xx * xx + yy * yy > rBase * rBase) continue;
+              tot++;
+              var mxp = Math.round((mrk[0] + xx) * kk), myp = Math.round((mrk[1] + yy) * kk);
+              if (mxp >= 0 && myp >= 0 && mxp < glyphMask.size && myp < glyphMask.size && glyphMask.m[myp * glyphMask.size + mxp]) hit++;
+            }
+            window.__markOverlap = { pct: tot ? Math.round(hit / tot * 100) : 0, hit: hit, tot: tot };
+          }
+        } catch (eMO) {}
       }
-      /* شريط التقدم */
-      var doneW = 0;
-      for (var k2 = 0; k2 < strokes.length; k2++) {
-        if (k2 < si) doneW += strokes[k2].len;
-        else if (k2 === si) doneW += strokes[k2].cum ? strokes[k2].cum[idx] : 0;
-      }
-      var pct = Math.max(0, Math.min(100, Math.round(doneW / totalW * 100)));
-      barFill.style.width = pct + '%';
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
     }
 
