@@ -2385,6 +2385,17 @@ const CURRICULUM = [
     }
 
     if (window.Voice) {
+      /* الحروف الزيادة (٢٩–٣٣): كليب الحرف الأساسي بيقول كلمة حرف تاني
+         («أَلِف . ا . أَسَد» في درس «أَلِف (ا)» وكلمته إِبْرِيق) — فبنقدّم كليب كلمة الدرس. */
+      try {
+        var _exM = /^kg1-ar-let-(29|30|31|32|33)$/.test(String(ls.id || ''));
+        var _lw2 = (window.LETTER_WORDS || {})[ch] || null;
+        var _w2 = (ls.blocks || []).map(function (b) {
+          var m = b && b.t === 'p' ? /كلمة الدرس: (.+)$/.exec(String(b.x || '')) : null;
+          return m ? m[1] : null;
+        }).filter(Boolean)[0] || (_lw2 && _lw2.w);
+        if (_exM && _w2 && Voice.wordKey) { var _wk = Voice.wordKey(_w2); if (_wk) keys.push(_wk); }
+      } catch (eEx) {}
       var lk = Voice.letterKey(ch);
       if (lk) keys.push(lk);
       Voice.loadIndex().then(function (ix) {
