@@ -264,6 +264,23 @@
       var flat = [], comp = [];
       comps.forEach(function (c, ci) {
         comp.push(ci);
+        /* جزء النقطة: مستقيم رفيع قصير ⇒ يتحوّل دايرة مجرى (مفيش وصلة ولا خط) */
+        try {
+          var px = c.pts.map(function (q) { return q[0]; }), py = c.pts.map(function (q) { return q[1]; });
+          var w = Math.max.apply(null, px) - Math.min.apply(null, px);
+          var h = Math.max.apply(null, py) - Math.min.apply(null, py);
+          var mx = Math.max(w, h), mn = Math.min(w, h);
+          if (mx > 0 && mn < mx * 0.15 && mx < 140) {
+            var cx0 = (Math.max.apply(null, px) + Math.min.apply(null, px)) / 2;
+            var cy0 = (Math.max.apply(null, py) + Math.min.apply(null, py)) / 2;
+            var rr0 = mx / 2, ring = [], NP = 16;
+            for (var ni = 0; ni <= NP; ni++) {
+              var an = -Math.PI / 2 + (ni / NP) * Math.PI * 2;
+              ring.push([cx0 + rr0 * Math.cos(an), cy0 + rr0 * Math.sin(an)]);
+            }
+            c = { pts: ring };
+          }
+        } catch (eDot) {}
         c.pts.forEach(function (q) {
           flat.push({ p: [S / 2 + gm.k * (q[0] - gm.cx), S / 2 - gm.k * (q[1] - gm.cy)], c: ci });
         });
