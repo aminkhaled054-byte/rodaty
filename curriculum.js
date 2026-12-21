@@ -2225,6 +2225,17 @@ const CURRICULUM = [
     var s = el('section', 'screen letter-page');
     var LW = window.LETTER_WORDS || {};
     var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')] || null;
+    /* الحروف الزيادة (٢٩–٣٣): الخريطة فيها «ا: أَسَد» — فدرس «أَلِف (ا)» كان بيعرض
+       أَسَد في كارت الكلمة وسطر «قول …» بيقول إِبْرِيق. بنقدّم كلمة الدرس الحقيقية. */
+    try {
+      if (/^kg1-ar-let-(29|30|31|32|33)$/.test(String(ls.id || ''))) {
+        var _lw3 = (ls.blocks || []).map(function (b) {
+          var m = b && b.t === 'p' ? /كلمة الدرس: (.+)$/.exec(String(b.x || '')) : null;
+          return m ? m[1] : null;
+        }).filter(Boolean)[0];
+        if (_lw3) W = { w: _lw3, e: (W && W.e) || (ls.emoji || '') };
+      }
+    } catch (eW3) {}
     var stepsWrap = null;
     try { window.__lessonId = ls.id; } catch (e0) {}
     lessonStarsSnapshot();   /* نقطة البداية للمقارنة في شاشة النهاية */
@@ -3482,6 +3493,9 @@ const CURRICULUM = [
         /* الهيدر بيقول حرف الدرس الحالي — مش صيغة غريبة */
         label: (function () {
           try {
+            /* عنوان الدرس نفسه أولًا: «حرف أَلِف (ا)» بيبان «حرف الألف» لو حسبناه
+               من الحرف، فيبقى نفس عنوان درس «حرف الألف» في راس الشاشة. */
+            if (ls && ls.title && /^\s*حرف\s/.test(String(ls.title))) return String(ls.title).replace(/\s+/g, ' ').trim();
             var L = lessonLetterOf(ls); if (!L) return '';
             var nm = (window.letterName && window.letterName(L)) || '';
             return nm ? ('حرف ' + nm) : ('حرف ' + L);
