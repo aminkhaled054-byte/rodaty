@@ -2147,7 +2147,7 @@ const CURRICULUM = [
   try { window.clearAudioTimers = clearAudioTimers; } catch (e) {}
 
   /* عدّاد النجوم وقت فتح الدرس — شاشة النهاية بتقارن بيه بدل __lastAward */
-  function starsNow() { try { return +((window.App && App.state && App.state.stars) || 0); } catch (eSN) { return 0; } }
+  function starsNow() { try { return +((window.App && App.stars ? App.stars() : ((window.App && App.state && App.state.stars) || 0))); } catch (eSN) { return 0; } }
   /* الحقيقة المباشرة: هل مفتاح نجمة الدرس اتكتب في الجلسة دي؟
      العدّاد مصدر غير مباشر (اتقاس إنه بيفضل ١٥ والكارت يقول «كسبت نجمة»). */
   function lessonStarsGained() {
@@ -2692,7 +2692,7 @@ const CURRICULUM = [
             rvRow.appendChild(ob);
           });
           rv.appendChild(rvRow);
-          var _stN = (window.App && App.state && App.state.stars) || 0;
+          var _stN = (window.App && App.stars ? App.stars() : ((window.App && App.state && App.state.stars) || 0));
           var rvStars = el('div', 'rv-stars');
           for (var _si = 0; _si < Math.max(1, Math.min(10, _stN)); _si++) rvStars.appendChild(el('span', 'rv-star', '★'));
           rvStars.appendChild(el('span', 'rv-stars-n', 'نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stN) : _stN)));
@@ -2733,7 +2733,7 @@ const CURRICULUM = [
                   try { var _nx2 = document.querySelector('.steps-foot .steps-next'); if (_nx2) _nx2.style.display = 'none'; } catch (eNx2) {}
                   try { var _lk2 = document.querySelector('.steps-lock'); if (_lk2) _lk2.style.display = 'none'; } catch (eLk2) {}
                 }, 60);
-                var _tot = (window.App && App.state && App.state.stars) || 0;
+                var _tot = (window.App && App.stars ? App.stars() : ((window.App && App.state && App.state.stars) || 0));
                 host.innerHTML = '';
                 var sm = el('div', 'lesson-sum');
                 sm.appendChild(el('div', 'sum-letter', String(ch)));
@@ -2753,7 +2753,7 @@ const CURRICULUM = [
                 host.appendChild(sm);
                 try { var _dot = document.querySelector('.step-dot.is-on'); if (_dot) _dot.classList.add('is-done'); } catch (eD) {}
               };
-              Celebrate.win({ host: host, stars: ((window.App && App.state && App.state.stars) || 0), title: 'شاطر يا ' + ((window.KidName && window.KidName()) || 'بطل') + '!', sub: 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح', onNext: function () { try { if (window.App && App.refreshStars) App.refreshStars(); } catch (eRS) {} _sum(); } });
+              Celebrate.win({ host: host, stars: ((window.App && App.stars ? App.stars() : ((window.App && App.state && App.state.stars) || 0))), title: 'شاطر يا ' + ((window.KidName && window.KidName()) || 'بطل') + '!', sub: 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح', onNext: function () { try { if (window.App && App.refreshStars) App.refreshStars(); } catch (eRS) {} _sum(); } });
               try { if (navigator.vibrate) navigator.vibrate(30); } catch (eV) {}
               return;
             }
@@ -3181,7 +3181,7 @@ const CURRICULUM = [
           if (idxG >= preSeq.length) {
             prog.textContent = '';
             host.innerHTML = '';
-            var _stars = (window.App && App.state && App.state.stars) || 0;
+            var _stars = (window.App && App.stars ? App.stars() : ((window.App && App.state && App.state.stars) || 0));
             starRow.innerHTML = '';
             /* لو Celebrate موجود، الملخص بيظهر في الأوفيرلاي — فممنوع نسيب شريط
                النجوم فاضي وظاهر في الكارت (كان بيبان كشريط أبيض فاضي) */
@@ -3193,7 +3193,7 @@ const CURRICULUM = [
                   /* بعد ما الأوفيرلاي يتقفل، الكارت مايفضلش فاضي: ملخص ثابت جواه */
                   try {
                     starRow.innerHTML = '<div class="play-star-t">خلصت الألعاب</div>' +
-                      '<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum((window.App && App.state && App.state.stars) || _stars) : _stars) + '</div>';
+                      (function(){ var _n=(window.App && App.stars ? App.stars() : ((window.App && App.state && App.state.stars)||0)); return _n>0 ? ('<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_n) : _n) + '</div>') : ''; })();
                     starRow.style.display = '';
                   } catch (eFill) {}
                   if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
@@ -3205,7 +3205,7 @@ const CURRICULUM = [
             starRow.style.display = '';
             starRow.innerHTML = '<div class="play-star-big">' + (window.SVGI ? SVGI('star', 40) : '') + '</div>' +
               '<div class="play-star-t">خلصت الألعاب</div>' +
-              '<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars) + '</div>';
+              (function(){ var _n=(window.App && App.stars ? App.stars() : ((window.App && App.state && App.state.stars)||0)); return _n>0 ? ('<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_n) : _n) + '</div>') : ''; })();
             try { var _sw = playBox.closest ? playBox.closest('.steps') : null; if (_sw) _sw.classList.add('is-starred'); } catch (eSt) {}
             window.__playSeq = false;
             if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
@@ -3328,8 +3328,8 @@ const CURRICULUM = [
                أو الطفل يدوس «قلتها ✓». في شبكة أمان بعد ٢٥ ثانية عشان مفيش طريق مسدود. */
             { node: step3, todo: 'انطق الحرف بصوتك' },
             { node: step2, todo: 'اكتب الحرف بإيدك' },
-            { node: playBox, todo: 'العب اللعبتين' },   /* الرقم لازم يطابق preSeq (بالونات + فين حرف X؟) */
-            { node: testBox, todo: 'جاوب سؤال المراجعة' }
+            { node: playBox, todo: 'العب اللعبتين' }   /* الرقم لازم يطابق preSeq (بالونات + فين حرف X؟) */
+            /* خطوة الاختبار اتشالت من الدرس: التعلّم صفحة، والاختبار صفحة (البطاقة الفاصلة بتوصلهم) */
           ]
         : [
             { node: step1, todo: 'اسمع الحرف' },
@@ -3380,17 +3380,18 @@ const CURRICULUM = [
           try { if (i === 1 && window.SayNow) SayNow.stopAll(); } catch (eHS) {}
           /* أي تنقّل: نقفل المايك فورًا */
           try { if (i !== 1 && micWrapL && micWrapL.__closeMic) micWrapL.__closeMic(); } catch (eCM) {}
-          window.__inTestStep = (i === 4);
-          if (i === 4) { try { testBox.__mount(); } catch (e) {} }
-          if (i === 3 && stepGame && stepGame.__mount) stepGame.__mount();
-          try { var _sw2 = stepsWrap && stepsWrap.querySelector ? stepsWrap : null; if (_sw2 && i !== 3) _sw2.classList.remove('is-starred'); } catch (eSw2) {}
+          var _nodeNow = stepList[i] && stepList[i].node;
+          window.__inTestStep = (_nodeNow === testBox);
+          if (_nodeNow === testBox) { try { testBox.__mount(); } catch (e) {} }
+          if (_nodeNow === stepGame && stepGame && stepGame.__mount) stepGame.__mount();
+          try { var _sw2 = stepsWrap && stepsWrap.querySelector ? stepsWrap : null; if (_sw2 && _nodeNow !== stepGame) _sw2.classList.remove('is-starred'); } catch (eSw2) {}
           var _nd = stepList[i] && stepList[i].node;
           if (_nd && _nd.__mount) _nd.__mount();
           if (guideL) guideL.arm();
           /* آخر خطوة (اللعب والكلام): نخفي صورة الدرس الكبيرة عشان المايك والتخطي يبانوا فوق الزرار */
           try {
             var _ill = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.pre-ill') : null;
-            if (_ill) _ill.style.display = (i === 1 || i === 4) ? 'none' : '';
+            if (_ill) _ill.style.display = (i === 1 || _nodeNow === testBox) ? 'none' : '';
             /* خطوة الكتابة: صورة أصغر + زرار تحت الكانفس مش فوقه */
             if (hostSection && hostSection.classList) {
               hostSection.classList.toggle('writing-step', i === 2);
@@ -3406,7 +3407,7 @@ const CURRICULUM = [
                 }
               } catch (eSaB) {}
               hostSection.classList.toggle('mic-step', i === 1);
-              hostSection.classList.toggle('play-step', i === 3);
+              hostSection.classList.toggle('play-step', _nodeNow === stepGame);
               if (i === 1) setTimeout(function () { pinNext(hostSection, 5); }, 80);
           /* خطوة الكتابة: الكانفس لازم يتقاس بعد ما يبقى ظاهر (وإلا ارتفاعه صفر) */
           if (i === 2) {
@@ -3420,8 +3421,8 @@ const CURRICULUM = [
             var g = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.lesson-games') : null;
             var nx = stepsWrap ? stepsWrap.querySelector('.steps-next') : null;
             if (g && nx) {
-              if (i === 3 && g.parentNode !== stepsWrap) stepsWrap.insertBefore(g, nx);
-              else if (i !== 3 && g.parentNode === stepsWrap) hostSection.appendChild(g);
+              if (_nodeNow === stepGame && g.parentNode !== stepsWrap) stepsWrap.insertBefore(g, nx);
+              else if (_nodeNow !== stepGame && g.parentNode === stepsWrap) hostSection.appendChild(g);
             }
           } catch (e) {}
         },
