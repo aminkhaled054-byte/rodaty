@@ -3522,7 +3522,31 @@ const CURRICULUM = [
           }, 1200);
         } });
       s.appendChild(stepsWrap);
-      s.__stepsWrap = stepsWrap;   /* عشان نلاقي مكان الزرار من برّه */
+      s.__stepsWrap = stepsWrap;
+      /* خطوة «شوف الحرف في الكلمات» — بلوك المواضع (أول/وسط/آخر) موجود في بيانات
+         الدرس من زمان بس الدرس ٣ خطوات (اسمع · انطق · اكتب) وكان مابيتعرضش خالص،
+         فتصحيح كلمات المواضع كان بيعدّي على الداتا والطفل مش شايفها.
+         بتتضاف في الآخر عشان مؤشرات الخطوات التانية (المايك = ١) تفضل زي ما هي. */
+      try {
+        var _posBlocks = (ls.blocks || []).filter(function (b) {
+          return b && (b.t === 'words' || b.t === 'p' || b.t === 'lines');
+        });
+        if (_posBlocks.length && stepsWrap && stepsWrap.__addStep) {
+          var _posCard = el('div', 'step-card step-pos');
+          _posCard.appendChild(el('div', 'step-h', 'شوف الحرف في الكلمات'));
+          _posBlocks.forEach(function (b) { try { _posCard.appendChild(blockEl(b)); } catch (eB) {} });
+          stepsWrap.__addStep(_posCard);
+          try {
+            var _cards = stepsWrap.querySelectorAll('.step-card');
+            var _AR = ['١', '٢', '٣', '٤', '٥', '٦', '٧'];
+            for (var _ci = 0; _ci < _cards.length; _ci++) {
+              var _h = _cards[_ci].querySelector('.step-h'); if (!_h) continue;
+              var _t = String(_h.textContent || '').replace(/^\s*[٠-٩0-9]+\s*[\)\.]\s*/, '');
+              _h.textContent = _AR[_ci] + ') ' + _t;
+            }
+          } catch (eRn) {}
+        }
+      } catch (ePos) {}   /* عشان نلاقي مكان الزرار من برّه */
     } else {
       s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
     }
