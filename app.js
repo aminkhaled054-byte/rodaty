@@ -669,7 +669,10 @@ var App = (function () {
     card.appendChild(el('div', 'done-star', '<svg viewBox="0 0 24 24" width="104" height="104" aria-hidden="true"><path d="M12 1.8l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.6 5.8 20.9 7 14 2 9.1l6.9-1z" fill="#F5B731" stroke="#C98F00" stroke-width="1.1" stroke-linejoin="round"/></svg>'));
     card.appendChild(el('div', 'done-t', nm ? ('برافو يا ' + nm + '!') : 'برافو يا بَطَل!'));
     /* لو الدرس كان مكتمل قبل كده مفيش نجمة جديدة — النص مايقولش «كسبت نجمة». */
-    var _gotStar = !!(window.__lastAward && window.__lastAward.gained);
+    /* نفس مصدر الحقيقة بتاع كارت الألوان: مفتاح نجمة الدرس، مش __lastAward */
+    var _gotStar = (typeof window.__lessonStarsGained === 'function')
+      ? !!window.__lessonStarsGained()
+      : !!(window.__lastAward && window.__lastAward.gained);
     card.appendChild(el('div', 'done-s', _gotStar ? 'خلصت الدرس وكسبت نجمة' : 'خلصت الدرس'));
 
     /* شخصية الطفل المختارة — هي اللي بتقول برافو */
@@ -682,9 +685,7 @@ var App = (function () {
       card.appendChild(av);
     }
 
-    var stars = +(window.__lessonStars || 0);
-    var _stN = +(state.stars || 0);
-    if (stars > 0 && _stN > 0) card.appendChild(el('div', 'done-stars', 'نجومك: ' + String(_stN)));
+    /* شيب «نجومك: N» اتشال: جملة واحدة ثابتة أوضح لطفل ٥ سنين */
 
     var nx = info.next || null;
     var goBtn = el('button', 'btn sun wide done-next', nx ? ('الدرس الجاي: ' + nx.title + ' ←') : 'يلا نروح الرئيسية ←');

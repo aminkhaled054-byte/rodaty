@@ -1755,7 +1755,7 @@ const CURRICULUM = [
         var gotN = 0;
         try { gotN = +(window.__lessonStars || 0); } catch (e) { gotN = 0; }
         if (!gotN) gotN = stD;   /* النجوم اللي طلعت فعلاً — مش عدد الخطوات */
-        if (gotN) wc.appendChild(el('div', 'wc-s wc-stars', 'نجومك في الدرس: ' + arNum(gotN)));
+        /* شيب نجوم الدرس اتشال — نفس السبب: جملة واحدة ثابتة */
         /* زر الدرس الجاي — الفعل الوحيد في الشاشة، وبيشتغل بالدوس بس */
         var goNext = el('button', 'btn sun wide wc-next', 'الدرس الجاي: ' + nx.title + ' ←');
         goNext.type = 'button';
