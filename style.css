@@ -199,6 +199,8 @@ h2.section-title{font-size: var(--fs-md);margin:22px 0 16px;font-weight:800;disp
 
 /* ---------- منطقة اللعب ---------- */
 .play{position:relative;min-height:420px;display:flex;flex-direction:column}
+/* زر «العب اللعبة» في البطاقة الفاصلة: كان بياخد min-height بتاع كارت اللعبة (٤٢٠px) فبيطلع مستطيل فاضي */
+.br-btn.play{min-height:56px;height:auto}
 .play-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
 .play-top .round{font-weight:900;color:var(--ink-soft);font-size: var(--fs-sm)}
 .dots{display:flex;gap:6px}
