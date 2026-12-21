@@ -534,7 +534,8 @@
               if (gPath[gi].c !== curC) { seg = seg2.slice(); flush(); seg2 = []; curC = gPath[gi].c; }
               seg2.push(gPath[gi].p);
             }
-            if (gIdx < gPath.length) seg2.push(gPath[gIdx].p);   /* الحبر يوصل لمركز المقبض */
+            /* الحبر يوصل لمركز المقبض — بس لو نفس الجزء (ممنوع شريط بين جزئين) */
+            if (gIdx < gPath.length && seg2.length && gPath[gIdx].c === gPath[gIdx - 1].c) seg2.push(gPath[gIdx].p);
             seg = seg2.slice(); flush();
           }
           ctx.restore();
