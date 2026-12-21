@@ -133,6 +133,8 @@
       /* مفيش حكم على السكوت من الكلاينت: لو المقياس قرا صفر والسجل فيه صوت، السيرفر هو الحكم.
          بنبعت إلا لو الملف نفسه فاضي/معدوم. */
       if (!rec.wav) return { ok: false, error: 'silent', heard: '', why: rec.why };
+      /* أقل من ٦٠٠ms صوت = المايك قفل بدري: ما نبعتهاش، نسيب الطفل يكمّل */
+      if ((rec.voicedMs || 0) < 600) return { ok: false, error: 'short', heard: '', voicedMs: Math.round(rec.voicedMs || 0) };
       try { beacon(); } catch (eB1) {}
       /* العرض: whisper. الحكم: DTW على كليب الحرف نفسه. الاتنين مع بعض. */
       var asrP = apiBase() ? fetch(apiBase() + '/api/asr', {

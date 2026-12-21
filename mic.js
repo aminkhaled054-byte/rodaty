@@ -183,7 +183,7 @@ const Mic = (function () {
       } catch (eSec) {}
       busy = true;
       var done = false, heard = '', gotVoice = false, lastVoice = Date.now(), t0 = Date.now();
-      var SILENCE = opts.silence || 3200;      /* ٣٫٢ ثانية سكوت بعد آخر صوت */
+      var SILENCE = opts.silence || 1100;      /* ١٫١ ثانية سكوت بعد آخر صوت — ٣٫٢ كانت بتقطع الكلام */
       var CAP = opts.timeout || 9000;          /* سقف كلي ٩ ثواني */
       var tick = null, srErr = null, softEnd = 0;
       /* فشل التعرّف على الكلام مش معناه إن المايك مقفول: الستريم مفتوح والموجة شغالة.
