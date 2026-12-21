@@ -552,10 +552,9 @@
             var rDot = Math.max(2.5, S * 0.011), coveredN = 0;
             gPath.forEach(function (o, oi) {
               var p = o.p, passedDot = oi < gIdx;
-              if (passedDot) coveredN++;
+              if (passedDot) { coveredN++; return; }   /* اللي عدّى بيختفي — الحبر هو اللي يبان */
               ctx.beginPath(); ctx.arc(p[0], p[1], rDot, 0, Math.PI * 2);
-              ctx.fillStyle = passedDot ? '#2f8f45' : '#c9b48f'; ctx.fill();
-              ctx.lineWidth = Math.max(1, S * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+              ctx.fillStyle = '#b39a6e'; ctx.fill();   /* بني غامق — يبان على البيج */
             });
             /* المقبض: سهم أخضر في اتجاه المسار (زي شاطر) */
             if (gIdx < gPath.length) {
