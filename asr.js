@@ -127,8 +127,12 @@
     var accept = list.filter(function (x) { return x !== word; });
     if (!window.AudioRec) return Promise.resolve({ ok: false, error: 'unsupported' });
     if (window.AudioRec.insecure()) return Promise.resolve({ ok: false, error: 'insecure' });
+    window.__asrAttempts = (window.__asrAttempts || 0) + 1;
+    var _att = window.__asrAttempts;
     return recordUtterance(cb).then(function (rec) {
-      if (!rec || rec.ok === false) return rec;
+      if (!rec || rec.ok === false) { if (rec && rec.error === 'short') window.__asrAttempts = _att; return rec; }
+      /* أول صوت = بداية العدّاد اللي أمين بيحسه */
+      var _tFirst = rec.onsetAt || (Date.now() - (rec.ms || 0));
       if (cb.onDiag) cb.onDiag('wav ' + Math.round((rec.wav || '').length / 1365) + 'kb · ' + Math.round(rec.ms) + 'ms · صوت ' + Math.round(rec.voicedMs) + 'ms');
       /* مفيش حكم على السكوت من الكلاينت: لو المقياس قرا صفر والسجل فيه صوت، السيرفر هو الحكم.
          بنبعت إلا لو الملف نفسه فاضي/معدوم. */
@@ -143,6 +147,11 @@
       }).then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (j) {
           if (!j) return { ok: false, error: 'network' };
+          try {
+            window.__asrLast = { totalMs: Date.now() - _tFirst, serverMs: j.ms || 0,
+              voicedMs: Math.round(rec.voicedMs || 0), attempts: _att, heard: j.text || '', ok: !!j.ok };
+            console.log('[ASR-T] ' + JSON.stringify(window.__asrLast));
+          } catch (eT) {}
           if (j.ok) return { ok: true, heard: j.text || '', text: j.text || '', ms: j.ms, near: !!j.near };
           return { ok: false, error: j.error || 'nomatch', heard: j.text || '', text: j.text || '', near: !!j.near, ms: j.ms };
         })
