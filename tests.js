@@ -400,9 +400,12 @@
       };
       var hearBtn = el('button', 'ts-hear', _svgSound(18) + '<span>اسمع السؤال</span>');
       hearBtn.type = 'button';
-      hearBtn.onclick = function () { hear(q.prompt, answerLetter(q)); };
+      /* ممنوع كليب الحرف كـfallback لصوت السؤال: كان بيقول الإجابة
+         (سؤال ٢ في اختبر نفسك كان بيشغّل letter-alef.mp3 = «ألف، أ، أسد»).
+         مفيش مفتاح للجملة ⇒ TTS، ولو مفيش TTS ⇒ سكوت. الصمت أهون من الإجابة. */
+      hearBtn.onclick = function () { hear(q.prompt); };
       /* السؤال بيتقرا لما يفتح */
-      setTimeout(function () { try { hear(q.prompt, answerLetter(q)); } catch (eP) {} }, 220);
+      setTimeout(function () { try { hear(q.prompt); } catch (eP) {} }, 220);
       if (kind === 'match') { card.appendChild(hearBtn); paintMatch(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       if (kind === 'order') { card.appendChild(hearBtn); paintOrder(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       card.appendChild(hearBtn);
