@@ -105,11 +105,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var vk = L.key + ((window.PlayerVoice && PlayerVoice.girl()) ? '_girl' : '_boy');
     var a = clips[vk] || (clips[vk] = new Audio('assets/sounds/' + vk + '.mp3'));
     a.onerror = function(){ /* لو مفيش نسخة الصوت دي، ارجع للأصل */ var f = clips[L.key] || (clips[L.key] = new Audio('assets/sounds/' + L.key + '.mp3')); f.onended = done; try{ f.play(); }catch(e){ done(); } };
-    a.onended = done;
+    var _fired = false;
+    function fire(){ if(_fired) return; _fired = true; try{ done(); }catch(eD){} }
+    a.onended = fire;
     try {
       var pr = a.play();
-      if(pr && pr.catch) pr.catch(function(){ if(window.Speak) Speak.arabic(L.text); setTimeout(done, 900); });
-    } catch(e){ if(window.Speak) Speak.arabic(L.text); setTimeout(done, 900); }
+      /* سقف أمان من مدة الملف نفسه: لو onended ما جاش، نمشي بعد المدة + ٤٠٠ مللي (٣ ثواني لو المدة مش معروفة) */
+      var _dur = (isFinite(a.duration) && a.duration > 0) ? (a.duration * 1000 + 400) : 3000;
+      setTimeout(fire, _dur);
+      if(pr && pr.catch) pr.catch(function(){ if(window.Speak) Speak.arabic(L.text); setTimeout(fire, 900); });
+    } catch(e){ if(window.Speak) Speak.arabic(L.text); setTimeout(fire, 900); }
   }
   window.__lines = Object.keys(LINES);
 
@@ -306,7 +311,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     ptr.x = (e.clientX/innerWidth)*2 - 1;
     ptr.y = -(e.clientY/innerHeight)*2 + 1;
     ray.setFromCamera(ptr, cam);
-    var hits = ray.intersectObjects(balloons.filter(function(b){ return !b.userData.dead; }), true);
+    var hits = ray.intersectObjects(balloons.filter(function(b){ return !b.userData.dead && b.visible; }), true);
     if(!hits.length){
       /* دوسة في السما: مش سكوت — بعد دوسة فاضية تانية نقول له يدوس على البالونة */
       emptyTaps++;
@@ -338,14 +343,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     sfx('pop'); setTimeout(function(){ sfx('correct'); }, 90);
     heroSet('celebrate');
     if(window.Speak) Speak.arabic(b.userData.letter.replace(/[\u064B-\u0652]/g,''));
-    if(score === ROUNDS - 1) sayLine('onelft');
-    else if(score < 3) sayLine(score === 1 ? 'bravo' : 'ahsant');
-    setTimeout(function(){
+    /* الانتقال بعد ما الجملة تخلص بالكامل — مش بتايمر ثابت (كان ١٢٠٠ مللي و«برافو» ١٨٨٠) */
+    var advance = function(){
       busy = false;
       if(score >= ROUNDS){ finish(); return; }
       round++; dealRound();
       heroSet('idle');
-    }, 1200);
+    };
+    if(score === ROUNDS - 1) sayLine('onelft', advance);
+    else if(score < 3) sayLine(score === 1 ? 'bravo' : 'ahsant', advance);
+    else setTimeout(advance, 1200);
   });
 
   function finish(){

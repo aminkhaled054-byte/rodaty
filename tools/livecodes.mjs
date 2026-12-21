@@ -1,0 +1,24 @@
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const B='https://aminkhaled054-byte.github.io/rodaty';
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:390,height:780,deviceScaleFactor:1});
+await page.goto(B+'/manager.html',{waitUntil:'domcontentloaded'}); await sleep(2500);
+await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='مديرة'); if(b)b.click();});
+await sleep(400);
+await page.evaluate(()=>{const ins=[...document.querySelectorAll('input')].filter(i=>i.offsetParent); const set=(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}; if(ins[0])set(ins[0],'HAMZA-2026'); if(ins[1])set(ins[1],'1234');});
+await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='دخول'&&x.offsetParent); if(b)b.click();});
+await sleep(3500);
+const home = await page.evaluate(()=>({loggedIn: !document.querySelector('.m-auth'), cards:[...document.querySelectorAll('.m-cls-m')].map(e=>(e.textContent||'').trim()).slice(0,4)}));
+await page.screenshot({path:'/downloads/tour/live-manager-v623.png'});
+/* افتح أول قاعة واقرا أكواد الأطفال */
+const opened = await page.evaluate(()=>{const c=document.querySelector('.m-cls-m')||document.querySelector('[data-room]'); if(c){const b=c.closest('button,a,div'); (b||c).click(); return true;} return false;});
+await sleep(2500);
+const kids = await page.evaluate(()=>[...document.querySelectorAll('.m-kid, .m-child, [data-code]')].map(e=>(e.textContent||'').replace(/\s+/g,' ').trim()).slice(0,6));
+const text = await page.evaluate(()=>(document.body.innerText||'').replace(/\n+/g,' | ').slice(0,400));
+await page.screenshot({path:'/downloads/tour/live-room-kids-v623.png'});
+console.log('HOME '+JSON.stringify(home));
+console.log('OPENED '+opened+' KIDS '+JSON.stringify(kids));
+console.log('TEXT '+text);
+await br.close();

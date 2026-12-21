@@ -92,9 +92,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     var vk = L.key + ((window.PlayerVoice && PlayerVoice.girl()) ? '_girl' : '_boy');
     var a = clips[vk] || (clips[vk] = new Audio('assets/sounds/' + vk + '.mp3'));
     a.onerror = function(){ /* لو مفيش نسخة الصوت دي، ارجع للأصل */ var f = clips[L.key] || (clips[L.key] = new Audio('assets/sounds/' + L.key + '.mp3')); f.onended = done; try{ f.play(); }catch(e){ done(); } };
-    a.onended = done;
-    try { var pr = a.play(); if(pr && pr.catch) pr.catch(function(){ if(window.Speak) Speak.arabic(L.text); setTimeout(done, 900); }); }
-    catch(e){ if(window.Speak) Speak.arabic(L.text); setTimeout(done, 900); }
+    var _fired = false;
+    function fire(){ if(_fired) return; _fired = true; try{ done(); }catch(eD){} }
+    a.onended = fire;
+    try { var pr = a.play();
+      /* سقف أمان من مدة الملف: لو onended ما جاش نمشي بعد المدة + ٤٠٠ مللي (٣ ثواني لو المدة مش معروفة) */
+      var _dur = (isFinite(a.duration) && a.duration > 0) ? (a.duration * 1000 + 400) : 3000;
+      setTimeout(fire, _dur);
+      if(pr && pr.catch) pr.catch(function(){ if(window.Speak) Speak.arabic(L.text); setTimeout(fire, 900); }); }
+    catch(e){ if(window.Speak) Speak.arabic(L.text); setTimeout(fire, 900); }
   }
   function sfx(n){ try { if(window.Sound && Sound.sfx && Sound.sfx[n]) Sound.sfx[n](); } catch(e){} }
   function bare(ch){ return ch.replace(/[\u064B-\u0652\u0670]/g,''); }
@@ -299,13 +305,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     sfx('pop'); setTimeout(function(){ sfx('correct'); }, 90);
     heroSet('celebrate');
     hearLetter(f.userData.letter);
-    if(score === ROUNDS-1) sayLine('onelft');
-    else if(score < 3) sayLine(score === 1 ? 'bravo' : 'ahsant');
-    setTimeout(function(){
+    /* الانتقال بعد ما الجملة تخلص — مش بتايمر ثابت */
+    var advance = function(){
       busy = false;
       if(score >= ROUNDS){ finish(); return; }
       round++; dealRound(); heroSet('idle');
-    }, 1300);
+    };
+    if(score === ROUNDS-1) sayLine('onelft', advance);
+    else if(score < 3) sayLine(score === 1 ? 'bravo' : 'ahsant', advance);
+    else setTimeout(advance, 1300);
   });
   document.getElementById('hear').onclick = function(){ hearLetter(target); };
 
