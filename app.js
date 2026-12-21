@@ -1542,6 +1542,12 @@ var App = (function () {
     if (window.Sound && Sound.uiLoad) { try { Sound.uiLoad(); } catch (e) {} }
     document.getElementById('btn-back').addEventListener('click', function () {
       Sound.sfx.tap();
+      /* «←» بيروح لوالد ثابت — history.back() كان بيرجع لللي دخل منه الطفل:
+         من الجسر كان بيرجع للعبة من جولة ١، ومن خطوة ١ بيروح للجسر. */
+      var _h = String(location.hash || '');
+      var _m = /^#\/dars\/([^\/?]+)/.exec(_h);
+      if (_m) { go('#/dars/' + _m[1]); return; }   /* درس · نتيجة · جسر الكتاب → قائمة دروس الكتاب */
+      if (/^#\/(bridge|test)\//.test(_h)) { go('#/home'); return; }
       if (history.length > 1) history.back(); else go('#/home');
     });
     document.getElementById('btn-parents').addEventListener('click', function () {
