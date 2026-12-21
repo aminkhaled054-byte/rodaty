@@ -385,6 +385,7 @@
     }
 
     function draw() {
+      var pct = 0;
       try { advance(); } catch (eAdv) {}
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
@@ -568,10 +569,13 @@
         else {
           if (!gPath) buildGuide();
           if (gPath) {
-            var rDot = Math.max(2.5, S * 0.011), coveredN = 0;
+            var rDot = Math.max(2.5, S * 0.011), coveredN = 0, lastDot = null;
             gPath.forEach(function (o, oi) {
               var p = o.p, passedDot = oi < gIdx;
               if (passedDot) { coveredN++; return; }   /* اللي عدّى بيختفي — الحبر هو اللي يبان */
+              /* النقط ماتتراكبش: لو أقرب من قطرها، اتخطّى */
+              if (lastDot && Math.hypot(p[0] - lastDot[0], p[1] - lastDot[1]) < rDot * 2.6) return;
+              lastDot = p;
               ctx.beginPath(); ctx.arc(p[0], p[1], rDot, 0, Math.PI * 2);
               ctx.fillStyle = '#b39a6e'; ctx.fill();   /* بني غامق — يبان على البيج */
             });
@@ -600,6 +604,16 @@
           }
         }
       } catch (eDT) {}
+      /* التقدّم والعدّاد من نفس مصدر الحالة: gIdx على مسار شاطر */
+      try {
+        if (window.__guideSrc === 'shater' && gPath && gPath.length) {
+          pct = Math.round(100 * gIdx / gPath.length);
+          try { barFill.style.width = pct + '%'; } catch (eBf) {}
+          var lastOf = {}; gPath.forEach(function (o, oi) { lastOf[o.c] = oi; });
+          var doneC = 0; Object.keys(lastOf).forEach(function (cc) { if (gIdx > lastOf[cc]) doneC++; });
+          if (doneC !== si) { si = doneC; try { if (typeof opts.onStroke === 'function') opts.onStroke(si); } catch (eOs) {} }
+        }
+      } catch (ePc) {}
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
     }
 
