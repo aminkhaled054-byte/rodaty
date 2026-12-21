@@ -41,7 +41,7 @@ for(const s of [...keep1,...keep2]){
   rows.push({idx:s.idx,title:s.title,audio:av,has});
   cards += `<section class="card"><div class="num">شاشة ${s.idx}</div>
   <h2>${esc(s.title)}</h2>
-  <img loading="lazy" src="tour/pre-alef/${String(s.idx).padStart(2,'0')}.png" alt="شاشة ${s.idx}">
+  <img src="tour/pre-alef/${String(s.idx).padStart(2,'0')}.png" alt="شاشة ${s.idx}">
   <div class="row"><b>العدّاد</b><span>${esc(s.counter||'—')}</span></div>
   <div class="row"><b>العنوان جوّه الشاشة</b><span>${esc(s.stepH||'—')}</span></div>
   <div class="row"><b>مكتوب إيه</b><span>${esc(s.text||'—')}</span></div>

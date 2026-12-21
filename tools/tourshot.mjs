@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:1});
+await p.goto('https://aminkhaled054-byte.github.io/rodaty/tour-pre-alef.html',{waitUntil:'networkidle2',timeout:60000});
+await new Promise(r=>setTimeout(r,1500));
+const info=await p.evaluate(()=>({cards:document.querySelectorAll('.card').length, imgs:[...document.querySelectorAll('.card img')].filter(i=>i.naturalWidth>0).length, scrollW:document.documentElement.scrollWidth, clientW:document.documentElement.clientWidth, h:document.documentElement.scrollHeight}));
+console.log(JSON.stringify(info));
+await p.screenshot({path:'/downloads/tour/tourpage-top.png'});
+await p.evaluate(()=>window.scrollTo(0,900)); await new Promise(r=>setTimeout(r,700));
+await p.screenshot({path:'/downloads/tour/tourpage-mid.png'});
+await br.close();
