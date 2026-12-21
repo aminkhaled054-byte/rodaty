@@ -18,6 +18,19 @@ window.noTashkeel = noTashkeel;
   M.screens = M.screens || {};
   var h = M.h, btn = M.btn, ar = M.ar;
 
+  /* العدّاد بالكلام لحد ١٠: «٥» في الخط العربي بتتقري «٠» في سكرين صغير
+     (أمين قرا «٥ قاعة» على إنها «٠ قاعة»)، فبنتكلم بدل الرقم. فوق ١٠ أرقام. */
+  var W3 = ['تلات', 'أربع', 'خمس', 'ست', 'سبع', 'تمان', 'تسع', 'عشر'];
+  function countLabel(n, u) {
+    if (n === 0) return 'مفيش ' + u.plural;
+    if (n === 1) return u.one;
+    if (n === 2) return u.two;
+    if (n <= 10) return W3[n - 3] + ' ' + u.plural;
+    return ar(n) + ' ' + u.singular;
+  }
+  var ROOMS_U = { one: 'قاعة واحدة', two: 'قاعتين', plural: 'قاعات', singular: 'قاعة' };
+  var KIDS_U = { one: 'طفل واحد', two: 'طفلين', plural: 'أطفال', singular: 'طفل' };
+
   M.screens.rooms = function (main) {
     var wrap = h('div', 'm-screen');
     var db = M.db;
@@ -84,7 +97,7 @@ window.noTashkeel = noTashkeel;
 
     function load() {
       db.classes().then(function (classes) {
-        count.textContent = ar(classes.length) + ' قاعة';
+        count.textContent = countLabel(classes.length, ROOMS_U);
         list.innerHTML = '';
         if (!classes.length) {
           list.appendChild(h('div', 'm-empty', 'مفيش قاعات لسه — ابدأي بـ«قاعة جديدة».'));
@@ -321,7 +334,7 @@ window.noTashkeel = noTashkeel;
         } catch (e) {}
       })();
       db.children(c.id).then(function (kids) {
-        kCount.textContent = ar(kids.length) + ' طفل';
+        kCount.textContent = countLabel(kids.length, KIDS_U);
         tbody.innerHTML = '';
         if (!kids.length) {
           var tr = h('tr');

@@ -67,6 +67,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 <script src="vendor/three.min.js"></script>
 <script src="hamza-model.js?v=298"></script>
 <script src="puppet.js?v=311"></script>
+<script src="haptics.js"></script>
 <script src="audio.js"></script>
 <script src="speak.js"></script>
 <script>window.ASSET_V = '312';</script>
@@ -125,6 +126,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
   }
 
   /* ===== حالة اللعبة ===== */
+  var emptyTaps = 0;
   var score = 0, round = 1, target = '', mistakes = 0, busy = false;
   var scoreEl = document.getElementById('stars'), roundEl = document.getElementById('round'),
       targetEl = document.getElementById('target-letter'), fpsEl = document.getElementById('fps');
@@ -305,7 +307,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     ptr.y = -(e.clientY/innerHeight)*2 + 1;
     ray.setFromCamera(ptr, cam);
     var hits = ray.intersectObjects(balloons.filter(function(b){ return !b.userData.dead; }), true);
-    if(!hits.length) return;
+    if(!hits.length){
+      /* دوسة في السما: مش سكوت — بعد دوسة فاضية تانية نقول له يدوس على البالونة */
+      emptyTaps++;
+      if(emptyTaps >= 2) showHint('دوس على البالونة نفسها');
+      return;
+    }
+    emptyTaps = 0;
     var obj = hits[0].object;
     while(obj.parent && !obj.userData.labelEl) obj = obj.parent;
     var b = obj;
@@ -314,7 +322,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     if(b.userData.letter !== target){
       b.userData.shake = 0.4;
       mistakes++;
-      sfx('softWrong');
+      /* الصوت المسجّل «حاول تاني» جاي من sayLine تحت — مفيش نغمة غلط مكررة هنا. */
+      try { if (window.Haptic && Haptic.soft) Haptic.soft(); } catch (eH) {}
       heroSet('upset');
       showHint(mistakes > 1 ? 'جرّب تاني، إحنا كلنا بنغلط' : 'استمع كويس وجرّب تاني');
       sayLine(mistakes > 1 ? 'tryagain' : 'qarrab');

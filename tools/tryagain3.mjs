@@ -1,0 +1,26 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9269, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const page=await br.newPage();
+await page.evaluateOnNewDocument(()=>{
+  window.__played=[]; window.__ended=[];
+  const NA=window.Audio;
+  window.Audio=function(src){ const el=new NA(src); window.__lastEl=el; const p=el.play.bind(el);
+    el.play=function(){ try{window.__played.push(String(src).split('/').pop());}catch(e){} return p(); };
+    el.addEventListener('ended',function(){ try{window.__ended.push(Math.round(performance.now()));}catch(e){} });
+    return el; };
+  window.Audio.prototype=NA.prototype;
+});
+await page.goto(B+'/_probe.html',{waitUntil:'load'}); await sleep(400);
+await page.evaluate(()=>{ document.body.click(); });
+await sleep(200);
+console.log('HAS ' + JSON.stringify(await page.evaluate(()=>({sound:!!(window.Sound&&window.Sound.sfx), bad:typeof (window.Sound&&window.Sound.sfx&&window.Sound.sfx.bad)}))));
+await page.evaluate(()=>{ window.__t0=Math.round(performance.now()); window.Sound.sfx.bad(); });
+await sleep(400);
+console.log('AT400 ' + JSON.stringify(await page.evaluate(()=>{const e=window.__lastEl;return e?{src:(e.src||'').split('/').pop(),ct:Math.round(e.currentTime*1000),paused:e.paused,vol:e.volume}:null;})));
+await sleep(900);
+console.log('AT1300 ' + JSON.stringify(await page.evaluate(()=>{const e=window.__lastEl;return {played:window.__played, ended:window.__ended, ct:e?Math.round(e.currentTime*1000):null, paused:e?e.paused:null};})));
+await br.close(); srv.kill();

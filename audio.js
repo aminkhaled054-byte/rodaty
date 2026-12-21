@@ -36,18 +36,42 @@ const Sound = (function () {
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
 
+  /* «حاول تاني» المسجّل — مصدر واحد لكل مسارات الغلط (٣٥ موقع). */
+  var _tryAgain = null, _wrongAt = 0;
+  function softTone() { tone(392, 0.12, 0, 'sine', 0.09); tone(330, 0.16, 0.1, 'sine', 0.08); }
+  function wrongVoice() {
+    if (!enabled) return;
+    try { if (window.Haptic && Haptic.soft) Haptic.soft(); } catch (eWV0) {}
+    var now = Date.now();
+    if (now - _wrongAt < 800) return;   /* ضغطتين ورا بعض = صوت واحد */
+    _wrongAt = now;
+    try {
+      if (!_tryAgain) {
+        _tryAgain = new Audio('assets/sounds/game-try-again.mp3?v=' + (window.ASSET_V || '1'));
+        _tryAgain.preload = 'auto';
+        _tryAgain.volume = 0.9;
+      }
+      try { _tryAgain.currentTime = 0; } catch (eWV1) {}
+      var p = _tryAgain.play();
+      if (p && p.catch) p.catch(function () { softTone(); });
+      return;
+    } catch (eWV2) {}
+    softTone();
+  }
+
   var sfx = {
     tap: function () { tone(520, 0.06, 0, 'triangle', 0.1); },
     tick: function () { tone(880, 0.05, 0, 'square', 0.06); },
     star: function () { tone(1046, 0.07, 0, 'sine', 0.12); tone(1318, 0.09, 0.06, 'sine', 0.1); },
     correct: function () { tone(659, 0.09, 0, 'sine', 0.14); tone(880, 0.09, 0.08); tone(1174, 0.16, 0.16); },
-    /* «حاول تاني»: نغمة ناعمة + هزة قصيرة. مفيش موجة سنّ منشار ولا صوت عطل. */
-    softWrong: function () { tone(392, 0.12, 0, 'sine', 0.09); tone(330, 0.16, 0.1, 'sine', 0.08); try { if (window.Haptic && Haptic.soft) Haptic.soft(); } catch (eSW) {} },
+    /* «حاول تاني»: الصوت المسجّل game-try-again.mp3 (١٠٦٢ مللي) + هزة خفيفة.
+       لو الملف مش اشتغل (نت/فك ترميز) نرجع للنغمة الناعمة، مش لصوت عطل. */
+    softWrong: wrongVoice,
     pop: function () { tone(660, 0.09, 0, 'triangle', 0.12); },
     good: function () { tone(659, 0.1, 0); tone(784, 0.1, 0.09); tone(988, 0.18, 0.18); },
     /* bad = إجابة غلط (٣٥ موقع كلهم إجابات). بقت نفس «حاول تاني» الناعم —
        كانت موجة سنّ منشار حادة، والطفل بيسمعها كصوت عطل مش تشجيع. */
-    bad: function () { tone(392, 0.12, 0, 'sine', 0.09); tone(330, 0.16, 0.1, 'sine', 0.08); try { if (window.Haptic && Haptic.soft) Haptic.soft(); } catch (eB2) {} },
+    bad: wrongVoice,
     win: function () { tone(523, 0.12, 0); tone(659, 0.12, 0.1); tone(784, 0.12, 0.2); tone(1046, 0.3, 0.3); }
   };
 

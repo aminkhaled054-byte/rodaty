@@ -184,9 +184,10 @@
     who.innerHTML = '<i>' + (s.role === 'manager' ? '👩‍💼' : '👩‍🏫') + '</i><b>' + (s.name || '') + '</b>';
     var mid = document.getElementById('m-head-mid');
     if (mid) {
+      var showMode = /[?&]internal=1(&|$)/.test(location.search || '');
       M.db.nursery().then(function (n) {
         mid.innerHTML = '<span class="m-nur">' + n.name + '</span>' +
-          '<span class="m-mode' + (M.mode === 'local' ? ' loc' : '') + '">' + M.modeLabel() + '</span>';
+          (showMode ? '<span class="m-mode' + (M.mode === 'local' ? ' loc' : '') + '">' + M.modeLabel() + '</span>' : '');
       }).catch(function () { mid.innerHTML = ''; });
     }
   }
