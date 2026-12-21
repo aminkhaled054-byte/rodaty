@@ -1735,8 +1735,9 @@ const CURRICULUM = [
     } catch (e) {}
     /* كارت الفوز: الطفل لازم يشوف إنه كسب حاجة */
     try {
-      if (!host.querySelector('.win-card')) {
+      if (!host.querySelector('.win-card[data-lesson="' + String(ls.id) + '"]')) {
         var wc = el('div', 'win-card');
+        try { wc.setAttribute('data-lesson', String(ls.id)); } catch (eWL) {}
         var starWrap = el('div', 'wc-starwrap');
         var svg = '<svg viewBox="0 0 24 24" width="96" height="96" aria-hidden="true"><path d="M12 1.8l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.6 5.8 20.9 7 14 2 9.1l6.9-1z" fill="#F5B731" stroke="#C98F00" stroke-width="1.1" stroke-linejoin="round"/></svg>';
         starWrap.innerHTML = svg + '<span class="wc-sp s1">✦</span><span class="wc-sp s2">✦</span><span class="wc-sp s3">✦</span>';
@@ -2155,6 +2156,13 @@ const CURRICULUM = [
     } catch (eLG2) { return false; }
   }
   function lessonStarsSnapshot() {
+    /* كارت نهاية من زيارة سابقة كان بيفضل في الصفحة، فالنص مايتحدّثش أبدًا */
+    try {
+      var _oldCards = document.querySelectorAll('.win-card, [data-finish]');
+      for (var _ci = 0; _ci < _oldCards.length; _ci++) {
+        if (_oldCards[_ci].parentNode) _oldCards[_ci].parentNode.removeChild(_oldCards[_ci]);
+      }
+    } catch (eOC) {}
     try {
       window.__starsAtOpen = starsNow();
       var snap = {};
