@@ -3360,6 +3360,29 @@ const CURRICULUM = [
         var _hs = playBox.querySelectorAll('.step-h');
         for (var _hi = _hs.length - 1; _hi > 0; _hi--) { if (_hs[_hi].parentNode) _hs[_hi].parentNode.removeChild(_hs[_hi]); }
       }
+      /* أصوات الخطوات الناقصة (قرار أمين ٢١/١٢): خطوة النطق وخطوة الكتابة كانوا صامتين.
+         بنستخدم كليبات موجودة فعلًا في assets/sounds/index.json — مفيش أي تسجيل جديد:
+         النطق  = pre-mic-guide ثم كليب الحرف (letter-*) — الطفل يسمع التعليمات والحرف اللي هيقوله.
+         الكتابة = pre-trace-letter ثم كليب الحرف — يسمع إزاي يكتب الحرف. */
+      var _paLast = { i: -1, t: 0 };
+      function preStepAudio(i) {
+        if (!isPre || !window.Voice || !Voice.seq) return;
+        var now = Date.now();
+        if (_paLast.i === i && (now - _paLast.t) < 6000) return;   /* نفس الخطوة اتعاد رسمها */
+        var lkey = null;
+        try { var _L = lessonLetterOf(ls); lkey = (_L && Voice.letterKey) ? Voice.letterKey(_L) : null; } catch (eL) {}
+        var wkey = null;
+        try { if (typeof _mw !== 'undefined' && _mw && _mw.w && Voice.wordKey) wkey = Voice.wordKey(_mw.w); } catch (eW) {}
+        var plan = null;
+        /* الحرف الأول في الترتيب: أهم حاجة الطفل يسمعها. التعليمات بعدها —
+           ولو كليب التعليمات اتقطع مفيش خسارة في الحرف. */
+        if (i === 1) plan = [lkey, wkey];
+        else if (i === 2) plan = [lkey, wkey, 'pre-trace-letter'];
+        if (!plan) return;
+        _paLast.i = i; _paLast.t = now;
+        try { Voice.seq(plan, {}); } catch (eSeq) {}
+      }
+
       /* البداية من أول خطوة مضمونة جوّه LessonSteps نفسها (startAt = 0) —
          مؤقّت هنا كان بيرجّع الطفل لأول خطوة بعد ما يكون اتنقل، فمنع الألعاب من الظهور. */
       stepsWrap = LessonSteps({ steps: stepList,
@@ -3381,6 +3404,7 @@ const CURRICULUM = [
           try { if (i === 1 && window.SayNow) SayNow.stopAll(); } catch (eHS) {}
           /* أي تنقّل: نقفل المايك فورًا */
           try { if (i !== 1 && micWrapL && micWrapL.__closeMic) micWrapL.__closeMic(); } catch (eCM) {}
+          try { preStepAudio(i); } catch (ePA) {}
           var _nodeNow = stepList[i] && stepList[i].node;
           window.__inTestStep = (_nodeNow === testBox);
           if (_nodeNow === testBox) { try { testBox.__mount(); } catch (e) {} }

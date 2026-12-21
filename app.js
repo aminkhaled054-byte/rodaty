@@ -730,13 +730,29 @@ var App = (function () {
   Screens.ar = function () {
     var s = el('section', 'screen');
     /* حروفي = حروف صف الطفل نفسه، مبنية من دروس منهجه (مش من فهرس ثابت) */
-    var gid = (window.Unlock && Unlock.gradeIndex && Unlock.gradeIndex() >= 0) ? state.grade : null;
+    /* مستوى الطفل: من بروفايله أولًا (pre/kg1/kg2)، وبعدين من فتح المستويات.
+       قبل كده كان بيعتمد على Unlock.gradeIndex + state.grade، والتمهيدي كان
+       بيطلع شايف عنوان «حروف منهج KG1» وقسم «كل حروف الهجاء» — عيب أمين. */
+    var gid = (function () {
+      try {
+        var cands = [];
+        try { var pr = (window.KidProfile && KidProfile.get && KidProfile.get()) || {}; cands.push(pr.level, pr.grade); } catch (e1) {}
+        cands.push(state.curLevel, state.level, state.grade);
+        for (var ci = 0; ci < cands.length; ci++) {
+          var c = cands[ci];
+          if (!c) continue;
+          if (typeof CURRICULUM !== 'undefined' && CURRICULUM.some(function (x) { return x.id === c; })) return c;
+        }
+        if (window.Unlock && Unlock.gradeIndex && Unlock.gradeIndex() >= 0) return state.grade;
+      } catch (e2) {}
+      return null;
+    })();
     var gLv = (gid && typeof CURRICULUM !== 'undefined')
       ? (CURRICULUM.filter(function (x) { return x.id === gid; })[0] || null) : null;
     s.appendChild(el('h1', 'page-title', '🔤 حروفي' + (gLv ? ' · ' + (gLv.short || gLv.name) : ' العربي')));
     s.appendChild(el('p', 'sub', gLv
       ? 'حروف صفّك — دوس على أي حرف تسمعه وتكتبه.'
-      : 'حروف منهج KG1 بالترتيب اللي في كتاب الوزارة — دوس على أي حرف تسمعه وتكتبه.'));
+      : 'حروف صفّك — دوس على أي حرف تسمعه وتكتبه.'));
 
     var grid = el('div', 'grid');
     if (gLv) {

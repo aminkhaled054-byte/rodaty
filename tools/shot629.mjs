@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:1});
+await p.goto('file:///downloads/rodaty-cron/repo/tour-pre-alef.html',{waitUntil:'load'}); await new Promise(r=>setTimeout(r,1200));
+const i=await p.evaluate(()=>({cards:document.querySelectorAll('.card').length, imgs:[...document.querySelectorAll('.card img')].filter(x=>x.naturalWidth>0).length, sw:document.documentElement.scrollWidth, cw:document.documentElement.clientWidth}));
+console.log(JSON.stringify(i));
+await p.screenshot({path:'/downloads/tour/tour629-top.png'});
+await p.evaluate(()=>window.scrollTo(0,1500)); await new Promise(r=>setTimeout(r,600));
+await p.screenshot({path:'/downloads/tour/tour629-mid.png'});
+await br.close();

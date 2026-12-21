@@ -383,3 +383,8 @@ body.in-lesson #tabs{display:none !important}
 body.in-lesson{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 12px)}
 body.in-lesson .steps-next{position:relative;z-index:60;margin-bottom:72px}
 body.in-lesson .steps{padding-bottom:8px}
+
+/* محتوى الشاشة لازم ينزل فوق شريط التابات بمساحة كافية (كان آخر صف
+   في شاشة الحروف بيتقطع ورا الشريط — عيب أمين ٢١/١٢) */
+#app > .screen{ padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)) !important; }
+#app > .screen .grid:last-child{ margin-bottom: 8px; }

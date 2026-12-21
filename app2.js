@@ -260,6 +260,11 @@
     var st = App.state;
     s.appendChild(el('h1', 'page-title', '⚙️ لوحة الأبوين'));
     s.appendChild(el('p', 'sub', 'إعدادات بسيطة — من غير حساب ومن غير إعلانات.'));
+    /* رقم النسخة مكانه هنا (للأبوين) — مش في واجهة الطفل */
+    try {
+      var _vline = el('div', 'ver-line', (window.__verText ? window.__verText() : ''));
+      if (_vline.textContent) { _vline.style.cssText = 'font:11px/1.4 system-ui;color:#8A7A63;direction:ltr;margin:2px 0 8px'; s.appendChild(_vline); }
+    } catch (eV) {}
 
     var card = el('div', 'list-card');
 
