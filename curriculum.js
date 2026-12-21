@@ -766,7 +766,14 @@ const CURRICULUM = [
     }
     if (b.t === 'lines') {
       var l = el('div', 'blk blk-lines');
-      b.x.forEach(function (line) { l.appendChild(el('div', 'bl-line', line)); });
+      /* أشكال الحرف بتكبر بالتدريج: الحرف المفرد كبير، والتكرار وسط، والاسم أصغر —
+         قبل كده التلاتة كانوا بمقاس واحد فالكارت كان بيبان «شرطة صغيرة». */
+      b.x.forEach(function (line, li) {
+        var ln = el('div', 'bl-line', line);
+        ln.style.fontSize = (li === 0 ? '44px' : li === 1 ? '30px' : '22px');
+        ln.style.lineHeight = (li === 0 ? '1.5' : '1.6');
+        l.appendChild(ln);
+      });
       l.appendChild(sayBtn(b.x.join(' . ')));
       return l;
     }

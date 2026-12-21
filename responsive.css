@@ -2071,7 +2071,7 @@ body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-skip{ min-height:34px !im
   body.in-lesson .steps-body{ width:100% !important }
   body.in-lesson .steps-dots{ order:0 !important }
   body.in-lesson .steps-lock{ order:1 !important; margin:0 auto 6px !important; text-align:center !important; font-size:15px !important }
-  body.in-lesson .steps-body{ order:2 !important; flex:1 1 auto !important; justify-content:center !important; min-height:0 !important }
+  body.in-lesson .steps-body{ order:2 !important; flex:1 1 auto !important; justify-content:flex-start !important; min-height:0 !important }
   body.in-lesson .steps-foot{ order:3 !important }
   body.in-lesson .step-card{ width:100% !important; max-width:720px !important; margin-left:auto !important; margin-right:auto !important }
   body.in-lesson .letter-page, body.in-lesson .step-node .letter-page{ width:100% !important; max-width:720px !important; margin-left:auto !important; margin-right:auto !important }
@@ -2081,3 +2081,18 @@ body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-skip{ min-height:34px !im
   }
   body.in-lesson .write-wrap canvas, body.in-lesson .write-wrap svg{ max-width:100% !important }
 }
+
+/* خطوة «شوف الحرف في الكلمات»: ممنوع تحديد نص بالضغط الطويل (الخلفية الزرقاء
+   اللي كانت بتظهر ورا العناوين)، والمحتوى يبدأ من فوق مش في نص الكارت. */
+body.in-lesson .letter-page, body.in-lesson .step-card{
+  -webkit-user-select:none !important; user-select:none !important;
+  -webkit-touch-callout:none !important;
+}
+body.in-lesson ::selection{ background:transparent !important; color:inherit !important }
+body.in-lesson .step-pos{ align-content:flex-start !important; justify-content:flex-start !important }
+body.in-lesson .step-card{ flex:0 0 auto !important }
+body.in-lesson .step-pos .blk-lines{ display:flex !important; flex-direction:column !important; gap:2px !important; align-items:center !important }
+
+/* مفيش فراغ فوق المحتوى: كارت الخطوة يبدأ من فوق بدل ما يتوسّط رأسيًا
+   (كان بيخلّي نص الشاشة فاضي قبل المحتوى على التابلت). */
+body.in-lesson .letter-page .step-node.step-card{ margin-top:0 !important; margin-bottom:auto !important }
