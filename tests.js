@@ -547,11 +547,57 @@
     var go = el('button', 'br-btn', 'ابدأ الاختبار');
     go.type = 'button';
     go.onclick = function () { App.go('#/test/' + lessonId); };
+
+    /* زرار «العب اللعبة»: بيفتح لعبة الدرس الحقيقية جوّه البطاقة الفاصلة.
+       مش كارت فاضي ومش بيانات معلنة — المحرّك هو اللي بيرسم اللعبة.
+       بيانات اللعبة: من الدرس نفسه لو موجودة (الحروف)، وإلا من سؤال الدرس الأول
+       (أرقام/ألوان/أشكال/مهارات/سور) — عشان كل الـ٣٨ درس يكون لهم لعبة حقيقية. */
+    var play = el('button', 'br-btn play', 'العب اللعبة');
+    play.type = 'button';
+    var gameHost = el('div', 'br-game');
+    function lessonGameData() {
+      try {
+        var L = null;
+        (typeof CURRICULUM !== 'undefined' ? CURRICULUM : []).forEach(function (lv) {
+          (lv.subjects || []).forEach(function (su) { (su.books || []).forEach(function (bk) {
+            (bk.lessons || []).forEach(function (l) { if (l && l.id === lessonId) L = l; });
+          }); });
+        });
+        if (L && L.game && L.game.find && L.game.find.answer) return { answer: L.game.find.answer, choices: (L.game.find.choices || []).slice(0, 3) };
+      } catch (e0) {}
+      try {
+        var q = byLesson(lessonId)[0];
+        if (q && q.answer != null) {
+          var ch = (q.options || []).filter(function (o) { return String(o) !== String(q.answer); }).slice(0, 3);
+          if (ch.length) return { answer: String(q.answer), choices: ch.map(String) };
+        }
+      } catch (e1) {}
+      return null;
+    }
+    play.onclick = function () {
+      var data = lessonGameData();
+      if (!data || !window.startGame) { play.textContent = 'مفيش لعبة للدرس ده'; play.disabled = true; return; }
+      play.style.display = 'none'; go.style.display = 'none'; back.style.display = 'none';
+      gameHost.style.display = '';
+      try { window.__lessonGame = { kind: 'find', data: { answer: data.answer, choices: data.choices }, back: null }; } catch (eG) {}
+      var done = false;
+      function finish() {
+        if (done) return; done = true;
+        gameHost.style.display = 'none';
+        play.textContent = 'لعبت اللعبة ✓ العب تاني';
+        play.style.display = ''; go.style.display = ''; back.style.display = '';
+      }
+      try { window.startGame('find', gameHost, finish); } catch (eS) { finish(); }
+      setTimeout(function () { try { if (gameHost.children.length) return; } catch (e) {} finish(); }, 4000);
+    };
+    card.appendChild(play);
     card.appendChild(go);
     var back = el('button', 'br-btn alt', 'ارجع للدرس');
     back.type = 'button';
     back.onclick = function () { App.go('#/dars/' + (window.__lastBook || 'pre-letters') + '/' + (window.__lastIdx || 0)); };
     card.appendChild(back);
+    card.appendChild(gameHost);
+    try { gameHost.style.display = 'none'; } catch (eGH) {}
     s.appendChild(card);
     try {
       var st = document.createElement('style');
@@ -561,7 +607,9 @@
         + '.br-h{font-size:22px;font-weight:900;color:#2F6F63;margin:6px 0 4px}'
         + '.br-s{font-size:14px;color:#6B5B4B;margin-bottom:16px;line-height:1.6}'
         + '.br-btn{width:100%;border:0;border-radius:18px;padding:15px;font-size:17px;font-weight:900;background:#2F6F63;color:#fff;margin-top:8px;font-family:inherit}'
-        + '.br-btn.alt{background:#FFF3D6;color:#8A5A0B;border:2px solid #F5D48A}';
+        + '.br-btn.alt{background:#FFF3D6;color:#8A5A0B;border:2px solid #F5D48A}'
+        + '.br-btn.play{background:#FFC53D;color:#4A3427;border:2px solid #E0A200}'
+        + '.br-game{margin-top:10px;text-align:right}';
       s.appendChild(st);
     } catch (eSt) {}
     return s;
