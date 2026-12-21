@@ -1,0 +1,16 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9304, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:390,height:780,deviceScaleFactor:1});
+await page.goto(B+'/manager.html?demo=1&t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2000);
+await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='مديرة'); if(b)b.click();}); await sleep(250);
+await page.evaluate(()=>{const ins=[...document.querySelectorAll('input')].filter(i=>i.offsetParent); const set=(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}; if(ins[0])set(ins[0],'HAMZA-2026'); if(ins[1])set(ins[1],'1234');});
+await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='دخول'&&x.offsetParent); if(b)b.click();}); await sleep(2500);
+const cards = await page.evaluate(()=>[...document.querySelectorAll('.m-cls, .m-cls-m, .m-cls-n, [class*="m-cls"]')].map(e=>e.className+': '+(e.innerText||'').replace(/\n/g,' · ').slice(0,50)).slice(0,12));
+const db = await page.evaluate(()=>{ const d=JSON.parse(localStorage.getItem('rodaty.mgr.v1')||'{}'); return {classes:(d.classes||[]).map(c=>c.name), kids:(d.children||[]).length, perClass:(d.classes||[]).map(c=>({n:c.name, k:(d.children||[]).filter(k=>k.class_id===c.id).length})) }; });
+console.log('CARDS '+JSON.stringify(cards));
+console.log('DB '+JSON.stringify(db));
+await br.close(); srv.kill();
