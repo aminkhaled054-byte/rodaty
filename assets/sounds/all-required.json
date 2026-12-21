@@ -2,7 +2,7 @@
 "voice": "Achernar",
 "format": "wav",
 "scope": "all",
-"count": 1405,
+"count": 1406,
 "id_scheme": "kind + \"-\" + sha1(text.strip())[:10]",
 "items": [
 {
@@ -7028,6 +7028,11 @@
 {
 "id": "question-487e66d016",
 "text": "وصّل كل كلمة بمعناها",
+"kind": "question"
+},
+{
+"id": "question-408f064522",
+"text": "إيه الكلمة اللي تبدأ بحرف «أ»؟",
 "kind": "question"
 }
 ]
