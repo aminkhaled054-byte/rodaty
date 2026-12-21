@@ -111,6 +111,16 @@
       if (window.Sound) Sound.sfx.tap();
       App.render();
     }));
+    /* أقل مدة راحة قبل ما زرار الطفل يظهر — ٢ إلى ١٠ دقايق، الافتراضي ٣ */
+    var bms = +f.breakMinSecs;
+    if (!(bms >= 120 && bms <= 600)) bms = 180;
+    function bmsLabel(v) { return (v / 60) + ' دقيقة'; }
+    mainBreak.appendChild(el('div', 'r-sub', 'زرار «أنا جاهز أكمل» بيظهر بعد ' + bmsLabel(bms)));
+    mainBreak.appendChild(chips([120, 180, 300, 600], bms, bmsLabel, function (v) {
+      var o = fam(); o.breakMinSecs = v; famSet(o);
+      if (window.Sound) Sound.sfx.tap();
+      App.render();
+    }));
     if (window.BreakCycle) {
       var stt = BreakCycle.status();
       if (stt.until) {

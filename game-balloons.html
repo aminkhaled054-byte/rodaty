@@ -358,11 +358,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 
   function finish(){
     sfx('win');
-    document.getElementById('ws').textContent = mistakes === 0 ? '⭐⭐⭐' : (mistakes <= 2 ? '⭐⭐' : '⭐');
-    document.getElementById('wp').textContent = mistakes === 0 ? 'خلصت من غير ولا محاولة زيادة'
+    /* نجوم شاشة النهاية = نفس عدّاد النجوم اللي فوق بالظبط (كان ٥ فوق و٢ تحت) */
+    var _starN = Math.max(1, Math.min(ROUNDS, score));
+    document.getElementById('ws').textContent = new Array(_starN + 1).join('⭐');
+    var _mTxt = mistakes === 0 ? 'خلصت من غير ولا محاولة زيادة'
       : mistakes === 1 ? 'خلصت بمحاولة زيادة واحدة'
       : mistakes === 2 ? 'خلصت بمحاولتين زيادة'
       : (mistakes <= 10 ? 'خلصت بـ' + AR(mistakes) + ' محاولات زيادة' : 'خلصت بـ' + AR(mistakes) + ' محاولة زيادة');
+    document.getElementById('wp').textContent = 'جبت ' + AR(score) + ' من ' + AR(ROUNDS) + ' — ' + _mTxt;
     document.getElementById('win').classList.add('on');
     sayLine(mistakes === 0 ? 'allstars' : 'lessondone');
   }
@@ -397,8 +400,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     balloons.forEach(function(b){
       var u = b.userData;
       if(u.dead) return;
-      u.spin.rotation.y = Math.sin(now/1400 + u.phase)*0.24;
-      u.spin.rotation.z = Math.sin(now/1100 + u.phase)*0.05;
+      /* الحرف ثابت في وش الطفل: اللف حول Y كان بيقلبه/يعكسه، ولف Z كان بيميّل الحرف
+         فالنقط بتتزحزح عن موضعها. البالونة نفسها لسه بتتمايل أفقي ورأسي. */
+      u.spin.rotation.y = 0;
+      u.spin.rotation.z = 0;
       /* صعود مستمر + تمايل أفقي — مقاس من المرجع: ٩٥–١٦٠ بكسل/ثانية و±١٤ بكسل */
       /* ١.٤ معامل التحويل من العالم للشاشة (مقاس: ٩٠ بكسل/ث على الشاشة مقابل ١٢٥ في العالم) */
       if(u.risePx === undefined) u.risePx = (95 + Math.random()*65) * 1.03;

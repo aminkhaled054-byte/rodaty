@@ -16,10 +16,10 @@
     try { return JSON.parse(localStorage.getItem('rodaty_family') || '{}') || {}; }
     catch (e) { return {}; }
   }
-  /* أقل مدة راحة قبل ما زرار الطفل يظهر (افتراضي ٦٠ ثانية) */
+  /* أقل مدة راحة قبل ما زرار الطفل يظهر — افتراضي ٣ دقايق، والمدى ٢–١٠ دقايق */
   function minRestMs() {
     var v = +fam().breakMinSecs;
-    if (!(v >= 20 && v <= 600)) v = 60;
+    if (!(v >= 120 && v <= 600)) v = 180;
     return v * 1000;
   }
   function breakMs() {
@@ -117,7 +117,7 @@
         '<div class="eb-count"></div>' +
         '<div class="eb-bar"><i></i></div>' +
         '<div class="eb-time"></div>' +
-        '<button class="eb-go" type="button">عينيك ارتاحت؟ نكمّل</button>' +
+        '<button class="eb-go" type="button">أنا جاهز أكمل</button>' +
         '<button class="eb-btn" type="button">يلا نتفرج على فيديوهات عالم حمزة</button>' +
         '<div class="eb-note">الشاشة بترتاح شوية — العب بعد كده</div>' +
         '<button class="eb-parent" type="button">للأهل</button>' +

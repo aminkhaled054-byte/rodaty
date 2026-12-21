@@ -658,7 +658,7 @@
       try { if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win(); } catch (e3) {}
       try { if (window.Praise && Praise.show) Praise.show(); } catch (e4) {}
       try { if (typeof opts.onDone === 'function') opts.onDone(); } catch (e5) {}
-      head.textContent = 'برافو! كتبت الحرف';
+      head.textContent = isDigit ? 'برافو! كتبت الرقم' : 'برافو! كتبت الحرف';
     }
 
     var hintCalls = 0, lastDown = null;
