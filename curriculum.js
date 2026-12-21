@@ -1741,7 +1741,8 @@ const CURRICULUM = [
         starWrap.innerHTML = svg + '<span class="wc-sp s1">✦</span><span class="wc-sp s2">✦</span><span class="wc-sp s3">✦</span>';
         wc.appendChild(starWrap);
         wc.appendChild(el('div', 'wc-t', 'برافو يا بَطَل!'));
-        wc.appendChild(el('div', 'wc-s', (window.__lastAward && window.__lastAward.gained) ? 'خلصت الدرس وكسبت نجمة' : 'خلصت الدرس'));
+        /* الحقيقة هي فرق العدّاد — __lastAward كان بيقول «كسبت نجمة» والحارس مانعها */
+        wc.appendChild(el('div', 'wc-s', lessonStarsGained() ? 'خلصت الدرس وكسبت نجمة' : 'خلصت الدرس'));
         /* R11: عدد نجوم الدرس (كل خطوة = نجمة) — مقيس من نقاط الخطوات نفسها */
         var stN = 0, stD = 0;
         try {
@@ -2136,12 +2137,20 @@ const CURRICULUM = [
   function clearAudioTimers() { for (var i = 0; i < _audioTimers.length; i++) { try { clearTimeout(_audioTimers[i]); } catch (e) {} } _audioTimers = []; }
   try { window.clearAudioTimers = clearAudioTimers; } catch (e) {}
 
+  /* عدّاد النجوم وقت فتح الدرس — شاشة النهاية بتقارن بيه بدل __lastAward */
+  function starsNow() { try { return +((window.App && App.state && App.state.stars) || 0); } catch (eSN) { return 0; } }
+  function lessonStarsGained() {
+    try { var o = window.__starsAtOpen; if (o == null) return false; return starsNow() > +o; } catch (eLG2) { return false; }
+  }
+  function lessonStarsSnapshot() { try { window.__starsAtOpen = starsNow(); } catch (eLS) {} }
+
   function letterLessonPage(ls, ch, bookId, idx, hostSection) {
     var s = el('section', 'screen letter-page');
     var LW = window.LETTER_WORDS || {};
     var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')] || null;
     var stepsWrap = null;
     try { window.__lessonId = ls.id; } catch (e0) {}
+    lessonStarsSnapshot();   /* نقطة البداية للمقارنة في شاشة النهاية */
     function goStep(i) {
       clearAudioTimers();
       if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1);
