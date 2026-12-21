@@ -334,7 +334,27 @@
       } catch (eBG) { glyphMask = null; glyphCv = null; window.__inkErr = String(eBG); }
     }
 
+    /* تقدّم المقبض: النقطة الجاية بتتعلّم لو الإصبع قرب منها */
+    function advance() {
+      if (!gPath) buildGuide();
+      if (!gPath) return;
+      var tol = Math.max(14, S * 0.075);
+      var guard = 0;
+      while (gIdx < gPath.length && guard++ < 40) {
+        var q = gPath[gIdx].p, hit = false;
+        for (var i = 0; i < inkPts.length; i++) {
+          var a = inkPts[i]; if (!a) continue;
+          if (Math.hypot(a[0] - q[0], a[1] - q[1]) <= tol) { hit = true; break; }
+        }
+        if (!hit) break;
+        gIdx++;
+        try { if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (eS) {}
+      }
+      window.__gIdx = gIdx;
+    }
+
     function draw() {
+      try { advance(); } catch (eAdv) {}
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
       /* الحرف الحقيقي من مسار SVG — هو المرجع، مفيش كتل */
@@ -452,36 +472,27 @@
         var gmP = glyphGeom(gch, box * 0.92);
         var comps = dotsFor(gch);
         if (!comps) { loadDots().then(function (d) { if (d) draw(); }); }
-        else if (gmP) {
-          var toPx = function (q) { return [S / 2 + gmP.k * (q[0] - gmP.cx), S / 2 - gmP.k * (q[1] - gmP.cy)]; };
-          var rDot = Math.max(2.5, S * 0.011), first = true, count = 0, coveredN = 0;
-          comps.forEach(function (c) {
-            c.pts.forEach(function (q) {
-              var p = toPx(q); count++;
-              var passedDot = false;
-              var _c0 = 0;
-              try {
-                if (inkPts && inkPts.length) {
-                  var lim = Math.max(12, S * 0.055);
-                  for (var iq = 0; iq < inkPts.length; iq++) {
-                    var qq = inkPts[iq]; if (!qq) continue;
-                    if (Math.hypot(qq[0] - p[0], qq[1] - p[1]) <= lim) { passedDot = true; break; }
-                  }
-                }
-              } catch (ePD) {}
-              ctx.beginPath(); ctx.arc(p[0], p[1], rDot, 0, Math.PI * 2);
+        else {
+          if (!gPath) buildGuide();
+          if (gPath) {
+            var rDot = Math.max(2.5, S * 0.011), coveredN = 0;
+            gPath.forEach(function (o, oi) {
+              var p = o.p, passedDot = oi < gIdx;
               if (passedDot) coveredN++;
-              ctx.fillStyle = passedDot ? '#2f8f45' : (first ? '#1FB84C' : '#7a6142'); ctx.fill();
+              ctx.beginPath(); ctx.arc(p[0], p[1], rDot, 0, Math.PI * 2);
+              ctx.fillStyle = passedDot ? '#2f8f45' : '#c9b48f'; ctx.fill();
               ctx.lineWidth = Math.max(1, S * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
-              if (first) {
-                ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(6, S * 0.030), 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(63,163,77,.85)'; ctx.lineWidth = Math.max(2, S * 0.008); ctx.stroke();
-                first = false;
-              }
             });
-          });
-          window.__dotCount = count;
-          window.__coveredCount = coveredN;
+            /* المقبض على النقطة الحالية */
+            if (gIdx < gPath.length) {
+              var hp = gPath[gIdx].p;
+              ctx.beginPath(); ctx.arc(hp[0], hp[1], Math.max(8, S * 0.036), 0, Math.PI * 2);
+              ctx.strokeStyle = '#1FB84C'; ctx.lineWidth = Math.max(3, S * 0.013); ctx.stroke();
+              ctx.beginPath(); ctx.arc(hp[0], hp[1], Math.max(4, S * 0.017), 0, Math.PI * 2);
+              ctx.fillStyle = '#1FB84C'; ctx.fill();
+            }
+            window.__dotCount = gPath.length; window.__coveredCount = coveredN;
+          }
         }
       } catch (eDT) {}
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
