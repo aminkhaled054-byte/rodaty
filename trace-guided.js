@@ -368,15 +368,15 @@
         if (best.s > sCur) sCur = best.s;
       } else {
         missN++;
-        /* احتياطي: الإصبع مشي، نحرّك المقبض بمقدار المشي في اتجاه المماس */
-        if (missN >= 2 && inkPts.length >= 2) {
+        /* احتياطي محدود: الإصبع قريب من المسار بس مش على مقطع في النافذة */
+        if (missN >= 2 && inkPts.length >= 2 && best && best.d <= Math.max(60, S * 0.20)) {
           var p1 = inkPts[inkPts.length - 1], p0 = inkPts[inkPts.length - 2];
           if (p1 && p0) {
             var mv = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
             var si = segAt(sCur), A = gPath[si].p, B2 = gPath[Math.min(si + 1, gPath.length - 1)].p;
             var tx = B2[0] - A[0], ty = B2[1] - A[1], tl = Math.hypot(tx, ty) || 1;
-            var vx = p1[0] - p0[0], vy = p1[1] - p0[1];
-            if ((vx * tx + vy * ty) / (tl * (Math.hypot(vx, vy) || 1)) > 0.2) sCur = Math.min(gL, sCur + mv);
+            var vx = p1[0] - p0[0], vy = p1[1] - p0[1], vl = Math.hypot(vx, vy) || 1;
+            if ((vx * tx + vy * ty) / (tl * vl) > 0.3) sCur = Math.min(gL, sCur + mv * 0.9);
           }
         }
       }
