@@ -485,8 +485,8 @@
           }
         }
       });
-      /* النقط (نقطة الحرف) */
-      strokes.forEach(function (s, k) {
+      /* النقط (نقطة الحرف) — لما مسارات شاطر شغالة، النقط بقت في gPath نفسها */
+      if (window.__guideSrc !== 'shater') strokes.forEach(function (s, k) {
         if (!s.dot) return;
         if (k > si) return;   /* النقطة بتظهر لما يبقى دورها */
         var c = u2p(s.dot);
