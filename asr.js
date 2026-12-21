@@ -151,6 +151,14 @@
             window.__asrLast = { totalMs: Date.now() - _tFirst, serverMs: j.ms || 0,
               voicedMs: Math.round(rec.voicedMs || 0), attempts: _att, heard: j.text || '', ok: !!j.ok };
             console.log('[ASR-T] ' + JSON.stringify(window.__asrLast));
+            /* عنصر مخفي يقراه وكيل الجهاز من الـDOM */
+            try {
+              var _el = document.getElementById('asr-t');
+              if (!_el) { _el = document.createElement('div'); _el.id = 'asr-t';
+                _el.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';
+                document.body.appendChild(_el); }
+              _el.textContent = JSON.stringify(window.__asrLast);
+            } catch (eEl) {}
           } catch (eT) {}
           if (j.ok) return { ok: true, heard: j.text || '', text: j.text || '', ms: j.ms, near: !!j.near };
           return { ok: false, error: j.error || 'nomatch', heard: j.text || '', text: j.text || '', near: !!j.near, ms: j.ms };
