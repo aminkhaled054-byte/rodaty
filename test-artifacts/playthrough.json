@@ -1,5 +1,5 @@
 {
- "at": "2026-12-21T10:46:58.373Z",
+ "at": "2026-12-21T10:54:12.187Z",
  "url": "http://127.0.0.1:8899",
  "failures": 0,
  "checks": 88,
@@ -8,10 +8,10 @@
    "name": "رقم النسخة مصدر واحد (sw = version.json = meta = APP_VER)",
    "ok": true,
    "detail": {
-    "sw": "hamza-v620",
-    "json": "hamza-v620",
-    "meta": "hamza-v620",
-    "appVer": "hamza-v620"
+    "sw": "hamza-v621",
+    "json": "hamza-v621",
+    "meta": "hamza-v621",
+    "appVer": "hamza-v621"
    }
   },
   {
@@ -21,7 +21,7 @@
     "entryAudio": [
      {
       "src": "play http://127.0.0.1:8899/assets/sounds/pre-let-0.mp3?v=389",
-      "t": 1797849960002
+      "t": 1797850393948
      }
     ]
    }
@@ -174,7 +174,7 @@
     "hintPlays": [
      {
       "src": "play http://127.0.0.1:8899/assets/sfx/ui-click.ogg?v=389",
-      "t": 1797849967324
+      "t": 1797850401306
      }
     ]
    }
@@ -205,7 +205,7 @@
     "hasMD": true,
     "ar": {
      "busy": true,
-     "startedAt": 1797849967334,
+     "startedAt": 1797850401316,
      "peak": 0.647,
      "voicedMs": 48,
      "stream": true
@@ -220,7 +220,7 @@
    "name": "pre-letters0-s1: رقم النسخة ظاهر في لوحة ⋯",
    "ok": true,
    "detail": {
-    "verTxt": "نسخة v620"
+    "verTxt": "نسخة v621"
    }
   },
   {
@@ -756,9 +756,9 @@
    "detail": {
     "q": "فين حرف «أ»؟",
     "opts": [
-     "ت",
      "أ",
-     "ب"
+     "ب",
+     "ت"
     ]
    }
   },
@@ -787,9 +787,9 @@
    "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 2 خياراتها صور حقيقية",
    "ok": true,
    "detail": [
-    "assets/img/word-meem-600.webp",
-    "assets/img/word-taa-600.webp",
-    "assets/img/word-alef-600.webp"
+    "assets/img/word-alef-600.webp",
+    "assets/img/word-baa-600.webp",
+    "assets/img/word-taa-600.webp"
    ]
   },
   {
@@ -814,9 +814,9 @@
    "detail": {
     "q": "فين حرف «أ»؟",
     "opts": [
-     "ب",
      "ت",
-     "أ"
+     "أ",
+     "ب"
     ]
    }
   },
@@ -845,9 +845,9 @@
    "name": "pre-letters0-s3-g2: «اسمع واختار» جولة 4 خياراتها صور حقيقية",
    "ok": true,
    "detail": [
-    "assets/img/word-taa-600.webp",
-    "assets/img/word-baa-600.webp",
-    "assets/img/word-alef-600.webp"
+    "assets/img/word-meem-600.webp",
+    "assets/img/word-alef-600.webp",
+    "assets/img/word-baa-600.webp"
    ]
   },
   {
@@ -872,9 +872,9 @@
    "detail": {
     "q": "فين حرف «أ»؟",
     "opts": [
+     "ت",
      "أ",
-     "ب",
-     "ت"
+     "ب"
     ]
    }
   },
@@ -990,22 +990,24 @@
     "plays": [
      "pre-let-0.mp3",
      "praise-generic-3.mp3",
-     "praise-generic-1.mp3",
-     "letter-alef.mp3",
-     "letter-alef.mp3",
-     "letter-alef.mp3",
-     "game-try-again.mp3",
-     "question-a23ec29c08.mp3",
-     "word-%D8%A3%D8%B3%D8%AF.mp3",
-     "game-try-again.mp3",
-     "question-a23ec29c08.mp3",
-     "game-try-again.mp3",
-     "word-%D8%A3%D8%B3%D8%AF.mp3",
-     "game-try-again.mp3",
-     "question-a23ec29c08.mp3",
-     "letter-alef.mp3",
      "praise-generic-4.mp3",
+     "letter-alef.mp3",
+     "letter-alef.mp3",
+     "letter-alef.mp3",
+     "letter-alef.mp3",
+     "praise-generic-3.mp3",
+     "word-%D8%A3%D8%B3%D8%AF.mp3",
+     "question-a23ec29c08.mp3",
+     "word-%D8%A3%D8%B3%D8%AF.mp3",
+     "praise-generic-4.mp3",
+     "question-a23ec29c08.mp3",
+     "game-try-again.mp3",
+     "word-%D8%A3%D8%B3%D8%AF.mp3",
+     "game-try-again.mp3",
+     "question-a23ec29c08.mp3",
+     "game-try-again.mp3",
      "praise-generic-1.mp3",
+     "praise-generic-2.mp3",
      "question-4089db190c.mp3"
     ]
    }

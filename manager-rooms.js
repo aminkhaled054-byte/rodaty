@@ -30,6 +30,7 @@ window.noTashkeel = noTashkeel;
   }
   var ROOMS_U = { one: 'قاعة واحدة', two: 'قاعتين', plural: 'قاعات', singular: 'قاعة' };
   var KIDS_U = { one: 'طفل واحد', two: 'طفلين', plural: 'أطفال', singular: 'طفل' };
+  var TEACHERS_U = { one: 'معلمة واحدة', two: 'معلمتين', plural: 'معلمات', singular: 'معلمة' };
 
   M.screens.rooms = function (main) {
     var wrap = h('div', 'm-screen');
@@ -112,8 +113,9 @@ window.noTashkeel = noTashkeel;
           b.type = 'button';
           b.innerHTML =
             '<span class="m-cls-n">' + c.name + '</span>' +
-            '<span class="m-cls-m">' + M.levelName(c.level) + ' · ' + ar(c.children_count) + ' طفل' +
-            (c.teacher ? ' · ' + c.teacher : '') + '</span>';
+            /* «·» جنب رقم عربي بيتقري صفر (٥ · = ٥٠). فاصل واضح + العدّ بالكلام. */
+            '<span class="m-cls-m">' + M.levelName(c.level) + ' — ' + countLabel(c.children_count, KIDS_U) +
+            (c.teacher ? ' — ' + c.teacher : '') + '</span>';
           b.onclick = function () { M.state.classId = c.id; load(); };
           list.appendChild(b);
         });
@@ -127,7 +129,7 @@ window.noTashkeel = noTashkeel;
       var head = h('div', 'm-detail-head');
       var ttl = h('div', 'm-detail-ttl');
       ttl.appendChild(h('b', null, clsLabel(c.name)));
-      ttl.appendChild(h('span', null, M.levelName(c.level) + ' · ' + ar(c.children_count) + ' طفل · ' + ar(c.teachers_count) + ' معلمة'));
+      ttl.appendChild(h('span', null, M.levelName(c.level) + ' — ' + countLabel(c.children_count, KIDS_U) + ' — ' + countLabel(c.teachers_count, TEACHERS_U)));
       head.appendChild(ttl);
 
       if (isMgr) {

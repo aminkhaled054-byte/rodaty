@@ -11,6 +11,8 @@ await page.evaluate(()=>{const ins=[...document.querySelectorAll('input')].filte
 await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='دخول'&&x.offsetParent); if(b)b.click();});
 await sleep(3000);
 const after = await page.evaluate(()=>({ hasAuth:!!document.querySelector('.m-auth'), loggedIn:!!document.querySelector('#m-nav, .m-nav'), title:(document.body.innerText||'').split('\n').slice(0,4).join(' | ').slice(0,140), session:(function(){try{return !!localStorage.getItem('rodaty.mgr.sess')||!!localStorage.getItem('rodaty.mgr.session');}catch(e){return null;}})() }));
-console.log('LIVE ' + JSON.stringify({before, after}));
-await page.screenshot({path:'/downloads/tour/live-manager-login.png'});
+const cards = await page.evaluate(()=>[...document.querySelectorAll('.m-cls, .m-cls-m')].map(e=>(e.innerText||'').replace(/\n/g,' · ').slice(0,44)));
+const ver = await page.evaluate(()=>window.APP_VER||null);
+console.log('LIVE ' + JSON.stringify({before, after, ver, cards}));
+await page.screenshot({path:'/downloads/tour/live-manager-login2.png'});
 await br.close();

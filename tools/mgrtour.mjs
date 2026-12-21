@@ -155,9 +155,16 @@ for (const [w, h] of [[360, 695], [1280, 800]]) {
     const codeVal = (kidCode || '').trim();
     await kid.evaluate(() => { const b = [...document.querySelectorAll('button,a')].find(x => /عندك كود|كود من الحضانة/.test(x.textContent || '') && x.offsetParent !== null); if (b) b.click(); });
     await sleep(900);
+    /* البانل ممكن ياخد وقت يظهر — نستنى الخانة بدل ما نقرا مرة واحدة */
+    for (let w = 0; w < 10; w++) {
+      const has = await kid.evaluate(() => !!document.querySelector('#kid-entry input') || [...document.querySelectorAll('input')].some(x => /CH-/.test(x.placeholder || '')));
+      if (has) break;
+      await kid.evaluate(() => { const b = [...document.querySelectorAll('button,a')].find(x => /عندك كود|كود من الحضانة/.test(x.textContent || '') && x.offsetParent !== null); if (b) b.click(); });
+      await sleep(700);
+    }
     const codeRes = await kid.evaluate(async (cv) => {
-      const i = [...document.querySelectorAll('input')].find(x => /CH-/.test(x.placeholder || ''));
-      if (!i) return { err: 'no-code-input' };
+      const i = document.querySelector('#kid-entry input') || [...document.querySelectorAll('input')].find(x => /CH-/.test(x.placeholder || ''));
+      if (!i) return { err: 'no-code-input', inputs: [...document.querySelectorAll('input')].map(x => x.placeholder) };
       i.value = cv; i.dispatchEvent(new Event('input', { bubbles: true }));
       let scope = i.parentElement, b = null;
       for (let k = 0; k < 4 && scope && !b; k++) { b = [...scope.querySelectorAll('button')].find(x => /دخول/.test(x.textContent || '')); if (!b) scope = scope.parentElement; }
