@@ -15,7 +15,10 @@ const Voice = (function () {
     'ا': 'alef', 'ب': 'ba', 'ت': 'ta', 'ث': 'tha', 'ج': 'jeem', 'ح': 'hha', 'خ': 'kha',
     'د': 'dal', 'ذ': 'thal', 'ر': 'ra', 'ز': 'zay', 'س': 'seen', 'ش': 'sheen', 'ص': 'sad',
     'ض': 'dad', 'ط': 'taa', 'ظ': 'zaa', 'ع': 'ain', 'غ': 'ghain', 'ف': 'fa', 'ق': 'qaf',
-    'ك': 'kaf', 'ل': 'lam', 'م': 'meem', 'ن': 'noon', 'ه': 'ha', 'و': 'waw', 'ي': 'ya'
+    'ك': 'kaf', 'ل': 'lam', 'م': 'meem', 'ن': 'noon', 'ه': 'ha', 'و': 'waw', 'ي': 'ya',
+    /* الحروف الزيادة (قسم «الهمزات وألف المد»): كان مالهمش مفتاح خالص،
+       فـletterKey بترجّع null ومفيش صوت بيتطلب أصلًا. */
+    'ء': 'hamza', 'ؤ': 'waw-hamza', 'ئ': 'ya-hamza', 'آ': 'alef-madda'
   };
 
   function readLS() { /* اتشال: مفيش كاش دائم */ }
