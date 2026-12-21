@@ -204,8 +204,22 @@
   window.KidSyncStop = function () { syncOff = true; syncing = false; try { localStorage.removeItem(SYNCED); } catch (e) {} };
   window.KidSyncStart = function () { syncOff = false; };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(maybe, 1200); });
-  else setTimeout(maybe, 1200);
+  /* البانل كان بيتشال لما شاشة الترحيب تعيد الرسم — الطفل ممكن يشوفه بيختفي وهو بيكتب.
+     بنعيد نحاول كذا مرة، وبنراقب الـbody: لو اتشال وإحنا لسه مؤهّلين، بنرجّعه. */
+  function maybeLoop() {
+    [1200, 2000, 3200, 5000, 8000].forEach(function (d) { setTimeout(maybe, d); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', maybeLoop);
+  else maybeLoop();
+  try {
+    var _mo = new MutationObserver(function () {
+      try {
+        if (document.getElementById('kid-entry')) return;
+        maybe();
+      } catch (e) {}
+    });
+    _mo.observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
   setTimeout(function () { syncChild(false); }, 1600);
   setTimeout(function () { syncChild(false); }, 4000);   /* محاولة تانية لو الأولى فشلت — ومفيش حفظ لو مفيش تغيير */
   window.addEventListener('hashchange', function () {

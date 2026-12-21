@@ -1,0 +1,16 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9315, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:360,height:695,deviceScaleFactor:1});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'});
+await sleep(5000);
+const before = await page.evaluate(()=>!!document.getElementById('kid-entry'));
+const removed = await page.evaluate(()=>{ const e=document.getElementById('kid-entry'); if(!e) return false; e.remove(); return !document.getElementById('kid-entry'); });
+await sleep(400);
+const after = await page.evaluate(()=>({ panel: !!document.getElementById('kid-entry'), input: !!(document.querySelector('#kid-entry input')) }));
+console.log('KEEP '+JSON.stringify({before, removed, after}));
+await page.screenshot({path:'/downloads/tour/11c-kid-entry-recovered.png'});
+await br.close(); srv.kill();

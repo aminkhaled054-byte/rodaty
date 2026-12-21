@@ -153,13 +153,13 @@ for (const [w, h] of [[360, 695], [1280, 800]]) {
     await kid.screenshot({ path: OUT + '/11-kid-entry-360x695.png' });
     /* الطفل يدخل بالكود اللي المديرة شافته */
     const codeVal = (kidCode || '').trim();
-    await kid.evaluate(() => { const b = [...document.querySelectorAll('button,a')].find(x => /عندك كود|كود من الحضانة/.test(x.textContent || '') && x.offsetParent !== null); if (b) b.click(); });
+    /* البانل بيفتح لوحده — مش بنضغط الزر (الضغط بيقفله) */
     await sleep(900);
     /* البانل ممكن ياخد وقت يظهر — نستنى الخانة بدل ما نقرا مرة واحدة */
-    for (let w = 0; w < 10; w++) {
+    for (let w = 0; w < 12; w++) {
       const has = await kid.evaluate(() => !!document.querySelector('#kid-entry input') || [...document.querySelectorAll('input')].some(x => /CH-/.test(x.placeholder || '')));
       if (has) break;
-      await kid.evaluate(() => { const b = [...document.querySelectorAll('button,a')].find(x => /عندك كود|كود من الحضانة/.test(x.textContent || '') && x.offsetParent !== null); if (b) b.click(); });
+      if (w >= 3) await kid.evaluate(() => { const b = [...document.querySelectorAll('button,a')].find(x => /عندك كود|كود من الحضانة/.test(x.textContent || '') && x.offsetParent !== null); if (b) b.click(); });
       await sleep(700);
     }
     const codeRes = await kid.evaluate(async (cv) => {
