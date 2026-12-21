@@ -277,7 +277,10 @@
       var tol = Math.max(14, S * 0.075), moved = false;
       while (gIdx < gPath.length) {
         var q = gPath[gIdx].p;
-        if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol) { gPassed.push(q); gIdx++; moved = true; }
+        if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol) {
+          gPassed.push(q); gIdx++; moved = true;
+          try { if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (eS) {}
+        }
         else break;
       }
       return moved;
@@ -432,12 +435,15 @@
             }
             seg = [];
           };
-          /* كل ضربة من إصبع الطفل زي ما هي (شاطر: brush نصف قطره ١٦px على كانفس ٣٠٠) */
-          for (var ip2 = 0; ip2 < inkPts.length; ip2++) {
-            if (inkPts[ip2] === null) { flush(); continue; }
-            seg.push(inkPts[ip2]);
+          /* الحبر على المسار ورا المقبض — مش من الإصبع */
+          if (gPath && gIdx > 0) {
+            var curC = gPath[0].c, seg2 = [];
+            for (var gi = 0; gi < gIdx && gi < gPath.length; gi++) {
+              if (gPath[gi].c !== curC) { seg = seg2.slice(); flush(); seg2 = []; curC = gPath[gi].c; }
+              seg2.push(gPath[gi].p);
+            }
+            seg = seg2.slice(); flush();
           }
-          flush();
           ctx.restore();
         }
       } catch (eIPd) {}
