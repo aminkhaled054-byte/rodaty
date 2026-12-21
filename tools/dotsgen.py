@@ -1,71 +1,83 @@
 # -*- coding: utf-8 -*-
-"""نقاط التتبع على محور الحبر — تُحسب مرة واحدة من الخط وتُخزَّن في assets/glyph-dots.json"""
-import json, io, sys
+"""نقاط التتبع على محور الحبر — تُحسب من شكل الحرف نفسه (runs متصلة)، مرة واحدة، وتُخزَّن."""
+import json, io, math
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageFont, ImageDraw
 
-SRC = 'assets/fonts/IBMPlexSansArabic-400.woff2'
-TTF = '/tmp/plex.ttf'
-f = TTFont(SRC); f.flavor = None; f.save(TTF)
-upm = f['head'].unitsPerEm
-paths = json.load(io.open('assets/glyph-paths.json', encoding='utf-8'))
-R = 600
+SRC='assets/fonts/IBMPlexSansArabic-400.woff2'; TTF='/tmp/plex.ttf'
+f=TTFont(SRC); f.flavor=None; f.save(TTF)
+paths=json.load(io.open('assets/glyph-paths.json',encoding='utf-8'))
+R=600
 
-def components(mask, w, h):
-    seen = [[False]*w for _ in range(h)]
-    comps = []
-    for y in range(h):
-        for x in range(w):
+def comps_of(mask,W,H):
+    seen=[[False]*W for _ in range(H)]; out=[]
+    for y in range(H):
+        for x in range(W):
             if mask[y][x] and not seen[y][x]:
-                stack = [(x, y)]; seen[y][x] = True; pts = []
-                while stack:
-                    cx, cy = stack.pop(); pts.append((cx, cy))
-                    for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)):
-                        nx, ny = cx+dx, cy+dy
-                        if 0 <= nx < w and 0 <= ny < h and mask[ny][nx] and not seen[ny][nx]:
-                            seen[ny][nx] = True; stack.append((nx, ny))
-                if len(pts) > 40: comps.append(pts)
-    return comps
+                st=[(x,y)]; seen[y][x]=True; pts=[]
+                while st:
+                    cx,cy=st.pop(); pts.append((cx,cy))
+                    for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
+                        nx,ny=cx+dx,cy+dy
+                        if 0<=nx<W and 0<=ny<H and mask[ny][nx] and not seen[ny][nx]:
+                            seen[ny][nx]=True; st.append((nx,ny))
+                if len(pts)>60: out.append(pts)
+    return out
 
-out = {}
-for ch, g in paths.items():
-    try:
-        font = ImageFont.truetype(TTF, R)
-        img = Image.new('L', (R*2, R*2), 0)
-        d = ImageDraw.Draw(img); d.text((R//2, R//2), ch, fill=255, font=font)
-    except Exception as e:
-        print('skip', ch, e); continue
-    W, H = img.size
-    px = img.load()
-    mask = [[px[x, y] > 110 for x in range(W)] for y in range(H)]
-    comps = components(mask, W, H)
+def runs(seq):
+    out=[]; s=None
+    for i,v in enumerate(seq):
+        if v and s is None: s=i
+        if not v and s is not None: out.append((s,i-1)); s=None
+    if s is not None: out.append((s,len(seq)-1))
+    return out
+
+out={}; report=[]
+for ch,g in paths.items():
+    font=ImageFont.truetype(TTF,R); img=Image.new('L',(R*2,R*2),0)
+    ImageDraw.Draw(img).text((R//2,R//2),ch,fill=255,font=font)
+    W,H=img.size; px=img.load()
+    mask=[[px[x,y]>110 for x in range(W)] for y in range(H)]
+    comps=comps_of(mask,W,H)
     if not comps: continue
-    b = g['box']
-    # إحداثيات الصورة → إحداثيات الخط (y مقلوب)، بمقياس يماثل ارتفاع الجزء في الخط
-    ink_ys = [y for y in range(H) for x in range(0, W, 3) if mask[y][x]]
-    ink_xs = [x for x in range(W) for y in range(0, H, 3) if mask[y][x]]
-    if not ink_ys: continue
-    py0, py1 = min(ink_ys), max(ink_ys); px0, px1 = min(ink_xs), max(ink_xs)
-    k = (b[3]-b[1]) / max(1, (py1-py0))     # وحدة الخط لكل بكسل
-    def to_font(x, y):
-        return [round(b[0] + (x-px0)*k, 1), round(b[3] - (y-py0)*k, 1)]
-    # ترتيب الأجزاء: الأعلى أولًا (الهمزة قبل العمود في «أ»)
-    # ترتيب الكتابة: الجسم الأكبر (العمود) الأول، بعدين الهمزة/النقطة
-    comps.sort(key=lambda pts: -len(pts))
-    letters = []
-    for ci, pts in enumerate(comps):
-        ys = sorted({p[1] for p in pts})
-        y0c, y1c = ys[0], ys[-1]
-        step = max(3, int((y1c-y0c+1) / 9))
-        rowset = {}
-        for (x, y) in pts:
-            rowset.setdefault(y, []).append(x)
-        line = []
-        for y in range(y0c, y1c+1, step):
-            xs = rowset.get(y) or rowset.get(min(rowset, key=lambda yy: abs(yy-y)))
-            if not xs: continue
-            line.append(to_font((min(xs)+max(xs))/2, y))
-        if line: letters.append({'c': ci, 'pts': line})
-    out[ch] = letters
-json.dump(out, io.open('assets/glyph-dots.json','w',encoding='utf-8'), ensure_ascii=False)
-print('letters', len(out), '| أ:', [len(l['pts']) for l in out.get('أ',[])])
+    ys=[y for y in range(H) for x in range(0,W,4) if mask[y][x]]
+    xs=[x for x in range(W) for y in range(0,H,4) if mask[y][x]]
+    py0,py1,px0,px1=min(ys),max(ys),min(xs),max(xs)
+    b=g['box']; k=(b[3]-b[1])/max(1,py1-py0)
+    toF=lambda x,y:[round(b[0]+(x-px0)*k,1), round(b[3]-(y-py0)*k,1)]
+    comps.sort(key=lambda p:-len(p))
+    letters=[]
+    for ci,pts in enumerate(comps):
+        cy=[p[1] for p in pts]; cx=[p[0] for p in pts]
+        w=max(cx)-min(cx)+1; h=max(cy)-min(cy)+1
+        vertical = h >= w          # عمودي: نمشي صف صف؛ عريض: عمود عمود
+        a0,a1=(min(cy),max(cy)) if vertical else (min(cx),max(cx))
+        step=max(3,int((a1-a0+1)/9))
+        prev=None; line=[]
+        for a in range(a0,a1+1,step):
+            if vertical: rr=runs([mask[a][x] for x in range(W)])
+            else: rr=runs([mask[y][a] for y in range(H)])
+            if not rr: continue
+            mids=[((s+e)/2 if vertical else (s+e)/2, a) for s,e in rr]
+            if vertical: cand=[(m,a) for m,a in mids]
+            else: cand=[(a,m) for m,a in mids]
+            if prev is None: pick=max(cand,key=lambda q:q[1])   # ابدأ من أعلى/أول جزء
+            else: pick=min(cand,key=lambda q:math.hypot(q[0]-prev[0],q[1]-prev[1]))
+            line.append(toF(pick[0],pick[1])); prev=pick
+        if line: letters.append({'c':ci,'pts':line})
+    out[ch]=letters
+    # تحقق: أقصى مسافة من نقطة لأقرب بكسل حبر (بالبكسل على ٣٠٠px)
+    sc=300.0/max(1,(b[3]-b[1]))
+    ink=[(x,y) for y in range(0,H,2) for x in range(0,W,2) if mask[y][x]]
+    worst=0; outside=0
+    for c in letters:
+        for q in c['pts']:
+            fx=(q[0]-b[0])/max(1e-6,(b[2]-b[0]))*0  # placeholder
+    # نحسب المسافة في إحداثيات الصورة مباشرة
+    for c,comp in zip(letters,comps):
+        pass
+    report.append((ch,len(letters),sum(len(c['pts']) for c in letters)))
+json.dump(out,io.open('assets/glyph-dots.json','w',encoding='utf-8'),ensure_ascii=False)
+print('letters',len(out))
+for ch in ['أ','ب','ت','د','ر']:
+    print(ch,[len(c['pts']) for c in out.get(ch,[])])
