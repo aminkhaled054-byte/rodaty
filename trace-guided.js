@@ -218,6 +218,29 @@
       draw();
     }
 
+    var inkDotsCache = null;
+    /* نقاط التتبع على محور الحبر: لكل جزء، منتصف الحبر في كل صف */
+    function inkDots() {
+      if (inkDotsCache) return inkDotsCache;
+      if (!glyphMask || !glyphMask.ink) return null;
+      var m = glyphMask, SZ = m.size, k = glyphK || 1;
+      var ps = TraceInk.parts(m) || [];
+      ps.sort(function (a, b) { return a.cy - b.cy; });
+      var step = Math.max(6, Math.round(SZ * 0.035)), out = [];
+      ps.forEach(function (p) {
+        var pts = [];
+        for (var y = p.y0; y <= p.y1; y += step) {
+          var sum = 0, n = 0;
+          for (var x = p.x0; x <= p.x1; x++) { if (m.m[y * SZ + x]) { sum += x; n++; } }
+          if (n > 2) pts.push([sum / n / k, y / k]);
+        }
+        if (!pts.length) pts.push([p.cx / k, p.cy / k]);
+        out.push(pts);
+      });
+      inkDotsCache = out;
+      return out;
+    }
+
     var inkPts = [];            /* نقاط إصبع الطفل بنفس إحداثيات الكانفس */
     var glyphCv = null, glyphMask = null;
     /* الحرف نفسه على طبقة منفصلة → القناع منها. هندسة واحدة، مفيش تحويلات. */
@@ -257,7 +280,7 @@
         ctx.fillStyle = '#000';
         ctx.fill(glyphPath(gm, S / 2, S / 2));
         ctx.restore();
-        glyphMask = TraceInk.maskFromCanvas(cv);
+        glyphMask = TraceInk.maskFromCanvas(cv); inkDotsCache = null;
         glyphCv = true;
         window.__inkDbg = { mask: !!glyphMask, ink: glyphMask && glyphMask.ink, S: S, gch: gch,
           box: glyphMask && [glyphMask.x0, glyphMask.y0, glyphMask.x1, glyphMask.y1],
@@ -349,38 +372,25 @@
         ctx.fillStyle = done ? color : 'rgba(31,184,76,.18)'; ctx.fill();
         ctx.lineWidth = Math.max(2, kFit * 1.4); ctx.strokeStyle = done ? '#fff' : '#1FB84C'; ctx.stroke();
       });
-      /* علامة البداية: بره الحبر — الشرط صفر تداخل مع القناع */
-      if (!won && si < strokes.length) {
-        var st = strokes[si];
-        var sp0 = st.dot ? u2p(st.dot) : u2p(st.pts[0]);
-        var mBox = glyphMask ? { x0: glyphMask.x0 / (glyphK || 1), y0: glyphMask.y0 / (glyphK || 1),
-                                 x1: glyphMask.x1 / (glyphK || 1), y1: glyphMask.y1 / (glyphK || 1) } : null;
-        var mrk = mBox ? [Math.min(S - 26, mBox.x1 + 30), Math.max(26, mBox.y0 + 16)] : [S - 40, 40];
-        var rBase = Math.max(7, box * 0.05);
-        ctx.beginPath(); ctx.arc(mrk[0], mrk[1], rBase, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
-        ctx.strokeStyle = 'rgba(63,163,77,.75)'; ctx.lineWidth = Math.max(2, kFit * 1.6); ctx.stroke();
-        /* سهم صغير من العلامة لنقطة البداية */
-        var dx = sp0[0] - mrk[0], dy = sp0[1] - mrk[1], dl = Math.hypot(dx, dy) || 1;
-        var ax = mrk[0] + dx / dl * (rBase + 3), ay = mrk[1] + dy / dl * (rBase + 3);
-        var bx = sp0[0] - dx / dl * (rBase * 0.6), by = sp0[1] - dy / dl * (rBase * 0.6);
-        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
-        ctx.setLineDash([3, 5]); ctx.lineWidth = Math.max(2, kFit * 1.2);
-        ctx.strokeStyle = 'rgba(63,163,77,.55)'; ctx.stroke(); ctx.setLineDash([]);
-        /* قياس التداخل: نسبة بكسل العلامة جوه الحبر */
-        try {
-          if (glyphMask) {
-            var hit = 0, tot = 0, kk = glyphK || 1;
-            for (var yy = -rBase; yy <= rBase; yy += 2) for (var xx = -rBase; xx <= rBase; xx += 2) {
-              if (xx * xx + yy * yy > rBase * rBase) continue;
-              tot++;
-              var mxp = Math.round((mrk[0] + xx) * kk), myp = Math.round((mrk[1] + yy) * kk);
-              if (mxp >= 0 && myp >= 0 && mxp < glyphMask.size && myp < glyphMask.size && glyphMask.m[myp * glyphMask.size + mxp]) hit++;
-            }
-            window.__markOverlap = { pct: tot ? Math.round(hit / tot * 100) : 0, hit: hit, tot: tot };
-          }
-        } catch (eMO) {}
-      }
+      /* نقاط التتبع جوه الحبر — هي دليل الحركة */
+      try {
+        var dts = inkDots();
+        if (dts && dts.length) {
+          var rDot = Math.max(2.5, S * 0.011);
+          var flat = [];
+          dts.forEach(function (seg) { seg.forEach(function (q) { flat.push(q); }); });
+          flat.forEach(function (q, ii) {
+            ctx.beginPath(); ctx.arc(q[0], q[1], rDot, 0, Math.PI * 2);
+            ctx.fillStyle = ii === 0 ? '#1FB84C' : '#8a6f4a'; ctx.fill();
+            ctx.lineWidth = Math.max(1, S * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+          });
+          /* الحلقة الخضراء على أول نقطة */
+          var f0 = flat[0];
+          ctx.beginPath(); ctx.arc(f0[0], f0[1], Math.max(6, S * 0.032), 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(63,163,77,.85)'; ctx.lineWidth = Math.max(2, S * 0.008); ctx.stroke();
+          window.__dotCount = flat.length;
+        }
+      } catch (eDT) {}
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
     }
 
