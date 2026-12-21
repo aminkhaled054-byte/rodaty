@@ -262,14 +262,6 @@
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
-      /* خلفية التتبع: الحرف نفسه من الخط (نفس الطبقة اللي القناع بيتاخد منها) */
-      try {
-        if (!glyphCv) buildGlyphLayer();
-        if (glyphCv) {
-          ctx.save(); ctx.globalAlpha = 0.18; ctx.drawImage(glyphCv, 0, 0);
-          ctx.globalAlpha = 1; ctx.restore();
-        }
-      } catch (eBG2) {}
       /* مفيش نص مرجعي تحت المسار — محرّك واحد: كل حاجة من مسارات (fillText اتشال) */
       var lw = Math.max(5, box * 0.09);         /* لين ٩٪ — العمود يبان قلم مش كبسولة */
       var lwInk = Math.max(4, box * 0.075);     /* حبر ٧.٥٪ */
