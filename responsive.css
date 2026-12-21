@@ -2011,3 +2011,18 @@ body.in-lesson .steps-body:has(.mic-round), body.dars-mode .steps-body:has(.mic-
   body.in-lesson .step-card:has(.mic-round) .mic-hint{ display:none !important }
   body.in-lesson .step-card:has(.mic-round) .mic-err:empty{ display:none !important }
 }
+
+/* v602: على الشاشات القصيرة سطر «فاضل: …» كان بيعدي تحت «قلتها» والمايك.
+   السطر ده إرشاد مش شرط — والزرارين نفسهم بيقولوا المطلوب. بنخفيه لما
+   يكون فيه مايك والشاشة قصيرة. (مفيش أي تغيير في منطق البوابة.) */
+@media (max-height: 700px){
+  body.in-lesson .steps:has(.mic-round) .steps-lock,
+  body.dars-mode .steps:has(.mic-round) .steps-lock{ display:none !important }
+}
+@media (max-height: 600px){
+  /* 360×549: الكارت لسه أطول من المساحة المتاحة بـ١٢px — بنقص المعاينة والبلاطات */
+  body.in-lesson .step-card:has(.mic-round) .cp-stage{ max-height:40px !important }
+  body.in-lesson .step-card:has(.mic-round) .cp-stage svg{ max-height:36px !important }
+  body.in-lesson .step-card:has(.mic-round) .cp-tile{ width:28px !important; height:28px !important; min-width:28px !important; min-height:28px !important }
+  body.in-lesson .step-card:has(.mic-round) .cp-clear{ min-height:34px !important }
+}
