@@ -324,6 +324,9 @@ var Game = (function () {
         var _lw = (window.LETTER_WORDS || {})[target.ch];
         var cands = AW.filter(function (w) { return baseLetter(w.ch) === baseLetter(target.ch); });
         tgtWord = (_lw && _lw.w) ? { ch: target.ch, w: _lw.w, e: (_lw.e || '') } : (cands.length ? cands[0] : AW[0]);
+        /* مفيش كلمة/صورة للحرف ده: الجولة كانت بتقع بـ TypeError (reading 'w')
+           وبعدها اللعبة بتقف عند الجولة ٢ من غير أزرار. بنرجّعها جولة حروف. */
+        if (!tgtWord || !tgtWord.w) { picRound = false; tgtWord = null; }
       }
       var ARNAME = { 'ا':'الألف','ب':'الباء','ت':'التاء','ث':'الثاء','ج':'الجيم','ح':'الحاء','خ':'الخاء','د':'الدال','ذ':'الذال',
         'ر':'الراء','ز':'الزاي','س':'السين','ش':'الشين','ص':'الصاد','ض':'الضاد','ط':'الطاء','ظ':'الظاء','ع':'العين',
