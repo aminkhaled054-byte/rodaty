@@ -1,0 +1,27 @@
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome';
+const B='https://hamza.187-127-85-232.sslip.io';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:390,height:780,deviceScaleFactor:1});
+const fails=[];
+page.on('response', r=>{ const s=r.status(); if(s>=400) fails.push(s+' '+r.url()); });
+await page.evaluateOnNewDocument(()=>{ try{ localStorage.setItem('rodaty.srv.guest','1'); localStorage.setItem('hamza.student.name','حمزة'); }catch(e){} });
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'});
+await sleep(5000);
+await page.evaluate(()=>{ const b=[...document.querySelectorAll('button,[role=button],.char,.kid')].find(x=>/حمزة/.test(x.textContent||'')); if(b) b.click(); });
+await sleep(2500);
+await page.evaluate(()=>{ try{App.go('#/dars/pre-letters/0');}catch(e){location.hash='#/dars/pre-letters/0';} });
+await sleep(3000);
+// روح لخطوة اللعب وابدا اللعبة
+await page.evaluate(()=>{ const w=document.querySelector('.steps'); if(w&&w.__show) w.__show(3); });
+await sleep(2500);
+const before = await page.evaluate(()=>({text:(document.body.innerText||'').replace(/\n+/g,' | ').slice(0,200), imgs:[...document.querySelectorAll('img')].map(i=>i.getAttribute('src')).slice(0,8)}));
+await page.evaluate(()=>{ const b=[...document.querySelectorAll('button')].find(x=>/العب الأول|العب/.test(x.textContent||'')); if(b) b.click(); });
+await sleep(4000);
+const imgs = await page.evaluate(()=>[...document.querySelectorAll('img')].map(i=>({src:i.getAttribute('src'), ok:i.naturalWidth>0, w:i.naturalWidth})).slice(0,10));
+console.log('BEFORE '+JSON.stringify(before).slice(0,300));
+console.log('IMGS '+JSON.stringify(imgs).slice(0,500));
+console.log('FAILS '+JSON.stringify(fails.filter(f=>/\.(webp|png|jpg|mp3|woff2)/.test(f)).slice(0,12)));
+await page.screenshot({path:'/downloads/tour/server-game.png'});
+await br.close();

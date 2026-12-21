@@ -3319,7 +3319,9 @@ const CURRICULUM = [
         document.addEventListener('click', function (ev) {
           try { if (ev.target && ev.target.closest && ev.target.closest('.mic-said')) _sayUnlock('said-click'); } catch (eSC) {}
         }, true);
-        setTimeout(function () { try { clearInterval(_sayWatch); } catch (eSW2) {} _sayUnlock('safety-25s'); }, 25000);
+        /* المايك ميزة مش بوابة: لو التعرّف اتأخر ٦ ثواني، الخطوة تتفتح فورًا
+           (قبل كده كان ٢٥ ثانية والخدمة بتاخد لحد ٢٤ — الطفل كان بيستنى ويقفل التطبيق) */
+        setTimeout(function () { try { clearInterval(_sayWatch); } catch (eSW2) {} _sayUnlock('safety-6s'); }, 6000);
       } catch (eSay) {}
       var stepList = isPre
         ? [
