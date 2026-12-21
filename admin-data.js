@@ -26,7 +26,7 @@
     family_price: 29,
     family_launch_price: 29,
     price: { launch: 199, standard: 250, large: 349 },
-    band: { small: 50, medium: 100 },   /* لحد ٥٠ · ٥١–١٠٠ · فوق ١٠٠ */
+    band: { small: 50, medium: 100 },   /* لحد ٥٠ — ٥١–١٠٠ — فوق ١٠٠ */
     referral: {
       nursery: { referrer: { kind: 'free_month', months: 1 }, referred: { kind: 'pct', pct: 20, months: 3 } },
       child:   { referrer: { kind: 'free_month', months: 1 }, referred: { kind: 'pct', pct: 50, months: 1 } }
@@ -368,7 +368,7 @@
       n.activated_at = R.today();
       n.status = 'trial';
       n.trial_ends_at = R.addDays(R.today(), R.trial_days);
-      log(d, 'activate', n.name, 'تجربة ' + R.trial_days + ' يوم · ' + (s.price ? s.price + ' ج' : 'عرض خاص'));
+      log(d, 'activate', n.name, 'تجربة ' + R.trial_days + ' يوم — ' + (s.price ? s.price + ' ج' : 'عرض خاص'));
       A.save();
       return S(A.decorate(d, n));
     };
@@ -381,7 +381,7 @@
       if (o.price != null) n.price = +o.price;
       if (o.child_limit != null) n.child_limit = +o.child_limit;
       if (o.price_locked_until) n.price_locked_until = o.price_locked_until;
-      log(d, 'plan', n.name, 'خطة ' + n.plan + ' · ' + n.price + ' ج' + (o.note ? ' · ' + o.note : ''));
+      log(d, 'plan', n.name, 'خطة ' + n.plan + ' — ' + n.price + ' ج' + (o.note ? ' — ' + o.note : ''));
       A.save();
       return S(A.decorate(d, n));
     };
@@ -415,7 +415,7 @@
       if (c) c.used_payment_id = p.id;
       n.paid_until = to;
       if (n.status !== 'suspended' && n.status !== 'cancelled') n.status = 'active';
-      log(d, 'pay', n.name, net + ' ج · ' + months + ' شهر' + (pct ? ' · خصم ' + pct + '%' : '') + (credit ? ' · شهر مجاني' : ''));
+      log(d, 'pay', n.name, net + ' ج — ' + months + ' شهر' + (pct ? ' — خصم ' + pct + '%' : '') + (credit ? ' — شهر مجاني' : ''));
       A.save();
       return S({ payment: p, nursery: A.decorate(d, n) });
     };
@@ -464,7 +464,7 @@
           pct: R.referral.nursery.referred.pct, months_left: R.referral.nursery.referred.months, source: r.id });
         d.credits.push({ id: M.uid('cr'), nursery_id: ref.id, amount: +ref.price || R.price.standard,
           used_payment_id: null, source: r.id });
-        log(d, 'referral', nw.name, 'بكود ' + ref.name + ' · ٢٠٪ ٣ شهور للجديدة وشهر مجاني للمُحيلة');
+        log(d, 'referral', nw.name, 'بكود ' + ref.name + ' — ٢٠٪ ٣ شهور للجديدة وشهر مجاني للمُحيلة');
       } else {
         var fam = d.families.filter(function (x) { return x.id === r.owner_family_id; })[0];
         var nf = d.families.filter(function (x) { return x.id === target.family_id; })[0];
@@ -476,7 +476,7 @@
           d.credits.push({ id: M.uid('cr'), nursery_id: fam.nursery_id, family: true, family_id: fam.id,
             amount: +fam.price || R.family_price, used_payment_id: null, source: r.id });
         }
-        log(d, 'referral', (nf.child_ref || 'طفل'), 'كود طفل · ٥٠٪ أول شهر + شهر مجاني لصاحب الكود');
+        log(d, 'referral', (nf.child_ref || 'طفل'), 'كود طفل — ٥٠٪ أول شهر + شهر مجاني لصاحب الكود');
       }
       return r;
     }

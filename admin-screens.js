@@ -66,9 +66,9 @@
         var m = h('div', 'm-row-main');
         m.appendChild(h('b', null, r.name));
         m.appendChild(h('span', null, (r.status_now === 'pending' ? 'مستنية تفعيل المديرة' :
-          r.status_now === 'trial' ? 'تجربة · ' + daysText(r.days_left) :
-          r.status_now === 'overdue' ? 'متأخر · ' + daysText(r.days_left) : 'تجديد · ' + daysText(r.days_left)) +
-          (r.price ? ' · ' + money(r.price) : '')));
+          r.status_now === 'trial' ? 'تجربة — ' + daysText(r.days_left) :
+          r.status_now === 'overdue' ? 'متأخر — ' + daysText(r.days_left) : 'تجديد — ' + daysText(r.days_left)) +
+          (r.price ? ' — ' + money(r.price) : '')));
         row.appendChild(m);
         row.appendChild(statusTag(r));
         row.appendChild(btn('فتح', 'ghost sm', function () { A.go('nursery', r.id); }));
@@ -82,8 +82,8 @@
         (log || []).slice(0, 8).forEach(function (x) {
           var row = h('div', 'm-row');
           var m = h('div', 'm-row-main');
-          m.appendChild(h('b', null, x.action + ' · ' + (x.target || '')));
-          m.appendChild(h('span', null, (x.detail || '') + ' · ' + String(x.at).slice(0, 16).replace('T', ' ')));
+          m.appendChild(h('b', null, x.action + ' — ' + (x.target || '')));
+          m.appendChild(h('span', null, (x.detail || '') + ' — ' + String(x.at).slice(0, 16).replace('T', ' ')));
           row.appendChild(m);
           c2.appendChild(row);
         });
@@ -112,7 +112,7 @@
     var dev = A.deviceNursery();
     if (dev) {
       var devBar = h('div', 'adm-note');
-      devBar.appendChild(h('span', null, 'الحضانة اللي على المتصفح ده: <b>' + dev.name + '</b> · كود <bdi class="m-ltr">' + dev.code + '</bdi> · ' + dev.children_count + ' طفل'));
+      devBar.appendChild(h('span', null, 'الحضانة اللي على المتصفح ده: <b>' + dev.name + '</b> — كود <bdi class="m-ltr">' + dev.code + '</bdi> — ' + dev.children_count + ' طفل'));
       devBar.appendChild(btn('ضيفها للسوبر أدمن', 'ghost sm', function () {
         A.db.createNursery({ name: dev.name, code: dev.code, children_count: dev.children_count })
           .then(function () { toast('اتضافت ✓'); fill(); }).catch(errBox);
@@ -234,7 +234,7 @@
         acts.appendChild(btn('فعّل المديرة (تجربة ١٤ يوم)', 'teal', function () {
           confirm('تفعيل ' + n.name + '؟ التجربة هتبدأ النهاردة ومدتها ' + R.trial_days + ' يوم.', function () {
             A.db.activate(n.id, { children_count: n.children_count }).then(function (x) {
-              toast('اتفعّلت ✓ · ' + planName(x.plan) + ' · ' + money(x.price)); reload();
+              toast('اتفعّلت ✓ — ' + planName(x.plan) + ' — ' + money(x.price)); reload();
             }).catch(errBox);
           }, 'أيوه، فعّلها');
         }));
@@ -307,8 +307,8 @@
       var kv2 = h('div', 'm-kv');
       kv2.innerHTML =
         '<div><span>الحالة</span><b>' + n.status_name + '</b></div>' +
-        '<div><span>المقترح</span><b>' + (n.suggest.price ? money(n.suggest.price) + ' · ' + planName(n.suggest.plan) : 'عرض خاص') + '</b></div>' +
-        '<div><span>آخر يوم</span><b>' + (n.status_now === 'trial' ? dateShort(n.trial_ends_at) : dateShort(n.paid_until)) + ' · ' + daysText(n.days_left) + '</b></div>' +
+        '<div><span>المقترح</span><b>' + (n.suggest.price ? money(n.suggest.price) + ' — ' + planName(n.suggest.plan) : 'عرض خاص') + '</b></div>' +
+        '<div><span>آخر يوم</span><b>' + (n.status_now === 'trial' ? dateShort(n.trial_ends_at) : dateShort(n.paid_until)) + ' — ' + daysText(n.days_left) + '</b></div>' +
         '<div><span>مدفوع إجمالي</span><b>' + money(n.paid_total) + '</b></div>';
       c2.appendChild(kv2);
       var row2 = h('div', 'm-form');
@@ -371,7 +371,7 @@
             var row = h('div', 'm-row');
             var m = h('div', 'm-row-main');
             var other = r.owner_nursery_id === n.id ? (byId[r.used_by_nursery_id] || {}) : (byId[r.owner_nursery_id] || {});
-            m.appendChild(h('b', null, '<bdi class="m-ltr">' + r.code + '</bdi> · ' +
+            m.appendChild(h('b', null, '<bdi class="m-ltr">' + r.code + '</bdi> — ' +
               (r.owner_nursery_id === n.id ? 'جابت ' + (other.name || '—') : 'جاية من ' + (other.name || '—'))));
             m.appendChild(h('span', null, r.status === 'used' ? ('اتستعمل ' + dateShort(r.used_at)) : 'لسه ما اتستعملش'));
             row.appendChild(m);
@@ -467,7 +467,7 @@
     wrap.appendChild(bar);
     var PP = A.prices();
     wrap.appendChild(h('p', 'm-sub', 'السعر حسب عدد الأطفال: لحد 50 = إطلاق ' + PP.launch + ' لأول 10 حضانات وبعدهم ' + PP.standard +
-      ' · من 51 لـ 100 = ' + PP.large + ' · فوق 100 عرض خاص · الأسرة ' + PP.family +
+      ' — من 51 لـ 100 = ' + PP.large + ' — فوق 100 عرض خاص — الأسرة ' + PP.family +
       '. السعر المثبت مش بيتغير لحد ما يخلص.'));
 
     var cards = h('div', 'adm-kpis');
@@ -494,7 +494,7 @@
         price_large: +fG.value, family_price: +fF.value })
         .then(function () { toast('الأسعار اتغيرت'); A.render(); }).catch(errBox);
     }));
-    setRow.appendChild(h('span', 'm-foot-msg', 'التجربة ' + R.trial_days + ' يوم · السماح ' + R.grace_days + ' أيام'));
+    setRow.appendChild(h('span', 'm-foot-msg', 'التجربة ' + R.trial_days + ' يوم — السماح ' + R.grace_days + ' أيام'));
     setCard.appendChild(setRow);
     wrap.appendChild(setCard);
 
@@ -641,13 +641,13 @@
           return (r.status_now === 'active' || r.status_now === 'overdue') && r.days_left != null && r.days_left <= 14;
         }).sort(function (a, b) { return a.days_left - b.days_left; });
         var trials = rows.filter(function (r) { return r.status_now === 'trial' && r.days_left != null && r.days_left <= 7; });
-        cnt.textContent = due.length + ' للتجديد · ' + trials.length + ' تجربة بتخلص';
+        cnt.textContent = due.length + ' للتجديد — ' + trials.length + ' تجربة بتخلص';
         holder.innerHTML = '';
         holder.appendChild(tbl(['الحضانة', 'الحالة', 'آخر يوم', 'المتبقي', 'السعر', 'جدّد'], due, function (r) {
           var tr = h('tr');
           var name = h('td', 'm-name');
           name.setAttribute('data-l', 'الحضانة');
-          name.innerHTML = '<b>' + r.name + '</b><span>' + (r.manager_name || '') + ' · <bdi class="m-ltr">' + r.code + '</bdi></span>';
+          name.innerHTML = '<b>' + r.name + '</b><span>' + (r.manager_name || '') + ' — <bdi class="m-ltr">' + r.code + '</bdi></span>';
           tr.appendChild(name);
           var st = td('الحالة', ''); st.appendChild(statusTag(r)); tr.appendChild(st);
           tr.appendChild(td('آخر يوم', dateShort(r.paid_until)));
@@ -657,7 +657,7 @@
           [1, 3, 12].forEach(function (m) {
             acts.appendChild(btn(m + ' شهر', 'ghost sm', function () {
               A.db.pay(r.id, { months: m, method: 'manual', ref: 'تجديد سريع' }).then(function (res) {
-                toast('اتجدد · ' + money(res.payment.net)); fill();
+                toast('اتجدد — ' + money(res.payment.net)); fill();
               }).catch(errBox);
             }));
           });
@@ -672,7 +672,7 @@
             var row = h('div', 'm-row');
             var m = h('div', 'm-row-main');
             m.appendChild(h('b', null, r.name));
-            m.appendChild(h('span', null, daysText(r.days_left) + ' · بعدها بتتحول قراءة فقط والبيانات بتفضل للتصدير'));
+            m.appendChild(h('span', null, daysText(r.days_left) + ' — بعدها بتتحول قراءة فقط والبيانات بتفضل للتصدير'));
             row.appendChild(m);
             row.appendChild(btn('فتح', 'ghost sm', function () { A.go('nursery', r.id); }));
             c.appendChild(row);
@@ -750,7 +750,7 @@
           var row2 = h('div', 'm-row');
           var m = h('div', 'm-row-main');
           m.appendChild(h('b', null, r.name));
-          m.appendChild(h('span', null, (r.status_now === 'readonly' ? 'آخر يوم ' + dateShort(r.paid_until || r.trial_ends_at) : '') + ' · ' + daysText(r.days_left)));
+          m.appendChild(h('span', null, (r.status_now === 'readonly' ? 'آخر يوم ' + dateShort(r.paid_until || r.trial_ends_at) : '') + ' — ' + daysText(r.days_left)));
           row2.appendChild(m);
           row2.appendChild(btn('فتح', 'ghost sm', function () { A.go('nursery', r.id); }));
           c.appendChild(row2);
@@ -927,9 +927,9 @@
           return tr;
         }, 'مفيش حركة في الفترة دي'));
         var sum = h('div', 'adm-sum');
-        sum.innerHTML = '<b>الإجمالي:</b> قبل الخصم ' + money(rep.totals.gross) + ' · خصومات ' + money(rep.totals.discount) +
-          ' · الصافي ' + money(rep.totals.net) + ' · شهور مجانية ' + rep.totals.free_months +
-          ' · أسر ' + money(rep.totals.family_net);
+        sum.innerHTML = '<b>الإجمالي:</b> قبل الخصم ' + money(rep.totals.gross) + ' — خصومات ' + money(rep.totals.discount) +
+          ' — الصافي ' + money(rep.totals.net) + ' — شهور مجانية ' + rep.totals.free_months +
+          ' — أسر ' + money(rep.totals.family_net);
         holder.appendChild(sum);
       }).catch(errBox);
     }
@@ -1064,8 +1064,8 @@
       acts.forEach(function (x) {
         var row = h('div', 'm-row');
         var m = h('div', 'm-row-main');
-        m.appendChild(h('b', null, x.action + ' · ' + (x.target || '')));
-        m.appendChild(h('span', null, (x.detail || '') + ' · ' + String(x.at).slice(0, 16).replace('T', ' ')));
+        m.appendChild(h('b', null, x.action + ' — ' + (x.target || '')));
+        m.appendChild(h('span', null, (x.detail || '') + ' — ' + String(x.at).slice(0, 16).replace('T', ' ')));
         row.appendChild(m);
         logs.appendChild(row);
       });
