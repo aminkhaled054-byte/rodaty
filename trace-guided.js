@@ -300,7 +300,7 @@
       var g = GL[ch] || GL['أ'];
       if (!g) return null;
       var b = g.box, w = b[2] - b[0], h = b[3] - b[1];
-      var k = targetH / Math.max(1, h);
+      var k = Math.min(targetH / Math.max(1, h), targetH / Math.max(1, w));
       return { d: g.d, k: k, w: w * k, h: h * k, cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2 };
     }
     function glyphPath(gm, cx, cy) {
