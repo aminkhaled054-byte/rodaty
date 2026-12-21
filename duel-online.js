@@ -155,10 +155,17 @@
     /* كل أسماء الحروف المتاحة للاختيارات — مش من حروف المستوى بس، عشان الاختيارات
        ما تبقاش عنصر واحد لما الحرف مش في الخريطة (زي ء ؤ ئ آ ا). */
     var ALL_NAMES = Object.keys(AL);
+    /* شكل الحرف من اسمه: «الدال» → «د» — الـitem.ch هنا اسم مش حرف */
+    var GLYPH_OF = { 'ألف': 'أ', 'همزة': 'ء', 'واو': 'و', 'ياء': 'ي' };
+    function glyphOfName(n) {
+      var b = bare(String(n || '')).replace(/^ال/, '');
+      if (GLYPH_OF[b]) return GLYPH_OF[b];
+      return b.charAt(0);
+    }
     var NAME_BY_CH = { 'ا': 'ألف', 'أ': 'ألف', 'إ': 'ألف', 'آ': 'ألف مَدّ', 'ء': 'همزة', 'ؤ': 'واو', 'ئ': 'ياء' };
     return picked.map(function (item) {
       var ch = String(item.ch || '');
-      var ans = NAME_BY_CH[ch] || GLYPH2NAME[ch] || bare(ch);
+      var ans = NAME_BY_CH[ch] || GLYPH2NAME[ch] || bare(ch).replace(/^ال/, '');
       ans = String(ans).replace(/^ال/, '');      /* الاسم من غير «ال» */
       var choices = [ans];
       var guard = 0;
@@ -173,7 +180,7 @@
       }
       choices.sort(function () { return rnd() - 0.5; });
       /* الجليف = حرف السؤال نفسه (مش مشتق من الاسم)، والاختيارات أسماء حروف */
-      return { prompt: 'مَا اسْمُ هَذَا الْحَرْف؟', show: ch, answer: ans, choices: choices, lesson: item.lesson };
+      return { prompt: 'مَا اسْمُ هَذَا الْحَرْف؟', show: glyphOfName(ans), answer: ans, choices: choices, lesson: item.lesson };
     });
   }
 
