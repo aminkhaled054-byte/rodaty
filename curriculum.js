@@ -1115,7 +1115,8 @@ const CURRICULUM = [
       var want = String(text || '').replace(/\s+/g, ' ').trim();
       var play = function (k) {
         if (k && window.Voice) { try { Voice.play(k, {}); return true; } catch (e) {} }
-        if (letter && window.Voice && Voice.letterKey) { try { Voice.play(Voice.letterKey(letter), {}); return true; } catch (e) {} }
+        /* ممنوع كليب الحرف كـfallback: نصه «أَلِف . ا . أَسَد» — يعني بيقول
+           إجابة السؤال لما مفيش كليب للسؤال. الصمت أهون من الإجابة. */
         return false;
       };
       if (window.__FINDQ) return play(window.__FINDQ[want]);
