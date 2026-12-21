@@ -392,11 +392,25 @@
       /* حبر الطفل: خط إصبعه — لازم يشوفه وهو بيسحب */
       try {
         if (inkPts && inkPts.length > 1) {
+          var gmC = glyphGeom(gch, box * 0.92);
           ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-          ctx.beginPath(); ctx.moveTo(inkPts[0][0], inkPts[0][1]);
-          for (var ip = 1; ip < inkPts.length; ip++) ctx.lineTo(inkPts[ip][0], inkPts[ip][1]);
-          ctx.strokeStyle = 'rgba(63,163,77,.55)'; ctx.lineWidth = Math.max(8, S * 0.055); ctx.stroke();
-          ctx.strokeStyle = '#2f8f45'; ctx.lineWidth = Math.max(4, S * 0.030); ctx.stroke();
+          /* الحبر جوّه الحرف بس — زي شاطر */
+          if (gmC) { try { ctx.clip(glyphPath(gmC, S / 2, S / 2)); } catch (eCl) {} }
+          var seg = [];
+          var flush = function () {
+            if (seg.length > 1) {
+              ctx.beginPath(); ctx.moveTo(seg[0][0], seg[0][1]);
+              for (var s2 = 1; s2 < seg.length; s2++) ctx.lineTo(seg[s2][0], seg[s2][1]);
+              ctx.strokeStyle = 'rgba(63,163,77,.50)'; ctx.lineWidth = Math.max(8, S * 0.055); ctx.stroke();
+              ctx.strokeStyle = '#2f8f45'; ctx.lineWidth = Math.max(4, S * 0.030); ctx.stroke();
+            }
+            seg = [];
+          };
+          for (var ip = 0; ip < inkPts.length; ip++) {
+            if (inkPts[ip] === null) { flush(); continue; }
+            seg.push(inkPts[ip]);
+          }
+          flush();
           ctx.restore();
         }
       } catch (eIPd) {}
@@ -503,7 +517,7 @@
       if (won) return;
       e.preventDefault();
       var p = pos(e);
-      try { inkPts.push([p[0], p[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.down++; window.__touch.pts = inkPts.length; try { draw(); } catch (eDr0) {} } catch (eIP) {}
+      try { inkPts.push(null); inkPts.push([p[0], p[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.down++; window.__touch.pts = inkPts.length; try { draw(); } catch (eDr0) {} } catch (eIP) {}
       downAt = Date.now(); downPt = p; travelled = 0; dotPending = false;
       lastDown = [Math.round(p[0]), Math.round(p[1])];
       var st = strokes[si];
