@@ -1947,3 +1947,29 @@ body:not(.in-lesson) .screen{ padding-bottom: calc(88px + env(safe-area-inset-bo
 .tile.color-tile{ color: var(--c-3b3226) !important }
 .tile.color-tile .t-title{ color: var(--c-3b3226) !important }
 .tile.color-tile .t-sub{ color: var(--c-7a5b3c) !important }
+
+/* ===== v599: خطوة «العب واتكلم» كانت بتقطع «قلتها» وتعمل تراكب مع «التالي» =====
+   body و#app عندهم overflow:hidden، فأي عنصر تحت الشاشة ماكانش بيتشاف خالص.
+   بنسمح بالتمرير الرأسي جوّه الدرس + مساحة تحت المحتوى، وبنشيل سطر التشخيص
+   «آخر نتيجة: …» من شاشة الطفل (مش من شغله). */
+body.in-lesson #app, body.dars-mode #app{ overflow-y:auto !important; -webkit-overflow-scrolling:touch }
+body.in-lesson .steps-body:has(.mic-round), body.dars-mode .steps-body:has(.mic-round){
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.in-lesson .mic-last, body.dars-mode .mic-last{ display:none !important }
+body.in-lesson .step-card .mic-wrap, body.dars-mode .step-card .mic-wrap{
+  margin-top:6px !important; padding-top:0 !important; gap:4px !important;
+}
+
+/* v599: محتوى الخطوة الطويلة (تلوين + مايك) كان بيتقطع لأن body/#app بـoverflow:hidden.
+   بنخلي منطقة الخطوات تتزحلق، فمفيش زرار يبقى بره الشاشة من غير طريق. */
+body.in-lesson .steps-body, body.dars-mode .steps-body{ overflow-y:auto !important; -webkit-overflow-scrolling:touch }
+body.in-lesson .steps, body.dars-mode .steps{ max-height:none !important }
+/* عدّاد الراحة: الوقت لازم يتقري من الشمال لليمين (٩:٠٩) مش معكوس في RTL */
+.eye-break .eb-count, .eye-break .eb-time{ direction:ltr !important; unicode-bidi:isolate !important }
+/* v599: «التالي» كان بيقعد فوق «قلتها» — شريط الأزرار يثبت تحت والمحتوى يزحلق تحته */
+body.in-lesson .steps-foot, body.dars-mode .steps-foot{ position:sticky !important; bottom:0 !important; z-index:6 !important;
+  background:linear-gradient(180deg, rgba(246,241,228,0), var(--c-f6f1e4) 38%) !important; padding-top:8px !important }
+body.in-lesson .steps-body:has(.mic-round), body.dars-mode .steps-body:has(.mic-round){
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+}

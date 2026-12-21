@@ -3742,17 +3742,21 @@ const CURRICULUM = [
       guideG = attachMicGuide(micWrapG, skipWrapG, (rt.targets && rt.targets[0]) || ls.title, ls.id);
       /* مفيش مايك أو إذن مرفوض: لازم يبقى فيه طريق يعدّي بدل ما الدرس يقف */
       /* نفس إصلاح التمهيدي: مفيش مايك = «كمّل من غير مايك» ظاهر، ومفيش إتمام لوحده */
-      function autoSkip(msg) {
+      /* hard = true: المايك نفسه مش متاح (مش موجود أو الإذن مرفوض) — الشرط
+         الصوتي بيسقط لوحده، مش محتاج دوسة من الطفل.
+         hard = false: المايك سليم بس بطيء — الزرار يظهر بس، والطفل يقرر. */
+      function autoSkip(msg, hard) {
+        if (hard) { playGate.mic = true; gateTry(); }
         skipWrapG.__show(msg);
       }
       if (!micUsable()) {
-        autoSkip('مفيش مايك — بنكمّل عادي');
+        autoSkip('مفيش مايك — بنكمّل عادي', true);
       } else {
         var settled = false;
         var tmo = setTimeout(function () {
           if (settled) return;
           settled = true;
-          autoSkip('المايك مش مسموح — بنكمّل عادي');
+          autoSkip('المايك مش مسموح — بنكمّل عادي', false);   /* بطيء مش مرفوض */
         }, 1500);
         try {
           navigator.mediaDevices.getUserMedia({ audio: true }).then(function () {
@@ -3760,9 +3764,9 @@ const CURRICULUM = [
           }).catch(function () {
             if (settled) return;
             settled = true; clearTimeout(tmo);
-            autoSkip('المايك مش مسموح — بنكمّل عادي');
+            autoSkip('المايك مش مسموح — بنكمّل عادي', true);
           });
-        } catch (e) { settled = true; clearTimeout(tmo); autoSkip('مش قادر أفتح المايك — بنكمّل عادي'); }
+        } catch (e) { settled = true; clearTimeout(tmo); autoSkip('مش قادر أفتح المايك — بنكمّل عادي', true); }
       }
     }
 
