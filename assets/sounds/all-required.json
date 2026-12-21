@@ -2,7 +2,7 @@
 "voice": "Achernar",
 "format": "wav",
 "scope": "all",
-"count": 1274,
+"count": 1405,
 "id_scheme": "kind + \"-\" + sha1(text.strip())[:10]",
 "items": [
 {

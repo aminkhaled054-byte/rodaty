@@ -263,6 +263,9 @@
     'ذَال':'ذ','رَاء':'ر','زَاي':'ز','سِين':'س','شِين':'ش','صَاد':'ص','ضَاد':'ض','طَاء':'ط','ظَاء':'ظ',
     'عَيْن':'ع','غَيْن':'غ','فَاء':'ف','قَاف':'ق','كَاف':'ك','لَام':'ل','مِيم':'م','نُون':'ن','هَاء':'ه','وَاو':'و','يَاء':'ي' };
   var _cur = null;
+  /* تحميل فهرس الأصوات بدري: `Voice.has()` بيرجّع false قبل ما الفهرس يوصل،
+     فأزرار الاختيار كانت بتدوس قبل ما تعرف إن كليب الكلمة موجود. */
+  try { if (window.Voice && Voice.loadIndex) Voice.loadIndex(); } catch (eIdx) {}
   function playLetter(ch) {
     var slug = LETTER_SND[ch];
     if (!slug) return false;
@@ -289,6 +292,14 @@
 
   function hear(text, fallbackLetter) {
     var t = String(text == null ? '' : text).trim();
+    /* كليب الكلمة المسجّل أولًا: أزرار الاختيار كانت بتدوس وتفضل ساكتة لأن
+       كتلة الخريطة تحت بترجع قبل ما تحمّل، والـTTS مش مضمون. */
+    try {
+      if (window.Voice && Voice.wordKey && Voice.has) {
+        var _wk0 = Voice.wordKey(t);
+        if (_wk0 && Voice.has(_wk0)) { Voice.play(_wk0); return true; }
+      }
+    } catch (eWk0) {}
     /* سؤال «إيه اسم الحرف ده: «أ»؟» — الكليب المسجّل بيتكلم اسم الحرف جوّه السؤال نفسه،
        فالطفل بيسمع الإجابة قبل ما يختار. بنشيل الجزء اللي فيه الحرف قبل أي صوت. */
     try {
@@ -323,6 +334,14 @@
         return true;
       }
     } catch (eR) {}
+    /* كليب الكلمة المسجّل (word-<الكلمة بدون تشكيل>) — أزرار الاختيار في أسئلة
+       الكلمات كانت بتدوس وتفضل ساكتة لأن مفيش كليب للنص الحرفي ومفيش TTS. */
+    try {
+      if (window.Voice && Voice.wordKey && Voice.has) {
+        var _wk = Voice.wordKey(t);
+        if (_wk && Voice.has(_wk)) { Voice.play(_wk); return true; }
+      }
+    } catch (eWk) {}
     if (LETTER_NAME[t]) return playLetter(LETTER_NAME[t]);
     if (t.length === 1 && LETTER_SND[t]) return playLetter(t);
     if (window.Speak && Speak.arabic) { try { if (Speak.arabic(t)) return true; } catch (e) {} }
