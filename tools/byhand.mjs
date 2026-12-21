@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core';
 const CHROME='/opt/google/chrome/chrome', PORT=9298, B='http://127.0.0.1:'+PORT;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const BOOK=process.argv[2], IDX=+(process.argv[3]||0);
-const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(420);
 const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
 const page=await br.newPage(); await page.setViewport({width:390,height:780,deviceScaleFactor:1});
 await page.goto(B+'/index.html',{waitUntil:'domcontentloaded'}); await sleep(4200);
@@ -23,7 +23,7 @@ const st = () => page.evaluate(()=>{
     done: !!(document.querySelector('.lesson-done, .win-card')) || /خلصت الدرس|خلّصت الدرس/.test(document.body.innerText||'') || /#\/done|#\/levels|#\/book/.test(location.hash||'') };
 });
 const log=[]; let noneCount=0;
-for (let step=0; step<70; step++){
+for (let step=0; step<110; step++){
   const s=await st(); log.push(s.dot+' '+s.text);
   if (s.done) break;
   if (s.next && !s.next.dis){ await page.evaluate(()=>{ const b=[...document.querySelectorAll('button')].find(x=>/التالي/.test(x.textContent||'')&&x.offsetParent); if(b) b.click(); }); await sleep(1600); continue; }
@@ -57,10 +57,43 @@ for (let step=0; step<70; step++){
       const ARD={'٠':0,'١':1,'٢':2,'٣':3,'٤':4,'٥':5,'٦':6,'٧':7,'٨':8,'٩':9};
       const num=x=>{ const s2=String(x||'').replace(/[^٠-٩0-9]/g,''); if(!s2) return null; let v=0; for(const c of s2){ v=v*10+(ARD[c]!==undefined?ARD[c]:+c); } return v; };
       const btns=[...a.querySelectorAll('button')].filter(b=>num(b.textContent)!==null&&!b.disabled);
-      if(btns.length>1){ btns.sort((x,y)=>num(x.textContent)-num(y.textContent)); const t0=btns[0]; const r=t0.getBoundingClientRect(); window.__pt={x:r.x+r.width/2,y:r.y+r.height/2}; return 'sortfirst:'+btns.map(b=>num(b.textContent)).join(','); }
+      if(btns.length>=1){ btns.sort((x,y)=>num(x.textContent)-num(y.textContent)); const t0=btns[0]; t0.scrollIntoView({block:'center'}); const r=t0.getBoundingClientRect(); window.__pt={x:r.x+r.width/2,y:r.y+r.height/2}; return 'sortfirst:'+btns.map(b=>num(b.textContent)).join(','); }
     }
     const fin=[...a.querySelectorAll('button')].find(b=>/خلّصت الدرس|خلّصت الحرف/.test((b.textContent||'').trim()));
     if(fin){ fin.click(); return 'finish:'+(fin.textContent||'').trim().slice(0,12); }
+    /* رتّب الآية: الترتيب معروف للبسملة — زي ما الطفل اللي حافظها بيعمل */
+    if(/رتّب كلمات الآية/.test(t)){
+      const rm=/جولة\s*([٠-٩0-9]+)/.exec(t); const rkey=rm?rm[1]:'1';
+      if(window.__vRound!==rkey){ window.__vRound=rkey; window.__vDone={}; }
+      const ORDER=['بِسْمِ','اللَّهِ','الرَّحْمَٰنِ','الرَّحِيمِ'];
+      const btns=[...a.querySelectorAll('button')].filter(b=>!b.disabled && !b.style.visibility.includes('hidden'));
+      const strip=z=>String(z||'').replace(/[\u064B-\u0652\u0670\u0671]/g,'').trim();
+      const nextWord=ORDER.find(w=>!window.__vDone || !window.__vDone[strip(w)]);
+      const pool=btns.map(b=>({b:b, t:strip(b.textContent||'')}));
+      const pick=pool.find(x=>strip(nextWord||'') && x.t===strip(nextWord));
+      if(pick){ (window.__vDone=window.__vDone||{})[strip(nextWord)]=1; pick.b.scrollIntoView({block:'center'}); const r=pick.b.getBoundingClientRect(); window.__pt={x:r.x+r.width/2,y:r.y+r.height/2}; return 'verse'; }
+    }
+    /* لاقي الزوج / الذاكرة: لو فيه زوج مكشوف اضغطه، وإلا اقلب كارت مقفول */
+    if(/لاقي الزوج|الذاكرة/.test(t)){
+      const btns=[...a.querySelectorAll('button')].filter(b=>!b.disabled);
+      const items=btns.map(b=>({b:b, t:(b.textContent||'').replace(/\s+/g,' ').trim()}));
+      /* الحرف والصورة بيتبقوا زوج: صورة → كلمة → حرف من PRE_LETTERS */
+      const EMO2CH={};
+      try{ (window.PRE_LETTERS||[]).forEach(pp=>{ if(pp && pp[2]) EMO2CH[String(pp[2]).trim()]=pp[0]; }); }catch(eE){}
+      const norm=z=>String(z||'').replace(/[\u064B-\u0652\u0670\u0671]/g,'').replace(/\s+/g,' ').trim();
+      const resolve=z=>{ const t2=norm(z); if(!t2||t2.indexOf('❓')>=0) return null;
+        if(EMO2CH[t2]) return EMO2CH[t2];
+        const m=/[\u0621-\u064A]/.exec(t2); if(m && t2.length<=3) return m[0];
+        return t2; };
+      const byTxt={};
+      items.forEach(it=>{ const k=it.b.dataset && it.b.dataset.id ? ('id:'+it.b.dataset.id) : resolve(it.t); if(k){ (byTxt[k]=byTxt[k]||[]).push(it.b); } });
+      const pairKey=Object.keys(byTxt).find(k=>byTxt[k].length>=2);
+      if(pairKey){ byTxt[pairKey][0].click(); byTxt[pairKey][1].click(); return 'mem2'; }
+      const closed=items.filter(it=>it.t.indexOf('❓')>=0);
+      if(closed.length>=2){ closed[0].b.click(); closed[1].b.click(); return 'mem2'; }
+      if(closed.length===1){ closed[0].b.click(); return 'mem1'; }
+      if(items.length>=2){ items[0].b.click(); items[1].b.click(); return 'mem2'; }
+    }
     const said=[...a.querySelectorAll('button')].find(b=>/قلتها|المايك مش|كمّل ←/.test((b.textContent||'').trim()));
     if(said){ said.click(); return 'mic:'+(said.textContent||'').trim().slice(0,10); }
     const g=a.querySelector('.gt-card');
@@ -85,7 +118,8 @@ for (let step=0; step<70; step++){
       await page.mouse.up(); await sleep(140); } }
     await sleep(600);
   }
-  if (typeof did==='string' && did.indexOf('sortfirst:')===0){ const pt=await page.evaluate(()=>window.__pt);
+
+  if (did==='flip' || did==='verse' || (typeof did==='string' && did.indexOf('sortfirst:')===0)){ const pt=await page.evaluate(()=>window.__pt);
     if(pt){ await page.mouse.move(pt.x,pt.y); await page.mouse.down(); await sleep(60); await page.mouse.up(); } }
   if (did==='drag'){ const d=await page.evaluate(()=>window.__drag);
     if(d){ await page.mouse.move(d.x1,d.y1); await page.mouse.down(); await sleep(80);
@@ -99,9 +133,11 @@ for (let step=0; step<70; step++){
     log.push('STUCK@'+(await st()).dot); break;
   }
   noneCount = 0;
-  await sleep(1300);
+  await sleep(420);
 }
 const fin=await st();
+const ord=await page.evaluate(()=>window.__ord||null);
+console.log('ORD '+JSON.stringify(ord));
 console.log('LOG ' + JSON.stringify(log));
 console.log('END ' + JSON.stringify(fin));
 await page.screenshot({path:`/downloads/tour/byhand-${BOOK}-${IDX}.png`});
