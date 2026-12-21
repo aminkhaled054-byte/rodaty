@@ -1,6 +1,6 @@
 /* عالم حمزة — أوفلاين بسيط: الملفات الأساسية بتتخزن، والصفحة بتشتغل من الكاش لو النت قطع.
    الإستراتيجية: network-first للـHTML، cache-first لبقية الملفات، ومن غير أي تدخل في طلبات /api. */
-var CACHE = 'hamza-v642';
+var CACHE = 'hamza-v643';
 var CORE = ['./', './index.html', './manager.html', './style.css', './app.js', './curriculum.js', './data.js', './suraaudio.js', './assets/img/index.js'];
 
 self.addEventListener('install', function (e) {
@@ -49,6 +49,22 @@ self.addEventListener('fetch', function (e) {
       return res;
     }).catch(function () {
       return caches.match(req).then(function (hit) { return hit || caches.match('./index.html'); });
+    }));
+    return;
+  }
+  /* الصور: cache-first كانت بتخلّي الصورة القديمة تعيش للأبد (عيب «فتح بصورة قديمة»).
+     بقت stale-while-revalidate: بنسلّم اللي في الكاش فورًا ونجيب الأحدث في الخلفية،
+     فأول ما الصورة تتغير على السيرفر الطفل يشوفها من التحميل اللي بعده. */
+  var isImg = /\.(png|jpe?g|webp|svg|gif|ico|avif)$/i.test(url.pathname);
+  if (isImg) {
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match(req).then(function (hit) {
+        var net = fetch(req).then(function (res) {
+          try { if (res && res.ok) c.put(req, res.clone()); } catch (e1) {}
+          return res;
+        }).catch(function () { return hit; });
+        return hit || net;
+      });
     }));
     return;
   }

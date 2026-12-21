@@ -29,12 +29,16 @@ console.log('versioned', changed, 'assets in index.html');
 
 /* ١ب) نفس الحاجة لـmanager.html وadmin.html وlanding.html وsignup.html —
    قبل كده كانت الأرقام بإيد حد، فملف اتغيّر ماكانش بيوصل للجهاز. */
-for (const page of ['manager.html', 'admin.html', 'landing.html', 'signup.html']) {
+/* كل صفحات HTML في الجذر — مش قايمة ثابتة. صفحات الألعاب (game-*.html)
+   كانت بأرقام قديمة (٦٣ رقم) لأنها مش في القايمة. */
+const PAGES = ['manager.html', 'admin.html', 'landing.html', 'signup.html']
+  .concat(fs.readdirSync(root).filter(f => f.endsWith('.html')));
+for (const page of Array.from(new Set(PAGES))) {
   const pp = path.join(root, page);
   if (!fs.existsSync(pp)) continue;
   let h2 = fs.readFileSync(pp, 'utf8');
   let n2 = 0;
-  h2 = h2.replace(/(src|href)="([^"?]+\.(?:js|css))(?:\?v=[^"]*)?"/g, (m, attr, file) => {
+  h2 = h2.replace(/(src|href)="([^"?]+\.(?:js|css|png|webp|svg|ico))(?:\?v=[^"]*)?"/g, (m, attr, file) => {
     if (/^https?:/.test(file)) return m;
     const h = hash(file);
     if (!h) return m;
