@@ -1,0 +1,24 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9099, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:360,height:695,deviceScaleFactor:1});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'});
+await sleep(4000);
+const r = await page.evaluate(async ()=>{
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const host=document.createElement('div'); document.body.appendChild(host);
+  Celebrate.win({host:host, title:'شاطر يا بطل!', sub:'خلصت الألعاب'});
+  Celebrate.win({host:host, title:'شاطر يا بطل!', sub:'خلصت الألعاب'});
+  const overlays=document.querySelectorAll('.cel-overlay').length;
+  await sleep(800);
+  const m=document.querySelector('.celeb-mascot');
+  const rect=m?m.getBoundingClientRect():null;
+  const sv=m?m.querySelector('svg'):null;
+  return {overlays, svgW: sv?sv.getAttribute('width'):null, svgRect: sv?(()=>{const q=sv.getBoundingClientRect();return {w:Math.round(q.width),h:Math.round(q.height)};})():null, mascotHtmlLen: m?m.innerHTML.length:null, mascotRect: rect?{w:Math.round(rect.width),h:Math.round(rect.height)}:null, svgCount: m?m.querySelectorAll('svg').length:null};
+});
+console.log('CELEB '+JSON.stringify(r));
+await page.screenshot({path:'/downloads/tour/celeb-probe.png'});
+await br.close(); srv.kill();

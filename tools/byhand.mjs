@@ -6,6 +6,7 @@ const BOOK=process.argv[2], IDX=+(process.argv[3]||0);
 const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(420);
 const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
 const page=await br.newPage(); await page.setViewport({width:390,height:780,deviceScaleFactor:1});
+page.on('console', m=>{ const t=m.text()||''; if(/WIN#|CELEB/.test(t)) console.log('CONSOLE '+t); });
 await page.goto(B+'/index.html',{waitUntil:'domcontentloaded'}); await sleep(4200);
 for (let g=0; g<3; g++){ const c=await page.evaluate(()=>{ const b=[...document.querySelectorAll('button')].find(x=>/كمّل كضيف|كمّل|تخطى|من غير/.test((x.textContent||'').trim())&&x.offsetParent); if(b){b.click(); return 1;} return 0; }); if(!c) break; await sleep(900); }
 await page.evaluate((r)=>{ try{ App.go(r); }catch(e){ location.hash=r; } }, `#/dars/${BOOK}/${IDX}`);

@@ -82,7 +82,8 @@ var Celebrate = (function () {
     var host = o.host;
     if (!host) return null;
     if (host.__celebDone && host.__celebDone.isConnected) return host.__celebDone;
-    host.__celebDone = true;
+    /* الحارس القديم كان بيحفظ true ويتشيّك .isConnected ⇒ عمره ما منع نداء تاني.
+       بقى بيحفظ العنصر نفسه، فالحارس بيشتغل فعلًا. */
     hideNext();
 
     var overlay = document.createElement('div');
@@ -140,6 +141,7 @@ var Celebrate = (function () {
     card.appendChild(acts);
 
     document.body.appendChild(overlay);
+    try { host.__celebDone = overlay; } catch (eG) {}
     burst(card);
     /* الاحتفال بيحتفل بس — مفيش نجوم هنا. النجمة الوحيدة للدرس مصدرها
        awardDone عند نهاية الدرس (قرار المالك: نجمة واحدة لكل درس، مهما كان

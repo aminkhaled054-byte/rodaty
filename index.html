@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-ver" content="hamza-v624">
+<meta name="app-ver" content="hamza-v625">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F7EEDD">
 <meta name="mobile-web-app-capable" content="yes">
@@ -56,6 +56,10 @@
       } catch (e) {}
       location.reload();
     });
+    /* فحص تحديث عند كل فتح — بدل ما نستنى التنقل */
+    try {
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.update) r.update().catch(function () {}); }).catch(function () {});
+    } catch (eUp) {}
     navigator.serviceWorker.ready.then(function () {
       try { sessionStorage.removeItem(KEY); } catch (e) {}
     }).catch(function () {});
@@ -121,7 +125,7 @@ window.VAPID_PUBLIC = "BJYHyBVWblTbQ2oSsZAlSaMi3QjZ5n7crXlAN2YnKOSFBc5oHDu4NSerC
 <script defer src="games.js?v=33ff5440"></script>
 <script defer src="adab-quiz.js?v=79714042"></script>
 <script defer src="games2.js?v=0580af9b"></script>
-<script defer src="celebrate.js?v=e5aa639d"></script>
+<script defer src="celebrate.js?v=bad42997"></script>
 <script defer src="game-engine.js?v=5cb1beb0"></script>
 <script defer src="arqami.js?v=4adc1d28"></script>
 <script defer src="arqami2.js?v=0ff582cd"></script>
@@ -135,7 +139,7 @@ window.VAPID_PUBLIC = "BJYHyBVWblTbQ2oSsZAlSaMi3QjZ5n7crXlAN2YnKOSFBc5oHDu4NSerC
 <script defer src="steps.js?v=e48b2116"></script>
 <script defer src="tracepad.js?v=d5b1c7f3"></script>
 <script defer src="platformer.js?v=181331aa"></script>
-<script defer src="app-ver.js?v=bc8db517"></script>
+<script defer src="app-ver.js?v=426a843e"></script>
 <script defer src="selfupdate.js?v=8e7704fb"></script>
 <script defer src="app.js?v=9920ac8f"></script>
 <script defer src="letter-trace.js?v=d07f5d3c"></script>
