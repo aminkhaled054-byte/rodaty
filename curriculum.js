@@ -2426,7 +2426,17 @@ const CURRICULUM = [
           setTimeout(function () {
             var wi = -1;
             try { var _a3 = stepsWrap ? stepsWrap.querySelectorAll('.step-card') : []; wi = Array.prototype.indexOf.call(_a3, step2); } catch (eI3) {}
-            try { goStep(wi >= 0 ? wi + 1 : 3); } catch (e) {}
+            /* الكتابة هي آخر خطوة في التمهيدي: مفيش «خطوة ٤». بنضغط «التالي»
+               عشان onLast يشتغل ويودّي للبطاقة الفاصلة، بدل goStep لخطوة مش موجودة. */
+            try {
+              var _len = (stepsWrap && stepsWrap.__len) ? stepsWrap.__len() : 3;
+              var _want = (wi >= 0 ? wi + 1 : 3);
+              if (_want >= _len) {
+                var _nb = stepsWrap ? stepsWrap.querySelector('.steps-next') : null;
+                if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(_len - 1);
+                if (_nb && !_nb.disabled) { _nb.click(); }
+              } else { goStep(_want); }
+            } catch (e) {}
           }, 1200);
         } }));
     }

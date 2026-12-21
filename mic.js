@@ -62,7 +62,10 @@ const Mic = (function () {
     if (/^[A-Z]$/.test(up)) {
       return [up.toLowerCase(), up, up.toLowerCase() + 'h', up.toLowerCase() + 'ay', up.toLowerCase() + 'y'];
     }
-    return AR[ch] || [ch];
+    /* الهمزات: المفتاح في الجدول «ا» والدرس بيدي «أ» — كان بيرجّع [«أ»] بس،
+       فالطفل يقول «ألف» صح ويسمع «قربت جرّب تاني». بنطبّع (أ إ آ ٱ ← ا). */
+    var norm = String(ch || '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627');
+    return AR[norm] || AR[ch] || [ch];
   }
 
   /* مسافة تعديل بسيطة — عشان نقبل نطق الطفل القريب من اسم الحرف */

@@ -309,7 +309,8 @@ var App = (function () {
   /* أرقام لاتينية في كل الواجهة: الأرقام العربية-الهندية في خط التطبيق بتترسم
      بحيث «١» تشبه «٠» (اتأكدنا بالصور). اللاتينية مفهاش لبس. */
   function arNum(n) {
-    return String(n == null ? '' : n);
+    /* أي رقم عربي-هندي جاي من المحتوى بيتحوّل لاتيني — اللاتيني هو المعتمد */
+    return String(n == null ? '' : n).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
   }
   /* نسخة آمنة للـinnerHTML: bdi عشان الرقم مايتقلبش جوّه نص عربي */
   function numBdi(n) {

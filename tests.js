@@ -486,9 +486,12 @@
       /* D4: رقم واحد للنجوم في الشاشة — نفس النجوم المرسومة، والنتيجة بتتسجل في عدّاد الطفل */
       if (!cel.__awarded) {
         cel.__awarded = true;
-        try { if (filled > 0 && window.App && App.addStars) App.addStars(filled); } catch (e) {}
+        /* العدّاد بيدي نجمة واحدة للدرس (قاعدة المالك)، والنتيجة كانت بتديه لحد ٥
+           فالشاشة تقول ٥ والعدّاد يقول ١. الامتحان له حسابه. */
+        var _award = String(key || '').indexOf('E:') === 0 ? filled : 1;
+        try { if (filled > 0 && window.App && App.addStars) App.addStars(_award); } catch (e) {}
       }
-      var lstars = filled;
+      var lstars = (String(key || '').indexOf('E:') === 0) ? filled : (filled > 0 ? 1 : 0);
       /* نجوم النتيجة بتاعة الحاجة اللي الطفل خلصها: امتحان مادة ≠ اختبار درس.
          قبل كده كان مكتوب «نجومك في الدرس» جوّه امتحان المادة، والرقم بيتقرا من مكان تاني. */
       var isExam = String(key || '').indexOf('E:') === 0;
