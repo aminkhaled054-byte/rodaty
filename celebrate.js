@@ -2,15 +2,21 @@
    نجوم SVG بتطير، الشخصية بتظهر، العدّاد بينبض، وصوت «شاطر يا حمزة».
    زرار أصفر واحد بس في الكارت: «كمّل». أي زرار تاني أبيض بحدود.
    و«التالي» بيتشال من الشاشة طول ما الكارت ظاهر. */
+/* اسم الطفل من مصدره: App.state → بروفايل الطفل → المخزّن على الجهاز.
+   قبل كده كل شاشة كانت بتقرا مصدر واحد وترجع «بطل» لو فاضي. */
+window.KidName = function () {
+  try {
+    var st = (window.App && App.state) || {};
+    var n = String(st.name || st.kidName || (st.kid && st.kid.name) || '').trim();
+    if (n) return n;
+    try { var pr = (window.KidProfile && KidProfile.get && KidProfile.get()) || {}; if (pr && pr.name) return String(pr.name).trim(); } catch (e1) {}
+    try { var ls = localStorage.getItem('hamza.student.name'); if (ls && String(ls).trim()) return String(ls).trim(); } catch (e2) {}
+  } catch (e) {}
+  return 'بطل';
+};
 var Celebrate = (function () {
   function arNum(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
-  function kidName() {
-    try {
-      var st = (window.App && App.state) || {};
-      var n = String(st.name || st.kidName || (st.kid && st.kid.name) || '').trim();
-      return n || 'بطل';
-    } catch (e) { return 'بطل'; }
-  }
+  function kidName() { return window.KidName(); }
   function starSVG(s) {
     return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' +
       '<path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" ' +

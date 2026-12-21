@@ -1,0 +1,22 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9321, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:360,height:695,deviceScaleFactor:1});
+await page.evaluateOnNewDocument(()=>{ try{ localStorage.setItem('rodaty.srv.guest','1'); localStorage.setItem('hamza.student.name','حمزة'); }catch(e){} });
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'});
+await sleep(4000);
+await page.evaluate(()=>{ const b=[...document.querySelectorAll('button,[role=button],.char,.kid')].find(x=>/حمزة/.test(x.textContent||'')); if(b) b.click(); });
+await sleep(2600);
+await page.evaluate(()=>{ try{App.go('#/bridge/pre-let-0');}catch(e){location.hash='#/bridge/pre-let-0';} });
+await sleep(2200);
+const r = await page.evaluate(()=>({hash:location.hash, text:(document.body.innerText||'').replace(/\n+/g,' | ').slice(0,220), btns:[...document.querySelectorAll('button')].map(b=>(b.textContent||'').trim()).filter(Boolean).slice(0,6)}));
+console.log('BRIDGE '+JSON.stringify(r).slice(0,400));
+await page.screenshot({path:'/downloads/tour/bridge-01.png'});
+/* دوس ابدأ الاختبار */
+await page.evaluate(()=>{ const b=[...document.querySelectorAll('button')].find(x=>/ابدأ الاختبار/.test(x.textContent||'')); if(b)b.click(); });
+await sleep(2000);
+console.log('AFTER '+await page.evaluate(()=>location.hash));
+await br.close(); srv.kill();

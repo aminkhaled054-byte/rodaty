@@ -1749,7 +1749,7 @@ const CURRICULUM = [
         var svg = '<svg viewBox="0 0 24 24" width="96" height="96" aria-hidden="true"><path d="M12 1.8l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.6 5.8 20.9 7 14 2 9.1l6.9-1z" fill="#F5B731" stroke="#C98F00" stroke-width="1.1" stroke-linejoin="round"/></svg>';
         starWrap.innerHTML = svg + '<span class="wc-sp s1">✦</span><span class="wc-sp s2">✦</span><span class="wc-sp s3">✦</span>';
         wc.appendChild(starWrap);
-        wc.appendChild(el('div', 'wc-t', 'برافو يا بَطَل!'));
+        wc.appendChild(el('div', 'wc-t', 'برافو يا ' + ((window.KidName && window.KidName()) || 'بطل') + '!'));
         /* الحقيقة هي فرق العدّاد — __lastAward كان بيقول «كسبت نجمة» والحارس مانعها */
         wc.appendChild(el('div', 'wc-s', lessonStarsGained() ? 'خلصت الدرس وكسبت نجمة' : 'خلصت الدرس'));
         /* R11: عدد نجوم الدرس (كل خطوة = نجمة) — مقيس من نقاط الخطوات نفسها */
@@ -2743,13 +2743,17 @@ const CURRICULUM = [
                 goN.type = 'button';
                 goN.onclick = function (ev) {
                   ev.preventDefault();
+                  /* الدرس اللي بعده من الراوت نفسه: #/dars/<book>/<idx> → idx+1.
+                     قبل كده كان بيدوس زر «التالي» اللي بيودّي #/done. */
+                  var m = /^#\/dars\/([^\/]+)\/(\d+)/.exec(location.hash || '');
+                  if (m && window.App && App.go) { App.go('#/dars/' + m[1] + '/' + (parseInt(m[2], 10) + 1)); return; }
                   try { var _nx = document.querySelector('.steps-foot .steps-next'); if (_nx) _nx.click(); } catch (eNx) {}
                 };
                 sm.appendChild(goN);
                 host.appendChild(sm);
                 try { var _dot = document.querySelector('.step-dot.is-on'); if (_dot) _dot.classList.add('is-done'); } catch (eD) {}
               };
-              Celebrate.win({ host: host, stars: 0, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح', onNext: function () { try { if (window.App && App.refreshStars) App.refreshStars(); } catch (eRS) {} _sum(); } });
+              Celebrate.win({ host: host, stars: ((window.App && App.state && App.state.stars) || 0), title: 'شاطر يا ' + ((window.KidName && window.KidName()) || 'بطل') + '!', sub: 'جبت ' + arN(okN) + ' من ' + arN(qs.length) + ' صح', onNext: function () { try { if (window.App && App.refreshStars) App.refreshStars(); } catch (eRS) {} _sum(); } });
               try { if (navigator.vibrate) navigator.vibrate(30); } catch (eV) {}
               return;
             }
@@ -3185,7 +3189,7 @@ const CURRICULUM = [
               if (window.Celebrate) {
                 starRow.style.display = 'none';
                 try { if (stepsWrap) stepsWrap.classList.add('is-starred'); } catch (eSt2) {}
-                Celebrate.win({ host: playBox, title: 'شاطر يا ' + ((window.App && App.state && App.state.name) || 'بطل') + '!', sub: 'خلصت الألعاب · نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars), onNext: function () {
+                Celebrate.win({ host: playBox, title: 'شاطر يا ' + ((window.KidName && window.KidName()) || 'بطل') + '!', sub: 'خلصت الألعاب · نجومك: ' + ((window.App && App.arNum) ? App.arNum(_stars) : _stars), onNext: function () {
                   /* بعد ما الأوفيرلاي يتقفل، الكارت مايفضلش فاضي: ملخص ثابت جواه */
                   try {
                     starRow.innerHTML = '<div class="play-star-t">خلصت الألعاب</div>' +

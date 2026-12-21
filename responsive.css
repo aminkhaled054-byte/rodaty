@@ -142,7 +142,9 @@ body:not(.in-lesson) #app{
   padding-bottom: var(--bottom-h, 71px) !important;
 }
 /* لابلز التابات ١٢px */
-#tabs a{ font-size: var(--fs-xs); }
+#tabs a{ font-size: var(--fs-xs); min-width:0; padding:0 2px; }
+/* ٧ تابات في ٣٦٠px: لازم مسافة بين اللافتات وإلا بيلزقوا في بعض */
+#tabs a .t-label{ font-size: 9.5px; line-height: 1.15; white-space: nowrap; }
 
 /* نصوص الشاشة الصغيرة: مفيش أقل من ١٢px (كان «تعلّم والعب» ١٠٫٥ ولابلز التابات ١١٫٥) */
 #topbar .sub, #topbar small, .t-label, #tabs .t-label, .brand-sub{ font-size: var(--fs-xs) !important; }

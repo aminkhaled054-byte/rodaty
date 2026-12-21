@@ -4,13 +4,15 @@
   if (!window.App || !App.Screens) return;
   var el = App.el;
   function ar(n) { return (App.arNum ? App.arNum(n) : String(n)); }
+  function bdi(n) { return '<bdi dir="ltr">' + String(n == null ? '' : n) + '</bdi>'; }
   function iso(s) { return (window.HW && HW.iso) ? HW.iso(s) : String(s == null ? '' : s); }
   var SUBS = {
     ar: 'عربي', en: 'إنجليزي', math: 'حساب', rel: 'تربية دينية',
     kg1_ar: 'KG1 عربي', kg1_en: 'KG1 إنجليزي', kg1_math: 'KG1 حساب', kg1_rel: 'KG1 دين',
     pre_ar: 'تمهيدي عربي', pre_math: 'تمهيدي حساب', pre_rel: 'تمهيدي دين', pre_col: 'تمهيدي ألوان', pre_skill: 'تمهيدي مهارات',
     kg2_ar: 'KG2 عربي', kg2_math: 'KG2 حساب', kg2_en: 'KG2 إنجليزي', kg2_rel: 'KG2 دين',
-    kg1_quran: 'KG1 قرآن', kg2_quran: 'KG2 قرآن'
+    kg1_quran: 'KG1 قرآن', kg2_quran: 'KG2 قرآن',
+    kg1_mawadi: 'KG1 مواد', kg2_hisab: 'KG2 حساب'
   };
   var SK = 'rodaty.tests';
 
@@ -312,22 +314,21 @@
     var top = el('div', 'ts-top');
     s.appendChild(top);
     /* سطر «مرحلة الاختبار»: ثابت فوق لحد ما الطفل يجاوب أول سؤال */
-    var stageName = String(title || '').replace(/^اختبار:\s*/, '').trim();
+
     /* الرقم بأرقام لاتينية جوه bdi — الأرقام العربية-الهندية ٥ بتتقري ٠ في خط التطبيق */
-    var stageLine = el('div', 'stage-line', 'المرحلة الجاية: اختبار ' + stageName +
-      (qs.length ? ' — <bdi dir="ltr">' + qs.length + '</bdi> أسئلة' : ''));
-    s.appendChild(stageLine);
+    /* شريط «المرحلة الجاية: اختبار …» اتشال — كان بيكرر نفس عنوان الشاشة
+       («اختبار: حرف أ» فوقه) فالطفل بيقرا نفس الجملة مرتين. */
     var host = el('div');
     s.appendChild(host);
 
     function paintTop() {
       top.innerHTML = '';
       top.appendChild(el('b', null, title));
-      top.appendChild(el('span', null, 'سؤال ' + ar(Math.min(i + 1, qs.length)) + ' من ' + ar(qs.length)));
+      top.appendChild(el('span', null, 'سؤال ' + bdi(Math.min(i + 1, qs.length)) + ' من ' + bdi(qs.length)));
     }
     function paint() {
       if (i >= qs.length) return done();
-      if (i > 0 && stageLine && stageLine.parentNode) stageLine.parentNode.removeChild(stageLine);
+      /* شريط «المرحلة الجاية» اتشال من الشاشة خلاص — مفيش حاجة تتشال هنا */
       paintTop();
       host.innerHTML = '';
       var q = qs[i];
@@ -396,11 +397,12 @@
           if (right) {
             b.classList.add('ok');
             fb.className = 'ts-fb ok';
-            fb.textContent = 'أحسنت! 💚';
+            fb.textContent = 'برافو يا ' + ((window.KidName && window.KidName()) || 'بطل') + '! 💚';
+            try { if (window.Speak && Speak.arabic) Speak.arabic('برافو يا ' + ((window.KidName && window.KidName()) || 'بطل')); } catch (eSp) {}
             if (!tried) firstTry++;
             if (window.Sound && Sound.sfx && Sound.sfx.win) { try { Sound.sfx.win(); } catch (e) {} }
             Array.prototype.forEach.call(card.querySelectorAll('.ts-opt'), function (x) { x.disabled = true; });
-            setTimeout(function () { i++; tried = false; paint(); }, 620);
+            setTimeout(function () { i++; tried = false; paint(); }, 1500);   /* ثانية ونص: الطفل يشوف ويسمع التأكيد */
           } else {
             b.classList.add('try');
             b.disabled = true;
@@ -460,13 +462,17 @@
       host.innerHTML = '';
       var kid = {};
       try { kid = (window.KidProfile && KidProfile.get && KidProfile.get()) || {}; } catch (e) {}
-      var nm = kid.name || 'بطل';
+      var nm = (window.KidName && window.KidName()) || kid.name || 'بطل';
       var pic = kid.img || 'img/hamza.png';
       var ratio = qs.length ? (firstTry / qs.length) : 1;
       var full = ratio >= 1, mid = ratio >= 0.5 && ratio < 1;
       var filled = full ? 5 : (mid ? Math.max(1, Math.round(ratio * 5)) : 0);
       var head = full ? ('برافو يا ' + nm + '!') : (mid ? ('حلو يا ' + nm + '!') : ('تعالى نجرب تاني يا ' + nm));
-      var sub = full ? 'كله صح من أول مرة' : (mid ? ('فاضل شوية — ' + ar(firstTry) + ' من ' + ar(qs.length) + ' من أول مرة') : 'محاولة تانية وتبقى أحسن');
+      /* الكلام يتبع النتيجة: ٤ من ٥ مش «فاضل شوية»، و٢ من ٣ مش «محاولة تانية» */
+      var sub = full ? 'كله صح من أول مرة'
+        : (ratio >= 0.9 ? ('قربت من الكمال — ' + ar(firstTry) + ' من ' + ar(qs.length))
+        : (mid ? ('جبت ' + ar(firstTry) + ' من ' + ar(qs.length) + ' من أول مرة')
+        : ('يلا نجرب تاني — ' + ar(firstTry) + ' من ' + ar(qs.length))));
       var starHtml = '';
       for (var si = 0; si < 5; si++) {
         var one = window.SVGI ? SVGI('star', 26) : '★';
@@ -480,11 +486,15 @@
         try { if (filled > 0 && window.App && App.addStars) App.addStars(filled); } catch (e) {}
       }
       var lstars = filled;
+      /* نجوم النتيجة بتاعة الحاجة اللي الطفل خلصها: امتحان مادة ≠ اختبار درس.
+         قبل كده كان مكتوب «نجومك في الدرس» جوّه امتحان المادة، والرقم بيتقرا من مكان تاني. */
+      var isExam = String(key || '').indexOf('E:') === 0;
+      var starsLabel = isExam ? 'نجومك في الامتحان: ' : 'نجومك في الدرس: ';
       cel.innerHTML =
         '<img src="' + pic + '" alt="">' +
         '<div class="h">' + head + '</div>' +
         '<div class="s">' + sub + '</div>' +
-        (lstars > 0 ? ('<div class="s ts-mystars">نجومك في الدرس: ' + ar(lstars) + '</div>') : '') +
+        (lstars > 0 ? ('<div class="s ts-mystars">' + starsLabel + ar(lstars) + '</div>') : '') +
         (filled ? ('<div class="stars">' + starHtml + '</div>') : '');
       host.appendChild(cel);
       /* صوت الاحتفال: كليب جاهز لو موجود، وإلا صوت الجهاز */
@@ -517,30 +527,87 @@
   }
 
   /* ---------- شاشات ---------- */
+  /* ---------- البطاقة الفاصلة: بين التعلّم والاختبار ----------
+     شاشة مستقلة، زرار واحد أساسي: «ابدأ الاختبار». التعلّم صفحة، والاختبار صفحة. */
+  App.Screens.bridge = function (lessonId) {
+    var nm = (window.KidName && window.KidName()) || 'بطل';
+    var t = '';
+    lessons().forEach(function (L) { if (L.lesson_id === lessonId) t = L.title || lessonId; });
+    var n = byLesson(lessonId).length;
+    var s = el('div', 'screen br-screen');
+    var card = el('div', 'br-card');
+    var m = el('div', 'br-mascot');
+    try { if (window.Mascot && Mascot.big) m.appendChild(Mascot.big(96)); } catch (eM) {}
+    card.appendChild(m);
+    card.appendChild(el('div', 'br-h', 'خلصت التعلّم يا ' + nm + '!'));
+    card.appendChild(el('div', 'br-s', (t ? ('درس ' + t + ' خلص') : 'الدرس خلص') + (n ? (' — جاهز لاختباره؟ ' + ar(n) + ' أسئلة') : '')));
+    var go = el('button', 'br-btn', 'ابدأ الاختبار');
+    go.type = 'button';
+    go.onclick = function () { App.go('#/test/' + lessonId); };
+    card.appendChild(go);
+    var back = el('button', 'br-btn alt', 'ارجع للدرس');
+    back.type = 'button';
+    back.onclick = function () { App.go('#/dars/' + (window.__lastBook || 'pre-letters') + '/' + (window.__lastIdx || 0)); };
+    card.appendChild(back);
+    s.appendChild(card);
+    try {
+      var st = document.createElement('style');
+      st.textContent = '.br-screen{display:flex;align-items:center;justify-content:center;padding:18px}'
+        + '.br-card{background:#FFFDF7;border:2px solid #EADFC8;border-radius:26px;padding:22px 18px;text-align:center;width:100%;max-width:330px;box-shadow:0 8px 26px rgba(90,70,40,.10)}'
+        + '.br-mascot{display:flex;justify-content:center;margin-bottom:6px}'
+        + '.br-h{font-size:22px;font-weight:900;color:#2F6F63;margin:6px 0 4px}'
+        + '.br-s{font-size:14px;color:#6B5B4B;margin-bottom:16px;line-height:1.6}'
+        + '.br-btn{width:100%;border:0;border-radius:18px;padding:15px;font-size:17px;font-weight:900;background:#2F6F63;color:#fff;margin-top:8px;font-family:inherit}'
+        + '.br-btn.alt{background:#FFF3D6;color:#8A5A0B;border:2px solid #F5D48A}';
+      s.appendChild(st);
+    } catch (eSt) {}
+    return s;
+  };
+
   App.Screens.test = function (lessonId) {
     var qs = byLesson(lessonId);
     if (!qs.length) return App.Screens.home();
-    /* ٥ أسئلة على الأقل في اختبار الدرس: لو البنك أقل، بنكرر الأسئلة بترتيب مختلف
-       (مش نفس السؤال ورا بعضه) لحد ٥ — الوظيفة مش بتكتب أسئلة جديدة */
-    var TARGET = 5;
-    if (qs.length < TARGET) {
-      var base = qs.slice(), out = qs.slice(), guard = 0;
-      while (out.length < TARGET && guard++ < 20) {
-        var add = shuffle(base);
-        if (out.length && add.length > 1 && String(add[0].prompt) === String(out[out.length - 1].prompt)) add.push(add.shift());
-        out = out.concat(add);
-      }
-      qs = out.slice(0, TARGET);
-    }
+    /* عدد أسئلة الاختبار = عدد أسئلة البنك بالحرف. مفيش تكرار سؤال في نفس الاختبار:
+       لو الدرس عنده ٣، الاختبار ٣. (كان بيكمّل لـ٥ بتكرار الأسئلة) */
     var t = '';
     lessons().forEach(function (L) { if (L.lesson_id === lessonId) t = L.title || lessonId; });
-    return run('اختبار: ' + t, qs, 'L:' + lessonId, '#/dars/' + (window.__lastBook || 'kg1-ar-letters') + '/' + (window.__lastIdx || 0));
+    /* الكتاب والفهرس من الـlesson_id نفسه — قبل كده كان بيرجع لـkg1-ar-letters
+       لما الاختبار يتفتح من غير درس قبله، فالطفل التمهيدي كان بيتبعت لمستوى تاني. */
+    function bookOf(id) {
+      var x = String(id || ''), m = /^pre-([a-z]+)-(\d+)$/.exec(x);
+      if (!m) return null;
+      var k = m[1], n = parseInt(m[2], 10);
+      if (k === 'let') return ['pre-letters', n];
+      if (k === 'num') return ['pre-numbers', Math.max(0, n - 1)];
+      if (k === 'col') return ['pre-colors', n];
+      if (k === 'shp') return ['pre-colors', 6 + n];
+      if (k === 'skl') return ['pre-skills', n];
+      if (k === 'sur') return ['pre-quran', n];
+      return null;
+    }
+    var bk = bookOf(lessonId);
+    var back = bk ? ('#/dars/' + bk[0] + '/' + bk[1]) : ('#/dars/' + (window.__lastBook || 'kg1-ar-letters') + '/' + (window.__lastIdx || 0));
+    return run('اختبار: ' + t, qs, 'L:' + lessonId, back);
   };
 
   App.Screens.exam = function (sub) {
     var ex = examOf(sub);
     if (!ex || !(ex.questions || []).length) return App.Screens.home();
-    return run('امتحان ' + (SUBS[sub] || sub), playable(ex.questions), 'E:' + sub, '#/revision');
+    /* امتحان المادة: ١٠ أسئلة مختلفة. قبل كده كان بيكرر نفس السؤال
+       (اتشاف: «سؤال ١٠ من ١٠» = «سؤال ٢» بالحرف). بنشيل المكرر بالمحتوى. */
+    /* مجموعة أسئلة المادة = كل أسئلة دروسها في البنك (مش قايمة ثابتة)،
+       وبعدها نختار ١٠ مختلفة. لو المجموعة أقل، العدد الحقيقي. */
+    var pool = [], seen = {};
+    function addQ(q) {
+      var k = String(q.prompt || q.q || '') + '|' + JSON.stringify(q.options || []) + '|' + String(q.answer);
+      if (seen[k]) return; seen[k] = 1; pool.push(q);
+    }
+    lessons().forEach(function (L) { if (L.sub === sub) (L.qs || []).forEach(addQ); });
+    playable((ex && ex.questions) || []).forEach(addQ);
+    pool = shuffle(pool);
+    var want = Math.min(10, pool.length);
+    var picked = pool.slice(0, want);
+    return run('امتحان ' + (SUBS[sub] || sub), picked, 'E:' + sub, '#/tests');
   };
 
   /* ---------- تاب الامتحانات عند المدير ---------- */
@@ -551,7 +618,7 @@
     var top = el('div', 'ts-top');
     top.innerHTML = '';
     top.appendChild(el('b', null, 'الامتحانات'));
-    top.appendChild(el('span', null, ar(c.questions) + ' سؤال · ' + ar(c.lessons) + ' درس'));
+    top.appendChild(el('span', null, ar(c.questions) + ' سؤال درس · ' + ar(c.lessons) + ' درس · ' + ar(c.exams) + ' امتحان مادة'));
     s.appendChild(top);
     var r = results();
     Object.keys(banks()).forEach(function (k) {

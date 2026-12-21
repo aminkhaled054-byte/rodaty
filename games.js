@@ -97,7 +97,7 @@ var Game = (function () {
         var _win = ok >= 3;
         /* نجمة واحدة لكل لعبة كاملة — كان الأوفيرلاي بيضيف ١ والدرس بيضيف عدد الجولات،
            فالعدّاد كان بيقفز +٣/+٤ مرة واحدة */
-        Celebrate.win({ host: host, stars: 1, title: _win ? ('شاطر يا ' + _nm + '!') : 'محاولة حلوة يا ' + _nm,
+        Celebrate.win({ host: host, stars: (window.App && App.stars ? App.stars() : 1), title: _win ? ('شاطر يا ' + _nm + '!') : 'محاولة حلوة يا ' + _nm,
           sub: ok > 0 ? ('جبت ' + arWordStatic(ok) + ' من ' + arWordStatic(TOTAL) + ' جولات') : 'خلصت اللعبة كلها',
           onNext: function () { fire('next'); } });
         var _ov = document.querySelector('.cel-overlay');

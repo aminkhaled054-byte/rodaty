@@ -306,9 +306,14 @@ var App = (function () {
 
   function settings() { return state; }
 
+  /* أرقام لاتينية في كل الواجهة: الأرقام العربية-الهندية في خط التطبيق بتترسم
+     بحيث «١» تشبه «٠» (اتأكدنا بالصور). اللاتينية مفهاش لبس. */
   function arNum(n) {
-    var map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    return String(n).replace(/\d/g, function (d) { return map[+d]; });
+    return String(n == null ? '' : n);
+  }
+  /* نسخة آمنة للـinnerHTML: bdi عشان الرقم مايتقلبش جوّه نص عربي */
+  function numBdi(n) {
+    return '<bdi dir="ltr">' + String(n == null ? '' : n) + '</bdi>';
   }
 
   function el(tag, cls, html) {
@@ -479,11 +484,22 @@ var App = (function () {
     } catch (e) { return true; }
   };
 
+  /* مصدر واحد لنجوم الطفل: أي شاشة بتقرا من هنا.
+     والنجوم ما تنقصش أبدًا: لو الحساب طلع أقل من المحفوظ، الأعلى هو الصح. */
+  function starsTotal() {
+    try { starsLoad(); } catch (e) {}
+    var a = +((state && state.stars) || 0), b = 0;
+    try { b = +((JSON.parse(localStorage.getItem('rodaty.stars.total') || '0')) || 0); } catch (e2) {}
+    return Math.max(isFinite(a) ? a : 0, isFinite(b) ? b : 0);
+  }
   function addStars(n) {
     starsLoad();
-    state.stars += n;
+    n = +n || 0;
+    if (n < 0) n = 0;                       /* مفيش خصم نجوم */
+    state.stars = Math.max(starsTotal(), (+state.stars || 0)) + n;
     if (window.Sound && Sound.ui) Sound.ui('star');
     save();
+    try { localStorage.setItem('rodaty.stars.total', String(state.stars || 0)); } catch (eT) {}
     starsSave();
     var sc = document.getElementById('star-count');
     if (sc) { sc.setAttribute('dir', 'ltr'); sc.textContent = String(state.stars || 0); }
@@ -1341,6 +1357,8 @@ var App = (function () {
       case 'book': view = Screens.book ? Screens.book(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'write': view = Screens.write ? Screens.write(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'sura': view = Screens.sura ? Screens.sura(p[1]) : Screens.home(); currentTab = 'home'; break;
+      case 'bridge':
+        view = Screens.bridge ? Screens.bridge(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'test':
         view = Screens.test ? Screens.test(p[1]) : Screens.home(); currentTab = 'home'; break;
       case 'exam':
@@ -1526,7 +1544,7 @@ var App = (function () {
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
     exportProfile: exportProfile, importProfile: importProfile,
     AVATARS: AVATARS, COLORS: AV_COLORS,
-    settings: settings, save: save, state: state, markLearned: markLearned, awardDone: awardDone,
+    settings: settings, save: save, state: state, markLearned: markLearned, awardDone: awardDone, numBdi: numBdi, stars: starsTotal,
     el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens, hydrateProgress: hydrateProgress,
     lettersAr: lettersAr, starsAr: starsAr, countAr: countAr,
     refreshStars: function () { var e0 = document.getElementById('star-count'); if (e0) { e0.setAttribute('dir', 'ltr'); e0.textContent = String(state.stars || 0); } }
