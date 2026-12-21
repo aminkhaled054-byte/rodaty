@@ -22,6 +22,10 @@ const a=[r.x+path[0][0], r.y+path[0][1]];
 await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:a[0],y:a[1],id:1}]});
 for(const it of path){ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r.x+it[0],y:r.y+it[1],id:1}]}); await sleep(12); }
 await sleep(300);
-const v=await p.evaluate(()=>({n:window.__vib.length, six:window.__vib.filter(x=>x===6).length, arr:window.__vib.filter(x=>Array.isArray(x)).map(x=>x.join(',')), cov:window.__coveredCount||0}));
+await p.evaluate(()=>{ const b=[...document.querySelectorAll('button,.steps-next,.btn')].filter(x=>x.offsetParent&&!x.disabled); const t=b.find(x=>/كمّل|خلّص|تم|التالي/.test(x.textContent||'')); if(t)t.click(); });
+await sleep(700);
+await p.evaluate(()=>{ const b=[...document.querySelectorAll('button,.steps-next,.btn')].filter(x=>x.offsetParent&&!x.disabled); const t=b.find(x=>/كمّل|خلّص|التالي/.test(x.textContent||'')); if(t)t.click(); });
+await sleep(700);
+const v=await p.evaluate(()=>({n:window.__vib.length, six:window.__vib.filter(x=>x===6).length, arr:window.__vib.filter(x=>Array.isArray(x)).map(x=>x.join(',')), letter:window.__vib.filter(x=>Array.isArray(x)&&x.join(',')==='25,40,25').length, cov:window.__coveredCount||0}));
 console.log('VIB', JSON.stringify(v), 'pops', await p.evaluate(()=>window.__pops), 'ends', await p.evaluate(()=>window.__ends), 'won', await p.evaluate(()=>{var w=document.querySelector('.gt-card'); return w?w.classList.contains('gt-won'):null;}));
 await br.close(); srv.kill();

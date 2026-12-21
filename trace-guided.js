@@ -612,6 +612,8 @@
           var lastOf = {}; gPath.forEach(function (o, oi) { lastOf[o.c] = oi; });
           var doneC = 0; Object.keys(lastOf).forEach(function (cc) { if (gIdx > lastOf[cc]) doneC++; });
           if (doneC !== si) { si = doneC; try { if (typeof opts.onStroke === 'function') opts.onStroke(si); } catch (eOs) {} }
+          var totalC = Object.keys(lastOf).length;
+          if (doneC >= totalC && !won) { try { finishLetter(); } catch (eFl) {} }
         }
       } catch (ePc) {}
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
@@ -635,6 +637,7 @@
       if (_firedFor === si) return;   /* ضربة واحدة = نداء واحد، مهما تكرر الحدث */
       _firedFor = si;
       tick();
+      if (window.__guideSrc === 'shater') return;   /* si وnهاية الحرف ملك draw في وضع شاطر */
       si++; idx = 0;
       try { if (typeof opts.onStroke === 'function') opts.onStroke(si, strokes.length); } catch (eOS) {}
       if (si >= strokes.length) return finishLetter();
