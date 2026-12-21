@@ -110,7 +110,7 @@
         '<div class="eb-bar"><i></i></div>' +
         '<div class="eb-time"></div>' +
         '<button class="eb-go" type="button">عينيك ارتاحت؟ نكمّل</button>' +
-        '<button class="eb-btn" type="button">يلا نتفرج على فيديوهات عالم حمزة 🎬</button>' +
+        '<button class="eb-btn" type="button">يلا نتفرج على فيديوهات عالم حمزة</button>' +
         '<div class="eb-note">الشاشة بترتاح شوية — العب بعد كده</div>' +
         '<button class="eb-parent" type="button">للأهل</button>' +
       '</div>';
@@ -148,12 +148,19 @@
     var left = st.until - Date.now();
     var span = st.span && st.span > 0 ? st.span : breakMs();
     if (left > 0) {
-      titleEl.textContent = callName() + '، نريح عينيك شوية 👀';
+      titleEl.textContent = callName() + '، نريح عينيك شوية';
       countEl.textContent = mmss(left);
       countEl.style.display = '';
       barEl.parentNode.style.display = '';
       barEl.style.width = Math.max(0, Math.min(100, (left / span) * 100)) + '%';
-      timeEl.textContent = 'عينيك هترتاح بعد ' + leftText(left);
+      /* بعد ما زرار الطفل يظهر، النص مايقولش «مقفول لحد ١٥ دقيقة» —
+         الراحة باقية للّي عايزها، والطفل حر يكمل وقت ما يحب. */
+      var canGo = false;
+      try {
+        var goB0 = box.querySelector('.eb-go');
+        canGo = !!goB0 && goB0.style.display !== 'none';
+      } catch (eCg) {}
+      timeEl.textContent = canGo ? 'عينيك ارتاحت؟ كمّل وقت ما تحب — الراحة باقية لو حبيت' : 'عينيك هترتاح بعد ' + leftText(left);
       btnEl.style.display = 'none';
       timeEl.style.display = '';
       noteEl.style.display = '';

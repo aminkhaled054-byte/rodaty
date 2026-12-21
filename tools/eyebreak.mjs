@@ -1,37 +1,32 @@
 import { spawn } from 'child_process';
 import puppeteer from 'puppeteer-core';
-const CHROME='/opt/google/chrome/chrome', PORT=9154, B='http://127.0.0.1:'+PORT;
+const CHROME='/opt/google/chrome/chrome', PORT=9274, B='http://127.0.0.1:'+PORT;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
 const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
-async function test(elapsedMs, label){
-  const page=await br.newPage(); await page.setViewport({width:360,height:745,deviceScaleFactor:1,hasTouch:true,isMobile:true});
-  await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(1500);
-  await page.evaluate((el)=>{
-    const d=new Date(); const day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-    const span=900000;
-    localStorage.setItem('rodaty_break', JSON.stringify({day:day, secs:0, until:Date.now()+span-el, span:span}));
-  }, elapsedMs);
-  try { await page.reload({waitUntil:'domcontentloaded', timeout:20000}); } catch(eR) {}
-  await sleep(2400);
-  const st=await page.evaluate(()=>{
-    const b=document.querySelector('.eye-break');
-    if(!b) return {shown:false};
-    const go=b.querySelector('.eb-go');
-    const r=go?go.getBoundingClientRect():null;
-    return {shown:b.style.display!=='none', count:(b.querySelector('.eb-count')||{}).textContent||'',
-      goDisplay:go?getComputedStyle(go).display:null, goText:go?go.textContent.trim():null,
-      goBox:r?{y:Math.round(r.y),h:Math.round(r.height),w:Math.round(r.width)}:null};
-  });
-  console.log(label, JSON.stringify(st));
-  if (st.shown && st.goDisplay!=='none'){
-    const b=await page.evaluate(()=>{const g=document.querySelector('.eb-go'); const r=g.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};});
-    await page.mouse.click(b.x,b.y); await sleep(700);
-    console.log(label+' after-tap', JSON.stringify(await page.evaluate(()=>({eye:!!document.querySelector('.eye-break')&&document.querySelector('.eye-break').style.display!=='none'}))));
-  }
-  await page.screenshot({path:`/tmp/eb-${elapsedMs}.png`});
-  await page.close();
-}
-await test(10000, 'elapsed 10s');
-await test(100000, 'elapsed 100s');
+const page=await br.newPage(); await page.setViewport({width:390,height:780,deviceScaleFactor:1});
+await page.goto(B+'/index.html',{waitUntil:'domcontentloaded'}); await sleep(2500);
+await page.evaluate(()=>{ const d=new Date(); const day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  localStorage.setItem('rodaty_break', JSON.stringify({day:day, secs:1200, until:Date.now()+900000, span:900000}));
+});
+await page.reload({waitUntil:'domcontentloaded'}); await sleep(4000);
+const probe = () => page.evaluate(()=>{
+  const b=document.querySelector('.eye-break');
+  const go=document.querySelector('.eye-break .eb-go');
+  const parent=document.querySelector('.eye-break .eb-parent');
+  const vis=e=>e?{display:getComputedStyle(e).display, box:e.getBoundingClientRect().width>0}:null;
+  return {
+    shown: b?getComputedStyle(b).display:null,
+    title: b?(b.querySelector('.eb-title')||{}).textContent:null,
+    count: b?(b.querySelector('.eb-count')||{}).textContent:null,
+    time: b?(b.querySelector('.eb-time')||{}).textContent:null,
+    go: vis(go), parent: vis(parent),
+    emoji: b?/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(b.innerText||''):null
+  };
+});
+console.log('T0 ' + JSON.stringify(await probe()));
+await page.screenshot({path:'/downloads/tour/eyebreak-t0.png'});
+await sleep(62000);
+console.log('T62 ' + JSON.stringify(await probe()));
+await page.screenshot({path:'/downloads/tour/eyebreak-t62.png'});
 await br.close(); srv.kill();

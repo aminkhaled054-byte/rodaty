@@ -1,33 +1,33 @@
 {
- "at": "2026-12-21T08:12:04.385Z",
+ "at": "2026-12-21T08:16:47.642Z",
  "url": "http://127.0.0.1:8899",
  "failures": 0,
- "checks": 88,
+ "checks": 90,
  "results": [
   {
    "name": "رقم النسخة مصدر واحد (sw = version.json = meta = APP_VER)",
    "ok": true,
    "detail": {
-    "sw": "hamza-v614",
-    "json": "hamza-v614",
-    "meta": "hamza-v614",
-    "appVer": "hamza-v614"
+    "sw": "hamza-v615",
+    "json": "hamza-v615",
+    "meta": "hamza-v615",
+    "appVer": "hamza-v615"
    }
   },
   {
-   "name": "pre-letters5: نداء صوت واحد عند دخول الدرس",
+   "name": "kg1-ar-letters0: نداء صوت واحد عند دخول الدرس",
    "ok": true,
    "detail": {
     "entryAudio": [
      {
-      "src": "play http://127.0.0.1:8899/assets/sounds/pre-let-4.mp3?v=389",
-      "t": 1797840665522
+      "src": "play http://127.0.0.1:8899/assets/sounds/letter-alef.mp3?v=389",
+      "t": 1797840948594
      }
     ]
    }
   },
   {
-   "name": "pre-letters5-s0: كارت واحد ظاهر",
+   "name": "kg1-ar-letters0-s0: كارت واحد ظاهر",
    "ok": true,
    "detail": {
     "shown": 1,
@@ -35,7 +35,7 @@
    }
   },
   {
-   "name": "pre-letters5-s0: زر التالي جوّه الشاشة",
+   "name": "kg1-ar-letters0-s0: زر التالي جوّه الشاشة",
    "ok": true,
    "detail": {
     "h": 56,
@@ -45,21 +45,21 @@
    }
   },
   {
-   "name": "pre-letters5-s0: مفيش إيموجي في أي نص",
+   "name": "kg1-ar-letters0-s0: مفيش إيموجي في أي نص",
    "ok": true,
    "detail": []
   },
   {
-   "name": "pre-letters5-s0: صوت مطلوب في الخطوة",
+   "name": "kg1-ar-letters0-s0: صوت مطلوب في الخطوة",
    "ok": true,
    "detail": {
     "plays": [
-     "pre-let-4.mp3"
+     "letter-alef.mp3"
     ]
    }
   },
   {
-   "name": "pre-letters5-s0: زر التالي اتفتح بعد عمل الخطوة",
+   "name": "kg1-ar-letters0-s0: زر التالي اتفتح بعد عمل الخطوة",
    "ok": true,
    "detail": {
     "label": "التالي ←",
@@ -68,15 +68,15 @@
    }
   },
   {
-   "name": "pre-letters5-s0: «التالي» قدّم للخطوة 2",
+   "name": "kg1-ar-letters0-s0: «التالي» قدّم للخطوة 2",
    "ok": true,
    "detail": {
     "dot": "2",
-    "hash": "#/dars/pre-letters/5"
+    "hash": "#/dars/kg1-ar-letters/0"
    }
   },
   {
-   "name": "pre-letters5-s1: كارت واحد ظاهر",
+   "name": "kg1-ar-letters0-s1: كارت واحد ظاهر",
    "ok": true,
    "detail": {
     "shown": 1,
@@ -84,7 +84,7 @@
    }
   },
   {
-   "name": "pre-letters5-s1: زر التالي جوّه الشاشة",
+   "name": "kg1-ar-letters0-s1: زر التالي جوّه الشاشة",
    "ok": true,
    "detail": {
     "h": 56,
@@ -94,12 +94,12 @@
    }
   },
   {
-   "name": "pre-letters5-s1: مفيش إيموجي في أي نص",
+   "name": "kg1-ar-letters0-s1: مفيش إيموجي في أي نص",
    "ok": true,
    "detail": []
   },
   {
-   "name": "pre-letters5-s1: الحالة الهادية فيها مايك + زرار أساسي واحد (≤٣ أزرار ظاهرة)",
+   "name": "kg1-ar-letters0-s1: الحالة الهادية فيها مايك + زرار أساسي واحد (≤٣ أزرار ظاهرة)",
    "ok": true,
    "detail": {
     "buttons": [
@@ -108,13 +108,13 @@
     ],
     "textLines": [
      "٢) انطق الحرف",
-     "دوس على المايك وقول سَمَكَة"
+     "دوس على المايك وقول أَسَد"
     ],
     "nextVisible": true
    }
   },
   {
-   "name": "pre-letters5-s1: الحالة الهادية فيها سطرين نص بالكتير",
+   "name": "kg1-ar-letters0-s1: الحالة الهادية فيها سطرين نص بالكتير",
    "ok": true,
    "detail": {
     "buttons": [
@@ -123,13 +123,13 @@
     ],
     "textLines": [
      "٢) انطق الحرف",
-     "دوس على المايك وقول سَمَكَة"
+     "دوس على المايك وقول أَسَد"
     ],
     "nextVisible": true
    }
   },
   {
-   "name": "pre-letters5-s1: «التالي» ظاهر قبل النجاح (مخرج دايمًا)",
+   "name": "kg1-ar-letters0-s1: «التالي» ظاهر قبل النجاح (مخرج دايمًا)",
    "ok": true,
    "detail": {
     "buttons": [
@@ -138,13 +138,13 @@
     ],
     "textLines": [
      "٢) انطق الحرف",
-     "دوس على المايك وقول سَمَكَة"
+     "دوس على المايك وقول أَسَد"
     ],
     "nextVisible": true
    }
   },
   {
-   "name": "pre-letters5-s1@745: العنوان والتعليمة مش متقاطعين ومش مقطوعين",
+   "name": "kg1-ar-letters0-s1@745: العنوان والتعليمة مش متقاطعين ومش مقطوعين",
    "ok": true,
    "detail": {
     "vh": 745,
@@ -168,19 +168,19 @@
    }
   },
   {
-   "name": "pre-letters5-s1: التلميح المسموع اتنطق مرة واحدة قبل المايك",
+   "name": "kg1-ar-letters0-s1: التلميح المسموع اتنطق مرة واحدة قبل المايك",
    "ok": true,
    "detail": {
     "hintPlays": [
      {
       "src": "play http://127.0.0.1:8899/assets/sfx/ui-click.ogg?v=389",
-      "t": 1797840672806
+      "t": 1797840955874
      }
     ]
    }
   },
   {
-   "name": "pre-letters5-s1: قفل ٤٠٠ مللي بيمنع النداء المتكرر",
+   "name": "kg1-ar-letters0-s1: قفل ٤٠٠ مللي بيمنع النداء المتكرر",
    "ok": true,
    "detail": {
     "first": true,
@@ -188,14 +188,14 @@
    }
   },
   {
-   "name": "pre-letters5-s1: مفيش صوت بيتشغّل من دوسة المايك",
+   "name": "kg1-ar-letters0-s1: مفيش صوت بيتشغّل من دوسة المايك",
    "ok": true,
    "detail": {
     "audioAtMic": []
    }
   },
   {
-   "name": "pre-letters5-s1: الميكروفون بيقرا صوت · مفيش تشخيص على شاشة الطفل",
+   "name": "kg1-ar-letters0-s1: الميكروفون بيقرا صوت · مفيش تشخيص على شاشة الطفل",
    "ok": true,
    "detail": {
     "text": "",
@@ -205,7 +205,7 @@
     "hasMD": true,
     "ar": {
      "busy": true,
-     "startedAt": 1797840672815,
+     "startedAt": 1797840955882,
      "peak": 0.647,
      "voicedMs": 48,
      "stream": true
@@ -217,49 +217,14 @@
    }
   },
   {
-   "name": "pre-letters5-s1: رقم النسخة ظاهر في لوحة ⋯",
+   "name": "kg1-ar-letters0-s1: رقم النسخة ظاهر في لوحة ⋯",
    "ok": true,
    "detail": {
-    "verTxt": "نسخة v614"
+    "verTxt": "نسخة v615"
    }
   },
   {
-   "name": "pre-letters5-s1: «قلتها ✓» بتبان كاملة مش مقطوعة",
-   "ok": true,
-   "detail": {
-    "vh": 665,
-    "said": {
-     "top": 384,
-     "bottom": 422,
-     "h": 38,
-     "w": 72
-    },
-    "mic": {
-     "top": 330,
-     "bottom": 378,
-     "h": 48,
-     "w": 48
-    },
-    "err": {
-     "top": 333,
-     "bottom": 365,
-     "h": 32,
-     "w": 212
-    },
-    "next": {
-     "top": 545,
-     "bottom": 601,
-     "h": 56
-    },
-    "saidCut": false,
-    "saidOnMic": false,
-    "saidOnNext": false,
-    "saidOnErr": false,
-    "docH": 665
-   }
-  },
-  {
-   "name": "pre-letters5-s1: «قلتها ✓» مش فوق زرار المايك ولا «التالي»",
+   "name": "kg1-ar-letters0-s1: «قلتها ✓» بتبان كاملة مش مقطوعة",
    "ok": true,
    "detail": {
     "vh": 665,
@@ -279,7 +244,7 @@
      "top": 333,
      "bottom": 365,
      "h": 32,
-     "w": 212
+     "w": 202
     },
     "next": {
      "top": 545,
@@ -294,7 +259,42 @@
    }
   },
   {
-   "name": "pre-letters5-s1@695: «قلتها ✓» كاملة ومش متقاطعة",
+   "name": "kg1-ar-letters0-s1: «قلتها ✓» مش فوق زرار المايك ولا «التالي»",
+   "ok": true,
+   "detail": {
+    "vh": 665,
+    "said": {
+     "top": 384,
+     "bottom": 422,
+     "h": 38,
+     "w": 72
+    },
+    "mic": {
+     "top": 330,
+     "bottom": 378,
+     "h": 48,
+     "w": 48
+    },
+    "err": {
+     "top": 333,
+     "bottom": 365,
+     "h": 32,
+     "w": 202
+    },
+    "next": {
+     "top": 545,
+     "bottom": 601,
+     "h": 56
+    },
+    "saidCut": false,
+    "saidOnMic": false,
+    "saidOnNext": false,
+    "saidOnErr": false,
+    "docH": 665
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s1@695: «قلتها ✓» كاملة ومش متقاطعة",
    "ok": true,
    "detail": {
     "vh": 695,
@@ -314,7 +314,7 @@
      "top": 348,
      "bottom": 380,
      "h": 32,
-     "w": 212
+     "w": 202
     },
     "next": {
      "top": 575,
@@ -327,7 +327,7 @@
    }
   },
   {
-   "name": "pre-letters5-s1@640: «قلتها ✓» كاملة ومش متقاطعة",
+   "name": "kg1-ar-letters0-s1@640: «قلتها ✓» كاملة ومش متقاطعة",
    "ok": true,
    "detail": {
     "vh": 640,
@@ -347,7 +347,7 @@
      "top": 321,
      "bottom": 352,
      "h": 32,
-     "w": 212
+     "w": 202
     },
     "next": {
      "top": 520,
@@ -360,7 +360,7 @@
    }
   },
   {
-   "name": "pre-letters5-s1@560: «قلتها ✓» كاملة ومش متقاطعة",
+   "name": "kg1-ar-letters0-s1@560: «قلتها ✓» كاملة ومش متقاطعة",
    "ok": true,
    "detail": {
     "vh": 560,
@@ -380,7 +380,7 @@
      "top": 300,
      "bottom": 319,
      "h": 19,
-     "w": 204
+     "w": 194
     },
     "next": {
      "top": 440,
@@ -393,7 +393,7 @@
    }
   },
   {
-   "name": "pre-letters5-s1@w320: عنوان الخطوة مش فوق الكلمة الكبيرة",
+   "name": "kg1-ar-letters0-s1@w320: عنوان الخطوة مش فوق الكلمة الكبيرة",
    "ok": true,
    "detail": {
     "vw": 320,
@@ -407,7 +407,7 @@
      "top": 284,
      "bottom": 321,
      "h": 37,
-     "w": 43
+     "w": 29
     },
     "hint": {
      "top": 445,
@@ -421,7 +421,7 @@
    }
   },
   {
-   "name": "pre-letters5-s1@w360: عنوان الخطوة مش فوق الكلمة الكبيرة",
+   "name": "kg1-ar-letters0-s1@w360: عنوان الخطوة مش فوق الكلمة الكبيرة",
    "ok": true,
    "detail": {
     "vw": 360,
@@ -435,7 +435,7 @@
      "top": 284,
      "bottom": 321,
      "h": 37,
-     "w": 43
+     "w": 29
     },
     "hint": {
      "top": 445,
@@ -449,7 +449,7 @@
    }
   },
   {
-   "name": "pre-letters5-s1@w412: عنوان الخطوة مش فوق الكلمة الكبيرة",
+   "name": "kg1-ar-letters0-s1@w412: عنوان الخطوة مش فوق الكلمة الكبيرة",
    "ok": true,
    "detail": {
     "vw": 412,
@@ -463,7 +463,7 @@
      "top": 289,
      "bottom": 326,
      "h": 37,
-     "w": 43
+     "w": 29
     },
     "hint": {
      "top": 406,
@@ -477,12 +477,12 @@
    }
   },
   {
-   "name": "pre-letters5-s1: نطق غلط بيقول «جرّب تاني»",
+   "name": "kg1-ar-letters0-s1: نطق غلط بيقول «جرّب تاني»",
    "ok": true,
    "detail": {
     "hint": "سمعت «زززز» — جرّب تاني",
     "said": true,
-    "err": "قربت! جرّب تاني — قول سَمَكَة بالراحة.",
+    "err": "قربت! جرّب تاني — قول أَسَد بالراحة.",
     "micErr": "",
     "asrState": {
      "busy": false,
@@ -492,7 +492,7 @@
    }
   },
   {
-   "name": "pre-letters5-s1: نطق غلط مبياخدش نجمة",
+   "name": "kg1-ar-letters0-s1: نطق غلط مبياخدش نجمة",
    "ok": true,
    "detail": {
     "stars0": 0,
@@ -500,12 +500,12 @@
    }
   },
   {
-   "name": "pre-letters5-s1: نطق غلط: مفيش نجمة ومفيش انتقال تلقائي ومفيش برافو",
+   "name": "kg1-ar-letters0-s1: نطق غلط: مفيش نجمة ومفيش انتقال تلقائي ومفيش برافو",
    "ok": true,
    "detail": {
     "hint": "سمعت «زززز» — جرّب تاني",
     "said": true,
-    "err": "قربت! جرّب تاني — قول سَمَكَة بالراحة.",
+    "err": "قربت! جرّب تاني — قول أَسَد بالراحة.",
     "micErr": "",
     "asrState": {
      "busy": false,
@@ -515,12 +515,12 @@
    }
   },
   {
-   "name": "pre-letters5-s1: «التالي» مقفول لحد ما المايك يقبل أو «قلتها ✓»",
+   "name": "kg1-ar-letters0-s1: «التالي» مقفول لحد ما المايك يقبل أو «قلتها ✓»",
    "ok": true,
    "detail": {
     "hint": "سمعت «زززز» — جرّب تاني",
     "said": true,
-    "err": "قربت! جرّب تاني — قول سَمَكَة بالراحة.",
+    "err": "قربت! جرّب تاني — قول أَسَد بالراحة.",
     "micErr": "",
     "asrState": {
      "busy": false,
@@ -530,7 +530,7 @@
    }
   },
   {
-   "name": "pre-letters5-s1: «التالي» بان بعد النجاح",
+   "name": "kg1-ar-letters0-s1: «التالي» بان بعد النجاح",
    "ok": true,
    "detail": {
     "vis": "visible",
@@ -538,14 +538,14 @@
    }
   },
   {
-   "name": "pre-letters5-s1: نطق صح بيقول «برافو»",
+   "name": "kg1-ar-letters0-s1: نطق صح بيقول «برافو»",
    "ok": true,
    "detail": {
     "okHint": "برافو! سمعتك"
    }
   },
   {
-   "name": "pre-letters5-s1: نطق صح بياخد نجمة",
+   "name": "kg1-ar-letters0-s1: نطق صح بياخد نجمة",
    "ok": true,
    "detail": {
     "stars1": 0,
@@ -553,14 +553,14 @@
    }
   },
   {
-   "name": "pre-letters5-s1: المايك اتقفل بعد المحاولة",
+   "name": "kg1-ar-letters0-s1: المايك اتقفل بعد المحاولة",
    "ok": true,
    "detail": {
     "micOpen": false
    }
   },
   {
-   "name": "pre-letters5-s1: المايك اتقفل بعد النجاح ومفيش عنصر معلّق",
+   "name": "kg1-ar-letters0-s1: المايك اتقفل بعد النجاح ومفيش عنصر معلّق",
    "ok": true,
    "detail": {
     "active": false,
@@ -571,7 +571,7 @@
    }
   },
   {
-   "name": "pre-letters5-s1: زر التالي اتفتح بعد عمل الخطوة",
+   "name": "kg1-ar-letters0-s1: زر التالي اتفتح بعد عمل الخطوة",
    "ok": true,
    "detail": {
     "label": "التالي ←",
@@ -580,15 +580,15 @@
    }
   },
   {
-   "name": "pre-letters5-s1: «التالي» قدّم للخطوة 3",
+   "name": "kg1-ar-letters0-s1: «التالي» قدّم للخطوة 3",
    "ok": true,
    "detail": {
     "dot": "3",
-    "hash": "#/dars/pre-letters/5"
+    "hash": "#/dars/kg1-ar-letters/0"
    }
   },
   {
-   "name": "pre-letters5-s2: كارت واحد ظاهر",
+   "name": "kg1-ar-letters0-s2: كارت واحد ظاهر",
    "ok": true,
    "detail": {
     "shown": 1,
@@ -596,7 +596,7 @@
    }
   },
   {
-   "name": "pre-letters5-s2: زر التالي جوّه الشاشة",
+   "name": "kg1-ar-letters0-s2: زر التالي جوّه الشاشة",
    "ok": true,
    "detail": {
     "h": 56,
@@ -606,12 +606,12 @@
    }
   },
   {
-   "name": "pre-letters5-s2: مفيش إيموجي في أي نص",
+   "name": "kg1-ar-letters0-s2: مفيش إيموجي في أي نص",
    "ok": true,
    "detail": []
   },
   {
-   "name": "pre-letters5-s2: الوضع المُوجَّه موجود (4 ضربة)",
+   "name": "kg1-ar-letters0-s2: الوضع المُوجَّه موجود (2 ضربة)",
    "ok": true,
    "detail": {
     "si": 0,
@@ -619,25 +619,25 @@
     "won": false,
     "grab": false,
     "progress": 0,
-    "strokes": 4,
-    "totalW": 176.16626173433315
+    "strokes": 2,
+    "totalW": 98.15601175606778
    }
   },
   {
-   "name": "pre-letters5-s2: التتبّع الموجّه كمّل الحرف (١٠٠٪)",
+   "name": "kg1-ar-letters0-s2: التتبّع الموجّه كمّل الحرف (١٠٠٪)",
    "ok": true,
    "detail": {
-    "si": 4,
+    "si": 2,
     "idx": 0,
     "won": true,
     "grab": false,
     "progress": 100,
-    "strokes": 4,
-    "totalW": 176.16626173433315
+    "strokes": 2,
+    "totalW": 98.15601175606778
    }
   },
   {
-   "name": "pre-letters5-s2: زر التالي اتفتح بعد عمل الخطوة",
+   "name": "kg1-ar-letters0-s2: زر التالي اتفتح بعد عمل الخطوة",
    "ok": true,
    "detail": {
     "label": "التالي ←",
@@ -646,15 +646,15 @@
    }
   },
   {
-   "name": "pre-letters5-s2: «التالي» قدّم للخطوة 4",
+   "name": "kg1-ar-letters0-s2: «التالي» قدّم للخطوة 4",
    "ok": true,
    "detail": {
     "dot": "4",
-    "hash": "#/dars/pre-letters/5"
+    "hash": "#/dars/kg1-ar-letters/0"
    }
   },
   {
-   "name": "pre-letters5-s3: كارت واحد ظاهر",
+   "name": "kg1-ar-letters0-s3: كارت واحد ظاهر",
    "ok": true,
    "detail": {
     "shown": 1,
@@ -662,7 +662,7 @@
    }
   },
   {
-   "name": "pre-letters5-s3: زر التالي جوّه الشاشة",
+   "name": "kg1-ar-letters0-s3: زر التالي جوّه الشاشة",
    "ok": true,
    "detail": {
     "h": 48,
@@ -672,34 +672,34 @@
    }
   },
   {
-   "name": "pre-letters5-s3: مفيش إيموجي في أي نص",
+   "name": "kg1-ar-letters0-s3: مفيش إيموجي في أي نص",
    "ok": true,
    "detail": []
   },
   {
-   "name": "pre-letters5-s3-g1: اللعبة 1 ظهرت",
+   "name": "kg1-ar-letters0-s3-g1: اللعبة 1 ظهرت",
    "ok": true,
    "detail": {
     "kind": "balloons"
    }
   },
   {
-   "name": "pre-letters5-s3-g1: البالونات اتلعبت (3/3 جولات)",
+   "name": "kg1-ar-letters0-s3-g1: البالونات اتلعبت (3/3 جولات)",
    "ok": true,
    "detail": {
-    "tgt": "س",
+    "tgt": "أ",
     "okRounds": 3
    }
   },
   {
-   "name": "pre-letters5-s3-g2: اللعبة 2 ظهرت",
+   "name": "kg1-ar-letters0-s3-g2: اللعبة 2 ظهرت",
    "ok": true,
    "detail": {
     "kind": "find"
    }
   },
   {
-   "name": "pre-letters5-s3-g2: التالي جوّه الشاشة أثناء اللعب (find)",
+   "name": "kg1-ar-letters0-s3-g2: التالي جوّه الشاشة أثناء اللعب (find)",
    "ok": true,
    "detail": {
     "h": 48,
@@ -709,7 +709,7 @@
    }
   },
   {
-   "name": "pre-letters5-s3-g2: مفيش عنصر تفاعلي متداخل مع شريط التالي",
+   "name": "kg1-ar-letters0-s3-g2: مفيش عنصر تفاعلي متداخل مع شريط التالي",
    "ok": true,
    "detail": {
     "btnTop": 591,
@@ -718,7 +718,7 @@
    }
   },
   {
-   "name": "pre-letters5-s3-g2: صفر سكرول جوّه الكارت",
+   "name": "kg1-ar-letters0-s3-g2: صفر سكرول جوّه الكارت",
    "ok": true,
    "detail": {
     "scrollH": 407,
@@ -730,7 +730,7 @@
    }
   },
   {
-   "name": "pre-letters5-s3-g2: مفيش عنصر تفاعلي برّه الشاشة",
+   "name": "kg1-ar-letters0-s3-g2: مفيش عنصر تفاعلي برّه الشاشة",
    "ok": true,
    "detail": {
     "scrollH": 407,
@@ -742,40 +742,40 @@
    }
   },
   {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 1 هدفها من حرف الدرس",
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 1 هدفها من حرف الدرس",
    "ok": true,
    "detail": {
-    "q": "فين حرف «س»؟",
-    "qLetter": "س",
-    "lessonLetter": "س"
+    "q": "فين حرف «أ»؟",
+    "qLetter": "ا",
+    "lessonLetter": "ا"
    }
   },
   {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 1 مفيش إيموجي",
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 1 مفيش إيموجي",
    "ok": true,
    "detail": {
-    "q": "فين حرف «س»؟",
+    "q": "فين حرف «أ»؟",
     "opts": [
-     "س",
-     "ب",
-     "أ"
+     "ت",
+     "أ",
+     "ب"
     ]
    }
   },
   {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 2 هدفها من حرف الدرس",
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 2 هدفها من حرف الدرس",
    "ok": true,
    "detail": {
-    "q": "سَمَكَة",
-    "qLetter": "س",
-    "lessonLetter": "س"
+    "q": "أَسَد",
+    "qLetter": "ا",
+    "lessonLetter": "ا"
    }
   },
   {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 2 مفيش إيموجي",
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 2 مفيش إيموجي",
    "ok": true,
    "detail": {
-    "q": "سَمَكَة",
+    "q": "أَسَد",
     "opts": [
      "",
      "",
@@ -784,109 +784,109 @@
    }
   },
   {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 2 خياراتها صور حقيقية",
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 2 خياراتها صور حقيقية",
    "ok": true,
    "detail": [
-    "assets/img/word-seen-600.webp",
+    "assets/img/word-alef-600.webp",
+    "assets/img/word-baa-600.webp",
+    "assets/img/word-meem-600.webp"
+   ]
+  },
+  {
+   "name": "kg1-ar-letters0-s3-g2: جولة صور الكارت نص بس (مفيش صورة إجابة)",
+   "ok": true,
+   "detail": {
+    "promptImg": false
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 3 هدفها من حرف الدرس",
+   "ok": true,
+   "detail": {
+    "q": "فين حرف «أ»؟",
+    "qLetter": "ا",
+    "lessonLetter": "ا"
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 3 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "فين حرف «أ»؟",
+    "opts": [
+     "أ",
+     "ب",
+     "ت"
+    ]
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 4 هدفها من حرف الدرس",
+   "ok": true,
+   "detail": {
+    "q": "أَسَد",
+    "qLetter": "ا",
+    "lessonLetter": "ا"
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 4 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "أَسَد",
+    "opts": [
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 4 خياراتها صور حقيقية",
+   "ok": true,
+   "detail": [
+    "assets/img/word-baa-600.webp",
     "assets/img/word-meem-600.webp",
     "assets/img/word-alef-600.webp"
    ]
   },
   {
-   "name": "pre-letters5-s3-g2: جولة صور الكارت نص بس (مفيش صورة إجابة)",
+   "name": "kg1-ar-letters0-s3-g2: جولة صور الكارت نص بس (مفيش صورة إجابة)",
    "ok": true,
    "detail": {
     "promptImg": false
    }
   },
   {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 3 هدفها من حرف الدرس",
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 5 هدفها من حرف الدرس",
    "ok": true,
    "detail": {
-    "q": "فين حرف «س»؟",
-    "qLetter": "س",
-    "lessonLetter": "س"
+    "q": "فين حرف «أ»؟",
+    "qLetter": "ا",
+    "lessonLetter": "ا"
    }
   },
   {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 3 مفيش إيموجي",
+   "name": "kg1-ar-letters0-s3-g2: «اسمع واختار» جولة 5 مفيش إيموجي",
    "ok": true,
    "detail": {
-    "q": "فين حرف «س»؟",
+    "q": "فين حرف «أ»؟",
     "opts": [
-     "س",
-     "ت",
-     "أ"
-    ]
-   }
-  },
-  {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 4 هدفها من حرف الدرس",
-   "ok": true,
-   "detail": {
-    "q": "سَمَكَة",
-    "qLetter": "س",
-    "lessonLetter": "س"
-   }
-  },
-  {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 4 مفيش إيموجي",
-   "ok": true,
-   "detail": {
-    "q": "سَمَكَة",
-    "opts": [
-     "",
-     "",
-     ""
-    ]
-   }
-  },
-  {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 4 خياراتها صور حقيقية",
-   "ok": true,
-   "detail": [
-    "assets/img/word-seen-600.webp",
-    "assets/img/word-alef-600.webp",
-    "assets/img/word-meem-600.webp"
-   ]
-  },
-  {
-   "name": "pre-letters5-s3-g2: جولة صور الكارت نص بس (مفيش صورة إجابة)",
-   "ok": true,
-   "detail": {
-    "promptImg": false
-   }
-  },
-  {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 5 هدفها من حرف الدرس",
-   "ok": true,
-   "detail": {
-    "q": "فين حرف «س»؟",
-    "qLetter": "س",
-    "lessonLetter": "س"
-   }
-  },
-  {
-   "name": "pre-letters5-s3-g2: «اسمع واختار» جولة 5 مفيش إيموجي",
-   "ok": true,
-   "detail": {
-    "q": "فين حرف «س»؟",
-    "opts": [
-     "س",
+     "ب",
      "أ",
      "ت"
     ]
    }
   },
   {
-   "name": "pre-letters5-s3-g2: شاشة نتيجة اللعبة 2",
+   "name": "kg1-ar-letters0-s3-g2: شاشة نتيجة اللعبة 2",
    "ok": true,
    "detail": {
     "kind": "celeb"
    }
   },
   {
-   "name": "pre-letters5-s3-g2: التالي جوّه الشاشة على شاشة النتيجة",
+   "name": "kg1-ar-letters0-s3-g2: التالي جوّه الشاشة على شاشة النتيجة",
    "ok": true,
    "detail": {
     "h": 0,
@@ -896,7 +896,7 @@
    }
   },
   {
-   "name": "pre-letters5-s3-g2: شاشة النتيجة مفيش تداخل مع التالي",
+   "name": "kg1-ar-letters0-s3-g2: شاشة النتيجة مفيش تداخل مع التالي",
    "ok": true,
    "detail": {
     "btnTop": 0,
@@ -905,7 +905,7 @@
    }
   },
   {
-   "name": "pre-letters5-s3-g2: كارت النتيجة صفر سكرول",
+   "name": "kg1-ar-letters0-s3-g2: كارت النتيجة صفر سكرول",
    "ok": true,
    "detail": {
     "scrollH": 455,
@@ -917,7 +917,7 @@
    }
   },
   {
-   "name": "pre-letters5-s3-g2: زر «كمّل» ظاهر كامل",
+   "name": "kg1-ar-letters0-s3-g2: زر «كمّل» ظاهر كامل",
    "ok": true,
    "detail": {
     "top": 395,
@@ -927,14 +927,14 @@
    }
   },
   {
-   "name": "pre-letters5-s3: «خلصت التلات ألعاب» ظهرت",
+   "name": "kg1-ar-letters0-s3: «خلصت التلات ألعاب» ظهرت",
    "ok": true,
    "detail": {
     "starred": "شاطر يا بطل! خلصت الألعاب · نجومك: ١"
    }
   },
   {
-   "name": "pre-letters5-s3: التالي جوّه الشاشة بعد التلات ألعاب",
+   "name": "kg1-ar-letters0-s3: التالي جوّه الشاشة بعد التلات ألعاب",
    "ok": true,
    "detail": {
     "h": 0,
@@ -944,7 +944,7 @@
    }
   },
   {
-   "name": "pre-letters5-s3: زر التالي اتفتح بعد عمل الخطوة",
+   "name": "kg1-ar-letters0-s3: زر التالي اتفتح بعد عمل الخطوة",
    "ok": true,
    "detail": {
     "label": "التالي ←",
@@ -953,15 +953,15 @@
    }
   },
   {
-   "name": "pre-letters5-s3: «التالي» قدّم للخطوة 5",
+   "name": "kg1-ar-letters0-s3: «التالي» قدّم للخطوة 5",
    "ok": true,
    "detail": {
     "dot": "5",
-    "hash": "#/dars/pre-letters/5"
+    "hash": "#/dars/kg1-ar-letters/0"
    }
   },
   {
-   "name": "pre-letters5-s4: كارت واحد ظاهر",
+   "name": "kg1-ar-letters0-s4: كارت واحد ظاهر",
    "ok": true,
    "detail": {
     "shown": 1,
@@ -969,7 +969,7 @@
    }
   },
   {
-   "name": "pre-letters5-s4: زر التالي جوّه الشاشة",
+   "name": "kg1-ar-letters0-s4: زر التالي جوّه الشاشة",
    "ok": true,
    "detail": {
     "h": 56,
@@ -979,81 +979,97 @@
    }
   },
   {
-   "name": "pre-letters5-s4: مفيش إيموجي في أي نص",
+   "name": "kg1-ar-letters0-s4: مفيش إيموجي في أي نص",
    "ok": true,
    "detail": []
   },
   {
-   "name": "pre-letters5-s4: صوت مطلوب في الخطوة",
+   "name": "kg1-ar-letters0-s4: صوت مطلوب في الخطوة",
    "ok": true,
    "detail": {
     "plays": [
-     "pre-let-4.mp3",
-     "praise-generic-4.mp3",
-     "praise-generic-1.mp3",
-     "letter-seen.mp3",
-     "letter-seen.mp3",
-     "letter-seen.mp3",
-     "letter-seen.mp3",
+     "letter-alef.mp3",
      "praise-generic-2.mp3",
-     "word-%D8%B3%D9%85%D9%83%D8%A9.mp3",
-     "question-0b41e2921e.mp3",
-     "word-%D8%B3%D9%85%D9%83%D8%A9.mp3",
-     "praise-generic-4.mp3",
-     "question-0b41e2921e.mp3",
-     "letter-seen.mp3",
-     "praise-generic-1.mp3",
-     "word-%D8%B3%D9%85%D9%83%D8%A9.mp3",
-     "word-%D8%B3%D9%85%D9%83%D8%A9.mp3",
-     "praise-generic-2.mp3",
-     "question-0b41e2921e.mp3",
-     "letter-seen.mp3",
-     "praise-generic-4.mp3",
      "praise-generic-3.mp3",
-     "question-23bcb4e83b.mp3"
+     "letter-alef.mp3",
+     "letter-alef.mp3",
+     "letter-alef.mp3",
+     "game-try-again.mp3",
+     "question-a23ec29c08.mp3",
+     "word-%D8%A3%D8%B3%D8%AF.mp3",
+     "word-%D8%A3%D8%B3%D8%AF.mp3",
+     "praise-generic-2.mp3",
+     "question-a23ec29c08.mp3",
+     "letter-alef.mp3",
+     "praise-generic-3.mp3",
+     "word-%D8%A3%D8%B3%D8%AF.mp3",
+     "game-try-again.mp3",
+     "question-a23ec29c08.mp3",
+     "game-try-again.mp3",
+     "praise-generic-4.mp3",
+     "praise-generic-3.mp3"
     ]
    }
   },
   {
-   "name": "pre-letters5-s4: سؤال المراجعة 1 مش مكرر",
+   "name": "kg1-ar-letters0-s4: سؤال المراجعة 1 مش مكرر",
    "ok": true,
    "detail": {
-    "q": "إيه اسم الحرف ده: «س»؟",
+    "q": "إيه الكلمة اللي فيها حرف «أ»؟",
     "opts": [
-     "أَلِف",
-     "رَاء",
-     "سِين"
-    ]
-   }
-  },
-  {
-   "name": "pre-letters5-s4: سؤال المراجعة 1 مفيش إيموجي",
-   "ok": true,
-   "detail": {
-    "q": "إيه اسم الحرف ده: «س»؟"
-   }
-  },
-  {
-   "name": "pre-letters5-s4: سؤال المراجعة 2 مش مكرر",
-   "ok": true,
-   "detail": {
-    "q": "الكلمة اللي فيها حرف «س» إيه؟",
-    "opts": [
+     "زَهْرَة",
      "أَسَد",
-     "سَمَكَة",
-     "رُمَّان"
+     "لَبَن"
     ]
    }
   },
   {
-   "name": "pre-letters5-s4: سؤال المراجعة 2 مفيش إيموجي",
+   "name": "kg1-ar-letters0-s4: سؤال المراجعة 1 مفيش إيموجي",
    "ok": true,
    "detail": {
-    "q": "الكلمة اللي فيها حرف «س» إيه؟"
+    "q": "إيه الكلمة اللي فيها حرف «أ»؟"
    }
   },
   {
-   "name": "pre-letters5-s4: زر التالي اتفتح بعد عمل الخطوة",
+   "name": "kg1-ar-letters0-s4: سؤال المراجعة 2 مش مكرر",
+   "ok": true,
+   "detail": {
+    "q": "إيه اسم الحرف ده: «أ»؟",
+    "opts": [
+     "شِين",
+     "هَاء",
+     "أَلِف"
+    ]
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s4: سؤال المراجعة 2 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "إيه اسم الحرف ده: «أ»؟"
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s4: سؤال المراجعة 3 مش مكرر",
+   "ok": true,
+   "detail": {
+    "q": "حرف «أ» بييجي في أول كلمة إيه؟",
+    "opts": [
+     "بَطَّة",
+     "أَسَد",
+     "سُلَّم"
+    ]
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s4: سؤال المراجعة 3 مفيش إيموجي",
+   "ok": true,
+   "detail": {
+    "q": "حرف «أ» بييجي في أول كلمة إيه؟"
+   }
+  },
+  {
+   "name": "kg1-ar-letters0-s4: زر التالي اتفتح بعد عمل الخطوة",
    "ok": true,
    "detail": {
     "label": "خلّص الدرس",
