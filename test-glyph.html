@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">
+<div style="display:flex;gap:20px;padding:10px">
+<div><svg width="300" height="300" viewBox="0 0 300 300" style="background:#fdf6e8;border:1px solid #ddd">
+<g transform="translate(150,150) scale(0.305310,-0.305310) translate(-112.500000,-452.000000)"><path d="M10 758H46L47 762Q39 772 34.0 785.5Q29 799 29 813Q29 852 55.0 878.0Q81 904 121 904Q144 904 168.0 892.5Q192 881 204 862L167 817Q147 840 121 840Q103 840 91.0 830.5Q79 821 79 807Q79 786 98.0 774.0Q117 762 151 762H215V698H10ZM75 618H149V0H75Z" fill="#4a3b2a"/></g></svg><div>SVG</div></div>
+<div><canvas id="c" width="300" height="300" style="border:1px solid #ddd"></canvas><div>CANVAS</div></div>
+</div>
+<script>
+var d="M10 758H46L47 762Q39 772 34.0 785.5Q29 799 29 813Q29 852 55.0 878.0Q81 904 121 904Q144 904 168.0 892.5Q192 881 204 862L167 817Q147 840 121 840Q103 840 91.0 830.5Q79 821 79 807Q79 786 98.0 774.0Q117 762 151 762H215V698H10ZM75 618H149V0H75Z", b=[10, 0, 215, 904];
+var cv=document.getElementById('c'), x=cv.getContext('2d');
+var k=276/Math.max(1,b[3]-b[1]);
+x.save(); x.translate(150,150); x.scale(k,-k); x.translate(-(b[0]+b[2])/2, -(b[1]+b[3])/2);
+x.fillStyle='#4a3b2a'; x.fill(new Path2D(d)); x.restore();
+</script></body>

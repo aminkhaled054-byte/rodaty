@@ -235,12 +235,12 @@
       if (!g) return null;
       var b = g.box, w = b[2] - b[0], h = b[3] - b[1];
       var k = targetH / Math.max(1, h);
-      return { d: g.d, k: k, w: w * k, h: h * k, bx: b[0], by: b[1] };
+      return { d: g.d, k: k, w: w * k, h: h * k, cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2 };
     }
     function glyphPath(gm, cx, cy) {
       var p = new Path2D();
-      var tx = cx - gm.w / 2, ty = cy - gm.h / 2;
-      p.addPath(new Path2D(gm.d), new DOMMatrix([gm.k, 0, 0, -gm.k, tx - gm.bx * gm.k, ty + (gm.by + (gm.h / gm.k)) * gm.k]));
+      var cxm = gm.cx, cym = gm.cy;
+      p.addPath(new Path2D(gm.d), new DOMMatrix([gm.k, 0, 0, -gm.k, cx - gm.k * cxm, cy + gm.k * cym]));
       return p;
     }
 
@@ -268,6 +268,13 @@
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
+      /* الحرف الحقيقي من مسار SVG — هو المرجع، مفيش كتل */
+      try {
+        var gmD = glyphGeom(gch, box * 0.92);
+        if (!gmD) { loadGlyphs().then(function () { draw(); }); }
+        else { if (!glyphMask) buildGlyphLayer(); ctx.save(); ctx.globalAlpha = 0.45; ctx.fillStyle = '#6b5a45'; ctx.fill(glyphPath(gmD, S / 2, S / 2)); ctx.restore(); }
+      } catch (eGD) {}
+      var SKIP_BLOCKS = true;
       /* مفيش نص مرجعي تحت المسار — محرّك واحد: كل حاجة من مسارات (fillText اتشال) */
       var lw = Math.max(5, box * 0.09);         /* لين ٩٪ — العمود يبان قلم مش كبسولة */
       var lwInk = Math.max(4, box * 0.075);     /* حبر ٧.٥٪ */
@@ -275,6 +282,7 @@
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       /* المسار كله: قناة فاتحة + حافة */
       strokes.forEach(function (s, k) {
+        if (SKIP_BLOCKS) return;
         if (s.dot) return;
         /* علامة قصيرة (همزة/نقطة/شدة): دايرة واضحة بدل خط رفيع */
         if (s.len < 22) {
