@@ -10,7 +10,7 @@
    "hash": "#/welcome",
    "counter": "",
    "stepH": "",
-   "text": "← عالم حمزة تعلّم والعب 0 مين بيلعب؟ اختار شخصيتك — وده اللي هيسمعك صوتك 📷 ارفع صورتك وتتحول كرتونة الصورة بتفضل على جهازك — مش بتروح لأي مكان أو اختار شخصية جاهزة حمزة سجدة تسنيم كمّل كضيف الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "text": "← عالم حمزة تعلّم والعب 0 مين بيلعب؟ اختار شخصيتك — وده اللي هيسمعك صوتك 📷 ارفع صورتك وتتحول كرتونة الصورة بتفضل على جهازك — مش بتروح لأي مكان أو اختار شخصية جاهزة حمزة سجدة تسنيم كمّل كضيف الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي",
    "btns": [
     "←",
     "📷ارفع صورتك وتتحول كرتونةالصورة بتفضل على جهازك — مش بتروح لأي مكان",
@@ -22,25 +22,49 @@
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797856863970,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797856863970,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797856863970,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     }
@@ -56,32 +80,56 @@
    "hash": "#/home",
    "counter": "",
    "stepH": "",
-   "text": "عالم حمزة تعلّم والعب 0 أنا حمزة وأنا تمهيدي حمزة تبديل الطفل تمهيدي · مستواك الدراسي تقدّمك في التعلم أول درس في المستوى ▶ ابدأ أول درس · حرف الألف حروفي أرقامي قرآن أنشطة الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "text": "عالم حمزة تعلّم والعب 0 أنا حمزة وأنا تمهيدي حمزة تبديل الطفل تمهيدي · مستواك الدراسي تقدّمك في التعلم أول درس في المستوى ▶ ابدأ أول درس · حرف الألف حروفي أرقامي قرآن أنشطة الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي",
    "btns": [
     "تبديل الطفل"
    ],
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797856863970,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797856863970,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797856863970,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
@@ -89,13 +137,13 @@
      "src": "ui-click.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855669607
+     "at": 1797856866210
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855669667
+     "at": 1797856866241
     }
    ],
    "ac": "running",
@@ -109,7 +157,7 @@
    "hash": "#/dars/pre-letters/0",
    "counter": "خطوة 1 / 3",
    "stepH": "١) اسمع",
-   "text": "١) اسمع",
+   "text": "١) اسمع اسمع تاني",
    "btns": [
     "←",
     "من الأول",
@@ -119,25 +167,49 @@
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797856863970,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797856863970,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797856863970,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
@@ -145,47 +217,23 @@
      "src": "ui-click.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855669607
+     "at": 1797856866210
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855669667
-    },
-    {
-     "src": "praise-generic-1.mp3",
-     "at": 1797855673109,
-     "state": "created",
-     "ok": null
-    },
-    {
-     "src": "praise-generic-2.mp3",
-     "at": 1797855673109,
-     "state": "created",
-     "ok": null
-    },
-    {
-     "src": "praise-generic-3.mp3",
-     "at": 1797855673109,
-     "state": "created",
-     "ok": null
-    },
-    {
-     "src": "praise-generic-4.mp3",
-     "at": 1797855673109,
-     "state": "created",
-     "ok": null
+     "at": 1797856866241
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673318
+     "at": 1797856869902
     },
     {
      "src": "pre-let-0.mp3?v=389",
-     "at": 1797855673712,
+     "at": 1797856870309,
      "state": "created",
      "ok": null
     },
@@ -194,13 +242,13 @@
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855673715
+     "at": 1797856870313
     },
     {
      "src": "pre-let-0.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673732
+     "at": 1797856870338
     }
    ],
    "ac": "running",
@@ -225,73 +273,73 @@
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
-     "src": "ui-click.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669607
-    },
-    {
-     "src": "ui-nav.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669667
-    },
-    {
      "src": "praise-generic-1.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-2.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-3.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-4.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856866210
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673318
+     "at": 1797856866241
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856869902
     },
     {
      "src": "pre-let-0.mp3?v=389",
-     "at": 1797855673712,
+     "at": 1797856870309,
      "state": "created",
      "ok": null
     },
@@ -300,20 +348,44 @@
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855673715
+     "at": 1797856870313
     },
     {
      "src": "pre-let-0.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673732
+     "at": 1797856870338
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856875122,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855678492
+     "at": 1797856875123
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856875146
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856877894,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856877907
     }
    ],
    "ac": "running",
@@ -336,73 +408,73 @@
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
-     "src": "ui-click.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669607
-    },
-    {
-     "src": "ui-nav.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669667
-    },
-    {
      "src": "praise-generic-1.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-2.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-3.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-4.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856866210
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673318
+     "at": 1797856866241
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856869902
     },
     {
      "src": "pre-let-0.mp3?v=389",
-     "at": 1797855673712,
+     "at": 1797856870309,
      "state": "created",
      "ok": null
     },
@@ -411,27 +483,75 @@
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855673715
+     "at": 1797856870313
     },
     {
      "src": "pre-let-0.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673732
+     "at": 1797856870338
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856875122,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855678492
+     "at": 1797856875123
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856875146
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856877894,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856877907
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856878611,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855681988
+     "at": 1797856878612
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856878627
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856881377,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856881386
     }
    ],
    "ac": "running",
@@ -445,7 +565,7 @@
    "hash": "#/bridge/pre-let-0",
    "counter": "",
    "stepH": "",
-   "text": "← عالم حمزة تعلّم والعب 0 خلصت التعلّم يا حمزة! درس حرف أ خلص — جاهز لاختباره؟ 3 أسئلة ابدأ الاختبارارجع للدرس الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "text": "← عالم حمزة تعلّم والعب 0 خلصت التعلّم يا حمزة! درس حرف أ خلص — جاهز لاختباره؟ 3 أسئلة ابدأ الاختبارارجع للدرس الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي",
    "btns": [
     "←",
     "ابدأ الاختبار",
@@ -454,114 +574,162 @@
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
-     "src": "ui-click.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669607
-    },
-    {
-     "src": "ui-nav.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669667
-    },
-    {
      "src": "praise-generic-1.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-2.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-3.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-4.mp3",
-     "at": 1797855673109,
-     "state": "created",
-     "ok": null
-    },
-    {
-     "src": "ui-nav.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855673318
-    },
-    {
-     "src": "pre-let-0.mp3?v=389",
-     "at": 1797855673712,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
-     "state": "blocked",
-     "ok": false,
-     "err": "AbortError",
-     "at": 1797855673715
-    },
-    {
-     "src": "pre-let-0.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673732
-    },
-    {
-     "src": "ui-click.ogg?v=389",
-     "state": "blocked",
-     "ok": false,
-     "err": "AbortError",
-     "at": 1797855678492
-    },
-    {
-     "src": "ui-click.ogg?v=389",
-     "state": "blocked",
-     "ok": false,
-     "err": "AbortError",
-     "at": 1797855681988
-    },
-    {
-     "src": "ui-click.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855685478
+     "at": 1797856866210
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855686716
+     "at": 1797856866241
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856869902
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797856870309,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797856870313
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856870338
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856875122,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797856875123
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856875146
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856877894,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856877907
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856878611,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797856878612
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856878627
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856881377,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856881386
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856882126
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856883367
     }
    ],
    "ac": "running",
@@ -575,7 +743,7 @@
    "hash": "#/test/pre-let-0",
    "counter": "",
    "stepH": "",
-   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي",
    "btns": [
     "←",
     "اسمع السؤال",
@@ -586,73 +754,73 @@
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
-     "src": "ui-click.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669607
-    },
-    {
-     "src": "ui-nav.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669667
-    },
-    {
      "src": "praise-generic-1.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-2.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-3.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-4.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856866210
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673318
+     "at": 1797856866241
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856869902
     },
     {
      "src": "pre-let-0.mp3?v=389",
-     "at": 1797855673712,
+     "at": 1797856870309,
      "state": "created",
      "ok": null
     },
@@ -661,56 +829,104 @@
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855673715
+     "at": 1797856870313
     },
     {
      "src": "pre-let-0.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673732
+     "at": 1797856870338
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856875122,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855678492
+     "at": 1797856875123
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856875146
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856877894,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856877907
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856878611,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855681988
+     "at": 1797856878612
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856878627
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856881377,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856881386
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855685478
+     "at": 1797856882126
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855686716
+     "at": 1797856883367
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855688313
+     "at": 1797856884948
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855688319
+     "at": 1797856884953
     },
     {
      "src": "question-a23ec29c08.mp3?v=389",
-     "at": 1797855688521,
+     "at": 1797856885156,
      "state": "created",
      "ok": null
     },
@@ -718,7 +934,7 @@
      "src": "question-a23ec29c08.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855688545
+     "at": 1797856885176
     }
    ],
    "ac": "running",
@@ -732,7 +948,7 @@
    "hash": "#/test/pre-let-0",
    "counter": "",
    "stepH": "",
-   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي",
    "btns": [
     "←",
     "اسمع السؤال",
@@ -743,73 +959,73 @@
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
-     "src": "ui-click.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669607
-    },
-    {
-     "src": "ui-nav.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669667
-    },
-    {
      "src": "praise-generic-1.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-2.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-3.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-4.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856866210
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673318
+     "at": 1797856866241
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856869902
     },
     {
      "src": "pre-let-0.mp3?v=389",
-     "at": 1797855673712,
+     "at": 1797856870309,
      "state": "created",
      "ok": null
     },
@@ -818,56 +1034,104 @@
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855673715
+     "at": 1797856870313
     },
     {
      "src": "pre-let-0.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673732
+     "at": 1797856870338
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856875122,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855678492
+     "at": 1797856875123
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856875146
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856877894,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856877907
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856878611,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855681988
+     "at": 1797856878612
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856878627
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856881377,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856881386
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855685478
+     "at": 1797856882126
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855686716
+     "at": 1797856883367
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855688313
+     "at": 1797856884948
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855688319
+     "at": 1797856884953
     },
     {
      "src": "question-a23ec29c08.mp3?v=389",
-     "at": 1797855688521,
+     "at": 1797856885156,
      "state": "created",
      "ok": null
     },
@@ -875,7 +1139,7 @@
      "src": "question-a23ec29c08.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855688545
+     "at": 1797856885176
     }
    ],
    "ac": "running",
@@ -889,7 +1153,7 @@
    "hash": "#/test/pre-let-0",
    "counter": "",
    "stepH": "",
-   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي",
    "btns": [
     "←",
     "اسمع السؤال",
@@ -900,73 +1164,73 @@
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
-     "src": "ui-click.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669607
-    },
-    {
-     "src": "ui-nav.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669667
-    },
-    {
      "src": "praise-generic-1.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-2.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-3.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-4.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856866210
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673318
+     "at": 1797856866241
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856869902
     },
     {
      "src": "pre-let-0.mp3?v=389",
-     "at": 1797855673712,
+     "at": 1797856870309,
      "state": "created",
      "ok": null
     },
@@ -975,56 +1239,104 @@
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855673715
+     "at": 1797856870313
     },
     {
      "src": "pre-let-0.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673732
+     "at": 1797856870338
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856875122,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855678492
+     "at": 1797856875123
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856875146
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856877894,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856877907
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856878611,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855681988
+     "at": 1797856878612
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856878627
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856881377,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856881386
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855685478
+     "at": 1797856882126
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855686716
+     "at": 1797856883367
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855688313
+     "at": 1797856884948
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855688319
+     "at": 1797856884953
     },
     {
      "src": "question-a23ec29c08.mp3?v=389",
-     "at": 1797855688521,
+     "at": 1797856885156,
      "state": "created",
      "ok": null
     },
@@ -1032,7 +1344,7 @@
      "src": "question-a23ec29c08.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855688545
+     "at": 1797856885176
     }
    ],
    "ac": "running",
@@ -1046,7 +1358,7 @@
    "hash": "#/test/pre-let-0",
    "counter": "",
    "stepH": "",
-   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي",
    "btns": [
     "←",
     "اسمع السؤال",
@@ -1057,73 +1369,73 @@
    "aud": [
     {
      "src": "ui-click.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862480,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-nav.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-star.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
      "src": "ui-levelup.ogg?v=389",
-     "at": 1797855666258,
+     "at": 1797856862482,
      "state": "created",
      "ok": null
     },
     {
-     "src": "ui-click.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669607
-    },
-    {
-     "src": "ui-nav.ogg?v=389",
-     "state": "playing",
-     "ok": true,
-     "at": 1797855669667
-    },
-    {
      "src": "praise-generic-1.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-2.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-3.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
     },
     {
      "src": "praise-generic-4.mp3",
-     "at": 1797855673109,
+     "at": 1797856863970,
      "state": "created",
      "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856866210
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673318
+     "at": 1797856866241
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856869902
     },
     {
      "src": "pre-let-0.mp3?v=389",
-     "at": 1797855673712,
+     "at": 1797856870309,
      "state": "created",
      "ok": null
     },
@@ -1132,56 +1444,104 @@
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855673715
+     "at": 1797856870313
     },
     {
      "src": "pre-let-0.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855673732
+     "at": 1797856870338
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856875122,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855678492
+     "at": 1797856875123
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856875146
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856877894,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856877907
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797856878611,
+     "state": "created",
+     "ok": null
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855681988
+     "at": 1797856878612
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856878627
+    },
+    {
+     "src": "word-أسد.mp3?v=389",
+     "at": 1797856881377,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "word-%D8%A3%D8%B3%D8%AF.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797856881386
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855685478
+     "at": 1797856882126
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855686716
+     "at": 1797856883367
     },
     {
      "src": "ui-click.ogg?v=389",
      "state": "blocked",
      "ok": false,
      "err": "AbortError",
-     "at": 1797855688313
+     "at": 1797856884948
     },
     {
      "src": "ui-nav.ogg?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855688319
+     "at": 1797856884953
     },
     {
      "src": "question-a23ec29c08.mp3?v=389",
-     "at": 1797855688521,
+     "at": 1797856885156,
      "state": "created",
      "ok": null
     },
@@ -1189,7 +1549,7 @@
      "src": "question-a23ec29c08.mp3?v=389",
      "state": "playing",
      "ok": true,
-     "at": 1797855688545
+     "at": 1797856885176
     }
    ],
    "ac": "running",

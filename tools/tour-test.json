@@ -7,7 +7,7 @@
    "q": 1,
    "total": 3,
    "done": false,
-   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي",
    "opts": [
     "ب",
     "د",
@@ -48,7 +48,7 @@
    "q": 1,
    "total": 3,
    "done": false,
-   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ قربت، جرّب تاني الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ قربت، جرّب تاني الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي",
    "opts": [
     "ب",
     "د",
@@ -86,6 +86,12 @@
     },
     {
      "src": "word-5cff1093c4.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-wrong.mp3?v=389",
      "state": "playing",
      "ok": true
     }
@@ -100,7 +106,7 @@
    "q": 2,
    "total": 3,
    "done": false,
-   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 2 من 3 إيه اسم الحرف ده: «أ»؟ اسمع السؤال أَلِف بَاء دَال الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 2 من 3 إيه اسم الحرف ده: «أ»؟ اسمع السؤال أَلِف بَاء دَال الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي شاطر يا بَطَل!",
    "opts": [
     "أَلِف",
     "بَاء",
@@ -138,6 +144,12 @@
     },
     {
      "src": "word-5cff1093c4.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-wrong.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -149,6 +161,12 @@
     },
     {
      "src": "word-5326c0369e.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-1.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -168,7 +186,7 @@
    "q": 3,
    "total": 3,
    "done": false,
-   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 3 من 3 الكلمة اللي تبدأ بحرف «أ» إيه؟ اسمع السؤال 🐔 دَجَاجَة 🦆 بَطَّة 🦁 أَسَد الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 3 من 3 الكلمة اللي تبدأ بحرف «أ» إيه؟ اسمع السؤال 🐔 دَجَاجَة 🦆 بَطَّة 🦁 أَسَد الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي برافو يا بَطَل!",
    "opts": [
     "🐔دَجَاجَة",
     "🦆بَطَّة",
@@ -206,6 +224,12 @@
     },
     {
      "src": "word-5cff1093c4.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-wrong.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -217,6 +241,12 @@
     },
     {
      "src": "word-5326c0369e.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-1.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -233,6 +263,12 @@
     },
     {
      "src": "word-fddf097a24.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-2.mp3?v=389",
      "state": "playing",
      "ok": true
     }
@@ -247,7 +283,7 @@
    "q": null,
    "total": null,
    "done": false,
-   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ خلصت! تعالى نجرب تاني يا حمزة يلا نجرب تاني — 1 من 3 العب مرة تانيةالدرس اللي بعده ←ارجع الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ خلصت! تعالى نجرب تاني يا حمزة يلا نجرب تاني — 1 من 3 العب مرة تانيةالدرس اللي بعده ←ارجع الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي تسلم إيدك!",
    "opts": [],
    "ovl": 0,
    "hash": "#/test/pre-let-0",
@@ -281,6 +317,12 @@
     },
     {
      "src": "word-5cff1093c4.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-wrong.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -292,6 +334,12 @@
     },
     {
      "src": "word-5326c0369e.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-1.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -308,16 +356,34 @@
     },
     {
      "src": "word-fddf097a24.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-2.mp3?v=389",
      "state": "playing",
      "ok": true
     },
     {
      "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-wrong.mp3?v=389",
      "state": "playing",
      "ok": true
     },
     {
      "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-3.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -337,7 +403,7 @@
    "q": null,
    "total": null,
    "done": false,
-   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ خلصت! تعالى نجرب تاني يا حمزة يلا نجرب تاني — 1 من 3 العب مرة تانيةالدرس اللي بعده ←ارجع الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v629",
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ خلصت! تعالى نجرب تاني يا حمزة يلا نجرب تاني — 1 من 3 العب مرة تانيةالدرس اللي بعده ←ارجع الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي تسلم إيدك!",
    "opts": [],
    "ovl": 0,
    "hash": "#/test/pre-let-0",
@@ -371,6 +437,12 @@
     },
     {
      "src": "word-5cff1093c4.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-wrong.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -382,6 +454,12 @@
     },
     {
      "src": "word-5326c0369e.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-1.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -398,16 +476,34 @@
     },
     {
      "src": "word-fddf097a24.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-2.mp3?v=389",
      "state": "playing",
      "ok": true
     },
     {
      "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-wrong.mp3?v=389",
      "state": "playing",
      "ok": true
     },
     {
      "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-3.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -427,7 +523,7 @@
    "q": null,
    "total": null,
    "done": false,
-   "t": "← عالم حمزة تعلّم والعب 0 خطوة 1 / 3 حرف الباء من الأول ١) اسمع اسمع تاني التالي ← نسخة hamza-v629",
+   "t": "← عالم حمزة تعلّم والعب 0 خطوة 1 / 3 حرف الباء من الأول ١) اسمع اسمع تاني التالي ← تسلم إيدك!",
    "opts": [],
    "ovl": 0,
    "hash": "#/dars/pre-letters/1",
@@ -461,6 +557,12 @@
     },
     {
      "src": "word-5cff1093c4.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-wrong.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -472,6 +574,12 @@
     },
     {
      "src": "word-5326c0369e.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-1.mp3?v=389",
      "state": "playing",
      "ok": true
     },
@@ -488,16 +596,34 @@
     },
     {
      "src": "word-fddf097a24.mp3?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-2.mp3?v=389",
      "state": "playing",
      "ok": true
     },
     {
      "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-wrong.mp3?v=389",
      "state": "playing",
      "ok": true
     },
     {
      "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "praise-generic-3.mp3?v=389",
      "state": "playing",
      "ok": true
     },

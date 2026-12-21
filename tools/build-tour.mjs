@@ -50,7 +50,7 @@ for(const s of [...keep1,...keep2]){
 }
 const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>جولة حرف «أ» — التمهيدي · hamza-v629</title>
+<title>جولة حرف «أ» — التمهيدي · hamza-v639</title>
 <style>
 body{margin:0;background:#FFF8EC;color:#3B2B18;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
 header{padding:16px 14px;background:#0F8B8D;color:#fff}
@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 td,th{border-bottom:1px solid #EFE6D6;padding:6px;text-align:right}
 </style>
 <header><h1>جولة حرف «أ» — التمهيدي</h1>
-<p>مقيس على نسخة hamza-v629 (نفس ملفات الريبو المرفوعة) · متصفح بمقاس 390×844 · من غير أي تعديل في المحتوى</p></header>
+<p>مقيس على نسخة hamza-v639 (نفس ملفات الريبو المرفوعة) · متصفح بمقاس 390×844 · من غير أي تعديل في المحتوى</p></header>
 <div class="wrap">
 <div class="sum">إجمالي الشاشات: <b>${rows.length}</b> · فيها صوت شغال فعلًا: <b>${on}</b> · من غير صوت: <b>${off}</b></div>
 ${cards}
