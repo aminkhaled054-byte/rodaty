@@ -208,6 +208,51 @@
       intro: 'اليَاء اسمه يَاء، وصوته ي. بنسمعه في يَد.',
       image: 'كف إيد كرتوني مفتوح بوش ودود على الرسغ، خلفية كريمي'
     }
+    ,{
+      id: 'kg1-ar-let-29', letter: 'ا', name: 'أَلِف', order: 29,
+      emoji: '🫖', color: 'coral', word: 'اِبْرِيق', wordEmoji: '🫖',
+      pos: { first: { w: 'اِبْرِيق' }, middle: { w: 'كَاتِب' }, last: { w: 'قَرَأَ' } },
+      findChoices: ['أ', 'ل', 'ب'],
+      say: { l: 'ar-kg1-l29', w: 'ar-kg1-w29', p: 'ar-kg1-p29' },
+      intro: 'الأَلِف اسمه أَلِف، وصوته ا. بنسمعه في اِبْرِيق.',
+      image: 'إبريق شاي كرتوني أزرق على طربيزة، وبخار طالع منه.'
+    },
+    {
+      id: 'kg1-ar-let-30', letter: 'ء', name: 'هَمْزَة', order: 30,
+      emoji: '☁️', color: 'teal', word: 'سَمَاء', wordEmoji: '☁️',
+      pos: { first: { w: 'ءَاس' }, middle: { w: 'مُؤَذِّن' }, last: { w: 'سَمَاء' } },
+      findChoices: ['أ', 'س', 'م'],
+      say: { l: 'ar-kg1-l30', w: 'ar-kg1-w30', p: 'ar-kg1-p30' },
+      intro: 'الهَمْزَة اسمه هَمْزَة، وصوته ء. بنسمعه في آخر سَمَاء.',
+      image: 'سماء زرقا فيها سحابتين بيضا وشمس صفرا.'
+    },
+    {
+      id: 'kg1-ar-let-31', letter: 'ؤ', name: 'وَاو بِهَمْزَة', order: 31,
+      emoji: '🔔', color: 'sun', word: 'مُؤَذِّن', wordEmoji: '🔔',
+      pos: { first: { w: 'مُؤْمِن' }, middle: { w: 'مُؤَذِّن' }, last: { w: 'يَؤُمّ' } },
+      findChoices: ['و', 'ء', 'م'],
+      say: { l: 'ar-kg1-l31', w: 'ar-kg1-w31', p: 'ar-kg1-p31' },
+      intro: 'الوَاو بِهَمْزَة صورته واو وفوقها همزة. بنسمعه في مُؤَذِّن.',
+      image: 'مئذنة مسجد بسيطة في وقت المغرب، وسما برتقالي.'
+    },
+    {
+      id: 'kg1-ar-let-32', letter: 'ئ', name: 'يَاء بِهَمْزَة', order: 32,
+      emoji: '🍽️', color: 'purple', word: 'مَائِدَة', wordEmoji: '🍽️',
+      pos: { first: { w: 'مَائِدَة' }, middle: { w: 'مُسِيء' }, last: { w: 'شَاطِئ' } },
+      findChoices: ['ي', 'ء', 'ن'],
+      say: { l: 'ar-kg1-l32', w: 'ar-kg1-w32', p: 'ar-kg1-p32' },
+      intro: 'اليَاء بِهَمْزَة صورته ياء وفوقها همزة. بنسمعه في مَائِدَة.',
+      image: 'طربيزة أكل عليها طبق وكوب، ومنظر بسيط من فوق.'
+    },
+    {
+      id: 'kg1-ar-let-33', letter: 'آ', name: 'أَلِف مَدّ', order: 33,
+      emoji: '🤲', color: 'blue', word: 'آمَن', wordEmoji: '🤲',
+      pos: { first: { w: 'آمَن' }, middle: { w: 'آخِر' }, last: { w: 'قُرْآن' } },
+      findChoices: ['ا', 'أ', 'م'],
+      say: { l: 'ar-kg1-l33', w: 'ar-kg1-w33', p: 'ar-kg1-p33' },
+      intro: 'الأَلِف مَدّ ألف فوقها مدّة. بنسمعه في آمَن.',
+      image: 'يدين مفتوحتين للدعاء على خلفية كريمي هادية.'
+    }
   ];
 
   var built = LETTER_SPECS.map(buildLesson);
