@@ -103,6 +103,7 @@
       '.ts-chip{background:#E6FFFA;color:#0F766E;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800}',
       '.ts-hear{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:44px;border:1.5px solid #BFEDE6;background:#E6FFFA;color:#0F766E;border-radius:13px;font-family:inherit;font-weight:800;font-size:15px;margin-bottom:8px}',
       '.ts-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:6px}',
+      '.ts-glyph{display:flex;align-items:center;justify-content:center;font-family:"LetterAmiri","HubAmiri",serif;font-weight:700;font-size:84px;line-height:1.05;color:#1F5D50;margin:2px 0 6px}',
       '.ts-tile{position:relative;min-height:104px;border-radius:18px;border:2px solid #E4D8C3;background:#FFF9EE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-family:inherit;font-weight:800;color:#243B34;margin:0}',
       '.ts-tile .ts-tile-tx{font-size:34px;line-height:1.1;text-align:center}',
       '.ts-tile .ts-tile-tx.sm{font-size:17px;line-height:1.25}',
@@ -344,7 +345,13 @@
 
     function paintTop() {
       top.innerHTML = '';
-      top.appendChild(el('b', null, title));
+      /* سؤال «اسم الحرف»: الهيدر ميكتبش اسم الحرف قبل ما الطفل يجاوب */
+      var _tt = title;
+      try {
+        var _q0 = qs[i];
+        if (_q0 && /اسم الحرف/.test(String(_q0.prompt || ''))) _tt = 'اختبار الحروف';
+      } catch (eT0) {}
+      top.appendChild(el('b', null, _tt));
       top.appendChild(el('span', null, 'سؤال ' + bdi(Math.min(i + 1, qs.length)) + ' من ' + bdi(qs.length)));
     }
     function paint() {
@@ -355,7 +362,24 @@
       var q = qs[i];
       var kind = kindOf(q);
       var card = el('div', 'ts-q');
-      card.appendChild(el('div', 'ts-p', q.prompt));
+      /* نص السؤال من غير الحرف: الجليف هو المرجع الوحيد، والجملة تبقى «إيه اسم الحرف ده؟» */
+      var _isNameQ = /اسم الحرف/.test(String(q.prompt || ''));
+      var _promptTxt = String(q.prompt || '');
+      if (_isNameQ) _promptTxt = _promptTxt.replace(/[:：]?\s*«[^»]*»\s*/g, '').trim();
+      /* سؤال «إيه اسم الحرف ده؟»: الحرف نفسه لازم يبان كبير — «ده» محتاجة مرجع بصري،
+         والكليب بقى بينطق السؤال من غير اسم الحرف. الاختيارات أسماء حروف مش حروف. */
+      try {
+        if (/اسم الحرف/.test(String(q.prompt || ''))) {
+          var _gm = String(q.prompt).match(/«([^»]*)»/);
+          var _gl = _gm ? _gm[1] : '';
+          if (_gl) {
+            var _gEl = el('div', 'ts-glyph', _gl);
+            _gEl.setAttribute('aria-hidden', 'false');
+            card.appendChild(_gEl);
+          }
+        }
+      } catch (eGlyph) {}
+      card.appendChild(el('div', 'ts-p', _promptTxt));
       var fb = el('div', 'ts-fb', '');
       var okAll = function () {
         fb.className = 'ts-fb ok';
