@@ -338,7 +338,7 @@
       try {
         var gmD = glyphGeom(gch, box * 0.92);
         if (!gmD) { loadGlyphs().then(function (g) { if (g) draw(); }); }
-        else { if (!glyphMask) buildGlyphLayer(); ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = '#e6d7b8'; ctx.fill(glyphPath(gmD, S / 2, S / 2)); ctx.restore(); }
+        else { if (!gPath) buildGuide(); if (!glyphMask) buildGlyphLayer(); ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = '#e6d7b8'; ctx.fill(glyphPath(gmD, S / 2, S / 2)); ctx.restore(); }
       } catch (eGD) {}
       var SKIP_BLOCKS = true;
       /* مفيش نص مرجعي تحت المسار — محرّك واحد: كل حاجة من مسارات (fillText اتشال) */
