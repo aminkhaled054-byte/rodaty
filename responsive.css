@@ -2096,3 +2096,19 @@ body.in-lesson .step-pos .blk-lines{ display:flex !important; flex-direction:col
 /* مفيش فراغ فوق المحتوى: كارت الخطوة يبدأ من فوق بدل ما يتوسّط رأسيًا
    (كان بيخلّي نص الشاشة فاضي قبل المحتوى على التابلت). */
 body.in-lesson .letter-page .step-node.step-card{ margin-top:0 !important; margin-bottom:auto !important }
+
+/* موبايل ٣٩٠: خطوة «شوف الحرف في الكلمات» كانت أطول من الشاشة بـ~١٨٠px،
+   فآخر سطر في «تدرّب معايا» كان تحت الشريط السفلي. تقليل الفراغات والمسافات
+   بين السطور (مش تصغير الخط) بيخلّيها تدخل من غير سكرول. */
+@media (max-width: 430px){
+  body.in-lesson .letter-page .blk-lines .bl-line{ line-height:1.18 !important }
+  body.in-lesson .letter-page .blk-lines .bl-line:nth-child(1){ font-size:34px !important }
+  body.in-lesson .letter-page .blk-lines .bl-line:nth-child(2){ font-size:26px !important }
+  body.in-lesson .letter-page .blk-lines .bl-line:nth-child(3){ font-size:20px !important }
+  body.in-lesson .letter-page .wchip{ font-size:14px !important; padding:6px 9px !important }
+  body.in-lesson .letter-page .step-card > .blk{ margin-top:4px !important; margin-bottom:4px !important }
+  body.in-lesson .letter-page .step-pos{ padding:6px 8px !important }
+  body.in-lesson .letter-page .blk-words{ padding:6px 8px !important }
+  body.in-lesson .letter-page .word-chips{ gap:6px !important }
+  body.in-lesson .letter-page .blk-p{ padding:4px 8px !important }
+}
