@@ -117,6 +117,8 @@ const Mic = (function () {
   }
 
   var LANG_TRY = ['ar-EG', 'ar-SA', 'ar', 'en-US'];
+  /* كائن SR واحد يتعمل مرة واحدة وبيتعاد استخدامه */
+  var SR_ONE = null;
   var langIdx = 0;
   function langFor(ch) {
     var c = Object.prototype.toString.call(ch) === '[object Array]' ? ch[0] : ch;
@@ -184,14 +186,13 @@ const Mic = (function () {
       busy = true;
       var done = false, heard = '', gotVoice = false, lastVoice = Date.now(), t0 = Date.now();
       var SILENCE = opts.silence || 1100;      /* ١٫١ ثانية سكوت بعد آخر صوت — ٣٫٢ كانت بتقطع الكلام */
-      var CAP = opts.timeout || 9000;          /* سقف كلي ٩ ثواني */
-      var tick = null, srErr = null, softEnd = 0;
+      var CAP = opts.timeout || 4000;          /* سقف كلي ٤ ثواني — ٩ كانت بتخلّي الطفل يستنى بلا داعي */
+      var tick = null, srErr = null;
       /* فشل التعرّف على الكلام مش معناه إن المايك مقفول: الستريم مفتوح والموجة شغالة.
          بنسيب الجلسة تكمل ٤ ثواني (الطفل يشوف المايك فتح) وبعدها نقول السبب. */
       function srFail(e) {
         if (done) return;
         srErr = e || 'no-speech';
-        if (!softEnd) softEnd = Date.now() + 4000;
       }
       function finish(res) {
         if (done) return;
@@ -213,7 +214,7 @@ const Mic = (function () {
       function startSR() {
         if (!SR) return;
         try {
-          rec = new SR();
+          rec = SR_ONE || (SR_ONE = new SR());
           rec.lang = LANG_TRY[langIdx] || langFor(ch);   /* ar-EG → ar-SA → ar */
           rec.interimResults = true;
           rec.continuous = false;          /* على أندرويد continuous بيفصل فورًا */
@@ -284,7 +285,6 @@ const Mic = (function () {
         startSR();
         tick = setInterval(function () {
           if (okNow(heard)) return;
-          if (softEnd && Date.now() >= softEnd) return finish({ ok: false, error: srErr || 'no-speech', heard: heard.trim() });
           if (gotVoice && Date.now() - lastVoice >= SILENCE) return finish({ ok: false, error: 'nomatch', heard: heard.trim() });
           if (Date.now() - t0 >= CAP) finish({ ok: false, error: gotVoice ? 'nomatch' : 'no-speech', heard: heard.trim() });
         }, 200);
@@ -307,7 +307,6 @@ const Mic = (function () {
         tick = setInterval(function () {
           var now = Date.now();
           if (okNow(heard)) return;
-          if (softEnd && now >= softEnd) return finish({ ok: false, error: srErr || 'no-speech', heard: heard.trim() });
           if (gotVoice && now - lastVoice >= SILENCE) return finish({ ok: false, error: 'nomatch', heard: heard.trim() });
           if (now - t0 >= CAP) finish({ ok: false, error: gotVoice ? 'nomatch' : 'no-speech', heard: heard.trim() });
         }, 150);
@@ -324,8 +323,38 @@ const Mic = (function () {
     });
   }
 
-  return { supported: supported, srAvailable: srAvailable, listen: listen, matches: matches, norm: norm, variantsFor: variantsFor,
+  /* تسخين المايك: بنفتح الستريم مرة واحدة أول ما شاشة الدرس تفتح وبعدين نقفله فورًا،
+     عشان إذن المايك والجهاز يبقوا جاهزين قبل ما الطفل يضغط. مش بنسيب الستريم مفتوح
+     لأن ستريم مفتوح مع SR بيكتم التعرّف على أندرويد كروم. */
+  var warmed = false, warming = null;
+  function warm() {
+    if (warmed) return Promise.resolve(true);
+    if (warming) return warming;
+    try {
+      if (!hasGUM()) return Promise.resolve(false);
+      if (window.isSecureContext === false && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return Promise.resolve(false);
+    } catch (eW0) { return Promise.resolve(false); }
+    warming = navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (eW1) {}
+      warmed = true; warming = null; return true;
+    }).catch(function () { warming = null; return false; });
+    return warming;
+  }
+
+  return { supported: supported, srAvailable: srAvailable, listen: listen, matches: matches, norm: norm, variantsFor: variantsFor, warm: warm,
     playLast: playLast, hasRecording: function () { return !!Mic._url; }, active: active,
     stopAll: function () { try { stopAudio(); stopRec(); } catch (e) {} } };
 })();
 window.Mic = Mic;
+
+/* تسخين أول ما شاشة الدرس تفتح — مش عند الضغط */
+try {
+  var warmIfLesson = function () {
+    try {
+      if ((location.hash || '').indexOf('#/dars/') === 0 && window.Mic && window.Mic.warm) window.Mic.warm();
+    } catch (eL1) {}
+  };
+  window.addEventListener('hashchange', warmIfLesson);
+  if (document.readyState === 'complete') setTimeout(warmIfLesson, 600);
+  else window.addEventListener('load', function () { setTimeout(warmIfLesson, 600); });
+} catch (eL0) {}
