@@ -7,9 +7,9 @@ const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScal
 await p.evaluateOnNewDocument(()=>{ try{ localStorage.setItem('rodaty.srv.guest','1'); localStorage.setItem('hamza.student.name','حمزة'); }catch(e){} });
 await p.goto('http://127.0.0.1:9355/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2400);
 await p.evaluate(()=>{ const b=[...document.querySelectorAll('button,[role=button],.char,.kid')].find(x=>/حمزة/.test(x.textContent||'')); if(b)b.click(); }); await sleep(800);
-for (const i of [27,28,29,30,31,32]) {
+for (const i of [26,27,28,29,30]) {
   await p.evaluate(k=>{ location.hash='#/dars/kg1-ar-letters/'+k; }, i); await sleep(1500);
-  const t=await p.evaluate(()=>({title:(document.querySelector('h1,.dh-title,.lesson-title')||{}).textContent||'', ch:window.__gch||'', hash:location.hash}));
+  const t=await p.evaluate(()=>({keys:(window.__lsKeys||[]).join('|'), ch:window.__gch||'', hash:location.hash}));
   console.log(i, JSON.stringify(t));
 }
 await br.close(); srv.kill();

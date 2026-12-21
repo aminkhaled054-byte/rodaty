@@ -196,6 +196,8 @@ const CURRICULUM = [
     return (lv.subjects || []).filter(function (s) { return s.id === id; })[0];
   }
   function findBook(bookId) {
+    /* معرّضة عالميًا عشان الملفات اللي بتضيف دروس بعد بناء الكتاب */
+    window.__findBook = findBook;
     for (var i = 0; i < CURRICULUM.length; i++) {
       var lv = CURRICULUM[i];
       for (var j = 0; j < lv.subjects.length; j++) {
