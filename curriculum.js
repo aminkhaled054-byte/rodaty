@@ -923,6 +923,8 @@ const CURRICULUM = [
   }
 
   function lessonLetter(ls) {
+    /* الحرف من بيانات الدرس الأول — العنوان ممكن يبدأ بحرف تاني (هَمْزَة · وَاو بِهَمْزَة) */
+    if (ls && ls.letter && String(ls.letter).length <= 2) return String(ls.letter);
     var m = /^حرف\s+(?:ال)?(.)/.exec(plainTitle(ls.title));
     if (m) return m[1];
     var m2 = /^Letter\s+([A-Za-z])/.exec(plainTitle(ls.title));
