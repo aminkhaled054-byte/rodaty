@@ -268,12 +268,9 @@
           SH.forEach(function (s, ci) {
             var r = strokePoints(s);
             if (r.dot) {
+              /* النقطة = نقطة واحدة في المركز (مش دايرة نقط) */
               var dcx = off + r.pts[0][0] * kk, dcy = off + r.pts[0][1] * kk;
-              var dr = Math.max(7, S * 0.036), NP = 16;
-              for (var ni = 0; ni <= NP; ni++) {
-                var an = -Math.PI / 2 + (ni / NP) * Math.PI * 2;
-                flat2.push({ p: [dcx + dr * Math.cos(an), dcy + dr * Math.sin(an)], c: ci, dot: true });
-              }
+              flat2.push({ p: [dcx, dcy], c: ci, dot: true });
             } else {
               r.pts.forEach(function (q) { flat2.push({ p: [off + q[0] * kk, off + q[1] * kk], c: ci }); });
             }
@@ -513,7 +510,7 @@
                 a = seg[Math.max(0, i - 1)]; b = seg[Math.min(seg.length - 1, i + 1)];
                 dx = b[0] - a[0]; dy = b[1] - a[1]; dl = Math.sqrt(dx * dx + dy * dy) || 1;
                 /* الأطراف بتضمر: الكورنر مايبرزش برّه المجرى عند الوصلة والنقطة */
-                var sc = (i === 0 || i === seg.length - 1) ? 0.45 : 1;
+                var sc = 1;
                 /* أي كورنر حاد (لفّة > ٦٠°) بيضمر كمان عشان مايبرزش برّه المجرى */
                 if (i > 0 && i < seg.length - 1) {
                   var a1 = seg[i][0] - seg[i - 1][0], b1 = seg[i][1] - seg[i - 1][1];
@@ -530,6 +527,10 @@
               for (i = 1; i < Lp.length; i++) ctx.lineTo(Lp[i][0], Lp[i][1]);
               for (i = Rp.length - 1; i >= 0; i--) ctx.lineTo(Rp[i][0], Rp[i][1]);
               ctx.closePath(); ctx.fillStyle = '#3f9d55'; ctx.fill();
+              /* أطراف مدوّرة جوّه المجرى (نصف القطر = نصف العرض) */
+              var e0 = seg[0], e1 = seg[seg.length - 1];
+              ctx.beginPath(); ctx.arc(e0[0], e0[1], hw, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(e1[0], e1[1], hw, 0, Math.PI * 2); ctx.fill();
               window.__inkPx = (window.__inkPx || 0) + 1;
               window.__trail = (window.__trail || 0) + seg.length;
             }
@@ -546,6 +547,16 @@
             if (gIdx < gPath.length && seg2.length && gPath[gIdx].c === gPath[gIdx - 1].c) seg2.push(gPath[gIdx].p);
             seg = seg2.slice(); flush();
           }
+          /* النقط اللي المسار عدّاها: دايرة حبر في المركز */
+          try {
+            var dotIdx = {};
+            gPath.forEach(function (o, oi) { if (o.dot && oi < gIdx) dotIdx[oi] = o.p; });
+            Object.keys(dotIdx).forEach(function (oi) {
+              var dp = dotIdx[oi];
+              ctx.beginPath(); ctx.arc(dp[0], dp[1], hw, 0, Math.PI * 2);
+              ctx.fillStyle = '#3f9d55'; ctx.fill();
+            });
+          } catch (eDk) {}
           ctx.restore();
         }
       } catch (eIPd) {}
