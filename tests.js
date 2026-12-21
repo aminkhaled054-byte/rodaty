@@ -95,7 +95,7 @@
       '.ts-col{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}',
       '.ts-opt.ts-half{min-height:44px;font-size:16px;margin:0}',
       '.ts-opt.sel{border-color:#0F766E;background:#E6FFFA}',
-      '.ts-slots{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-direction:row-reverse}',
+      '.ts-slots{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-direction:row}',
       '.ts-slot{width:46px;height:46px;border:1.5px dashed #CBBEA6;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:800;color:#243B34;background:#FFF9EE}',
       '.ts-slot.has{border-style:solid;border-color:#0F766E;background:#E6FFFA}',
       '.ts-bank{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}',
@@ -211,6 +211,10 @@
     var bank = shuffle((q.options || []).map(String));
     var slots = [];
     var row = el('div', 'ts-slots');
+    /* الخانة الأولى = أول حرف، ولازم تبان أقصى اليمين (العربي بيتقرا من اليمين).
+       الصفحة RTL وflex-direction:row-reverse كانت بتقلب مرتين فالخانة الأولى تطلع
+       على الشمال والكلمة تتعرض مقلوبة «د س أ» — اتقاس: خانة ٠ كانت x=118 وخانة ٢ x=226. */
+    row.setAttribute('dir', 'rtl');
     var bankRow = el('div', 'ts-bank');
     function paintSlots() {
       row.innerHTML = '';
