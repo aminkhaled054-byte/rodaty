@@ -520,7 +520,7 @@
       /* الحرف النصي: كبير ومتوسّط وباهت */
       if (ghost && opts.guide) {
         ghost.style.font = '700 ' + size + 'px AppArabic,"Noto Naskh Arabic","Tajawal",serif';
-        ghost.style.opacity = '0.4';
+        ghost.style.opacity = '0.85';
         ghost.textContent = String(opts.guide);
       }
       /* ماسك الحرف: نفس النص على كانفس مخفي، ثم توسيع ١٢px */
