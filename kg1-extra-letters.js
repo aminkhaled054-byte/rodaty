@@ -19,23 +19,38 @@
       first: 'آمَن', mid: 'آخِر', last: 'قُرْآن', choices: ['ا', 'أ', 'م'] }
   ];
 
-  function lesson(s) {
-    return {
-      id: s.id, kind: 'حرف', title: 'حرف ' + s.name, emoji: s.emoji, color: s.color,
-      letter: s.letter, order: s.order,
-      game: { trace: s.letter, find: { answer: s.letter, choices: s.choices }, build: { word: s.word, emoji: s.wemoji } },
-      image: '',
-      blocks: [
-        { t: 'p', x: s.intro },
-        { t: 'lines', x: [s.letter, s.letter + ' ' + s.letter + ' ' + s.letter, s.name] },
-        { t: 'words', title: s.name + ' في أول الكلمة ووسطها وآخرها',
-          items: ['في الأول: ' + s.first, 'في الوسط: ' + s.mid, 'في الآخر: ' + s.last],
-          say: s.first + '. ' + s.mid + '. ' + s.last + '.' },
-        { t: 'p', x: 'كلمة الدرس: ' + s.word },
-        { t: 'words', title: 'تدرّب معايا', items: ['توصيل: وصّل ' + s.name + ' بكلمة ' + s.word, 'تتبع: اكتب ' + s.letter + ' بإصبعك على الشاشة'] },
-        { t: 'tip', x: 'قول ' + s.word + ' تلات مرات، وكل مرة دوس على ' + s.name + '.' }
-      ]
-    };
+  /* الدروس الخمسة بتتنسخ من دروس موجودة بنفس شكلها بالظبط (٣ خطوات)،
+     وبعدين بنغيّر الحرف والعنوان والكلمة. مفيش object مخترع. */
+  var SRC = { 'ا': 'kg1-ar-let-01', 'ء': 'kg1-ar-let-01', 'ؤ': 'kg1-ar-let-27', 'ئ': 'kg1-ar-let-28', 'آ': 'kg1-ar-let-01' };
+
+  function swapStr(v, from, to) {
+    if (typeof v === 'string') return v.split(from).join(to);
+    if (Array.isArray(v)) return v.map(function (x) { return swapStr(x, from, to); });
+    if (v && typeof v === 'object') {
+      var o = {};
+      Object.keys(v).forEach(function (k) { o[k] = swapStr(v[k], from, to); });
+      return o;
+    }
+    return v;
+  }
+
+  function cloneFor(s, list) {
+    var src = null;
+    for (var i = 0; i < list.length; i++) { if (list[i] && list[i].id === SRC[s.letter]) { src = list[i]; break; } }
+    if (!src) return null;
+    var from = String(src.letter || '');
+    var clone = swapStr(JSON.parse(JSON.stringify(src)), from, s.letter);
+    clone.id = s.id;
+    clone.letter = s.letter;
+    clone.order = s.order;
+    clone.title = 'حرف ' + s.name;
+    clone.emoji = s.emoji;
+    clone.color = s.color;
+    clone.game = clone.game || {};
+    clone.game.trace = s.letter;
+    if (clone.game.find) { clone.game.find.answer = s.letter; }
+    if (clone.game.build) { clone.game.build.word = s.word; clone.game.build.emoji = s.wemoji; }
+    return clone;
   }
 
   function apply() {
@@ -46,7 +61,8 @@
       var list = f.book.lessons;
       EXTRA.forEach(function (s) {
         if (list.some(function (l) { return l && l.id === s.id; })) return;
-        list.push(lesson(s));
+        var cl = cloneFor(s, list);
+        if (cl) list.push(cl);
       });
       list.sort(function (a, b) { return (a && a.order != null ? a.order : 999) - (b && b.order != null ? b.order : 999); });
       window.__kg1ExtraApplied = list.length;

@@ -11,8 +11,11 @@ await p.evaluate(()=>{ const b=[...document.querySelectorAll('button,[role=butto
 for (const i of [28,29,30,31,32]) {
   await p.evaluate(k=>{ location.hash='#/dars/kg1-ar-letters/'+k; }, i); await sleep(1900);
   await p.evaluate(()=>{ const w=document.querySelector('.steps'); if(w&&w.__complete){w.__complete(0);w.__complete(1);} });
-  for(let k=0;k<2;k++){ await p.evaluate(()=>{ const b=[...document.querySelectorAll('.steps-next')].find(x=>x.offsetParent); if(b&&!b.disabled)b.click(); }); await sleep(900); }
+  for(let k=0;k<3;k++){ await p.evaluate(()=>{ const b=[...document.querySelectorAll('.steps-next')].find(x=>x.offsetParent&&!x.disabled); if(b)b.click(); }); await sleep(900); }
   await sleep(1200);
+  await sleep(1200);
+  await p.evaluate(()=>{ const c=document.querySelector('.gt-canvas'); if(c) c.scrollIntoView({block:'center'}); });
+  await sleep(500);
   const ch=await p.evaluate(()=>window.__gch||'');
   const r=await p.evaluate(()=>{ const c=document.querySelector('.gt-canvas'); if(!c) return null; const q=c.getBoundingClientRect(); return {x:q.x,y:q.y}; });
   const g=await p.evaluate(()=>window.__guide||[]);
