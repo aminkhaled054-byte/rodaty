@@ -417,7 +417,7 @@
       });
       /* حبر الطفل: خط إصبعه — لازم يشوفه وهو بيسحب */
       try {
-        if (gPassed && gPassed.length > 1) {
+        if (inkPts && inkPts.length > 1) {
           var gmC = glyphGeom(gch, box * 0.92);
           ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           /* زي شاطر: مفيش قصّ — خط تخين ملوّن، والنقط اللي الإصبع عدّى جنبها بتتعلّم */
@@ -428,6 +428,7 @@
               for (var s2 = 1; s2 < seg.length; s2++) ctx.lineTo(seg[s2][0], seg[s2][1]);
               ctx.strokeStyle = 'rgba(63,163,77,.50)'; ctx.lineWidth = Math.max(8, S * 0.055); ctx.stroke();
               ctx.strokeStyle = '#2f8f45'; ctx.lineWidth = Math.max(4, S * 0.030); ctx.stroke();
+              window.__trail = (window.__trail || 0) + seg.length;
             }
             seg = [];
           };
