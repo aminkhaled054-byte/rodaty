@@ -360,7 +360,7 @@ window.noTashkeel = noTashkeel;
           tdB.appendChild(codeBtn);
           var tdL = h('td', null, M.levelName(k.level)); tdL.dataset.l = 'المستوى';
           var cl = classes.filter(function (x) { return x.id === k.class_id; })[0];
-          var tdC = h('td', null, cl ? cl.name : ''); tdC.dataset.l = 'القاعة';
+          var tdC = h('td', null, cl ? clsLabel(cl.name) : ''); tdC.dataset.l = 'القاعة';
           var tdA = h('td', 'm-acts'); tdA.dataset.l = '';
           /* D8: النقل والتعديل والحذف للمديرة بس */
           if (isMgr) {

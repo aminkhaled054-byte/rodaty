@@ -248,8 +248,9 @@
     var card = h('div', 'm-auth-card');
     card.appendChild(h('div', 'm-auth-logo', 'عالم حمزة'));
     card.appendChild(h('div', 'm-auth-sub', 'لوحة الحضانة — للمديرة والمعلمات'));
-    /* تحذير الوضع المحلي: قبل أي «الرمز غلط» لازم يبان إن مفيش سيرفر */
-    if (M.mode !== 'api') {
+    /* تحذير الوضع المحلي: تشخيص داخلي — بيظهر بس مع ?internal=1.
+       على شاشة الدخول اللي أمين هيوزّعها مفيش أي رسالة بتقول «التطبيق ناقص». */
+    if (M.mode !== 'api' && /[?&]internal=1(&|$)/.test(location.search || '')) {
       var warn = h('div', 'm-auth-warn',
         '⚠️ مفيش اتصال بالسيرفر — ده وضع محلي تجريبي. الكود والرمز هنا غير اللي على السيرفر.');
       card.appendChild(warn);

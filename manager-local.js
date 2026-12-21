@@ -233,8 +233,31 @@
     };
 
     /* ---------- الأطفال ---------- */
+    /* كود الطفل: كان بيتولّد على السيرفر بس — في الوضع المحلي كان بيظهر «—»
+       ومفيش طريقة الطفل يدخل بكود. */
+    function kidCode(used) {
+      var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out;
+      do {
+        out = 'CH-';
+        for (var i = 0; i < 6; i++) out += abc.charAt(Math.floor(Math.random() * abc.length));
+      } while (used && used.indexOf(out) >= 0);
+      return out;
+    }
+    /* الأطفال اللي اتضافوا قبل الإصلاح كانوا من غير كود — بنعمّرهم أول قراءة. */
+    function backfillCodes(d) {
+      var used = d.children.map(function (k) { return String(k.code || ''); }).filter(Boolean);
+      var changed = false;
+      d.children.forEach(function (k) {
+        if (String(k.code || '').trim()) return;
+        k.code = kidCode(used);
+        used.push(k.code);
+        changed = true;
+      });
+      return changed;
+    }
     db.children = function (classId) {
       var d = load();
+      if (backfillCodes(d)) write(d);
       var s = M.session;
       var cid = classId || (s && s.role === 'teacher' ? s.class_id : null);
       var list = d.children.filter(function (k) { return !cid || k.class_id === cid; });
@@ -248,14 +271,8 @@
       if (!name) return Promise.reject(M.err('bad_name', 'اكتبي اسم الطفل'));
       var c = d.classes.filter(function (x) { return x.id === classId; })[0];
       if (!c) return Promise.reject(M.err('bad_class', 'القاعة مش موجودة'));
-      /* الكود كان بيتولّد على السيرفر بس — في الوضع المحلي كان بيظهر «—»
-         ومفيش طريقة الطفل يدخل بكود. */
-      function kidCode() {
-        var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
-        for (var i = 0; i < 6; i++) out += abc.charAt(Math.floor(Math.random() * abc.length));
-        return 'CH-' + out;
-      }
-      var k = { id: M.uid('kid'), class_id: classId, name: name, level: o.level || c.level || 'pre', code: kidCode() };
+      var taken = d.children.map(function (x) { return String(x.code || ''); });
+      var k = { id: M.uid('kid'), class_id: classId, name: name, level: o.level || c.level || 'pre', code: kidCode(taken) };
       d.children.push(k); write(d);
       return S(clone(k));
     };
