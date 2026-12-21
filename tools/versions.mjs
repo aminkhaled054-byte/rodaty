@@ -1,6 +1,7 @@
 /* بيحط ?v=<هاش المحتوى> لكل ملف JS/CSS في index.html، ولكل خط في ملفات CSS.
    الرقم بيتولد من البناء، مش بإيد حد. */
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
 
@@ -72,7 +73,21 @@ try {
   hmeta = hmeta.replace(/(<meta\s+name="app-ver"\s+content=")[^"]*(")/i, '$1' + ver + '$2');
   fs.writeFileSync(idxPath, hmeta);
   if (ver) {
-    fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify({ ver: ver, built: new Date().toISOString() }, null, 2) + '\n');
+    /* version.json: مراقبة النشر — لازم يبقى فيه النسخة والكوميت ووقت البناء.
+       commit = آخر كوميت قبل كوميت الرفع (الكوميت اللي فيه الملف ده مستحيل يحتوي على sha بتاعه). */
+    let _sha = '';
+    try {
+      _sha = execSync('git rev-parse HEAD', { cwd: root, encoding: 'utf8' }).trim();
+    } catch (eSha) { _sha = ''; }
+    const _builtAt = new Date().toISOString();
+    fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify({
+      version: ver,
+      ver: ver,                 /* التوافق القديم: التطبيق بيقارن ver */
+      commit: _sha,
+      commit_note: 'commit = آخر كوميت قبل كوميت الرفع',
+      built_at: _builtAt,
+      built: _builtAt
+    }, null, 2) + '\n');
     fs.writeFileSync(path.join(root, 'app-ver.js'),
       "/* مولّد من tools/versions.mjs — ممنوع يتعدّل بإيد */\nwindow.APP_VER = '" + ver + "';\n" +
       "try { console.log('APP_VER', window.APP_VER); } catch (e) {}\n");
