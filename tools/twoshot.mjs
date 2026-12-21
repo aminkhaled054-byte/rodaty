@@ -25,7 +25,8 @@ for (const [idx,tag] of [[1,'b'],[0,'a']]) {
   for(const it of half){ const c=toC(it); await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:c[0],y:c[1],id:1}]}); await sleep(18); }
   await sleep(200);
   await p.screenshot({path:'/downloads/tour/v680-'+tag+'-mid.png'});
-  console.log(tag,'cov',await p.evaluate(()=>window.__coveredCount||0),'of',g.length);
+  const st=await p.evaluate(()=>({bar:(document.querySelector('.gt-bar-fill')||{}).style&&document.querySelector('.gt-bar-fill').style.width, lock:(document.querySelector('.trace-hint')||{}).textContent||'', step:(document.querySelector('.stp-n')||{}).textContent||''}));
+  console.log(tag,'cov',await p.evaluate(()=>window.__coveredCount||0),'of',g.length, JSON.stringify(st));
   await p.close();
 }
 await br.close(); srv.kill();

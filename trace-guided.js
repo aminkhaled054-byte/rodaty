@@ -259,6 +259,7 @@
     /* السحب الموجّه: الطفل بيسحب النقطة على مسارها بالترتيب */
     var gPath = null, gIdx = 0, gPassed = [];
     function buildGuide() {
+      try { window.__gch = gch; } catch (eG0) {}
       /* ===== مسارات شاطر (strokes-shater.js) — المرجع، مربع ٠..١٠٠ ===== */
       try {
         var SH = window.STROKES && window.STROKES[gch];
