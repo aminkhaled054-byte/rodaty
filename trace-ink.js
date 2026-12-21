@@ -109,30 +109,26 @@
     return { m: m, size: size, ink: n, x0: x0, y0: y0, x1: x1, y1: y1 };
   }
 
-  /* الحكم: pts = [[x,y],…] بإحداثيات 0..1 من مربع الحرف */
-  function score(ch, pts, size, fontFamily) {
-    var mask = inkMask(ch, size, fontFamily);
-    if (!mask.ink) return { ok: false, why: 'no-ink', cover: 0, inside: 0 };
+  /* الحكم الأساسي: قناع جاهز + نقاط بكسل من نفس الكانفس */
+  function judge(mask, pix) {
+    var size = mask.size;
+    if (!mask.ink) return { ok: false, why: 'no-ink', inside: 0 };
     var th = thickness(mask), tol = dilated(mask, 0.65 * th);
     var ps = parts(mask), big = ps[0] || null;
     ps.forEach(function (p) { if (!big || p.area > big.area) big = p; });
 
-    var inside = 0, n = 0;
-    var pix = pts.map(function (q) {
-      var x = Math.round(mask.x0 + q[0] * (mask.x1 - mask.x0));
-      var y = Math.round(mask.y0 + q[1] * (mask.y1 - mask.y0));
-      return [x, y];
-    }).filter(function (q) { return q[0] >= 0 && q[1] >= 0 && q[0] < size && q[1] < size; });
-    pix.forEach(function (q) { n++; if (tol[q[1] * size + q[0]]) inside++; });
-    inside = n ? inside / n : 0;
+    pix = (pix || []).filter(function (q) { return q && q[0] >= 0 && q[1] >= 0 && q[0] < size && q[1] < size; });
+    if (!pix.length) return { ok: false, why: 'no-points', inside: 0 };
+    var inside = 0;
+    pix.forEach(function (q) { if (tol[Math.round(q[1]) * size + Math.round(q[0])]) inside++; });
+    inside = inside / pix.length;
 
-    /* قلم الإصبع: بنوسّع نقاطه بنص سماكة الحبر ونقيس تغطية كل جزء */
     var finger = new Uint8Array(size * size);
     var r = Math.max(1, Math.round(0.625 * th));
     pix.forEach(function (q) {
       for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
         if (dx * dx + dy * dy > r * r) continue;
-        var x = q[0] + dx, y = q[1] + dy;
+        var x = Math.round(q[0]) + dx, y = Math.round(q[1]) + dy;
         if (x >= 0 && y >= 0 && x < size && y < size) finger[y * size + x] = 1;
       }
     });
@@ -152,9 +148,20 @@
         report.push({ dot: false, cover: Math.round(cov * 100) });
       }
     });
-    var pass = okAll && inside >= 0.80;
-    return { ok: pass, inside: Math.round(inside * 100), report: report, thickness: Math.round(th) };
+    return { ok: okAll && inside >= 0.80, inside: Math.round(inside * 100), report: report, thickness: Math.round(th) };
   }
 
-  window.TraceInk = { score: score, inkMask: inkMask, parts: parts, isDot: isDot, thickness: thickness };
+  /* الحكم من الحرف نفسه: pts بإحداثيات 0..1 من مربع الحرف */
+  function score(ch, pts, size, fontFamily) {
+    var mask = inkMask(ch, size, fontFamily);
+    var pix = (pts || []).map(function (q) {
+      return [Math.round(mask.x0 + q[0] * (mask.x1 - mask.x0)), Math.round(mask.y0 + q[1] * (mask.y1 - mask.y0))];
+    });
+    return judge(mask, pix);
+  }
+
+  /* الحكم من قناع الشاشة: نقاط بكسل زي ما هي */
+  function scoreMask(mask, pix) { return judge(mask, pix); }
+
+  window.TraceInk = { score: score, scoreMask: scoreMask, maskFromCanvas: maskFromCanvas, judge: judge, inkMask: inkMask, parts: parts, isDot: isDot, thickness: thickness };
 })();
