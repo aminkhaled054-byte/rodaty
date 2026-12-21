@@ -2189,6 +2189,7 @@ const CURRICULUM = [
     var stepsWrap = null;
     try { window.__lessonId = ls.id; } catch (e0) {}
     lessonStarsSnapshot();   /* نقطة البداية للمقارنة في شاشة النهاية */
+    try { if (window.Praise && Praise.warm) Praise.warm(); } catch (ePW) {}
     function goStep(i) {
       clearAudioTimers();
       if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1);

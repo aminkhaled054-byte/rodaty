@@ -164,8 +164,11 @@
     wrap.__cur = function () { return cur; };
     wrap.__len = function () { return steps.length; };
     function show(i) {
-      /* قناة صوت واحدة: أي صوت من الخطوة اللي فاتت بيتوقف قبل ما الجديدة تبدأ */
-      try { if (window.AudioBus) AudioBus.stopAll(); } catch (eAB) {}
+      /* قناة صوت واحدة: أي صوت من الخطوة اللي فاتت بيتوقف قبل ما الجديدة تبدأ.
+         بس مش لما نعيد رسم نفس الخطوة: الـre-render بعد ١٢٥٠ms كان بيقتل
+         كليب الدرس وهو شغّال (مقيس: ٠٫٦٨ث من ٢٫٨٩ث = ٢٤٪). */
+      var _sameStep = (i === cur);
+      if (!_sameStep) { try { if (window.AudioBus) AudioBus.stopAll(); } catch (eAB) {} }
       cur = i;
       unlockedOnce = [];   /* إعادة الضبط عند تغيير الخطوة بس */
       /* الخطوة اللي مش نشطة: تتشال من الشجرة الوظيفية — مش بس display:none.

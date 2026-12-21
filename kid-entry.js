@@ -41,6 +41,16 @@
       if (window.ApiError) { try { ApiError.show(text, function () { go.onclick(); }); } catch (e) {} }
       go.textContent = 'جرّب تاني';
     }
+    /* كود طفل من لوحة المديرة المحلية (نفس الجهاز، مفيش سيرفر) */
+    function localLookup(code) {
+      try {
+        var d = JSON.parse(localStorage.getItem('rodaty.mgr.v1') || 'null');
+        if (!d || !d.children) return null;
+        var k = d.children.filter(function (c) { return String(c.code || '').toUpperCase() === code; })[0];
+        if (!k) return null;
+        return { id: k.id, name: k.name, level: k.level || 'pre' };
+      } catch (e) { return null; }
+    }
     go.onclick = function () {
       if (busy) return;
       var code = String(inp.value || '').trim().toUpperCase();
@@ -54,6 +64,17 @@
         if (r.status >= 500) { showError('السيرفر مش متاح دلوقتي — جرّب تاني بعد شوية'); return; }
         if (r.status === 429) { showError('محاولات كتير — استنى دقيقة وجرّب تاني'); return; }
         if (r.status !== 200 || !r.json.token) {
+          /* مفيش سيرفر (وضع محلي): الكود اللي المديرة طلعته متخزّن على نفس
+             الجهاز. من غير الفل باك ده الكود بيطلع ومحدش يقدر يستخدمه. */
+          var localKid = localLookup(code);
+          if (localKid) {
+            try { KidHW.save({ kid: code }); } catch (eLS1) {}
+            try { applyChild(localKid, code); } catch (eLS2) {}
+            if (window.Haptic) Haptic.ok();
+            wrap.remove();
+            try { KidHW.refresh().then(function () { goHome(); }).catch(function () { goHome(); }); } catch (eLS3) { goHome(); }
+            return;
+          }
           /* R9: رسالة واضحة + نفضل على شاشة الإدخال (مفيش رجوع للترحيب) */
           showError('الكود ده مش موجود — اتأكد من الكود أو كلّم المعلمة');
           try { inp.focus(); inp.select(); } catch (e) {}
@@ -74,6 +95,16 @@
         } catch (e) { goHome(); }
       }).catch(function () {
         go.disabled = false;
+        /* مفيش سيرفر خالص (fetch فشل): نفس فل باك الكود المحلي */
+        var lk = localLookup(code);
+        if (lk) {
+          try { KidHW.save({ kid: code }); } catch (eL1) {}
+          try { applyChild(lk, code); } catch (eL2) {}
+          if (window.Haptic) Haptic.ok();
+          wrap.remove();
+          try { KidHW.refresh().then(function () { goHome(); }).catch(function () { goHome(); }); } catch (eL3) { goHome(); }
+          return;
+        }
         msg.textContent = 'مش قادر أوصل للسيرفر — جرّب تاني';
         if (window.ApiError) ApiError.show('مش قادر أوصل للسيرفر — جرّب تاني', function () { go.onclick(); });
       });

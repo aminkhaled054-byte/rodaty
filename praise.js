@@ -68,12 +68,23 @@ const Praise = (function () {
     host._t = setTimeout(function () { host.classList.remove('is-on'); }, 1800);
   }
 
+  /* كاش الكليبات: new Audio وقت الحاجة كان بيأخّر المدح ١.٧-٢.٤ث */
+  var clipCache = {};
+  function clipEl(key) {
+    var url = 'assets/sounds/' + key + '.mp3';
+    if (!clipCache[url]) {
+      try { var a = new Audio(url); a.preload = 'auto'; try { a.load(); } catch (eL) {} clipCache[url] = a; } catch (e) { return new Audio(url); }
+    }
+    return clipCache[url];
+  }
+
   /* بنشغّل الكليب بنفسنا ونستنى «ended» بتاع <audio> — مش تقدير بمؤقت.
      بيرجع مدة التشغيل الحقيقية بالمللي ثانية، أو -1 لو الملف مش راضي يشتغل. */
   function playClip(key) {
     return new Promise(function (res) {
       if (!key) return res(-1);
-      var a = new Audio('assets/sounds/' + key + '.mp3');
+      var a = clipEl(key);          /* عنصر محمّل مسبقًا — يبدأ فورًا */
+      try { a.currentTime = 0; } catch (eCT) {}
       var settled = false;
       function fin(ms) { if (!settled) { settled = true; res(ms); } }
       var t0 = 0;
@@ -107,6 +118,17 @@ const Praise = (function () {
   /* مدح واحد بس في اللحظة: أكتر من مصدر (Celebrate.win + خطوة الكتابة)
      كانوا بيشغّلوا كليبين ورا بعض = تداخل و«برافو» مقطوع. */
   var _lastAt = 0, _lastP = null;
+  /* تحميل مسبق لكليب المدح عشان يبدأ فورًا مش بعد ١.٧-٢.٤ث */
+  function warmPraise() {
+    try {
+      var nm = childName();
+      for (var i = 0; i < 4; i++) {
+        var k = clipKey(i, nm);
+        if (k) clipEl(k);
+        clipEl('praise-generic-' + (i + 1));
+      }
+    } catch (e) {}
+  }
   function show() {
     var now = Date.now();
     if (_lastP && (now - _lastAt) < 1500) return _lastP;
@@ -144,6 +166,6 @@ const Praise = (function () {
     return p;
   }
 
-  return { show: show, after: after, phrases: PRAISE_PHRASES, NAMES: NAMES };
+  return { show: show, after: after, warm: warmPraise, phrases: PRAISE_PHRASES, NAMES: NAMES };
 })();
 window.Praise = Praise;

@@ -450,7 +450,9 @@
       /* مفيش نجمة هنا: الكتابة خطوة، والنجمة عند نهاية الدرس. */
       try { if (typeof opts.onWin === 'function') opts.onWin(); } catch (e8) {}
       /* الانتقال تلقائي بعد ثانيتين — مفيش زرار تحت */
-      if (opts.onDone) setTimeout(function () { opts.onDone(); }, 2000);
+      /* ٣٠٠ms بدل ٢٠٠٠: التأخير ده كان بيأخّر صوت المدح ١.٩ث بعد ما الطفل
+         يخلص الرسم (المدح نفسه بيستنى نهايته Praise.after). */
+      if (opts.onDone) setTimeout(function () { opts.onDone(); }, 300);
     }
 
     function setup() {
