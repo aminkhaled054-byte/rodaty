@@ -218,7 +218,9 @@
       var name = String(o.name || '').trim();
       if (!name) return Promise.reject(M.err('bad_name', 'اكتبي اسم المعلمة'));
       if (!o.class_id) return Promise.reject(M.err('bad_class', 'اختاري القاعة'));
-      var t = { id: M.uid('t'), class_id: o.class_id, name: name, phone: String(o.phone || '').trim(), pin: String(o.pin || '0000') };
+      /* has_pin كان بيتحسب من السيرفر بس، فالشاشة في الوضع المحلي كانت
+         بتقول «رمزها: لسه مفيش» رغم إن الرمز متخزّن وبيشتغل. */
+      var t = { id: M.uid('t'), class_id: o.class_id, name: name, phone: String(o.phone || '').trim(), pin: String(o.pin || '0000'), has_pin: true };
       d.teachers.push(t); write(d);
       return S(clone(t));
     };
@@ -246,7 +248,14 @@
       if (!name) return Promise.reject(M.err('bad_name', 'اكتبي اسم الطفل'));
       var c = d.classes.filter(function (x) { return x.id === classId; })[0];
       if (!c) return Promise.reject(M.err('bad_class', 'القاعة مش موجودة'));
-      var k = { id: M.uid('kid'), class_id: classId, name: name, level: o.level || c.level || 'pre' };
+      /* الكود كان بيتولّد على السيرفر بس — في الوضع المحلي كان بيظهر «—»
+         ومفيش طريقة الطفل يدخل بكود. */
+      function kidCode() {
+        var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
+        for (var i = 0; i < 6; i++) out += abc.charAt(Math.floor(Math.random() * abc.length));
+        return 'CH-' + out;
+      }
+      var k = { id: M.uid('kid'), class_id: classId, name: name, level: o.level || c.level || 'pre', code: kidCode() };
       d.children.push(k); write(d);
       return S(clone(k));
     };

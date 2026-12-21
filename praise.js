@@ -104,7 +104,13 @@ const Praise = (function () {
     });
   }
 
+  /* مدح واحد بس في اللحظة: أكتر من مصدر (Celebrate.win + خطوة الكتابة)
+     كانوا بيشغّلوا كليبين ورا بعض = تداخل و«برافو» مقطوع. */
+  var _lastAt = 0, _lastP = null;
   function show() {
+    var now = Date.now();
+    if (_lastP && (now - _lastAt) < 1500) return _lastP;
+    _lastAt = now;
     var name = childName();
     var i = pick();
     var text = praiseSet()[i].replace('{name}', name || 'بَطَل');
@@ -118,9 +124,26 @@ const Praise = (function () {
       else if (window.LevelKid && inLesson) LevelKid.hide();
     } catch (e) {}
     /* الكليب بيتشغّل من هنا، والانتقال بيستنى نهايته الحقيقية */
-    return waitForPraise(key, text, i);
+    _lastP = waitForPraise(key, text, i);
+    return _lastP;
   }
 
-  return { show: show, phrases: PRAISE_PHRASES, NAMES: NAMES };
+  /* after(cb): يشغّل المدح وينفّذ cb بعد ما الصوت يخلص فعليًا.
+     أي انتقال مربوط بمدح لازم يعدّي من هنا — setTimeout تقديري بيقطع الجملة. */
+  function after(cb, fallbackMs) {
+    var done = false;
+    function fin() { if (done) return; done = true; try { if (cb) cb(); } catch (e) {} }
+    var p = null;
+    try { p = show(); } catch (e) { p = null; }
+    if (p && p.then) {
+      p.then(fin, fin);
+      setTimeout(fin, fallbackMs || 7000);   /* أمان: ملف معلّق مايوقفش الدرس */
+    } else {
+      setTimeout(fin, fallbackMs || 1500);
+    }
+    return p;
+  }
+
+  return { show: show, after: after, phrases: PRAISE_PHRASES, NAMES: NAMES };
 })();
 window.Praise = Praise;

@@ -442,8 +442,8 @@
       if (won) return;
       won = true;
       head.textContent = 'برافو! كتبتها بإيدك';
-      /* المدح مسموع مع الكلمة المكتوبة — صوت مسجّل، مش نغمة بس */
-      try { if (window.Voice && Voice.play) Voice.play('praise-generic-2', {}); } catch (eV) {}
+      /* مفيش كليب مدح هنا: خطوة الكتابة بتنده Praise.after (مدح واحد + الانتقال
+         بيستنى نهايته). كان بيطلع كليبين ورا بعض = تداخل. */
       try { wrap.classList.add('tp-won'); } catch (e) {}
       try { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); } catch (e0) {}
       try { if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win(); } catch (e3) {}

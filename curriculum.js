@@ -1434,13 +1434,14 @@ const CURRICULUM = [
         try { if (res && res.ok && res.heard) setHeard(res.heard); } catch (eHd) {}
         if (res && res.ok) {
           passed = true;
+          var _prP = null;
           hideSaid();
           showErr('');
           mic.classList.add('is-ok');
           hint.textContent = 'برافو! سمعتك';
           /* برافو بالصوت + نجمة + تقدّم — الطفل لازم يحس إنه قالها صح */
           try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (eG) {}
-          try { if (window.Praise) Praise.show(); } catch (eP2) {}
+          try { if (window.Praise) _prP = Praise.show(); } catch (eP2) {}
           try { if (window.App && App.addStars) App.addStars(1); } catch (eSt) {}
           try { if (window.Mascot && Mascot.react) Mascot.react('win', 'برافو!'); } catch (eM) {}
           try {
@@ -1450,7 +1451,13 @@ const CURRICULUM = [
         var nx = (wrap && wrap.closest ? wrap.closest('.letter-page') : null) ? (wrap.closest('.letter-page').querySelector('.steps-next') || document.querySelector('.steps-foot .steps-next')) : document.querySelector('.steps-foot .steps-next');
         if (nx) nx.style.visibility = 'visible';
       } catch (eOk) {}
-      if (onCorrect) setTimeout(function () { onCorrect(); }, 1100);
+      /* نفس القاعدة: التقدّم بعد نهاية المدح اللي اتشغّل فوق، مش بعد ١١٠٠ms */
+      if (onCorrect) {
+        try {
+          if (_prP && _prP.then) { var _fin = function () { onCorrect(); }; _prP.then(_fin, _fin); setTimeout(_fin, 7000); }
+          else setTimeout(function () { onCorrect(); }, 1100);
+        } catch (ePC) { setTimeout(function () { onCorrect(); }, 1100); }
+      }
           setTimeout(function () { mic.classList.remove('is-ok'); }, 2600);
           return;
         }
@@ -3732,8 +3739,12 @@ const CURRICULUM = [
       try { console.log('pad_done', i); } catch (e) {}
       /* مدح قبل الانتقال: كان بيعدّي على طول لخطوة اللعب فالطفل مايشوفش
          «برافو». بنشغّل نفس مدح دروس الحروف (Praise الموجود) ونستنى لحظة. */
-      try { if (window.Praise && Praise.show) Praise.show(); } catch (ePr) {}
-      setTimeout(function () { goStep(i >= 0 ? i + 1 : 3); }, 1100);
+      /* الانتقال بيستنى نهاية صوت المدح الفعلية — كان مؤقّت ١١٠٠ms بيقطع «برافو» */
+      var _goNext = function () { goStep(i >= 0 ? i + 1 : 3); };
+      try {
+        if (window.Praise && Praise.after) { Praise.after(_goNext); }
+        else { if (window.Praise && Praise.show) Praise.show(); setTimeout(_goNext, 1100); }
+      } catch (ePr) { setTimeout(_goNext, 1100); }
     }
     if (window.TracePad && f.level.id === 'pre' && ls.kind === 'رقم') {
       var nm2 = /^رقم\s+(\S+)/.exec(ls.title || '');

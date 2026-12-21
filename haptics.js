@@ -40,11 +40,7 @@
     err: function () { vib([25, 50, 25]); beep(220, 0.14, 'triangle', 0.05); }
   };
 
-  /* أي ضغطة على أي زرار/عنصر تفاعلي = هزة + تكة */
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    try {
-      if (t && t.closest && t.closest('button, a, .opt, .cell, .tile, .m-btn, .gate-opt, .ts-btn')) Haptic.tap();
-    } catch (err) {}
-  }, true);
+  /* اتشال: كان فيه هاندلر عام على أي click (أي زرار/عنصر تفاعلي) بيهزّ
+     ويعمل تكة — فالطفل يحسّ إن كل ضغطة «غلط» حتى لو صح.
+     الهزّات بقت من المواضع الحقيقية بس: Haptic.ok / Haptic.err. */
 })();
