@@ -41,10 +41,13 @@ const Sound = (function () {
     tick: function () { tone(880, 0.05, 0, 'square', 0.06); },
     star: function () { tone(1046, 0.07, 0, 'sine', 0.12); tone(1318, 0.09, 0.06, 'sine', 0.1); },
     correct: function () { tone(659, 0.09, 0, 'sine', 0.14); tone(880, 0.09, 0.08); tone(1174, 0.16, 0.16); },
-    softWrong: function () { tone(392, 0.12, 0, 'sine', 0.09); tone(330, 0.16, 0.1, 'sine', 0.08); },
+    /* «حاول تاني»: نغمة ناعمة + هزة قصيرة. مفيش موجة سنّ منشار ولا صوت عطل. */
+    softWrong: function () { tone(392, 0.12, 0, 'sine', 0.09); tone(330, 0.16, 0.1, 'sine', 0.08); try { if (window.Haptic && Haptic.soft) Haptic.soft(); } catch (eSW) {} },
     pop: function () { tone(660, 0.09, 0, 'triangle', 0.12); },
     good: function () { tone(659, 0.1, 0); tone(784, 0.1, 0.09); tone(988, 0.18, 0.18); },
-    bad: function () { tone(300, 0.16, 0, 'sawtooth', 0.1); tone(220, 0.2, 0.12, 'sawtooth', 0.09); },
+    /* bad = إجابة غلط (٣٥ موقع كلهم إجابات). بقت نفس «حاول تاني» الناعم —
+       كانت موجة سنّ منشار حادة، والطفل بيسمعها كصوت عطل مش تشجيع. */
+    bad: function () { tone(392, 0.12, 0, 'sine', 0.09); tone(330, 0.16, 0.1, 'sine', 0.08); try { if (window.Haptic && Haptic.soft) Haptic.soft(); } catch (eB2) {} },
     win: function () { tone(523, 0.12, 0); tone(659, 0.12, 0.1); tone(784, 0.12, 0.2); tone(1046, 0.3, 0.3); }
   };
 
