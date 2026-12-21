@@ -16,6 +16,15 @@ function arWords(n) {
   return AR_ONES[o] + ' وَ' + AR_TENS[t];
 }
 
+/* النطق في أرقامي: كان بينادي Sound.say اللي بقى no-op (٨ نداءات ميتة).
+   بقى بينادي Speak.arabic — نفس المسار اللي بيستخدمه المنهج، ولو الجهاز
+   مفيهوش صوت عربي بيسكت بدل ما ينطق عربي بصوت إنجليزي. */
+function sayText(t) {
+  t = String(t == null ? '' : t).trim();
+  if (!t) return;
+  try { if (window.Speak && Speak.arabic) Speak.arabic(t); } catch (e) {}
+}
+
 /* ---------- مساعدات رسم ---------- */
 var SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -143,7 +152,7 @@ function arqOrder(host, onDone) {
         if (b.disabled) return;
         if (v === seq[nextIdx]) {
           b.classList.add('correct'); b.disabled = true; nextIdx++;
-          Sound.sfx.pop(); Sound.say([{ t: arWords(v), lang: 'ar' }]);
+          Sound.sfx.pop(); sayText(arWords(v));
           if (nextIdx === seq.length) {
             st.ok++; Sound.sfx.good(); App.confetti(8);
             st.i++; setTimeout(round, 800);
@@ -157,7 +166,7 @@ function arqOrder(host, onDone) {
       grid.appendChild(b);
     });
     host.appendChild(grid);
-    setTimeout(function () { Sound.say([{ t: 'رَتِّب مِنَ الْأَصْغَر لِلْأَكْبَر', lang: 'ar' }]); }, 300);
+    setTimeout(function () { sayText('رَتِّب مِنَ الْأَصْغَر لِلْأَكْبَر'); }, 300);
   }
   round();
 }
@@ -212,10 +221,10 @@ function arqBefore(host, onDone) {
         if (b.disabled) return;
         if (v === before && !filledB) {
           sBefore.textContent = App.arNum(v); sBefore.classList.add('filled'); filledB = true; b.disabled = true;
-          b.classList.add('correct'); Sound.sfx.good(); Sound.say([{ t: arWords(v), lang: 'ar' }]);
+          b.classList.add('correct'); Sound.sfx.good(); sayText(arWords(v));
         } else if (v === after && !filledA) {
           sAfter.textContent = App.arNum(v); sAfter.classList.add('filled'); filledA = true; b.disabled = true;
-          b.classList.add('correct'); Sound.sfx.good(); Sound.say([{ t: arWords(v), lang: 'ar' }]);
+          b.classList.add('correct'); Sound.sfx.good(); sayText(arWords(v));
         } else {
           Game.mark(b, false); b.disabled = true;
           Say(['g-try-again']);
@@ -229,7 +238,7 @@ function arqBefore(host, onDone) {
       grid.appendChild(b);
     });
     host.appendChild(grid);
-    setTimeout(function () { Sound.say([{ t: 'الْعَدَد ' + arWords(n) + '، إِيه اللي قَبْلُه وَاللي بَعْدُه؟', lang: 'ar' }]); }, 320);
+    setTimeout(function () { sayText('الْعَدَد ' + arWords(n) + '، إِيه اللي قَبْلُه وَاللي بَعْدُه؟'); }, 320);
   }
   round();
 }
@@ -283,7 +292,7 @@ function arqMissing(host, onDone) {
         if (answers.indexOf(v) >= 0) {
           target.textContent = App.arNum(v); target.classList.add('filled');
           b.classList.add('used'); filled++;
-          Sound.sfx.pop(); Sound.say([{ t: arWords(v), lang: 'ar' }]);
+          Sound.sfx.pop(); sayText(arWords(v));
           if (filled === slotEls.length) {
             st.ok++; Sound.sfx.good(); App.confetti(8);
             st.i++; setTimeout(round, 850);
@@ -334,9 +343,9 @@ function arqCompare(host, onDone) {
         Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
         if (ok) {
           st.ok++;
-          Sound.say([{ t: 'صَحّ! ' + arWords(a) + (sign === '>' ? ' أَكْبَر مِن ' : sign === '<' ? ' أَصْغَر مِن ' : ' يُسَاوِي ') + arWords(b), lang: 'ar' }]);
+          sayText('صَحّ! ' + arWords(a) + (sign === '>' ? ' أَكْبَر مِن ' : sign === '<' ? ' أَصْغَر مِن ' : ' يُسَاوِي ') + arWords(b));
         } else {
-          Sound.say([{ t: arWords(a) + (sign === '>' ? ' أَكْبَر مِن ' : sign === '<' ? ' أَصْغَر مِن ' : ' يُسَاوِي ') + arWords(b), lang: 'ar' }]);
+          sayText(arWords(a) + (sign === '>' ? ' أَكْبَر مِن ' : sign === '<' ? ' أَصْغَر مِن ' : ' يُسَاوِي ') + arWords(b));
         }
         st.i++;
         setTimeout(round, ok ? 900 : 1700);
