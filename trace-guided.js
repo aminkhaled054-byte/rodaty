@@ -453,7 +453,7 @@
           /* الـpolygon نفسه جوّه المجرى — مفيش كليب */
           /* زي شاطر: مفيش قصّ — خط تخين ملوّن، والنقط اللي الإصبع عدّى جنبها بتتعلّم */
           var seg = [];
-          var lwInk = Math.max(8, S * 0.085 * 0.72), hw = lwInk / 2;
+          var lwInk = Math.max(8, S * 0.085 * 0.72), hw = lwInk / 2 - 1;   /* جوّه السطح الداخلي ببكسل */
           /* الحبر شكل ممتلئ (polygon) بعرض المجرى بالظبط — من غير كاب ولا join */
           var flush = function () {
             if (seg.length > 1) {
@@ -461,7 +461,9 @@
               for (i = 0; i < seg.length; i++) {
                 a = seg[Math.max(0, i - 1)]; b = seg[Math.min(seg.length - 1, i + 1)];
                 dx = b[0] - a[0]; dy = b[1] - a[1]; dl = Math.sqrt(dx * dx + dy * dy) || 1;
-                nx = -dy / dl * hw; ny = dx / dl * hw;
+                /* الأطراف بتضمر: الكورنر مايبرزش برّه المجرى عند الوصلة والنقطة */
+                var sc = (i === 0 || i === seg.length - 1) ? 0.45 : 1;
+                nx = -dy / dl * hw * sc; ny = dx / dl * hw * sc;
                 Lp.push([seg[i][0] + nx, seg[i][1] + ny]);
                 Rp.push([seg[i][0] - nx, seg[i][1] - ny]);
               }
