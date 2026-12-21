@@ -20,6 +20,9 @@
   }
   function titleOf(t) {
     var bare = stripTashkeel(t);
+    /* عنوان فيه قوسين = المؤلف فرّقه بنفسه «حرف أَلِف (ا)» / «حرف هَمْزَة (ء)».
+       التطبيع كان بيرجّعه «حرف الألف» فبقت ٣ صفوف بنفس الاسم في قايمة الدروس. */
+    if (/\(/.test(bare)) return null;
     var m = /^حرف\s+(\S+)/.exec(bare);
     if (!m) return null;
     var w = m[1];
