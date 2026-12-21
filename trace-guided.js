@@ -311,7 +311,7 @@
         var q = gPath[gIdx].p;
         if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol) {
           gPassed.push(q); gIdx++; moved = true;
-          try { if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (eS) {}
+          dotTick();
         }
         else break;
       }
@@ -618,7 +618,18 @@
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
     }
 
-    function tick() { try { if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (e) {} }
+    /* ===== حس حركي + صوت من مواضعهم الحقيقية (مفيش هاندلر عام) ===== */
+    var _lastHap = 0;
+    function haptic(pat) { try { if (navigator && navigator.vibrate) navigator.vibrate(pat); } catch (eH) {} }
+    function soundOn() { try { return !(window.App && App.state && App.state.sound === false); } catch (eS) { return true; } }
+    function dotTick() {
+      var now = Date.now();
+      if (now - _lastHap < 80) return;      /* مفيش رجّة مستمرة */
+      _lastHap = now;
+      haptic(6);
+      try { if (soundOn() && window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (eT) {}
+    }
+    function tick() { haptic([12, 20, 12]); try { if (soundOn() && window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (e) {} }
 
     function completeStroke() {
       tick();
@@ -632,6 +643,7 @@
     function finishLetter() {
       if (won) return;
       won = true; grab = false;
+      haptic([25, 40, 25]);
       draw();
       try { wrap.classList.add('gt-won'); } catch (e) {}
       try { if (window.App && App.confetti) App.confetti(24); } catch (e1) {}
