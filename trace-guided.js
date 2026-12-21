@@ -449,7 +449,9 @@
       try {
         if (inkPts && inkPts.length > 1) {
           var gmC = glyphGeom(gch, box * 0.92);
-          ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.save(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+          /* كليب على شكل الحرف: الحبر مستحيل يطلع برّه بالهندسة */
+          try { if (gmC) ctx.clip(glyphPath(gmC, S / 2, S / 2)); } catch (eCl) {}
           /* زي شاطر: مفيش قصّ — خط تخين ملوّن، والنقط اللي الإصبع عدّى جنبها بتتعلّم */
           var seg = [];
           var flush = function () {
@@ -492,8 +494,9 @@
             /* المقبض على النقطة الحالية */
             if (gIdx < gPath.length) {
               var hp = gPath[gIdx].p;
-              ctx.beginPath(); ctx.arc(hp[0], hp[1], Math.max(8, S * 0.036), 0, Math.PI * 2);
-              ctx.strokeStyle = '#1FB84C'; ctx.lineWidth = Math.max(3, S * 0.013); ctx.stroke();
+              var hR = Math.max(6, S * 0.085 * 0.72 * 0.35);
+              ctx.beginPath(); ctx.arc(hp[0], hp[1], hR, 0, Math.PI * 2);
+              ctx.strokeStyle = '#1FB84C'; ctx.lineWidth = Math.max(2.5, S * 0.010); ctx.stroke();
               ctx.beginPath(); ctx.arc(hp[0], hp[1], Math.max(4, S * 0.017), 0, Math.PI * 2);
               ctx.fillStyle = '#1FB84C'; ctx.fill();
             }
