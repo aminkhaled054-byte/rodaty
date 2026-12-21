@@ -1,7 +1,7 @@
 /* عالم حمزة — أوفلاين بسيط: الملفات الأساسية بتتخزن، والصفحة بتشتغل من الكاش لو النت قطع.
    الإستراتيجية: network-first للـHTML، cache-first لبقية الملفات، ومن غير أي تدخل في طلبات /api. */
-var CACHE = 'hamza-v684';
-var CORE = ['./', './index.html', './manager.html', './style.css', './app.js', './curriculum.js', './data.js', './suraaudio.js', './assets/img/index.js', './assets/strokes-shater.js'];
+var CACHE = 'hamza-v685';
+var CORE = ['./', './index.html', './manager.html', './style.css', './app.js', './curriculum.js', './data.js', './suraaudio.js', './assets/img/index.js', './assets/strokes-shater.js', './assets/strokes-extra.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE).catch(function () {}); }).then(function () { return self.skipWaiting(); }));
