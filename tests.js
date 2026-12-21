@@ -111,9 +111,10 @@
       '.ts-tile .ts-tile-tx.sm{font-size:17px;line-height:1.25}',
       '.ts-tile .ts-opt-im{font-size:34px;line-height:1}',
       '.ts-tile .ts-opt-im svg{width:34px;height:34px;display:block}',
-      '.ts-tile.c0{background:#E6FFFA;border-color:#99E6D9}',
-      '.ts-tile.c1{background:#FFF3D6;border-color:#F5D48A}',
-      '.ts-tile.c2{background:#FFEDEA;border-color:#F5C2BC}',
+      /* ممنوع لون مختلف لكل خانة: كان c1 (الأصفر/الذهبي) دايمًا هو الإجابة الصح
+         لأن الإجابة في البنك دايمًا index 1 — فالطفل يعرفها من لونها من غير ما يسمع.
+         التلاتة محايدين، واللون الأخضر يظهر بعد الإجابة الصح بس (.ok). */
+      '.ts-tile.c0,.ts-tile.c1,.ts-tile.c2{background:#FFF9EE;border-color:#E4D8C3}',
       '.ts-tile.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}',
       '.ts-tile.try{opacity:.45}',
       '.ts-ospk{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;border:1px solid rgba(0,0,0,.07);opacity:.85}',
@@ -416,10 +417,15 @@
       grid.style.gridTemplateColumns = 'repeat(' + (_nOpt === 4 ? 2 : Math.min(_nOpt || 3, 3)) + ',1fr)';
       if (_nOpt === 4) grid.style.gridAutoRows = '1fr';
       card.appendChild(grid);
-      (q.options || []).forEach(function (opt, oi) {
-        /* ٣ مربعات كبيرة ملوّنة: مساحة لمس كبيرة وحرف كبير — الطفل مش بيقرا سطر رفيع */
+      /* الخلط كل مرة السؤال بيتعرض — الترتيب الثابت كان بيسرّب مكان الإجابة
+         (الإجابة دايمًا index 1 = الخانة الوسطى). الصور بتتحرك مع اختياراتها. */
+      var _pairs = (q.options || []).map(function (o, k) { return { v: o, pic: (q.option_images || [])[k] }; });
+      _pairs = shuffle(_pairs);
+      _pairs.forEach(function (pair, oi) {
+        var opt = pair.v;
+        /* ٣ مربعات كبيرة: مساحة لمس كبيرة وحرف كبير — الطفل مش بيقرا سطر رفيع */
         var label = (typeof opt === 'number') ? ar(opt) : opt;
-        var pic = (q.option_images || [])[oi];
+        var pic = pair.pic;
         if (window.WORD_PIC) {
           var _nk = function (x) { return String(x).replace(/[\u064B-\u065F\u0670]/g, '').replace(/^ال/, '').trim(); };
           if (!window.__WPICN) { window.__WPICN = {}; for (var _k in window.WORD_PIC) window.__WPICN[_nk(_k)] = window.WORD_PIC[_k]; }
