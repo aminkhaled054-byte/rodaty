@@ -538,7 +538,18 @@ const CURRICULUM = [
     var _allLetters = (bk.lessons || []).length > 1 && (bk.lessons || []).every(function (l) {
       return l && l.letter && String(l.letter).length === 1;
     });
-    if (_allLetters) {
+    /* أقسام: دروس عليها `section` بتتحط في آخر الكتاب جوّه قسم باسمها (الهمزات وألف المد)
+       — ترتيب الأبجدية كان بيدسّها بين الألف والباء فسطر «١–١٠ بترتيب الوزارة» يبقى غلط. */
+    var _secOf = function (l) { return (l && l.section) ? String(l.section) : ''; };
+    var _hasSec = (bk.lessons || []).some(function (l) { return !!_secOf(l); });
+    if (_hasSec) {
+      bk.lessons = bk.lessons.slice().sort(function (a, b) {
+        var sa = _secOf(a) ? 1 : 0, sb = _secOf(b) ? 1 : 0;
+        if (sa !== sb) return sa - sb;
+        if (sa && sb) return ((+a.order || 999) - (+b.order || 999));
+        return _arRank(a) - _arRank(b);
+      });
+    } else if (_allLetters) {
       bk.lessons = bk.lessons.slice().sort(function (a, b) { return _arRank(a) - _arRank(b); });
     } else if ((bk.lessons || []).some(function (l) { return l && l.order != null; })) {
       bk.lessons = bk.lessons.slice().sort(function (a, b) {
@@ -549,7 +560,13 @@ const CURRICULUM = [
     /* سبب القفل مكتوب بالعربي للطفل/الأهل — مش قفل صامت */
     var _guard0 = { lessons: bk.lessons, subjectId: subjectId || null };
     var _firstLocked = null;
+    var _lastSec = '';
     bk.lessons.forEach(function (ls, i) {
+      /* عنوان القسم قبل أول درس فيه */
+      if (_secOf(ls) && _secOf(ls) !== _lastSec) {
+        _lastSec = _secOf(ls);
+        wrap.appendChild(el('h3', 'section-title sec-h', _lastSec));
+      }
       var done0 = !!state.learned['dars_' + ls.id];
       var p0 = (window.Unlock ? Unlock.lessonLock(_guard0, i) : (i > 0 ? bk.lessons[i - 1] : null));
       if (window.Unlock && !p0) p0 = null;

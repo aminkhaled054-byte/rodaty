@@ -25,6 +25,7 @@
   function lesson(s) {
     return {
       id: s.id, kind: 'حرف', title: 'حرف ' + (s.label || s.name), emoji: s.emoji, color: s.color,
+      section: 'الهمزات وألف المد',
       letter: s.letter, order: s.order,
       game: { trace: s.letter, find: { answer: s.letter, choices: s.choices }, build: { word: s.word, emoji: s.wemoji } },
       image: '',
