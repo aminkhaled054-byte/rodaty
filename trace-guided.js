@@ -448,11 +448,12 @@
         if (!comps) { loadDots().then(function (d) { if (d) draw(); }); }
         else if (gmP) {
           var toPx = function (q) { return [S / 2 + gmP.k * (q[0] - gmP.cx), S / 2 - gmP.k * (q[1] - gmP.cy)]; };
-          var rDot = Math.max(2.5, S * 0.011), first = true, count = 0;
+          var rDot = Math.max(2.5, S * 0.011), first = true, count = 0, coveredN = 0;
           comps.forEach(function (c) {
             c.pts.forEach(function (q) {
               var p = toPx(q); count++;
               var passedDot = false;
+              var _c0 = 0;
               try {
                 if (inkPts && inkPts.length) {
                   var lim = Math.max(12, S * 0.055);
@@ -463,6 +464,7 @@
                 }
               } catch (ePD) {}
               ctx.beginPath(); ctx.arc(p[0], p[1], rDot, 0, Math.PI * 2);
+              if (passedDot) coveredN++;
               ctx.fillStyle = passedDot ? '#2f8f45' : (first ? '#1FB84C' : '#7a6142'); ctx.fill();
               ctx.lineWidth = Math.max(1, S * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
               if (first) {
@@ -473,6 +475,7 @@
             });
           });
           window.__dotCount = count;
+          window.__coveredCount = coveredN;
         }
       } catch (eDT) {}
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}

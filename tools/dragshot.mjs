@@ -18,5 +18,5 @@ for(let i=1;i<=12;i++){ await cdp.send('Input.dispatchTouchEvent',{type:'touchMo
 await p.screenshot({path:'/downloads/tour/v659-middrag.png'});
 await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await sleep(600);
 console.log('TOUCH', JSON.stringify(await p.evaluate(()=>window.__touch||null)));
-console.log('DOTS', await p.evaluate(()=>window.__dotCount||0));
+console.log('TRAIL', await p.evaluate(()=>window.__trail||0)); console.log('DOTS', await p.evaluate(()=>window.__dotCount||0));
 await br.close(); srv.kill();
