@@ -14,5 +14,5 @@ await p.screenshot({path:'/downloads/tour/v648b-step2.png'});
 await p.evaluate(()=>{ const b=[...document.querySelectorAll('.steps-next')].find(x=>x.offsetParent); if(b&&!b.disabled)b.click(); }); await sleep(1800);
 await p.screenshot({path:'/downloads/tour/v648b-write.png'});
 console.log('VER',await p.evaluate(()=>window.__tgVer||null));
-console.log('CVS',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('canvas')].map(c=>({cls:c.className,id:c.id,w:c.width,h:c.height,css:c.getBoundingClientRect().width}))))); console.log('DBG',JSON.stringify(await p.evaluate(()=>window.__inkDbg||null)).slice(0,300));
+console.log('CVS',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('canvas')].map(c=>({cls:c.className,id:c.id,w:c.width,h:c.height,css:c.getBoundingClientRect().width}))))); console.log('OVER',JSON.stringify(await p.evaluate(()=>window.__markOverlap||null))); console.log('DBG',JSON.stringify(await p.evaluate(()=>window.__inkDbg||null)).slice(0,300));
 await br.close(); srv.kill();

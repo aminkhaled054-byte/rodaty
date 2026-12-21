@@ -222,6 +222,8 @@
     var GD = null;
     function loadDots() {
       if (window.__GLYPHDOTS) { GD = window.__GLYPHDOTS; return Promise.resolve(GD); }
+      if (dotsTried) return Promise.resolve(null);
+      dotsTried = true;
       return fetch('assets/glyph-dots.json').then(function (r) { return r.json(); })
         .then(function (j) { window.__GLYPHDOTS = j; GD = j; return j; }).catch(function () { return null; });
     }
@@ -259,8 +261,11 @@
 
     /* ===== الحرف من مسار SVG مستخرج من الخط — مفيش نص في الرانتايم ===== */
     var GL = null;
+    var glyphTried = false, dotsTried = false;
     function loadGlyphs() {
       if (window.__GLYPHS) { GL = window.__GLYPHS; return Promise.resolve(GL); }
+      if (glyphTried) return Promise.resolve(null);   /* محاولة واحدة بس — منع لوب رسم */
+      glyphTried = true;
       return fetch('assets/glyph-paths.json').then(function (r) { return r.json(); })
         .then(function (j) { window.__GLYPHS = j; GL = j; return j; }).catch(function () { return null; });
     }
@@ -283,7 +288,7 @@
       try {
         if (!window.TraceInk || !S) return;
         var gm = glyphGeom(gch, box * 0.92);
-        if (!gm) { loadGlyphs().then(function () { glyphMask = null; draw(); }); return; }
+        if (!gm) { loadGlyphs().then(function (g) { if (g) { glyphMask = null; draw(); } }); return; }
         glyphK = cv.width / S;
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -306,7 +311,7 @@
       /* الحرف الحقيقي من مسار SVG — هو المرجع، مفيش كتل */
       try {
         var gmD = glyphGeom(gch, box * 0.92);
-        if (!gmD) { loadGlyphs().then(function () { draw(); }); }
+        if (!gmD) { loadGlyphs().then(function (g) { if (g) draw(); }); }
         else { if (!glyphMask) buildGlyphLayer(); ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = '#e6d7b8'; ctx.fill(glyphPath(gmD, S / 2, S / 2)); ctx.restore(); }
       } catch (eGD) {}
       var SKIP_BLOCKS = true;
@@ -388,7 +393,7 @@
       try {
         var gmP = glyphGeom(gch, box * 0.92);
         var comps = dotsFor(gch);
-        if (!comps) { loadDots().then(function () { draw(); }); }
+        if (!comps) { loadDots().then(function (d) { if (d) draw(); }); }
         else if (gmP) {
           var toPx = function (q) { return [S / 2 + gmP.k * (q[0] - gmP.cx), S / 2 - gmP.k * (q[1] - gmP.cy)]; };
           var rDot = Math.max(2.5, S * 0.011), first = true, count = 0;
@@ -478,7 +483,7 @@
       if (won) return;
       e.preventDefault();
       var p = pos(e);
-      try { inkPts.push([p[0], p[1]]); } catch (eIP) {}
+      try { inkPts.push([p[0], p[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.down++; window.__touch.pts = inkPts.length; } catch (eIP) {}
       downAt = Date.now(); downPt = p; travelled = 0; dotPending = false;
       lastDown = [Math.round(p[0]), Math.round(p[1])];
       var st = strokes[si];
@@ -496,7 +501,7 @@
 
     function move(e) {
       if (won) return;
-      try { var _mp = pos(e); inkPts.push([_mp[0], _mp[1]]); } catch (eIP2) {}
+      try { var _mp = pos(e); inkPts.push([_mp[0], _mp[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.move++; window.__touch.pts = inkPts.length; } catch (eIP2) {}
       if (dotPending) {
         var pd = pos(e);
         if (Math.sqrt(Math.pow(pd[0] - downPt[0], 2) + Math.pow(pd[1] - downPt[1], 2)) > DOT_TRAVEL * kFit) dotPending = false;
@@ -528,6 +533,7 @@
 
     function up(e) {
       if (e && e.preventDefault) e.preventDefault();
+      try { window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.up++; } catch (eTU) {}
       /* الحكم: قناع الحرف اللي الطفل شايفه. ترتيب الضربات مش بوابة. */
       try {
         if (window.TraceInk && glyphMask && inkPts.length > 6) {
