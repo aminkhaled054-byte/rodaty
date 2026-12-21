@@ -96,6 +96,19 @@
     return (w < 0.30 * bw && h < 0.30 * bh && ar >= 0.6 && ar <= 1.6);
   }
 
+  /* قناع من كانفس الشاشة نفسه — نفس هندسة الطفل بالظبط (مفيش رندر تاني) */
+  function maskFromCanvas(cv) {
+    var size = cv.width, x = cv.getContext('2d');
+    var d = x.getImageData(0, 0, size, size).data;
+    var m = new Uint8Array(size * size), n = 0;
+    var x0 = size, y0 = size, x1 = -1, y1 = -1;
+    for (var i = 0, p = 0; i < m.length; i++, p += 4) {
+      if (d[p + 3] > 110) { m[i] = 1; n++; var px = i % size, py = (i / size) | 0;
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+    }
+    return { m: m, size: size, ink: n, x0: x0, y0: y0, x1: x1, y1: y1 };
+  }
+
   /* الحكم: pts = [[x,y],…] بإحداثيات 0..1 من مربع الحرف */
   function score(ch, pts, size, fontFamily) {
     var mask = inkMask(ch, size, fontFamily);

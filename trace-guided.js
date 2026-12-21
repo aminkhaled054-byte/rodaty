@@ -218,9 +218,33 @@
       draw();
     }
 
+    var inkPts = [];            /* نقاط إصبع الطفل بنفس إحداثيات الكانفس */
+    var glyphCv = null, glyphMask = null;
+    /* الحرف نفسه على طبقة منفصلة → القناع منها. هندسة واحدة، مفيش تحويلات. */
+    function buildGlyphLayer() {
+      try {
+        if (!window.TraceInk || !S) return;
+        var g = document.createElement('canvas');
+        g.width = S; g.height = S;
+        var x = g.getContext('2d');
+        x.fillStyle = '#000'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.font = Math.round(S * 0.78) + "px 'AppArabic',system-ui";
+        x.fillText(gch, S / 2, S * 0.54);
+        glyphCv = g; glyphMask = TraceInk.maskFromCanvas(g);
+      } catch (eBG) { glyphCv = null; glyphMask = null; }
+    }
+
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
+      /* خلفية التتبع: الحرف نفسه من الخط (نفس الطبقة اللي القناع بيتاخد منها) */
+      try {
+        if (!glyphCv) buildGlyphLayer();
+        if (glyphCv) {
+          ctx.save(); ctx.globalAlpha = 0.18; ctx.drawImage(glyphCv, 0, 0);
+          ctx.globalAlpha = 1; ctx.restore();
+        }
+      } catch (eBG2) {}
       /* مفيش نص مرجعي تحت المسار — محرّك واحد: كل حاجة من مسارات (fillText اتشال) */
       var lw = Math.max(5, box * 0.09);         /* لين ٩٪ — العمود يبان قلم مش كبسولة */
       var lwInk = Math.max(4, box * 0.075);     /* حبر ٧.٥٪ */
@@ -409,6 +433,7 @@
       if (won) return;
       e.preventDefault();
       var p = pos(e);
+      try { inkPts.push([p[0], p[1]]); } catch (eIP) {}
       downAt = Date.now(); downPt = p; travelled = 0; dotPending = false;
       lastDown = [Math.round(p[0]), Math.round(p[1])];
       var st = strokes[si];
@@ -426,6 +451,7 @@
 
     function move(e) {
       if (won) return;
+      try { var _mp = pos(e); inkPts.push([_mp[0], _mp[1]]); } catch (eIP2) {}
       if (dotPending) {
         var pd = pos(e);
         if (Math.sqrt(Math.pow(pd[0] - downPt[0], 2) + Math.pow(pd[1] - downPt[1], 2)) > DOT_TRAVEL * kFit) dotPending = false;
@@ -457,6 +483,14 @@
 
     function up(e) {
       if (e && e.preventDefault) e.preventDefault();
+      /* الحكم: قناع الحرف اللي الطفل شايفه. ترتيب الضربات مش بوابة. */
+      try {
+        if (window.TraceInk && glyphMask && inkPts.length > 6) {
+          var _v = TraceInk.scoreMask(glyphMask, inkPts);
+          window.__inkVerdict = _v;
+          if (_v && _v.ok) { inkPts = []; finishLetter(); return; }
+        }
+      } catch (eIV) {}
       if (dotPending) {
         dotPending = false;
         var dur = Date.now() - downAt;
@@ -493,6 +527,7 @@
     /* قياس تاني بعد ما اللّيأوت يستقر — أول قياس بييجي والكارت لسه مش متقاس */
     try { requestAnimationFrame(function () { fit(); requestAnimationFrame(fit); }); } catch (eF) {}
     setTimeout(fit, 30); setTimeout(fit, 200);
+    setTimeout(buildGlyphLayer, 60);
     window.addEventListener('resize', function () { setTimeout(fit, 60); });
 
     /* «امسح»: بينضّف اللوحة ويرجّع التقدّم لصفر ويقفل «التالي» تاني */
