@@ -1,0 +1,15 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9318, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:360,height:695,deviceScaleFactor:1});
+await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'});
+await sleep(4500);
+await page.evaluate(()=>{ const b=[...document.querySelectorAll('button')].find(x=>/مش عندي كود/.test(x.textContent||'')); if(b) b.click(); });
+await sleep(2000);
+const r = await page.evaluate(()=>{ const e=document.getElementById('app-ver-tag'); const b=e?e.getBoundingClientRect():null; return {text:e?e.textContent:null, rect:b?{x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height)}:null}; });
+console.log('VERTAG '+JSON.stringify(r));
+await page.screenshot({path:'/downloads/tour/ver-tag-home-360x695.png'});
+await br.close(); srv.kill();

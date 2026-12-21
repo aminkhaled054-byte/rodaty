@@ -8,6 +8,22 @@ import path from 'path';
 import { spawn } from 'child_process';
 import puppeteer from 'puppeteer-core';
 
+/* REPORT MODE: --report يقرا gate-results.jsonl ويطلع البوابة من غير ما يشغّل أي سيناريو */
+const _ri = process.argv.indexOf('--report');
+if (_ri > 0) {
+  const fsr = await import('fs');
+  const file = (process.argv[_ri + 1] && !process.argv[_ri + 1].startsWith('--')) ? process.argv[_ri + 1] : 'gate-results.jsonl';
+  const lines = fsr.existsSync(file) ? fsr.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean) : [];
+  const last = new Map();
+  for (const ln of lines) { try { const o = JSON.parse(ln); last.set(o.name, o); } catch (e) {} }
+  const all = [...last.values()];
+  const fails = all.filter(o => !o.ok);
+  console.log('GATE-REPORT file=' + file + ' checks=' + all.length + ' pass=' + (all.length - fails.length) + ' fail=' + fails.length);
+  for (const f of fails) console.log('FAIL ' + f.name + ' · ' + JSON.stringify(f.detail));
+  const vers = [...new Set(all.map(o => o.ver).filter(Boolean))];
+  console.log('GATE-VERSIONS ' + JSON.stringify(vers));
+  process.exit(fails.length ? 1 : 0);
+}
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const URL_BASE = process.env.BASE_URL || arg('url', 'http://127.0.0.1:8899');
 console.log('BASE_URL = ' + URL_BASE);
@@ -20,6 +36,9 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+const SECTION = arg('section', 'all');           /* static | play | all */
+const JSONL = arg('jsonl', 'gate-results.jsonl');
+let VER = ''; try { VER = JSON.parse(fs.readFileSync('version.json', 'utf8')).version || ''; } catch (e) {}
 const results = []; let failures = 0;
 /* رد السيرفر الوهمي لـ/api/asr: الاختبار بيحدد asrText/asrOK زي __srSay */
 let asrText = '', asrOK = false;
@@ -27,6 +46,7 @@ function check(name, ok, detail) {
   results.push({ name, ok: !!ok, detail: detail == null ? null : detail });
   if (!ok) failures++;
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail == null ? '' : ' · ' + JSON.stringify(detail)));
+  try { fs.appendFileSync(JSONL, JSON.stringify({ name, ok: !!ok, detail: detail == null ? null : detail, section: SECTION, ver: VER, at: new Date().toISOString() }) + '\n'); } catch (eJ) {}
 }
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -166,6 +186,13 @@ const openLesson = async (r) => {
   return idx;
 };
 
+if (SECTION === 'static') {
+  console.log('SECTION static — السيناريوهات اتخطّت (شغّلها بـ--section play)');
+  try { await browser.close(); } catch (e) {}
+  if (server) { try { server.close(); } catch (e) {} }
+  console.log('GATE-SECTION-DONE static checks=' + results.length + ' fail=' + failures);
+  process.exit(failures ? 1 : 0);
+}
 /* أ) الدروس: لون لوحده ثم قلتها */
 const idx = await openLesson('#/dars/pre-colors/0');
 console.log('playStepIdx=' + idx + ' start=' + JSON.stringify(await st()));

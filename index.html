@@ -139,6 +139,23 @@ window.VAPID_PUBLIC = "BJYHyBVWblTbQ2oSsZAlSaMi3QjZ5n7crXlAN2YnKOSFBc5oHDu4NSerC
 <script defer src="steps.js?v=e48b2116"></script>
 <script defer src="tracepad.js?v=d5b1c7f3"></script>
 <script defer src="platformer.js?v=181331aa"></script>
+<script>
+/* رقم النسخة ظاهر بهدوء — عشان لما حد يقول «شكلها سي» نعرف هو شايف أنهي نسخة */
+(function () {
+  try {
+    var d = document.createElement('div');
+    d.id = 'app-ver-tag';
+    d.style.cssText = 'position:fixed;bottom:72px;inset-inline-start:6px;font:9px/1.2 system-ui;color:rgba(74,52,39,.42);z-index:6;pointer-events:none;direction:ltr';
+    d.textContent = '';
+    document.addEventListener('DOMContentLoaded', function () {
+      var v = (window.APP_VER || '');
+      if (!v) { try { var m = document.querySelector('meta[name="app-ver"]'); v = m ? m.content : ''; } catch (e) {} }
+      d.textContent = v ? ('نسخة ' + v) : '';
+      document.body.appendChild(d);
+    });
+  } catch (e) {}
+})();
+</script>
 <script defer src="app-ver.js?v=426a843e"></script>
 <script defer src="selfupdate.js?v=8e7704fb"></script>
 <script defer src="app.js?v=9920ac8f"></script>
