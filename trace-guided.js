@@ -514,6 +514,14 @@
                 dx = b[0] - a[0]; dy = b[1] - a[1]; dl = Math.sqrt(dx * dx + dy * dy) || 1;
                 /* الأطراف بتضمر: الكورنر مايبرزش برّه المجرى عند الوصلة والنقطة */
                 var sc = (i === 0 || i === seg.length - 1) ? 0.45 : 1;
+                /* أي كورنر حاد (لفّة > ٦٠°) بيضمر كمان عشان مايبرزش برّه المجرى */
+                if (i > 0 && i < seg.length - 1) {
+                  var a1 = seg[i][0] - seg[i - 1][0], b1 = seg[i][1] - seg[i - 1][1];
+                  var a2 = seg[i + 1][0] - seg[i][0], b2 = seg[i + 1][1] - seg[i][1];
+                  var l1 = Math.sqrt(a1 * a1 + b1 * b1) || 1, l2 = Math.sqrt(a2 * a2 + b2 * b2) || 1;
+                  var cs = (a1 * a2 + b1 * b2) / (l1 * l2);
+                  if (cs < 0.5) sc = Math.min(sc, 0.55);
+                }
                 nx = -dy / dl * hw * sc; ny = dx / dl * hw * sc;
                 Lp.push([seg[i][0] + nx, seg[i][1] + ny]);
                 Rp.push([seg[i][0] - nx, seg[i][1] - ny]);
