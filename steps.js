@@ -40,7 +40,11 @@
     foot.appendChild(extra);
     foot.appendChild(next);
     var storeKey = opts.storeKey || null;
-    var done = steps.map(function (st, i) { return !!(st.done || (opts.doneUpTo && opts.doneUpTo > i)); });
+    /* البوّابة على حالة الجلسة الحالية بس. التقدّم المحفوظ (opts.doneUpTo) كان بيفتح
+       الخطوات من أول لحظة للطفل اللي بيعيد الدرس — اتقاس: بروفايل حمزة، الدرس متخلص
+       قبل كده (rodaty_steps_preset-hamza__kg1-ar-let-01=3) ⇒ «خلّص الدرس» مفعّل
+       واللوحة data-progress=0 · data-stroke=0. الطفل اللي بيعيد لازم يكتب تاني. */
+    var done = steps.map(function (st) { return !!st.done; });
     var lock = el('div', 'steps-lock', '');
     lock.setAttribute('role', 'status');
     lock.setAttribute('aria-live', 'polite');
