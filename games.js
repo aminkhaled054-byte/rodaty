@@ -329,15 +329,7 @@ var Game = (function () {
       /* أول ٣ دروس في الكتاب: الطفل لسه مادرسش غير حرف واحد أو اتنين، فلعبة
          «اختار الحرف» مش لعبة — دي تخمين. الجولات كلها صور كلمات لحد الدرس الرابع.
          (قرار أمين: أسد · بطة · تفاحة) */
-      var _earlyIdx = (function () {
-        try {
-          var ll = (window.App && App.state && App.state.lastLesson) || null;
-          if (ll && ll.idx != null) return +ll.idx;
-        } catch (eE) {}
-        return 99;
-      })();
-      var _picAll = (_earlyIdx < 3);
-      var picRound = !!(useLG && !LGnum && (_picAll || (st.i % 2 === 1)) && wordImg(target.ch));
+      var picRound = !!(useLG && !LGnum && (st.i % 2 === 1) && wordImg(target.ch));
       var tgtWord = null;
       if (picRound) {
         var _lw = (window.LETTER_WORDS || {})[target.ch];
@@ -429,7 +421,15 @@ var Game = (function () {
           var ok = L.ch === target.ch;
           mark(b, ok, host);
           if (ok) { st.ok++; host.__ok = (host.__ok || 0) + 1; Sound.sfx.good(); }
-          else { Sound.sfx.softWrong(); }
+          else {
+            /* الطفل لازم يسمع الحرف اللي داس عليه الأول، وبعدها «جرّب تاني» —
+               كان بيسمع «جرّب تاني» بس ومش بيعرف هو داس على إيه. */
+            try {
+              var _wk3 = (window.Voice && Voice.letterKey) ? Voice.letterKey(L.ch) : null;
+              if (_wk3) Voice.play(_wk3, { onEnd: function () { try { Sound.sfx.softWrong(); } catch (eSW1) {} } });
+              else Sound.sfx.softWrong();
+            } catch (eW2) { try { Sound.sfx.softWrong(); } catch (eW3) {} }
+          }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
           bumpRound(ok);
           if (ok) {

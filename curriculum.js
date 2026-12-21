@@ -2550,6 +2550,17 @@ const CURRICULUM = [
       if (!LW[_mk]) { _mk = String(ch).replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه'); }
       var _mw = LW[_mk] || LW[String(ch)] || null;
       if (_mw && _mw.w) micTargets.push(_mw.w);
+      /* الحروف الزيادة (٢٩–٣٣): كلمة الدرس الحقيقية من بياناته — LETTER_WORDS فيها
+         «ا: أَسَد» فدرس «أَلِف (ا)» كان بيقول «قول أَسَد» وكلمته إِبْرِيق. */
+      try {
+        if (/^kg1-ar-let-(29|30|31|32|33)$/.test(String(ls.id || ''))) {
+          var _bw = (ls.blocks || []).map(function (b) {
+            var m = b && b.t === 'p' ? /كلمة الدرس: (.+)$/.exec(String(b.x || '')) : null;
+            return m ? m[1] : null;
+          }).filter(Boolean)[0];
+          if (_bw) micTargets = [ch, _bw];
+        }
+      } catch (eBw) {}
     } catch (eMW) {}
     var _mLabel = micTargets.length > 1 ? micTargets[1] : 'الحرف';
     var micWrapL = micCard(micTargets, _mLabel, 'قول ' + _mLabel, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); },
