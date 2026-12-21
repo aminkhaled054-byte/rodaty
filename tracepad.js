@@ -116,10 +116,10 @@
         c2.font = glyphFont(size); c2.fillStyle = color;
         c2.fillText(base, cx, cyCol);
         if (thick) { c2.strokeStyle = color; c2.lineWidth = thick; c2.lineJoin = 'round'; c2.strokeText(base, cx, cyCol); }
-        /* الهمزة فوق العمود بفجوة ٧px */
+        /* الهمزة قاعدة على قمة العمود (كانت بفجوة ٧px فبتتقري حرف تاني طاير فوقه) */
         var hs = Math.round(size * 0.46);
         c2.font = glyphFont(hs); c2.fillStyle = color;
-        var hy = cyCol - mmA.asc - 8;
+        var hy = cyCol - mmA.asc + Math.round(size * 0.04);
         c2.fillText('\u0621', cx, hy);
         if (thick) { c2.lineWidth = Math.max(2, thick * 0.6); c2.strokeText('\u0621', cx, hy); }
         return;
@@ -171,19 +171,8 @@
         if (cy0 < minY) minY = cy0; if (cy0 > maxY) maxY = cy0;
       }
       if (minX > maxX) return;
-      /* «أ»: الهمزة جزء منفصل فوق العمود — المسار بيبدأ من أول العمود بعد الفجوة */
-      if (isAlefFamily(opts.guide)) {
-        var rowInk = function (ry) {
-          for (var rx = Math.round(minX * dpr); rx <= Math.round(maxX * dpr); rx += 2) if (isCh((ry * w + rx) * 4)) return true;
-          return false;
-        };
-        var gapRun = 0, colTopY = null;
-        for (var ry2 = Math.round(minY * dpr); ry2 <= Math.round(maxY * dpr); ry2 += 2) {
-          if (rowInk(ry2)) { if (gapRun >= Math.max(4, Math.round(dpr * 3))) { colTopY = ry2 / dpr; break; } gapRun = 0; }
-          else gapRun += 2;
-        }
-        if (colTopY != null && colTopY > minY) minY = colTopY;
-      }
+      /* «أ»: المسار بيغطي الهمزة والعمود مع بعض — قبل كده كان بيتخطى الهمزة
+         فالمسار كان بيبدأ من العمود، والطفل بيتعلم يكتب «ا» مش «أ». */
       var vertical = (maxY - minY) >= (maxX - minX);
       var pts = [];
       var stepPx = Math.max(2, Math.round(dpr * 2));

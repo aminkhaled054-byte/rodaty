@@ -152,17 +152,28 @@
       if (used[i]) continue;
       used[i] = 1; picked.push(uniq[i]);
     }
+    /* كل أسماء الحروف المتاحة للاختيارات — مش من حروف المستوى بس، عشان الاختيارات
+       ما تبقاش عنصر واحد لما الحرف مش في الخريطة (زي ء ؤ ئ آ ا). */
+    var ALL_NAMES = Object.keys(AL);
+    var NAME_BY_CH = { 'ا': 'ألف', 'أ': 'ألف', 'إ': 'ألف', 'آ': 'ألف مَدّ', 'ء': 'همزة', 'ؤ': 'واو', 'ئ': 'ياء' };
     return picked.map(function (item) {
-      var ans = GLYPH2NAME[item.ch] || item.ch;
+      var ch = String(item.ch || '');
+      var ans = NAME_BY_CH[ch] || GLYPH2NAME[ch] || bare(ch);
+      ans = String(ans).replace(/^ال/, '');      /* الاسم من غير «ال» */
       var choices = [ans];
       var guard = 0;
-      while (choices.length < 4 && guard++ < 200) {
-        var cand = GLYPH2NAME[uniq[Math.floor(rnd() * uniq.length)].ch];
+      while (choices.length < 4 && guard++ < 400) {
+        var cand = ALL_NAMES[Math.floor(rnd() * ALL_NAMES.length)];
         if (cand && choices.indexOf(cand) < 0) choices.push(cand);
       }
+      /* أسماء إضافية لو المستوى فيه حروف مش في AL */
+      var extra = ['همزة', 'ألف مَدّ'];
+      for (var xi = 0; choices.length < 4 && xi < extra.length; xi++) {
+        if (choices.indexOf(extra[xi]) < 0) choices.push(extra[xi]);
+      }
       choices.sort(function () { return rnd() - 0.5; });
-      /* شكل الحرف كبير في النص + الاختيارات أسماء الحروف */
-      return { prompt: 'مَا اسْمُ هَذَا الْحَرْف؟', show: shapeOf(ans), answer: ans, choices: choices, lesson: item.lesson };
+      /* الجليف = حرف السؤال نفسه (مش مشتق من الاسم)، والاختيارات أسماء حروف */
+      return { prompt: 'مَا اسْمُ هَذَا الْحَرْف؟', show: ch, answer: ans, choices: choices, lesson: item.lesson };
     });
   }
 
