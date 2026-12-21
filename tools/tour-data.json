@@ -1,0 +1,1436 @@
+{
+ "base": "https://hamza.187-127-85-232.sslip.io",
+ "ver": "hamza-v627",
+ "len": 4,
+ "data": [
+  {
+   "idx": 0,
+   "title": "البداية — اختيار الطفل",
+   "note": "",
+   "hash": "#/welcome",
+   "counter": "",
+   "stepH": "",
+   "text": "← عالم حمزة تعلّم والعب 0 مين بيلعب؟ اختار شخصيتك — وده اللي هيسمعك صوتك 📷 ارفع صورتك وتتحول كرتونة الصورة بتفضل على جهازك — مش بتروح لأي مكان أو اختار شخصية جاهزة حمزة سجدة تسنيم كمّل كضيف الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "btns": [
+    "←",
+    "📷ارفع صورتك وتتحول كرتونةالصورة بتفضل على جهازك — مش بتروح لأي مكان",
+    "حمزة",
+    "سجدة",
+    "تسنيم",
+    "كمّل كضيف"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 1,
+   "title": "الرئيسية بعد اختيار الطفل",
+   "note": "",
+   "hash": "#/home",
+   "counter": "",
+   "stepH": "",
+   "text": "عالم حمزة تعلّم والعب 0 أنا حمزة وأنا تمهيدي حمزة تبديل الطفل تمهيدي · مستواك الدراسي تقدّمك في التعلم أول درس في المستوى ▶ ابدأ أول درس · حرف الألف حروفي أرقامي قرآن أنشطة الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "btns": [
+    "تبديل الطفل"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 2,
+   "title": "خطوة 1 من 4",
+   "note": "",
+   "hash": "#/dars/pre-letters/0",
+   "counter": "خطوة 1 / 4",
+   "stepH": "١) اسمع",
+   "text": "١) اسمع",
+   "btns": [
+    "←",
+    "من الأول",
+    "اسمع تاني",
+    "التالي ←"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855218635
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797855219040,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855219051
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855219429
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 3,
+   "title": "خطوة 2 من 4",
+   "note": "",
+   "hash": "#/dars/pre-letters/0",
+   "counter": "خطوة 2 / 4",
+   "stepH": "٢) انطق الحرف",
+   "text": "٢) انطق الحرف أَسَد قلتها المايك مش مسموح — بنكمّل عادي",
+   "btns": [
+    "←",
+    "من الأول",
+    "قلتها",
+    "المايك مش مسموح — بنكمّل عادي",
+    "التالي ←"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855218635
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797855219040,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855219051
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855219429
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855223844
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 4,
+   "title": "خطوة 3 من 4",
+   "note": "",
+   "hash": "#/dars/pre-letters/0",
+   "counter": "خطوة 3 / 4",
+   "stepH": "٣) اكتب",
+   "text": "٣) اكتب علّم الحرف بإيدك",
+   "btns": [
+    "←",
+    "من الأول",
+    "التالي ←"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855218635
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797855219040,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855219051
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855219429
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855223844
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855227343
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 5,
+   "title": "خطوة 4 من 4",
+   "note": "",
+   "hash": "#/dars/pre-letters/0",
+   "counter": "خطوة 4 / 4",
+   "stepH": "٤) العب",
+   "text": "٤) العب لعبة 1 من 2 فين حرف «أ»؟ اسمع تاني أ ب",
+   "btns": [
+    "←",
+    "من الأول",
+    "اسمع تاني",
+    "أ",
+    "ب",
+    "اختبر نفسك",
+    "خلّص الدرس"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855218635
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797855219040,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855219051
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855219429
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855223844
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855227343
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855230857
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797855231103,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855231467
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 6,
+   "title": "البطاقة الفاصلة",
+   "note": "",
+   "hash": "#/bridge/pre-let-0",
+   "counter": "",
+   "stepH": "",
+   "text": "← عالم حمزة تعلّم والعب 0 خلصت التعلّم يا حمزة! درس حرف أ خلص — جاهز لاختباره؟ 3 أسئلة ابدأ الاختبارارجع للدرس الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "btns": [
+    "←",
+    "ابدأ الاختبار",
+    "ارجع للدرس"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855218635
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797855219040,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855219051
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855219429
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855223844
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855227343
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855230857
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797855231103,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855231467
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855234367
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855235607
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 7,
+   "title": "شاشة الاختبار — السؤال الأول",
+   "note": "",
+   "hash": "#/test/pre-let-0",
+   "counter": "",
+   "stepH": "",
+   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "btns": [
+    "←",
+    "اسمع السؤال",
+    "ب",
+    "د",
+    "أ"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855218635
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797855219040,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855219051
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855219429
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855223844
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855227343
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855230857
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797855231103,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855231467
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855234367
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855235607
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855237199
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855237207
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "at": 1797855237408,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855237764
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 8,
+   "title": "اختبار — سؤال 1",
+   "note": "",
+   "hash": "#/test/pre-let-0",
+   "counter": "",
+   "stepH": "",
+   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "btns": [
+    "←",
+    "اسمع السؤال",
+    "ب",
+    "د",
+    "أ"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855218635
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797855219040,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855219051
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855219429
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855223844
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855227343
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855230857
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797855231103,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855231467
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855234367
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855235607
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855237199
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855237207
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "at": 1797855237408,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855237764
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 9,
+   "title": "اختبار — سؤال 2",
+   "note": "",
+   "hash": "#/test/pre-let-0",
+   "counter": "",
+   "stepH": "",
+   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "btns": [
+    "←",
+    "اسمع السؤال",
+    "ب",
+    "د",
+    "أ"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855218635
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797855219040,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855219051
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855219429
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855223844
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855227343
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855230857
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797855231103,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855231467
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855234367
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855235607
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855237199
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855237207
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "at": 1797855237408,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855237764
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  },
+  {
+   "idx": 10,
+   "title": "شاشة نتيجة الاختبار",
+   "note": "",
+   "hash": "#/test/pre-let-0",
+   "counter": "",
+   "stepH": "",
+   "text": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "btns": [
+    "←",
+    "اسمع السؤال",
+    "ب",
+    "د",
+    "أ"
+   ],
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-star.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-levelup.ogg?v=389",
+     "at": 1797855214244,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214875
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855214893
+    },
+    {
+     "src": "praise-generic-1.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-2.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-3.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "praise-generic-4.mp3",
+     "at": 1797855218475,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855218635
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "at": 1797855219040,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855219051
+    },
+    {
+     "src": "pre-let-0.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855219429
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855223844
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855227343
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855230857
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "at": 1797855231103,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "letter-alef.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855231467
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855234367
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855235607
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError",
+     "at": 1797855237199
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855237207
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "at": 1797855237408,
+     "state": "created",
+     "ok": null
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true,
+     "at": 1797855237764
+    }
+   ],
+   "ac": "running",
+   "soundOn": true,
+   "stars": 0
+  }
+ ]
+}

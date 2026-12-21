@@ -1,0 +1,529 @@
+{
+ "data": [
+  {
+   "idx": 7,
+   "title": "شاشة الاختبار — السؤال الأول",
+   "note": "",
+   "q": 1,
+   "total": 3,
+   "done": false,
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "opts": [
+    "ب",
+    "د",
+    "أ"
+   ],
+   "ovl": 0,
+   "hash": "#/test/pre-let-0",
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    }
+   ],
+   "ac": "running",
+   "soundOn": true
+  },
+  {
+   "idx": 8,
+   "title": "اختبار — رسالة محاولة تانية",
+   "note": "",
+   "q": 1,
+   "total": 3,
+   "done": false,
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 1 من 3 فين حرف «أ»؟ اسمع السؤال ب د أ قربت، جرّب تاني الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "opts": [
+    "ب",
+    "د",
+    "أ"
+   ],
+   "ovl": 0,
+   "hash": "#/test/pre-let-0",
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5cff1093c4.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    }
+   ],
+   "ac": "running",
+   "soundOn": true
+  },
+  {
+   "idx": 9,
+   "title": "شاشة السؤال 2 من 3",
+   "note": "",
+   "q": 2,
+   "total": 3,
+   "done": false,
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 2 من 3 إيه اسم الحرف ده: «أ»؟ اسمع السؤال أَلِف بَاء دَال الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "opts": [
+    "أَلِف",
+    "بَاء",
+    "دَال"
+   ],
+   "ovl": 0,
+   "hash": "#/test/pre-let-0",
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5cff1093c4.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5326c0369e.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-4089db190c.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    }
+   ],
+   "ac": "running",
+   "soundOn": true
+  },
+  {
+   "idx": 10,
+   "title": "شاشة السؤال 3 من 3",
+   "note": "",
+   "q": 3,
+   "total": 3,
+   "done": false,
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ سؤال 3 من 3 الكلمة اللي تبدأ بحرف «أ» إيه؟ اسمع السؤال 🐔 دَجَاجَة 🦆 بَطَّة 🦁 أَسَد الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "opts": [
+    "🐔دَجَاجَة",
+    "🦆بَطَّة",
+    "🦁أَسَد"
+   ],
+   "ovl": 0,
+   "hash": "#/test/pre-let-0",
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5cff1093c4.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5326c0369e.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-4089db190c.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-fddf097a24.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    }
+   ],
+   "ac": "running",
+   "soundOn": true
+  },
+  {
+   "idx": 11,
+   "title": "شاشة السؤال null من null",
+   "note": "",
+   "q": null,
+   "total": null,
+   "done": false,
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ خلصت! تعالى نجرب تاني يا حمزة يلا نجرب تاني — 1 من 3 العب مرة تانيةالدرس اللي بعده ←ارجع الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "opts": [],
+   "ovl": 0,
+   "hash": "#/test/pre-let-0",
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5cff1093c4.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5326c0369e.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-4089db190c.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-fddf097a24.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "praise-generic-1.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    }
+   ],
+   "ac": "running",
+   "soundOn": true
+  },
+  {
+   "idx": 12,
+   "title": "شاشة نتيجة الاختبار",
+   "note": "",
+   "q": null,
+   "total": null,
+   "done": false,
+   "t": "← عالم حمزة تعلّم والعب 0 اختبار: حرف أ خلصت! تعالى نجرب تاني يا حمزة يلا نجرب تاني — 1 من 3 العب مرة تانيةالدرس اللي بعده ←ارجع الرئيسية الدروس ألعاب فيديو 📝 امتحان شهادتي أهلي نسخة hamza-v627",
+   "opts": [],
+   "ovl": 0,
+   "hash": "#/test/pre-let-0",
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5cff1093c4.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5326c0369e.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-4089db190c.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-fddf097a24.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "praise-generic-1.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    }
+   ],
+   "ac": "running",
+   "soundOn": true
+  },
+  {
+   "idx": 13,
+   "title": "الشاشة اللي بعد الاختبار",
+   "note": "",
+   "q": null,
+   "total": null,
+   "done": false,
+   "t": "← عالم حمزة تعلّم والعب 0 خطوة 1 / 4 حرف الباء من الأول ١) اسمع اسمع تاني التالي ← نسخة hamza-v627",
+   "opts": [],
+   "ovl": 0,
+   "hash": "#/dars/pre-letters/1",
+   "aud": [
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-a23ec29c08.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5cff1093c4.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-5326c0369e.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "question-4089db190c.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "word-fddf097a24.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "praise-generic-1.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "ui-nav.ogg?v=389",
+     "state": "playing",
+     "ok": true
+    },
+    {
+     "src": "ui-click.ogg?v=389",
+     "state": "blocked",
+     "ok": false,
+     "err": "AbortError"
+    },
+    {
+     "src": "pre-let-1.mp3?v=389",
+     "state": "playing",
+     "ok": true
+    }
+   ],
+   "ac": "running",
+   "soundOn": true
+  }
+ ]
+}
