@@ -219,15 +219,30 @@
       var _sw = wrap.closest ? wrap.closest('.steps') : null;
       _totalSteps = _sw ? _sw.querySelectorAll('.step-dot').length : 0;
     } catch (eTS) {}
+    /* n = خطوات الطفل في صفحة الكتاب (مش نجوم). البانر كان بيرسم n نجمة دهبية
+       والهيدر مايزيدش — الطفل يقرا إنه كسب نجوم وهو مكسبش. */
     t.textContent = _totalSteps > 0
-      ? ('خلّصت ' + ar(n) + ' نجمة من ' + ar(_totalSteps) + ' خطوة')
-      : ('خلّصت ' + ar(n) + ' نجمة');
+      ? ('خلّصت ' + ar(n) + ' خطوة من ' + ar(_totalSteps))
+      : ('خلّصت ' + ar(n) + ' خطوة');
     t.style.cssText = 'font-size:15px;font-weight:900;color:#3B3226;margin-bottom:6px';
     box.appendChild(t);
+    /* نقط الخطوات — مش نجوم. النجمة الحقيقية سطر لوحدها وبتظهر بس لو اتاخدت. */
     var st = document.createElement('div');
-    st.textContent = new Array(Math.max(n, 0) + 1).join('★');
-    st.style.cssText = 'font-size:26px;color:#E8C15A;letter-spacing:2px;margin-bottom:8px;min-height:26px';
+    st.style.cssText = 'display:flex;gap:6px;justify-content:center;margin-bottom:8px;min-height:12px';
+    for (var di = 0; di < Math.max(n, 0); di++) {
+      var d0 = document.createElement('span');
+      d0.style.cssText = 'width:10px;height:10px;border-radius:50%;background:#E8C15A;display:inline-block';
+      st.appendChild(d0);
+    }
     box.appendChild(st);
+    try {
+      if (window.__lessonStarsGained && window.__lessonStarsGained()) {
+        var sl = document.createElement('div');
+        sl.textContent = 'وكسبت نجمة';
+        sl.style.cssText = 'font-size:14px;font-weight:900;color:#2F7D6B;margin-bottom:6px';
+        box.appendChild(sl);
+      }
+    } catch (eSL) {}
     var nx = document.createElement('button');
     nx.type = 'button';
     nx.className = 'btn teal wide';

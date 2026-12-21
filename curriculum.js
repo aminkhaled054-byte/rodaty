@@ -956,6 +956,7 @@ const CURRICULUM = [
     };
     b.__show = function (why) {
       b.style.display = '';
+      b.classList.add('is-shown');
       b.textContent = why || 'كمّل من غير مايك ←';
     };
     return b;
@@ -2143,6 +2144,7 @@ const CURRICULUM = [
     try { var o = window.__starsAtOpen; if (o == null) return false; return starsNow() > +o; } catch (eLG2) { return false; }
   }
   function lessonStarsSnapshot() { try { window.__starsAtOpen = starsNow(); } catch (eLS) {} }
+  try { window.__lessonStarsGained = lessonStarsGained; } catch (eLG3) {}
 
   function letterLessonPage(ls, ch, bookId, idx, hostSection) {
     var s = el('section', 'screen letter-page');
@@ -3770,7 +3772,9 @@ const CURRICULUM = [
           navigator.mediaDevices.getUserMedia({ audio: true }).then(function () {
             settled = true; clearTimeout(tmo);
           }).catch(function () {
-            if (settled) return;
+            /* ممنوع نستنى settled هنا: لو المؤقّت سبق (إذن بطيء) كان الرفض
+               بيترمي والخطوة تفضل مقفولة. الرفض = المايك مش متاح، خلاص.
+               autoSkip(true) آمنة لو اتنادت أكتر من مرة. */
             settled = true; clearTimeout(tmo);
             autoSkip('المايك مش مسموح — بنكمّل عادي', true);
           });

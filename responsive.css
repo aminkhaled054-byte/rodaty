@@ -2026,3 +2026,25 @@ body.in-lesson .steps-body:has(.mic-round), body.dars-mode .steps-body:has(.mic-
   body.in-lesson .step-card:has(.mic-round) .cp-tile{ width:28px !important; height:28px !important; min-width:28px !important; min-height:28px !important }
   body.in-lesson .step-card:has(.mic-round) .cp-clear{ min-height:34px !important }
 }
+
+/* v603: «المايك مش مسموح» كان بيقعد فوق «التالي» بالظبط وقت القفل.
+   لما يظهر: نخفّف الكارت (معاينة أصغر + بدون سطر إرشاد) فيبقى فوق «التالي». */
+body.in-lesson .step-card:has(.mic-skip.is-shown) .cp-stage,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .cp-stage{ max-height:26px !important }
+body.in-lesson .step-card:has(.mic-skip.is-shown) .cp-stage svg,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .cp-stage svg{ max-height:24px !important }
+body.in-lesson .step-card:has(.mic-skip.is-shown) .cp-msg,
+body.in-lesson .step-card:has(.mic-skip.is-shown) .mic-hint,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .cp-msg,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-hint{ display:none !important }
+body.in-lesson .step-card:has(.mic-skip.is-shown) .mic-skip,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-skip{ margin:4px 0 0 !important; min-height:40px !important }
+/* المايك مش متاح = زرار المايك نفسه مش بيعمل حاجة؛ بنخفيه ونخلي «كمّل من غير مايك» مكانه */
+body.in-lesson .step-card:has(.mic-skip.is-shown) .mic-round,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-round{ display:none !important }
+body.in-lesson .step-card:has(.mic-skip.is-shown) .cp-stage,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .cp-stage{ max-height:16px !important }
+body.in-lesson .step-card:has(.mic-skip.is-shown) .cp-stage svg,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .cp-stage svg{ max-height:14px !important }
+body.in-lesson .step-card:has(.mic-skip.is-shown) .mic-skip,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-skip{ min-height:34px !important }
