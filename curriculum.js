@@ -38,7 +38,7 @@ const CURRICULUM = [
         books: [
           { id: 'kg1-ar-letters', name: 'حروفي الجميلة — المستوى الأول',
             author: 'دار روان', term: 'سلسلة تعلم معنا', emoji: '📗', color: 'coral', games: [],
-            orderNote: 'الدروس ١–١٠ بترتيب منهج وزارة التربية والتعليم — KG1 الترم الأول · الباقي إضافة من عالم حمزة',
+            orderNote: 'الدروس ١–٢٨ بترتيب منهج وزارة التربية والتعليم — KG1 الترم الأول · قسم «الهمزات وألف المد» إضافة من عالم حمزة',
             lessons: (typeof AR_LESSONS_KG1 !== 'undefined' ? AR_LESSONS_KG1 : []) },
           { id: 'mawadi', name: 'مواضع الحروف — أول ووسط وآخر',
             author: 'عالم حمزة', term: '١٠ حروف · مكان الحرف في الكلمة',
@@ -560,13 +560,7 @@ const CURRICULUM = [
     /* سبب القفل مكتوب بالعربي للطفل/الأهل — مش قفل صامت */
     var _guard0 = { lessons: bk.lessons, subjectId: subjectId || null };
     var _firstLocked = null;
-    var _lastSec = '';
     bk.lessons.forEach(function (ls, i) {
-      /* عنوان القسم قبل أول درس فيه */
-      if (_secOf(ls) && _secOf(ls) !== _lastSec) {
-        _lastSec = _secOf(ls);
-        wrap.appendChild(el('h3', 'section-title sec-h', _lastSec));
-      }
       var done0 = !!state.learned['dars_' + ls.id];
       var p0 = (window.Unlock ? Unlock.lessonLock(_guard0, i) : (i > 0 ? bk.lessons[i - 1] : null));
       if (window.Unlock && !p0) p0 = null;
@@ -575,6 +569,7 @@ const CURRICULUM = [
     if (_firstLocked) {
       wrap.appendChild(el('div', 'dars-locknote', 'الدرس بيفتح بعد اللي قبله: خلّص «' + _firstLocked.prev.title + '» الأول، وبعده يفتح «' + _firstLocked.lesson.title + '».'));
     }
+
     /* الترتيب بيتطبّق على سلسلة الحروف وسلسلة الأرقام بس (Unlock)،
        وباقي المواد مفتوحة. ومفتاح الأهل بيفتح كل حاجة. */
     var guard = { lessons: bk.lessons, subjectId: subjectId || null };
@@ -584,6 +579,7 @@ const CURRICULUM = [
       if (window.Unlock && !prev) prev = null;
       var locked = !done && !!prev;
       var a = el('a', 'dars-card ' + ls.color + (done ? ' done' : '') + (locked ? ' locked' : ''));
+      a.setAttribute('data-ls-id', ls.id);
       a.href = locked ? '#/book/' + bk.id : '#/dars/' + bk.id + '/' + i;
       a.innerHTML = '<span class="dc-e">' + (ls.emoji || ls.letter || '📘') + '</span>' +
         '<span class="dc-main"><span class="dc-t' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + ls.title + '</span>' +
@@ -623,6 +619,18 @@ const CURRICULUM = [
       }
       wrap.appendChild(a);
     });
+    /* عنوان القسم (الهمزات وألف المد) بيتدرج قبل أول كارت بتاعه — بعد ما الكروت تتبني.
+       الإدراج جوّه اللوب كان بيحطّ العنوان فوق الأبجدية كلها. */
+    try {
+      var _seenSec = '';
+      for (var _si = 0; _si < bk.lessons.length; _si++) {
+        var _s2 = _secOf(bk.lessons[_si]);
+        if (!_s2 || _s2 === _seenSec) continue;
+        _seenSec = _s2;
+        var _c2 = wrap.querySelector('[data-ls-id="' + bk.lessons[_si].id + '"]');
+        if (_c2 && _c2.parentNode) _c2.parentNode.insertBefore(el('h3', 'section-title sec-h', _s2), _c2);
+      }
+    } catch (eSec) {}
     return wrap;
   }
 
@@ -3463,6 +3471,13 @@ const CURRICULUM = [
         storeKey: (window.stepsKey ? window.stepsKey(ls.id) : ('rodaty_steps_' + ls.id)),
         doneUpTo: (function () { try { return +((window.stepsGet ? window.stepsGet(ls.id) : localStorage.getItem('rodaty_steps_' + ls.id)) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
+          /* تلميح «دوس تاني عشان تسمع» لخطوة السماع بس — أي خطوة تانية بتشيله فورًا */
+          try {
+            if (i !== 0) {
+              var _hh = document.querySelectorAll('.say-hint');
+              for (var _hk = 0; _hk < _hh.length; _hk++) { if (_hh[_hk].parentNode) _hh[_hk].parentNode.removeChild(_hh[_hk]); }
+            }
+          } catch (eHint2) {}
           /* خطوة المايك مابتنطقش حاجة خالص — التسجيل هو الفعل */
           try { if (i === 1 && window.SayNow) SayNow.stopAll(); } catch (eHS) {}
           /* أي تنقّل: نقفل المايك فورًا */
@@ -4866,10 +4881,19 @@ const CURRICULUM = [
     return null;
   }
   function once() {
+    /* التلميح بتاع خطوة السماع بس: أي تنقّل لخطوة تانية بيشيله.
+       (كان بيفضل عالق في خطوة النطق والكتابة، وعلى ٧٦٨ كان بيتقطع من حافة الشاشة.) */
+    try {
+      var _sw = document.querySelector('.steps');
+      var _cur = (_sw && _sw.__cur) ? _sw.__cur() : 0;
+      if (_cur !== 0) {
+        var _hs = document.querySelectorAll('.say-hint');
+        for (var _hi = 0; _hi < _hs.length; _hi++) { if (_hs[_hi].parentNode) _hs[_hi].parentNode.removeChild(_hs[_hi]); }
+        return;
+      }
+    } catch (eHint) {}
     var host = pick();
     if (!host) return;
-    /* التلميح لخطوة السماع بس: pick() بيلاقي زرار «اسمع» في خطوات مخفية كمان،
-       فكان بيظهر «دوس تاني عشان تسمع» في خطوة الكتابة والنطق. */
     try { if (host.offsetParent === null) return; } catch (eVis) {}
     /* مرة واحدة لكل راوت — مش مربوط بنص الزرار (النص بيتغير وقت التشغيل) */
     var key = (location.hash || '');
