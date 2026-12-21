@@ -326,7 +326,18 @@ var Game = (function () {
       /* جولة صور: الصوت بيسأل عن كلمة والاختيارات صور (مسموح) — عمرها ما تسأل عن كلمة والاختيارات حروف */
       var AW = (LG && (LG.altWords || (LG.data && LG.data.altWords))) || [];
       /* جولات الصور بصور حقيقية (assets/img/word-*.webp)، والسؤال المكتوب = نص الكليب بالحرف */
-      var picRound = !!(useLG && !LGnum && (st.i % 2 === 1) && wordImg(target.ch));
+      /* أول ٣ دروس في الكتاب: الطفل لسه مادرسش غير حرف واحد أو اتنين، فلعبة
+         «اختار الحرف» مش لعبة — دي تخمين. الجولات كلها صور كلمات لحد الدرس الرابع.
+         (قرار أمين: أسد · بطة · تفاحة) */
+      var _earlyIdx = (function () {
+        try {
+          var ll = (window.App && App.state && App.state.lastLesson) || null;
+          if (ll && ll.idx != null) return +ll.idx;
+        } catch (eE) {}
+        return 99;
+      })();
+      var _picAll = (_earlyIdx < 3);
+      var picRound = !!(useLG && !LGnum && (_picAll || (st.i % 2 === 1)) && wordImg(target.ch));
       var tgtWord = null;
       if (picRound) {
         var _lw = (window.LETTER_WORDS || {})[target.ch];

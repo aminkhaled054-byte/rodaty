@@ -2680,7 +2680,13 @@ const CURRICULUM = [
             if (_kept.length) qs = _kept;
           }
         } catch (eQF) {}
-        qs = qs.slice(0, 3);
+        /* ٣ أسئلة عشوائية من البنك كل محاولة — كان slice(0,3) بيدي نفس التلاتة
+           بنفس الترتيب كل مرة، فالطفل اللي بيعيد الدرس يشوف نفس الأسئلة. */
+        qs = (function (arr) {
+          var a = arr.slice();
+          for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+          return a.slice(0, Math.min(3, a.length));
+        })(qs);
         var arN = function (n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); };
         /* عدّاد النجوم في الاختبار بيعرض نجوم الاختبار بس، وينتهي مساوي «جبت X من X» */
         var _tStars = 0;
