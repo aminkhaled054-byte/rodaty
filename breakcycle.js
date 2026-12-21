@@ -76,7 +76,7 @@
       'background:linear-gradient(180deg,#FFF3E2,#FDE7F0);padding:24px;text-align:center;direction:rtl;font-family:inherit}' +
       '.eye-break .eb-card{pointer-events:auto;background:#FFFDF8;border:2px solid #F3E0C8;border-radius:28px;padding:28px 22px;width:100%;' +
       'max-width:360px;box-shadow:0 18px 50px rgba(120,80,40,.18)}' +
-      '.eye-break .eb-emoji{font-size:64px;line-height:1}' +
+      '.eye-break .eb-emoji{line-height:1;display:flex;justify-content:center}' +
       '.eye-break .eb-title{font-size:22px;font-weight:800;color:#4A3427;margin-top:12px;line-height:1.6}' +
       '.eye-break .eb-time{font-size:19px;font-weight:700;color:#8A6A50;margin-top:10px;line-height:1.7}' +
       '.eye-break .eb-count{font-size:44px;font-weight:900;color:#E2582B;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:1px}' +
@@ -104,7 +104,15 @@
     box.setAttribute('dir', 'rtl');
     box.innerHTML =
       '<div class="eb-card">' +
-        '<div class="eb-emoji">👀</div>' +
+        '<div class="eb-emoji" aria-hidden="true">' +
+          '<svg viewBox="0 0 132 64" width="132" height="64" fill="none" stroke="#E9A62B" ' +
+            'stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M10 20c6 14 22 14 28 0"/>' +
+            '<path d="M94 20c6 14 22 14 28 0"/>' +
+            '<path d="M16 40l-5 6"/><path d="M32 40l5 6"/>' +
+            '<path d="M100 40l-5 6"/><path d="M116 40l5 6"/>' +
+          '</svg>' +
+        '</div>' +
         '<div class="eb-title"></div>' +
         '<div class="eb-count"></div>' +
         '<div class="eb-bar"><i></i></div>' +

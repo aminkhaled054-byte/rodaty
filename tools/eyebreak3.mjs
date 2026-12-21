@@ -1,0 +1,22 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9276, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+const page=await br.newPage(); await page.setViewport({width:390,height:780,deviceScaleFactor:2});
+await page.goto(B+'/index.html',{waitUntil:'domcontentloaded'}); await sleep(2200);
+await page.evaluate(()=>{ const d=new Date(); const day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  localStorage.setItem('rodaty_break', JSON.stringify({day:day, secs:1200, until:Date.now()+900000, span:900000}));
+  localStorage.setItem('rodaty_family', JSON.stringify({breakMinSecs:20}));
+});
+await page.reload({waitUntil:'domcontentloaded'}); await sleep(3500);
+console.log('V ' + await page.evaluate(()=>window.APP_VER||''));
+console.log('TEXT ' + JSON.stringify(await page.evaluate(()=>{
+  const b=document.querySelector('.eye-break');
+  const t=(b.innerText||'');
+  return { innerText:t.replace(/\n/g,' | '), emoji:(t.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu)||[]), svg: !!b.querySelector('svg'), svgPaths: b.querySelectorAll('svg path').length };
+})));
+await page.screenshot({path:'/downloads/tour/eyebreak-v616.png'});
+const el = await page.$('.eye-break .eb-card'); await el.screenshot({path:'/downloads/tour/eyebreak-card-v616.png'});
+await br.close(); srv.kill();
