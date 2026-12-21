@@ -602,6 +602,43 @@
     card.appendChild(gameHost);
     try { gameHost.style.display = 'none'; } catch (eGH) {}
     s.appendChild(card);
+
+    /* ===== المسار التلقائي: تعلّم ← لعب ← اختبار =====
+       أمين: «المفروض خلص التعلم يدخل على اللعب — ما يظهرلوش خيارين. هو لعب،
+       وبعد اللعب الاختبار.» فمفيش أزرار اختيار في وش الطفل؛ اللعبة بتبدأ لوحدها
+       وبعدها الاختبار لوحده. زرار «ارجع للدرس» فضل موجود بس صغير تحت. */
+    try {
+      play.style.display = 'none';
+      go.style.display = 'none';
+      back.className = 'br-back-sm';
+      back.textContent = '↩︎ ارجع للدرس';
+      var autoNote = el('div', 'br-s br-auto', 'يلا نلعب اللعبة…');
+      card.insertBefore(autoNote, play);
+      var hasQuiz = false;
+      try { hasQuiz = byLesson(lessonId).length > 0; } catch (eQ) { hasQuiz = false; }
+      function toTest() {
+        /* درس من غير أسئلة: منقفش — نروح لقايمة الدروس */
+        try { App.go(hasQuiz ? ('#/test/' + lessonId) : '#/lessons'); } catch (eGo) {}
+      }
+      var data0 = lessonGameData();
+      if (!data0 || !window.startGame) {
+        /* مفيش لعبة للدرس ده: نعدّي على الاختبار على طول */
+        autoNote.textContent = 'يلا الاختبار…';
+        setTimeout(toTest, 500);
+      } else {
+        gameHost.style.display = '';
+        var _done = false;
+        var _finish = function () {
+          if (_done) return; _done = true;
+          gameHost.style.display = 'none';
+          autoNote.textContent = 'خلصت اللعبة — يلا الاختبار!';
+          setTimeout(toTest, 700);
+        };
+        try { window.__lessonGame = { kind: 'find', data: { answer: data0.answer, choices: data0.choices }, back: null }; } catch (eG2) {}
+        try { window.startGame('find', gameHost, _finish); } catch (eS2) { _finish(); }
+        setTimeout(function () { try { if (gameHost.children.length) return; } catch (e3) {} _finish(); }, 6000);
+      }
+    } catch (eAuto) {}
     try {
       var st = document.createElement('style');
       st.textContent = '.br-screen{display:flex;align-items:center;justify-content:center;padding:18px}'
@@ -612,7 +649,9 @@
         + '.br-btn{width:100%;border:0;border-radius:18px;padding:15px;font-size:17px;font-weight:900;background:#2F6F63;color:#fff;margin-top:8px;font-family:inherit}'
         + '.br-btn.alt{background:#FFF3D6;color:#8A5A0B;border:2px solid #F5D48A}'
         + '.br-btn.play{background:#FFC53D;color:#4A3427;border:2px solid #E0A200}'
-        + '.br-game{margin-top:10px;text-align:right}';
+        + '.br-game{margin-top:10px;text-align:right}'
+        + '.br-back-sm{width:auto;background:transparent;color:#8A7358;border:0;font-size:13px;font-weight:700;margin-top:10px;padding:6px 8px;text-decoration:underline;font-family:inherit}'
+        + '.br-auto{font-weight:800;color:#2F6F63}';
       s.appendChild(st);
     } catch (eSt) {}
     return s;

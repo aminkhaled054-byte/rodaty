@@ -1314,14 +1314,14 @@ body.game-mode .ball .ball-letter{ font-size: var(--fs-lg); padding:4px 10px }
 .mg-host{ position:relative }
 .mic-round, .mic-skip{ position:relative }
 .mg-hand{
-  position:absolute; left:50%; top:50%; margin-left:-3px; margin-top:-2px;
+  position:absolute; left:50%; top:50%; margin-left:-3px; margin-top:-26px;   /* الإيد فوق الزرار شوية، مش نازلة على الكلام */
   width:48px; height:58px; display:none; z-index:60; pointer-events:none;
   filter:drop-shadow(0 4px 8px rgba(60,40,20,.28));
 }
 .mg-hand svg{ width:100%; height:100%; display:block }
 .mg-hand.is-on{ display:block; animation:mgTap 1.2s ease-in-out infinite }
 /* سطر الإرشاد ينزل شوية تحت الإيد عشان الإيد ما تغطيهوش */
-.mic-wrap.mg-on .mic-hint{ margin-top:32px }
+.mic-wrap.mg-on .mic-hint{ margin-top:78px }   /* ٣٢ كان قليل: إيد المؤشر كانت بتنزل فوق كلمة «قول» */
 /* على زرار «كمّل من غير المايك»: الإيد على اليمين بعيد عن الكلام */
 .mic-skip .mg-hand{ left:auto; right:10px; margin-left:0; margin-top:-14px }
 .mg-ripple{

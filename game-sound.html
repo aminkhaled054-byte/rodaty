@@ -17,7 +17,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
 #c{display:block;width:100vw;height:100vh}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lbl{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
-  font-family:'HubPlex',system-ui,sans-serif;color:#12262E;line-height:1;white-space:nowrap;
+  /* خط عربي واضح: HubPlex كان بيخلي «ر» تشبه «ج» و«س» تشبه «ش» على البدن الصغير */
+  font-family:'Noto Naskh Arabic','Amiri','Segoe UI',Tahoma,serif;font-weight:900;color:#12262E;line-height:1;white-space:nowrap;
   transform:translate(-50%,-50%);will-change:transform}
 #hud{position:fixed;inset-block-start:calc(8px + env(safe-area-inset-top));inset-inline:8px;display:flex;justify-content:center;gap:7px;pointer-events:none}
 #hud span{background:#fff;border:1px solid var(--rh-line);border-radius:var(--rh-r-pill);padding:5px 11px;
