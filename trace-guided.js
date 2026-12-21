@@ -272,7 +272,7 @@
       try {
         var gmD = glyphGeom(gch, box * 0.92);
         if (!gmD) { loadGlyphs().then(function () { draw(); }); }
-        else { if (!glyphMask) buildGlyphLayer(); ctx.save(); ctx.globalAlpha = 0.45; ctx.fillStyle = '#6b5a45'; ctx.fill(glyphPath(gmD, S / 2, S / 2)); ctx.restore(); }
+        else { if (!glyphMask) buildGlyphLayer(); ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = '#e6d7b8'; ctx.fill(glyphPath(gmD, S / 2, S / 2)); ctx.restore(); }
       } catch (eGD) {}
       var SKIP_BLOCKS = true;
       /* مفيش نص مرجعي تحت المسار — محرّك واحد: كل حاجة من مسارات (fillText اتشال) */
@@ -363,10 +363,10 @@
           cur = [mcx, mtop - Math.max(10, kFit * 12)];
         }
         /* السهم بقى نص الحجم وفوق نقطة البداية بره منطقة الحبر */
-        var arW = box * 0.039, arH = box * 0.040;
+        var arW = box * 0.030, arH = box * 0.031;
         cur = [cur[0], cur[1] - (lw * 0.5 + arH + Math.max(4, box * 0.02))];
         /* حلقة البداية */
-        var rBase = Math.max(5, box * 0.085);
+        var rBase = Math.max(4, box * 0.045);
         ctx.beginPath(); ctx.arc(cur[0], cur[1], rBase, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(63,163,77,.45)'; ctx.lineWidth = Math.max(2, kFit * 2); ctx.stroke();
         /* سهم الاتجاه: ٣٤×٣٨px أخضر #3FA34D بحافة بيضا ٤px */
