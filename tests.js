@@ -543,16 +543,20 @@
         var _award = String(key || '').indexOf('E:') === 0 ? filled : 1;
         try { if (filled > 0 && window.App && App.addStars) App.addStars(_award); } catch (e) {}
       }
-      var lstars = (String(key || '').indexOf('E:') === 0) ? filled : (filled > 0 ? 1 : 0);
+      /* الرقم لازم يساوي النجوم المضيئة بالظبط، والاتنين يعبّروا عن الأداء (٣/٤ ≠ ٤/٤).
+         قبل كده: الصف بيولّع filled (لحد ٥) والرقم مكتوب ١ — نجوم مضيئة ٥ والرقم ١.
+         عدّاد الطفل (App.addStars) لسه على قاعدة المالك (نجمة للدرس) — ده حاجة تانية
+         ومالوش لازمة يتعرض هنا، عشان ميبقاش فيه رقمين مختلفين في نفس الشاشة. */
+      var lstars = filled;
       /* نجوم النتيجة بتاعة الحاجة اللي الطفل خلصها: امتحان مادة ≠ اختبار درس.
          قبل كده كان مكتوب «نجومك في الدرس» جوّه امتحان المادة، والرقم بيتقرا من مكان تاني. */
       var isExam = String(key || '').indexOf('E:') === 0;
-      var starsLabel = isExam ? 'نجومك في الامتحان: ' : 'نجومك في الدرس: ';
+      var starsLabel = isExam ? 'نجومك في الامتحان: ' : 'نتيجتك: ';
       cel.innerHTML =
         '<img src="' + pic + '" alt="">' +
         '<div class="h">' + head + '</div>' +
         '<div class="s">' + sub + '</div>' +
-        (lstars > 0 ? ('<div class="s ts-mystars">' + starsLabel + ar(lstars) + '</div>') : '') +
+        (lstars > 0 ? ('<div class="s ts-mystars">' + starsLabel + ar(lstars) + (isExam ? '' : (' من ' + ar(5))) + '</div>') : '') +
         (filled ? ('<div class="stars">' + starHtml + '</div>') : '');
       host.appendChild(cel);
       /* صوت الاحتفال: كليب جاهز لو موجود، وإلا صوت الجهاز */
