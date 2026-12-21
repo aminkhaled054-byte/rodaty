@@ -14,7 +14,8 @@ for(let i=0;i<2;i++){ await p.evaluate(()=>{ const b=[...document.querySelectorA
 const r=await p.evaluate(()=>{ const c=document.querySelector('.gt-canvas').getBoundingClientRect(); return {x:c.x,y:c.y,w:c.width}; });
 const g=await p.evaluate(()=>window.__guide||null);
 const k=r.w/300, toC=q=>[r.x+q[0]*k, r.y+q[1]*k];
-const half=g.slice(0,Math.floor(g.length*0.55));
+let half=g.slice(0,Math.floor(g.length*0.55));
+{ const o=[]; for(let i=1;i<half.length;i++){ const A=half[i-1].p,B=half[i].p; const d=Math.hypot(B[0]-A[0],B[1]-A[1]); const n=Math.max(1,Math.round(d/4)); for(let j=0;j<n;j++) o.push({p:[A[0]+(B[0]-A[0])*j/n, A[1]+(B[1]-A[1])*j/n]}); } o.push({p:half[half.length-1].p}); half=o; }
 const a=toC(half[0].p);
 await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:a[0],y:a[1],id:1}]});
 for(const it of half){ const c=toC(it.p); await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:c[0],y:c[1],id:1}]}); await sleep(25); }

@@ -16,7 +16,8 @@ async function run(lesson, mode){
   const g=await p.evaluate(()=>window.__guide||null);
   if(!r||!g){ console.log('SKIP',lesson,mode); await p.close(); return; }
   const k=r.w/300, toC=q=>[r.x+q[0]*k, r.y+q[1]*k];
-  const pts = mode==='path' ? g.map(o=>toC(o.p)) : Array.from({length:20},(_,i)=>[r.x+r.w*0.05+i*4, r.y+r.h*0.08+Math.sin(i/2)*30]);
+  let pts = g.map(o=>toC(o.p));
+  if (mode==='dense') { const out=[]; for(let i=1;i<pts.length;i++){ const A=pts[i-1],B=pts[i]; const d=Math.hypot(B[0]-A[0],B[1]-A[1]); const n=Math.max(1,Math.round(d/5)); for(let j=0;j<n;j++) out.push([A[0]+(B[0]-A[0])*j/n, A[1]+(B[1]-A[1])*j/n]); } out.push(pts[pts.length-1]); pts=out; }
   const a=pts[0];
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:a[0],y:a[1],id:1}]});
   for(const c of pts){ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:c[0],y:c[1],id:1}]}); await sleep(20); }
@@ -27,6 +28,6 @@ async function run(lesson, mode){
   console.log('RES', lesson, mode, 'cov', cov+'/'+g.length, 'greenPx', inkOutside);
   await p.close();
 }
-for(const l of [1]) await run(l,'outside');
+for(const l of [0,1,3,6,7]) await run(l,'dense');
 
 await br.close(); srv.kill();
