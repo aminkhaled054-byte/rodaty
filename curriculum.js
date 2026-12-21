@@ -3444,7 +3444,15 @@ const CURRICULUM = [
                 next: (function () { try { return nextInLevel(levelId, bookId, +idx); } catch (e0) { return null; } })(),
                 stars: +(window.__lessonStars || 0)
               };
-              App.go('#/done');
+              /* الوجهة بعد آخر خطوة تعلّم: البطاقة الفاصلة (مش #/done).
+                 __doneInfo زي ما هو، وراوت #/done لسه موجود كشبكة أمان. */
+              var _lid = null;
+              try {
+                var _fb = findBook(bookId);
+                var _ls2 = _fb && _fb.book && _fb.book.lessons ? _fb.book.lessons[+idx] : null;
+                _lid = _ls2 && _ls2.id;
+              } catch (eL) {}
+              App.go(_lid ? ('#/bridge/' + _lid) : '#/done');
             } catch (e) { try { App.go('#/home'); } catch (e2) {} }
           }, 1200);
         } });
