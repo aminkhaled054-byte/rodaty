@@ -361,7 +361,14 @@
       try {
         var gmD = glyphGeom(gch, box * 0.92);
         if (!gmD) { loadGlyphs().then(function (g) { if (g) draw(); }); }
-        else { if (!gPath) buildGuide(); if (!glyphMask) buildGlyphLayer(); ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = '#e6d7b8'; ctx.fill(glyphPath(gmD, S / 2, S / 2)); ctx.restore(); }
+        else { if (!gPath) buildGuide(); if (!glyphMask) buildGlyphLayer(); ctx.save();
+          var gw = Math.max(10, S * 0.085);              /* عرض المجرى */
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#d3c09b'; ctx.lineWidth = gw;          /* الحافة */
+          ctx.stroke(glyphPath(gmD, S / 2, S / 2));
+          ctx.strokeStyle = '#efe2c6'; ctx.lineWidth = gw * 0.72;   /* السطح الغاطس */
+          ctx.stroke(glyphPath(gmD, S / 2, S / 2));
+          ctx.restore(); }
       } catch (eGD) {}
       var SKIP_BLOCKS = true;
       /* مفيش نص مرجعي تحت المسار — محرّك واحد: كل حاجة من مسارات (fillText اتشال) */
@@ -449,8 +456,7 @@
             if (seg.length > 1) {
               ctx.beginPath(); ctx.moveTo(seg[0][0], seg[0][1]);
               for (var s2 = 1; s2 < seg.length; s2++) ctx.lineTo(seg[s2][0], seg[s2][1]);
-              ctx.strokeStyle = 'rgba(63,163,77,.50)'; ctx.lineWidth = Math.max(8, S * 0.055); ctx.stroke();
-              ctx.strokeStyle = '#2f8f45'; ctx.lineWidth = Math.max(4, S * 0.030); ctx.stroke();
+              ctx.strokeStyle = '#3f9d55'; ctx.lineWidth = Math.max(8, S * 0.085 * 0.72); ctx.stroke();
               window.__trail = (window.__trail || 0) + seg.length;
             }
             seg = [];
