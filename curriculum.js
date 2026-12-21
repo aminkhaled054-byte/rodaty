@@ -1522,7 +1522,14 @@ const CURRICULUM = [
           showErr('مسمعتش الكلمة كويس — دوس المايك وقولها تاني بصوت أوضح.');
           hint.textContent = hv ? ('سمعت «' + hv + '» — جرّب تاني') : ('دوس المايك وقول ' + labelText + ' تاني');
           try { retry.style.display = ''; } catch (eRt) {}
-          try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (eRt2) {}
+          /* كليب «حاول تاني» المسجّل (say-try-01..05 بنت/ولد) — كان موجود ومش مستخدم */
+          try {
+            var _nm = (window.KidName ? KidName() : '');
+            var _girl = /تسنيم|سجدة|فاطمة|ملك|مريم|نور/.test(_nm);
+            var _k = 'say-try-0' + Math.min(5, Math.max(1, tries)) + '-' + (_girl ? 'girl' : 'boy');
+            if (window.Voice) Voice.play(_k, {});
+            else if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
+          } catch (eRt2) { try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (eRt2b) {} }
           if (tries >= 2) { try { showSaid(); } catch (eRt3) {} }
           return;
         }
@@ -2875,6 +2882,20 @@ const CURRICULUM = [
           } catch (eS) {}
         }
 
+        /* الضغطة بره أي بالون: مفيش صوت ومفيش نص — الطفل يفتكر الشاشة مش شغالة.
+           بنقول له يدوس على البالون، والنص بيرجع لوحده بعد ٢٫٢ ثانية. */
+        var HINT_TXT = 'دوس على البالون اللي فيه «' + ch + '»';
+        field.addEventListener('click', function (e) {
+          try {
+            if (e.target && e.target.closest && e.target.closest('.balloon')) return;
+            head.textContent = HINT_TXT;
+            head.classList.add('is-try');
+            try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e1) {}
+            setTimeout(function () {
+              try { if (head.textContent === HINT_TXT) { head.classList.remove('is-try'); head.textContent = 'فين حرف «' + ch + '»؟'; } } catch (e2) {}
+            }, 2200);
+          } catch (e0) {}
+        });
         function round() {
           if (r >= rounds) { window.__lessonGame = null; try { if (onDone) onDone(); } catch (e0) {} return; }
           r++;

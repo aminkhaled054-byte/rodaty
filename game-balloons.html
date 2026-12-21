@@ -315,7 +315,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
     if(!hits.length){
       /* دوسة في السما: مش سكوت — بعد دوسة فاضية تانية نقول له يدوس على البالونة */
       emptyTaps++;
-      if(emptyTaps >= 2) showHint('دوس على البالونة نفسها');
+      /* أول دوسة فاضية كمان لازم ترد بحاجة — قبل كده كانت ساكتة خالص (عيب من تقرير المراجع) */
+      showHint('دوس على البالونة نفسها');
       return;
     }
     emptyTaps = 0;

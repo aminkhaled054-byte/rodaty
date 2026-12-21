@@ -210,6 +210,7 @@
         balloons.push(b);
       });
 
+      st.target = target;   /* الهدف الحالي — بيستخدمه تلميح الضغطة بره البالون */
       playClip(clipCandidates(target));
 
       /* حركة التمايل: y بيتغير، x ثابت */
@@ -225,6 +226,17 @@
       }
       st.raf = requestAnimationFrame(loop);
     }
+
+    /* الضغطة على أرضية الملعب (مش على بالونة) كانت من غير أي رد: لا صوت ولا نص.
+       بقى فيها تلميح مكتوب + نقرة، والنص بيرجع في الجولة اللي بعدها. */
+    field.addEventListener('click', function (e) {
+      try {
+        if (e.target && e.target.closest && e.target.closest('.eng-balloon')) return;
+        var tg = st.target || null;
+        if (hintTxt && tg) hintTxt.textContent = 'دوس على البالون اللي فيه «' + (tg.name || tg.ch || '') + '»';
+        if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap();
+      } catch (e0) {}
+    });
 
     function tap(b, item, target) {
       if (st.locked) return;

@@ -1,0 +1,15 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9312'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--use-gl=swiftshader']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844});
+await p.goto('http://127.0.0.1:9312/game-balloons.html?letters='+encodeURIComponent('أ,ب,ت')+'&t='+Date.now(),{waitUntil:'domcontentloaded'});
+await sleep(6000);
+const before=await p.evaluate(()=>{ const h=document.querySelector('.wrong-line'); return h?(h.textContent||'').trim():'NO-HINT-EL'; });
+await p.evaluate(()=>{ const c=document.querySelector('canvas'); const r=c.getBoundingClientRect();
+  c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+5,clientY:r.top+5})); });
+await sleep(900);
+const after=await p.evaluate(()=>{ const h=document.querySelector('.wrong-line'); return h?(h.textContent||'').trim():'NO-HINT-EL'; });
+console.log('B3D '+JSON.stringify({before, after}));
+await br.close(); srv.kill();

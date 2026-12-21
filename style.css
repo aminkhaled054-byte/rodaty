@@ -386,5 +386,6 @@ body.in-lesson .steps{padding-bottom:8px}
 
 /* محتوى الشاشة لازم ينزل فوق شريط التابات بمساحة كافية (كان آخر صف
    في شاشة الحروف بيتقطع ورا الشريط — عيب أمين ٢١/١٢) */
-#app > .screen{ padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)) !important; }
+/* لازم specificity أعلى من theme.css (فيه #app > .screen{padding-bottom:0 !important} وبيتحمّل بعده) */
+html body #app > .screen{ padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
 #app > .screen .grid:last-child{ margin-bottom: 8px; }

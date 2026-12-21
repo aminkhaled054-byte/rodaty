@@ -409,6 +409,8 @@
             b.disabled = true;
             fb.className = 'ts-fb';
             fb.textContent = q.wrong_feedback || 'قربت، جرّب تاني';
+            /* كليب ui-wrong كان موجود ومش مستخدم في أي مكان */
+            try { if (window.Voice) Voice.play('ui-wrong', {}); } catch (eWr) {}
             tried = true;
           }
         };
