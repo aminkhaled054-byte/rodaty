@@ -265,6 +265,14 @@ var Game = (function () {
     /* ممنوع أي حرف من بره الكتاب: لو مفيش قايمة دروس، نستخدم الحروف المغطّاة بس */
     var pool = (lessonPool && lessonPool.length ? lessonPool : (covered && covered.length ? covered : [])).map(function (ch) { return { ch: ch }; });
     if (!pool.length) pool = [{ ch: 'أ' }, { ch: 'ب' }, { ch: 'ت' }];
+    /* عدّاد الجولات ميزيدش على إجابة غلط: الغلط كان بياخد «جولة» كاملة
+       («جولة ١ من ٥» تنقل لـ٢ والإجابة غلط). الغلط بيعيد نفس الجولة —
+       وبعد محاولتين غلط في نفس الجولة نعدّيها من غير ما تتحسب صح. */
+    var bumpRound = function (okNow) {
+      if (okNow) { st.i++; st.__rw = 0; return; }
+      st.__rw = (st.__rw || 0) + 1;
+      if (st.__rw >= 2) { st.i++; st.__rw = 0; }
+    };
     function round() {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'find', Math.max(st.ok, host.__ok || 0), onDone);
@@ -384,7 +392,7 @@ var Game = (function () {
             mark(b, okp, host);
             if (okp) { st.ok++; host.__ok = (host.__ok || 0) + 1; }
             Array.prototype.forEach.call(gridP.children, function (c) { c.disabled = true; });
-            st.i++;
+            bumpRound(okp);
             if (okp) {
               voiceThen(function (end) {
                 if (window.Voice && window.Voice.wordKey && tgtWord.w) Voice.play(Voice.wordKey(tgtWord.w), { onEnd: end });
@@ -412,7 +420,7 @@ var Game = (function () {
           if (ok) { st.ok++; host.__ok = (host.__ok || 0) + 1; Sound.sfx.good(); }
           else { Sound.sfx.softWrong(); }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
-          st.i++;
+          bumpRound(ok);
           if (ok) {
             /* التشجيع/الحرف بيتسمع لآخره، وبعدها الجولة اللي بعدها — مفيش قطع */
             voiceThen(function (end) {
