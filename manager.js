@@ -317,7 +317,9 @@
         boot();
       }).catch(function (e) {
         var m0 = (e && e.message) || 'مش عارف أدخّلك';
-        if (M.mode !== 'api') m0 = 'مفيش اتصال بالسيرفر (وضع محلي) — ' + m0;
+        /* تشخيص داخلي — مش في وش المستخدم: «مفيش اتصال بالسيرفر» بتخلي أي خطأ
+           يبان كأن التطبيق عطلان. بتظهر بس مع ?internal=1. */
+        if (M.mode !== 'api' && /[?&]internal=1(&|$)/.test(location.search || '')) m0 = 'مفيش اتصال بالسيرفر (وضع محلي) — ' + m0;
         msg.textContent = m0;
         goBtn.disabled = false;
       });

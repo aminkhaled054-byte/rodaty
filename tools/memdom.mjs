@@ -17,12 +17,10 @@ const out = await page.evaluate(()=> new Promise(res=>{
   try{ play.__mount(); }catch(e){}
   setTimeout(()=>{
     /* نشغّل أول لعبة بالترتيب لحد ما نوصل الذاكرة: نضغط أول زرارين */
-    const btns=[...play.querySelectorAll('.ge-host button')];
-    if(btns.length>=2){ btns[0].click(); setTimeout(()=>{ btns[1].click(); }, 500); }
     setTimeout(()=>{
-      const bs=[...play.querySelectorAll('.ge-host button')];
-      res({ n:bs.length, cards:bs.map(b=>({txt:(b.textContent||'').replace(/\s+/g,' ').trim().slice(0,18), html:b.innerHTML.slice(0,80)})) });
-    }, 1400);
+      const bs=[...play.querySelectorAll('.mem-card')];
+      res({ n:bs.length, cards:bs.map(b=>({txt:(b.textContent||'').replace(/\s+/g,' ').trim().slice(0,10), id:b.dataset.id||null, cls:b.className})) });
+    }, 1200);
   }, 1800);
 }));
 console.log('MEM ' + JSON.stringify(out).slice(0,900));

@@ -61,6 +61,13 @@ for (let step=0; step<110; step++){
     }
     const fin=[...a.querySelectorAll('button')].find(b=>/خلّصت الدرس|خلّصت الحرف/.test((b.textContent||'').trim()));
     if(fin){ fin.click(); return 'finish:'+(fin.textContent||'').trim().slice(0,12); }
+    /* إيه أداة «X»؟ — الإيموجي من بيانات التطبيق PRE_SKILLS */
+    const qt=/إيه أداة «(.+?)»/.exec(t);
+    if(qt){ const nm=qt[1].trim();
+      let emo=null;
+      try{ (typeof PRE_SKILLS!=='undefined'?PRE_SKILLS:[]).forEach(pp=>{ if(String(pp[0]).trim()===nm) emo=pp[1]; }); }catch(eQ){}
+      if(emo){ const b=[...a.querySelectorAll('button')].find(x=>(x.textContent||'').trim()===emo); if(b){ b.click(); return 'tool:'+emo; } }
+    }
     /* رتّب الآية: الترتيب معروف للبسملة — زي ما الطفل اللي حافظها بيعمل */
     if(/رتّب كلمات الآية/.test(t)){
       const rm=/جولة\s*([٠-٩0-9]+)/.exec(t); const rkey=rm?rm[1]:'1';
@@ -75,11 +82,12 @@ for (let step=0; step<110; step++){
     }
     /* لاقي الزوج / الذاكرة: لو فيه زوج مكشوف اضغطه، وإلا اقلب كارت مقفول */
     if(/لاقي الزوج|الذاكرة/.test(t)){
-      const btns=[...a.querySelectorAll('button')].filter(b=>!b.disabled);
+      const btns=[...a.querySelectorAll('button, .pair-card')].filter(b=>!b.disabled);
       const items=btns.map(b=>({b:b, t:(b.textContent||'').replace(/\s+/g,' ').trim()}));
       /* الحرف والصورة بيتبقوا زوج: صورة → كلمة → حرف من PRE_LETTERS */
       const EMO2CH={};
       try{ (window.PRE_LETTERS||[]).forEach(pp=>{ if(pp && pp[2]) EMO2CH[String(pp[2]).trim()]=pp[0]; }); }catch(eE){}
+      try{ (window.ALL_AR_WORDS||[]).forEach(w=>{ if(w&&w.e&&w.letter) EMO2CH[String(w.e).trim()]=w.letter; }); }catch(eE2){}
       const norm=z=>String(z||'').replace(/[\u064B-\u0652\u0670\u0671]/g,'').replace(/\s+/g,' ').trim();
       const resolve=z=>{ const t2=norm(z); if(!t2||t2.indexOf('❓')>=0) return null;
         if(EMO2CH[t2]) return EMO2CH[t2];
@@ -88,11 +96,24 @@ for (let step=0; step<110; step++){
       const byTxt={};
       items.forEach(it=>{ const k=it.b.dataset && it.b.dataset.id ? ('id:'+it.b.dataset.id) : resolve(it.t); if(k){ (byTxt[k]=byTxt[k]||[]).push(it.b); } });
       const pairKey=Object.keys(byTxt).find(k=>byTxt[k].length>=2);
-      if(pairKey){ byTxt[pairKey][0].click(); byTxt[pairKey][1].click(); return 'mem2'; }
-      const closed=items.filter(it=>it.t.indexOf('❓')>=0);
-      if(closed.length>=2){ closed[0].b.click(); closed[1].b.click(); return 'mem2'; }
-      if(closed.length===1){ closed[0].b.click(); return 'mem1'; }
-      if(items.length>=2){ items[0].b.click(); items[1].b.click(); return 'mem2'; }
+      /* ذاكرة الهارنس: نحفظ اللي اتقلب في كل مكان، ونضغط الزوج اللي عرفناه */
+      const rm=/جولة\s*([٠-٩0-9]+)/.exec(t); const rk=rm?rm[1]:'1';
+      if(!window.__mem || window.__memRound!==rk){ window.__mem={}; window.__memRound=rk; }
+      const strip2=z=>String(z||'').replace(/[\u064B-\u0652\u0670\u0671]/g,'').trim();
+      const letterOf=z=>{ const t3=strip2(z); if(!t3||t3.indexOf('❓')>=0) return null;
+        if(EMO2CH[t3]) return EMO2CH[t3];
+        const m2=/^[\u0621-\u064A]$/.exec(t3); return m2?m2[0]:null; };
+      const cards=[...a.querySelectorAll('.pair-card')];
+      cards.forEach((c,ix)=>{ const L=letterOf(c.textContent); if(L) window.__mem[ix]=L; });
+      const groups={};
+      Object.keys(window.__mem).forEach(ix=>{ (groups[window.__mem[ix]]=groups[window.__mem[ix]]||[]).push(+ix); });
+      const pair=Object.keys(groups).find(k=>groups[k].length>=2);
+      const isOpen=c=>c.classList.contains('flipped')||c.classList.contains('done');
+      if(pair){ const idxs=groups[pair]; const target=idxs.map(ix=>cards[ix]).find(c=>c&&!isOpen(c));
+        if(target){ target.click(); return 'mem1'; } }
+      const closed=cards.find(c=>!isOpen(c));
+      if(closed){ closed.click(); return 'mem1'; }
+      return 'memwait';
     }
     const said=[...a.querySelectorAll('button')].find(b=>/قلتها|المايك مش|كمّل ←/.test((b.textContent||'').trim()));
     if(said){ said.click(); return 'mic:'+(said.textContent||'').trim().slice(0,10); }
@@ -137,6 +158,7 @@ for (let step=0; step<110; step++){
 }
 const fin=await st();
 const ord=await page.evaluate(()=>window.__ord||null);
+console.log('MEMDBG '+JSON.stringify(await page.evaluate(()=>window.__memDbg||null)));
 console.log('ORD '+JSON.stringify(ord));
 console.log('LOG ' + JSON.stringify(log));
 console.log('END ' + JSON.stringify(fin));
