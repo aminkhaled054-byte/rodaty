@@ -1317,6 +1317,13 @@ var App = (function () {
   };
 
   function render() {
+    /* أوفيرلاي الاحتفال بيتركّب على body ومابيتشالش لوحده — كان بيفضل عالق فوق
+       صفحة الدروس بعد ما الطفل يرجع من اللعبة. أي تنقّل بينضّفه. */
+    try {
+      var _ovs = document.querySelectorAll('.cel-overlay');
+      for (var _oi = 0; _oi < _ovs.length; _oi++) { if (_ovs[_oi].parentNode) _ovs[_oi].parentNode.removeChild(_ovs[_oi]); }
+      if (document.body && document.body.style && document.body.style.overflow === 'hidden') document.body.style.overflow = '';
+    } catch (eOv) {}
     var p = parse();
     var name = p[0] || 'home';
     /* أول مرة: مفيش شخصية محفوظة → شاشة الاختيار، إلا لو رايح لوحة الأبوين */
