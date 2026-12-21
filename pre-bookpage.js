@@ -211,8 +211,17 @@
     box.setAttribute('data-finish', '1');
     box.style.cssText = 'margin:10px 0 4px;padding:12px;border-radius:16px;background:#FFFDF8;border:1.5px solid #E8C15A;text-align:center';
     var t = document.createElement('div');
-    /* عدد الخطوات اللي خلّصها، مش النجوم — النجمة الحقيقية في الهيدر. */
-    t.textContent = 'خلّصت ' + ar(n) + ' خطوة';
+    /* n = نجوم الكلمات اللي كسبها في صفحة الكتاب. الكارت كان بيقول «خطوة»
+       وهو بيعدّ نجوم، فالطفل يشوف «خلّصت ٤ خطوة ★★★★» والدرس ٨ خطوات.
+       دلوقتي بيقول النجوم وبيقول مجموع خطوات الدرس جنبها. */
+    var _totalSteps = 0;
+    try {
+      var _sw = wrap.closest ? wrap.closest('.steps') : null;
+      _totalSteps = _sw ? _sw.querySelectorAll('.step-dot').length : 0;
+    } catch (eTS) {}
+    t.textContent = _totalSteps > 0
+      ? ('خلّصت ' + ar(n) + ' نجمة من ' + ar(_totalSteps) + ' خطوة')
+      : ('خلّصت ' + ar(n) + ' نجمة');
     t.style.cssText = 'font-size:15px;font-weight:900;color:#3B3226;margin-bottom:6px';
     box.appendChild(t);
     var st = document.createElement('div');

@@ -3699,12 +3699,11 @@ const CURRICULUM = [
       stepWrite = el('div', 'step-card');
       stepWrite.appendChild(TracePad({ guide: dig, title: '✍️ اكتب الرقم بإيدك', note: 'اكتب الرقم بإيدك', onDone: function () { _padDone(stepWrite); } }));
     } else if (window.TracePad && f.level.id === 'pre' && ls.kind === 'مهارة يد') {
-      var g = 'free';
-      if (/المستقيم/.test(ls.title)) g = 'line-v';
-      else if (/المايل/.test(ls.title)) g = 'line-d';
-      else if (/الدواير|دواير/.test(ls.title)) g = 'circle';
+      /* مهارات اليد كتابة حرة: مفيش شبح نصي خالص.
+         قبل كده كان بيتبعت 'free' كنص، فالكلمة الإنجليزية «free» كانت
+         بتترسم كالشكل اللي الطفل بيتتبعه وتظهر في المدح. */
       stepWrite = el('div', 'step-card');
-      stepWrite.appendChild(TracePad({ guide: g, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك', onDone: function () { _padDone(stepWrite); } }));
+      stepWrite.appendChild(TracePad({ free: true, title: '✍️ جرّبها بإيدك', note: 'ارسم على الشاشة بإصبعك', onDone: function () { _padDone(stepWrite); } }));
     }
 
     /* ٤) العب واتكلم — المايك والنجمة */

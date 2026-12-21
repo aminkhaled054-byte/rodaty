@@ -50,7 +50,9 @@
     }
     var box = el('div', 'tp-box');
     /* الحرف نص حقيقي في الـDOM (مش مرسوم على الكانفس) — والكانفس شفاف فوقه */
-    var ghost = el('div', 'tp-ghost', String(opts.guide || ''));
+    /* كتابة حرة: مفيش شبح نصي ولا ماسك حرف — الطفل بيرسم بإيده والنجاح بطول الرسم */
+    var freeDraw = !!opts.free || !opts.guide;
+    var ghost = el('div', 'tp-ghost', freeDraw ? '' : String(opts.guide || ''));
     ghost.setAttribute('aria-hidden', 'true');
     box.appendChild(ghost);
     var cv = document.createElement('canvas');
@@ -410,6 +412,15 @@
     function advance(x, y) {
       var p = project(x, y);
       handle.x = p.x; handle.y = p.y;
+      if (freeDraw) {
+        /* النجاح بطول الخط المرسوم: ٢٤٠ بكسل كفاية لطفل ٤ سنين */
+        if (_fdX != null) _fdLen += Math.sqrt((p.x - _fdX) * (p.x - _fdX) + (p.y - _fdY) * (p.y - _fdY));
+        _fdX = p.x; _fdY = p.y;
+        try { cv.setAttribute('data-fdlen', String(Math.round(_fdLen))); } catch (eFL) {}
+        paint();
+        if (_fdLen >= 240) success();
+        return;
+      }
       var touched = false;
       /* الخرزة بتتلوّن لما الإيد تعدّي نقطتها على المسار — بغض النظر عن مدى قربها */
       while (nextIdx < beads.length && beads[nextIdx].pidx <= p.idx) { beads[nextIdx].on = true; nextIdx++; touched = true; }
@@ -482,6 +493,7 @@
     var TOL = 12;               /* تسامح ١٢px حوالين الحرف */
     var maskA = null, maskCount = 0, samples = [], inkCtx2 = null, cov = 0, lastCovT = 0;
     var ring = null;
+    var _fdLen = 0, _fdX = null, _fdY = null;   /* طول الرسم في الوضع الحر */
 
     function makeRing() {
       try { var old = box.querySelectorAll('.tp-ring'); for (var oi = 0; oi < old.length; oi++) old[oi].parentNode.removeChild(old[oi]); } catch (eR) {}
@@ -645,7 +657,13 @@
       if (!dragging) return;
       e.preventDefault();
       var p = pos(e);
+      if (freeDraw) {
+        /* كتابة حرة: النجاح بطول الخط المرسوم (٢٤٠ بكسل) — مفيش حبر يتقاس */
+        _fdLen += Math.sqrt((p.x - lastX) * (p.x - lastX) + (p.y - lastY) * (p.y - lastY));
+        try { cv.setAttribute('data-fdlen', String(Math.round(_fdLen))); } catch (eFD2) {}
+      }
       strokeTo(p.x, p.y, false);
+      if (freeDraw && !fired && _fdLen >= 240) { fired = true; try { success(); } catch (eFS) {} }
       var now = Date.now();
       if (now - lastCovT > 120) {
         lastCovT = now;
