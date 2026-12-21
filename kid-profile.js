@@ -196,6 +196,8 @@
       im.alt = '';
       im.width = 72; im.height = 72;
       im.style.cssText = 'width:72px;height:72px;border-radius:50%;object-fit:cover;background:#F6F1E7';
+      /* لو صورة الشخصية مش بتحمّل: الشخصية تختفي — أيقونة صورة مكسورة أسوأ من مفيش شخصية */
+      im.onerror = function () { try { b.style.display = 'none'; } catch (eE) {} };
       var nm = el('span', null, label);
       nm.style.cssText = 'font-size:16px;font-weight:900;color:#3E3226';
       var tick = el('span', 'kid-tick', id === pick ? '✅' : '');

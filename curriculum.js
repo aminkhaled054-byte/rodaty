@@ -3329,9 +3329,9 @@ const CURRICULUM = [
             /* المايك ما يتخطّاش (قاعدة أمين): «التالي» مقفول لحد ما ASR يقبل الكلمة
                أو الطفل يدوس «قلتها ✓». في شبكة أمان بعد ٢٥ ثانية عشان مفيش طريق مسدود. */
             { node: step3, todo: 'انطق الحرف بصوتك' },
-            { node: step2, todo: 'اكتب الحرف بإيدك' },
-            { node: playBox, todo: 'العب اللعبتين' }   /* الرقم لازم يطابق preSeq (بالونات + فين حرف X؟) */
-            /* خطوة الاختبار اتشالت من الدرس: التعلّم صفحة، والاختبار صفحة (البطاقة الفاصلة بتوصلهم) */
+            { node: step2, todo: 'اكتب الحرف بإيدك' }
+            /* قرار أمين (٢١/١٢): خطوة «العب» خرجت من الدرس بالكامل — مش خطوة ومش في العدّاد.
+               الألعاب مكانها تاب الألعاب. والاختبار شاشته بعد البطاقة الفاصلة #/bridge. */
           ]
         : [
             { node: step1, todo: 'اسمع الحرف' },
@@ -3347,8 +3347,7 @@ const CURRICULUM = [
         /* ترقيم وعناوين الخطوات بالترتيب الجديد */
         var _h3 = step3.querySelector('.step-h'); if (_h3) _h3.textContent = '٢) انطق الحرف';
         var _h2 = step2.querySelector('.step-h'); if (_h2) _h2.textContent = '٣) اكتب';
-        var _hp = playBox.querySelector('.step-h'); if (_hp) _hp.textContent = '٤) العب';
-        var _ht = testBox.querySelector('.step-h'); if (_ht) _ht.textContent = '٥) اختبار النجوم';
+        var _ht = testBox.querySelector('.step-h'); if (_ht) _ht.textContent = 'اختبار النجوم';
         try {
           var _sub = testBox.querySelector('.test-sub');
           if (!_sub) {

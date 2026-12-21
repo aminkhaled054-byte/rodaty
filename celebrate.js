@@ -88,6 +88,12 @@ var Celebrate = (function () {
     var host = o.host;
     if (!host) return null;
     if (host.__celebDone && host.__celebDone.isConnected) return host.__celebDone;
+    /* حارس مزدوج: أوفرلاي واحد بس على الشاشة. قبل كده كان نداء تاني بيعمل أوفرلاي
+       جديد فوق القديم — فكان «كمّل» يقفل واحد ويظهر اللي تحته (شكله إن الشاشة رجعت). */
+    try {
+      var _live = document.querySelector('.cel-overlay');
+      if (_live) { host.__celebDone = _live; return _live; }
+    } catch (eLive) {}
     /* الحارس القديم كان بيحفظ true ويتشيّك .isConnected ⇒ عمره ما منع نداء تاني.
        بقى بيحفظ العنصر نفسه، فالحارس بيشتغل فعلًا. */
     hideNext();

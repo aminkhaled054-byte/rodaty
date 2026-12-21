@@ -1,22 +1,33 @@
 import { spawn } from 'child_process';
 import puppeteer from 'puppeteer-core';
-const CHROME='/opt/google/chrome/chrome', PORT=9234, B='http://127.0.0.1:'+PORT;
+const CHROME='/opt/google/chrome/chrome';
+const LIVE='https://hamza.187-127-85-232.sslip.io';
+const LOCAL='http://127.0.0.1:9301';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:process.cwd(),stdio:'ignore'}); await sleep(800);
+const srv=spawn('python3',['-m','http.server','9301'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(900);
 const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
-const page=await br.newPage(); await page.setViewport({width:390,height:844,hasTouch:true});
-await page.setRequestInterception(true);
-page.on('request', r=>{ if(/sw\.js/.test(r.url())) r.abort().catch(()=>{}); else r.continue().catch(()=>{}); });
-async function go(u){ try{ await page.goto(u,{waitUntil:'domcontentloaded',timeout:20000}); }catch(e){} }
-await go(B+'/index.html?t='+Date.now());
-try{ await page.evaluate(()=>{ localStorage.clear(); localStorage.setItem('rodaty_player','hamza'); localStorage.setItem('rodaty_kid',JSON.stringify({who:'hamza',name:''})); }); }catch(e){}
-for (const r of ['pre-numbers/0','pre-colors/0','pre-quran/0']) {
-  await go(B+'/index.html?t='+Date.now()+'#/dars/'+r);
-  const samples=[];
-  for (const w of [200,500,1000,3000,6000]) {
-    await sleep(w - (samples.length? [200,500,1000,3000,6000][samples.length-1] : 0));
-    samples.push(await page.evaluate(()=>{ const m=(document.querySelector('.stp-n')||{}).textContent||'—'; return m.replace(/\s+/g,''); }));
-  }
-  console.log(r+' → '+samples.join(' | '));
+async function probe(base,label){
+  const page=await br.newPage(); await page.setViewport({width:390,height:780,deviceScaleFactor:1});
+  await page.evaluateOnNewDocument(()=>{ try{ localStorage.setItem('rodaty.srv.guest','1'); localStorage.setItem('hamza.student.name','حمزة'); }catch(e){} });
+  await page.goto(base+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'});
+  await sleep(5000);
+  await page.evaluate(()=>{ const b=[...document.querySelectorAll('button,[role=button],.char,.kid')].find(x=>/حمزة/.test(x.textContent||'')); if(b)b.click(); });
+  await sleep(2200);
+  await page.evaluate(()=>{ try{App.go('#/dars/pre-letters/0');}catch(e){} });
+  await sleep(3200);
+  const r = await page.evaluate(()=>{
+    const w=document.querySelector('.steps');
+    const dots=[...document.querySelectorAll('.steps .step-dot, .steps-bar .step-dot')].length;
+    const hdr=(document.querySelector('.steps-lbl, .steps .stp-n')||{}).textContent||'';
+    const nodes=[...document.querySelectorAll('.step-node')];
+    const names=nodes.map(n=>{ const h=n.querySelector('.step-h'); return h?(h.textContent||'').trim():((n.dataset&&n.dataset.todo)||'?'); });
+    return { len: w&&w.__len?w.__len():null, dots, hdr:hdr.replace(/\s+/g,' ').trim(), names,
+      playInSteps: nodes.some(n=>n.querySelector&&n.querySelector('.play-seq')),
+      overlays: document.querySelectorAll('.cel-overlay').length };
+  });
+  console.log(label+' '+JSON.stringify(r));
+  await page.close();
 }
+await probe(LOCAL,'LOCAL');
+await probe(LIVE,'LIVE');
 await br.close(); srv.kill();
