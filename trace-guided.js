@@ -311,7 +311,6 @@
         var q = gPath[gIdx].p;
         if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol) {
           gPassed.push(q); gIdx++; moved = true;
-          dotTick();
         }
         else break;
       }
@@ -631,7 +630,10 @@
     }
     function tick() { haptic([12, 20, 12]); try { if (soundOn() && window.Sound && Sound.sfx) { (Sound.sfx.popEnd || Sound.sfx.pop).call(Sound.sfx); } } catch (e) {} }
 
+    var _firedFor = -1;
     function completeStroke() {
+      if (_firedFor === si) return;   /* ضربة واحدة = نداء واحد، مهما تكرر الحدث */
+      _firedFor = si;
       tick();
       si++; idx = 0;
       try { if (typeof opts.onStroke === 'function') opts.onStroke(si, strokes.length); } catch (eOS) {}
