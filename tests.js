@@ -602,7 +602,8 @@
       var nh = nextHashFor(backHash);
       /* النتيجة الضعيفة: الأولوية إنه يعيد، مش إنه يعدّي */
       var nx = null;
-      if (nh) {
+      /* النتيجة الضعيفة: مفيش «الدرس اللي بعده» — الأولوية إعادة الدرس (قرار المالك) */
+      if (nh && (full || mid)) {
         nx = el('button', 'ts-btn' + (full ? '' : ' alt'), 'الدرس اللي بعده ←');
         nx.type = 'button';
         nx.onclick = function () { App.go(nh); };
