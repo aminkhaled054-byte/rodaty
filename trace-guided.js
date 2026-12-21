@@ -257,7 +257,7 @@
 
     var inkPts = [], moveT = 0;
     /* السحب الموجّه: الطفل بيسحب النقطة على مسارها بالترتيب */
-    var gPath = null, gIdx = 0, gPassed = [], gL = 0, sCur = 0, missN = 0;
+    var gPath = null, gIdx = 0, gPassed = [];
     function buildGuide() {
       var gm = glyphGeom(gch, box * 0.92), comps = dotsFor(gch);
       if (!gm || !comps) return null;
@@ -268,12 +268,6 @@
           flat.push({ p: [S / 2 + gm.k * (q[0] - gm.cx), S / 2 - gm.k * (q[1] - gm.cy)], c: ci });
         });
       });
-      var acc = 0;
-      for (var fi = 0; fi < flat.length; fi++) {
-        if (fi > 0) acc += Math.hypot(flat[fi].p[0] - flat[fi - 1].p[0], flat[fi].p[1] - flat[fi - 1].p[1]);
-        flat[fi].s = acc;
-      }
-      gL = acc; sCur = 0; missN = 0;
       gPath = flat; gIdx = 0; gPassed = []; window.__guide = flat;
       return flat;
     }
@@ -341,52 +335,22 @@
     }
 
     /* تقدّم المقبض: النقطة الجاية بتتعلّم لو الإصبع قرب منها */
-    function segAt(s) { var i = 0; while (i < gPath.length - 1 && gPath[i + 1].s <= s) i++; return i; }
     function advance() {
       if (!gPath) buildGuide();
-      if (!gPath || gPath.length < 2) return;
-      var tol = Math.max(18, S * 0.10);
-      var i0 = segAt(sCur);
-      var K = Math.max(2, Math.round((gPath.length - 1) * 0.25));
-      var kEnd = Math.min(gPath.length - 2, i0 + K), best = null;
-      var from = Math.max(0, inkPts.length - 12);
-      for (var k = Math.max(0, i0 - 1); k <= kEnd; k++) {
-        var a1 = gPath[k].p, b1 = gPath[k + 1].p;
-        var dx = b1[0] - a1[0], dy = b1[1] - a1[1], L2 = dx * dx + dy * dy;
-        if (L2 < 1e-6) continue;
-        for (var pi = from; pi < inkPts.length; pi++) {
-          var q = inkPts[pi]; if (!q) continue;
-          var tt = ((q[0] - a1[0]) * dx + (q[1] - a1[1]) * dy) / L2;
-          if (tt < 0) tt = 0; if (tt > 1) tt = 1;
-          var d = Math.hypot(q[0] - (a1[0] + dx * tt), q[1] - (a1[1] + dy * tt));
-          var s = gPath[k].s + Math.sqrt(L2) * tt;
-          if (!best || d < best.d) best = { d: d, s: s };
+      if (!gPath) return;
+      var tol = Math.max(14, S * 0.075);
+      var guard = 0;
+      while (gIdx < gPath.length && guard++ < 40) {
+        var q = gPath[gIdx].p, hit = false;
+        for (var i = 0; i < inkPts.length; i++) {
+          var a = inkPts[i]; if (!a) continue;
+          if (Math.hypot(a[0] - q[0], a[1] - q[1]) <= tol) { hit = true; break; }
         }
-      }
-      if (best && best.d <= tol) {
-        missN = 0;
-        if (best.s > sCur) sCur = best.s;
-      } else {
-        missN++;
-        /* احتياطي محدود: الإصبع قريب من المسار بس مش على مقطع في النافذة */
-        if (missN >= 2 && inkPts.length >= 2 && best && best.d <= Math.max(60, S * 0.20)) {
-          var p1 = inkPts[inkPts.length - 1], p0 = inkPts[inkPts.length - 2];
-          if (p1 && p0) {
-            var mv = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
-            var si = segAt(sCur), A = gPath[si].p, B2 = gPath[Math.min(si + 1, gPath.length - 1)].p;
-            var tx = B2[0] - A[0], ty = B2[1] - A[1], tl = Math.hypot(tx, ty) || 1;
-            var vx = p1[0] - p0[0], vy = p1[1] - p0[1], vl = Math.hypot(vx, vy) || 1;
-            if ((vx * tx + vy * ty) / (tl * vl) > 0.3) sCur = Math.min(gL, sCur + mv * 0.9);
-          }
-        }
-      }
-      var n = 0;
-      while (n < gPath.length && gPath[n].s <= sCur + 0.5) n++;
-      if (n > gIdx) {
+        if (!hit) break;
+        gIdx++;
         try { if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (eS) {}
-        gIdx = n;
       }
-      window.__gIdx = gIdx; window.__s = Math.round(sCur); window.__L = Math.round(gL); window.__miss = missN;
+      window.__gIdx = gIdx;
     }
 
     function draw() {
