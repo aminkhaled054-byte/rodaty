@@ -470,6 +470,7 @@
               if (gPath[gi].c !== curC) { seg = seg2.slice(); flush(); seg2 = []; curC = gPath[gi].c; }
               seg2.push(gPath[gi].p);
             }
+            if (gIdx < gPath.length) seg2.push(gPath[gIdx].p);   /* الحبر يوصل لمركز المقبض */
             seg = seg2.slice(); flush();
           }
           ctx.restore();
