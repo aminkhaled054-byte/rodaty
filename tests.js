@@ -281,6 +281,17 @@
 
   function hear(text, fallbackLetter) {
     var t = String(text == null ? '' : text).trim();
+    /* سؤال «إيه اسم الحرف ده: «أ»؟» — الكليب المسجّل بيتكلم اسم الحرف جوّه السؤال نفسه،
+       فالطفل بيسمع الإجابة قبل ما يختار. بنشيل الجزء اللي فيه الحرف قبل أي صوت. */
+    try {
+      if (/اسم الحرف/.test(t)) {
+        var _g = t.replace(/[:：]?\s*«[^»]*»/g, '').replace(/\s+/g, ' ').trim();
+        if (_g) {
+          if (window.Speak && Speak.arabic) { try { if (Speak.arabic(_g)) return true; } catch (eSG) {} }
+          return false;
+        }
+      }
+    } catch (eQN) {}
     /* الكليب المسجّل الأول — النص الحرفي هو اللي بيتكلم */
     try {
       var rec = window.__SMAP && window.__SMAP[t];
@@ -546,7 +557,9 @@
     try { if (window.Mascot && Mascot.big) m.appendChild(Mascot.big(96)); } catch (eM) {}
     card.appendChild(m);
     card.appendChild(el('div', 'br-h', 'خلصت التعلّم يا ' + nm + '!'));
-    card.appendChild(el('div', 'br-s', (t ? ('درس ' + t + ' خلص') : 'الدرس خلص') + (n ? (' — جاهز لاختباره؟ ' + ar(n) + ' أسئلة') : '')));
+    /* رقم واحد بس في الشاشة: «٣ أسئلة» هنا كانت بتتعارض مع «جولة ١ من ٥» بتاعة اللعبة
+       اللي بتشتغل في نفس الشاشة. اللعبة بتقول جولاتها، والاختبار بيقول سؤاله لما يبدأ. */
+    card.appendChild(el('div', 'br-s', (t ? ('درس ' + t + ' خلص') : 'الدرس خلص')));
     var go = el('button', 'br-btn', 'ابدأ الاختبار');
     go.type = 'button';
     go.onclick = function () { App.go('#/test/' + lessonId); };
@@ -610,8 +623,9 @@
     try {
       play.style.display = 'none';
       go.style.display = 'none';
-      back.className = 'br-back-sm';
-      back.textContent = '↩︎ ارجع للدرس';
+      /* «ارجع للدرس» اتشال من نص الشاشة — الرجوع من سهم الهيدر زي أي شاشة. */
+      back.style.display = 'none';
+
       var autoNote = el('div', 'br-s br-auto', 'يلا نلعب اللعبة…');
       card.insertBefore(autoNote, play);
       var hasQuiz = false;
@@ -641,11 +655,11 @@
     } catch (eAuto) {}
     try {
       var st = document.createElement('style');
-      st.textContent = '.br-screen{display:flex;align-items:center;justify-content:center;padding:18px}'
-        + '.br-card{background:#FFFDF7;border:2px solid #EADFC8;border-radius:26px;padding:22px 18px;text-align:center;width:100%;max-width:330px;box-shadow:0 8px 26px rgba(90,70,40,.10)}'
-        + '.br-mascot{display:flex;justify-content:center;margin-bottom:6px}'
-        + '.br-h{font-size:22px;font-weight:900;color:#2F6F63;margin:6px 0 4px}'
-        + '.br-s{font-size:14px;color:#6B5B4B;margin-bottom:16px;line-height:1.6}'
+      st.textContent = '.br-screen{display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(132px + env(safe-area-inset-bottom))}'
+        + '.br-card{background:#FFFDF7;border:2px solid #EADFC8;border-radius:26px;padding:14px 14px 10px;text-align:center;width:100%;max-width:330px;box-shadow:0 8px 26px rgba(90,70,40,.10);max-height:calc(100dvh - 150px);overflow-y:auto}'
+        + '.br-mascot{display:flex;justify-content:center;margin-bottom:2px;transform:scale(.72);transform-origin:center}'
+        + '.br-h{font-size:19px;font-weight:900;color:#2F6F63;margin:2px 0 2px}'
+        + '.br-s{font-size:13px;color:#6B5B4B;margin-bottom:8px;line-height:1.5}'
         + '.br-btn{width:100%;border:0;border-radius:18px;padding:15px;font-size:17px;font-weight:900;background:#2F6F63;color:#fff;margin-top:8px;font-family:inherit}'
         + '.br-btn.alt{background:#FFF3D6;color:#8A5A0B;border:2px solid #F5D48A}'
         + '.br-btn.play{background:#FFC53D;color:#4A3427;border:2px solid #E0A200}'
