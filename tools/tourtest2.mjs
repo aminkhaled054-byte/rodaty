@@ -28,8 +28,8 @@ async function snap(idx,title,note){ await sleep(700);
 await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(5200);
 await page.evaluate(()=>{ const b=[...document.querySelectorAll('button,[role=button],.char,.kid')].find(x=>/حمزة/.test(x.textContent||'')); if(b)b.click(); }); await sleep(2400);
 await page.evaluate(()=>{ try{App.go('#/test/pre-let-0');}catch(e){} }); await sleep(3200);
-await snap(7,'شاشة الاختبار — السؤال الأول','');
-let idx=8, guard=0;
+await snap(10,'شاشة الاختبار — السؤال الأول','');
+let idx=11, guard=0;
 while(guard++<16){
   let s=await state();
   if(s.done) break;

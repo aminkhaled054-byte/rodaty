@@ -1,9 +1,11 @@
 import puppeteer from 'puppeteer-core';
 import fs from 'fs';
+import { spawn } from 'child_process';
 const CHROME='/opt/google/chrome/chrome';
-const B='https://hamza.187-127-85-232.sslip.io';
+const B=process.env.BASE||'https://hamza.187-127-85-232.sslip.io';
 const OUT='/downloads/rodaty-cron/repo/tour/pre-alef';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=process.env.BASE?spawn('python3',['-m','http.server','9302'],{cwd:process.cwd(),stdio:'ignore'}):null; if(srv) await sleep(900);
 const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
 const page=await br.newPage(); await page.setViewport({width:390,height:844,deviceScaleFactor:1});
 await page.evaluateOnNewDocument(()=>{
@@ -68,5 +70,5 @@ for(let q=0;q<7;q++){
   await snap(n++, 'اختبار — '+((st.prog||'').replace(/\s+/g,' ').trim()||('سؤال '+(q+1))), '');
 }
 console.log('LEN '+len+' SHOTS '+data.length);
-fs.writeFileSync('/downloads/rodaty-cron/repo/tools/tour-data.json', JSON.stringify({base:B,ver:'hamza-v627',len,data},null,1));
-await br.close();
+fs.writeFileSync('/downloads/rodaty-cron/repo/tools/tour-data.json', JSON.stringify({base:B,ver:'hamza-v629',len,data},null,1));
+await br.close(); if(srv) srv.kill();
