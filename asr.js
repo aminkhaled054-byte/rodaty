@@ -168,7 +168,7 @@
       }, function () { return { ok: false, error: 'network' }; });
       var verP = Promise.race([
         refP,
-        new Promise(function (r) { setTimeout(function () { r({ timeout: true }); }, 2500); })
+        new Promise(function (r) { setTimeout(function () { r({ timeout: true }); }, 1500); })
       ]);
       return verP.then(function (ver) {
         if (ver && typeof ver.ok === 'boolean') {
@@ -187,7 +187,7 @@
             early = true;
             return Promise.race([
               asrSettled,
-              new Promise(function (r) { setTimeout(function () { r(null); }, 6000); })
+              new Promise(function (r) { setTimeout(function () { r(null); }, 1500); })
             ]).then(function (asr) {
               if (asr && asr.ok) {
                 return { ok: true, heard: asr.text || asr.heard || '', text: asr.text || asr.heard || '',
@@ -211,7 +211,7 @@
              حتى لو DTW رفض. */
           return Promise.race([
             asrSettled,
-            new Promise(function (r) { setTimeout(function () { r(null); }, 6000); })
+            new Promise(function (r) { setTimeout(function () { r(null); }, 1500); })
           ]).then(function (asr) {
             if (asr && asr.ok) {
               return { ok: true, heard: asr.text || asr.heard || '', text: asr.text || asr.heard || '',
