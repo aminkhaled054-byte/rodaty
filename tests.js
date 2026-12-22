@@ -528,17 +528,13 @@
                 if (_isNameWrong) {
                   /* التسلسل بصوت التطبيق: غلط · ده حرف · اسم الحرف اللي داس عليه ·
                      وإحنا بندور على حرف · اسم الحرف الصح · جرّب تاني */
-                  var _seq = ['ui-wrong2', 'conn-deh-harf', nameClip(label), 'conn-bendawwar', nameClip(q.answer), 'game-try-again']
-                    .filter(function (k) { return k && (!Voice.has || Voice.has(k)); });
-                  if (Voice.seq && _seq.length) Voice.seq(_seq, {});
+                  if (window.playWrong) window.playWrong(nameClip(label), nameClip(q.answer), { letters: true });
                   else if (Voice.play) Voice.play('ui-wrong2', {});
                 } else {
                   /* أسئلة الكلمات: «غلط» ← كليب الكلمة اللي داس عليها ← «جرّب تاني» */
                   var _wk2 = null;
                   try { if (Voice.wordKey) _wk2 = Voice.wordKey(label); } catch (eWK) {}
-                  var _seq2 = ['ui-wrong2', _wk2, 'game-try-again']
-                    .filter(function (k) { return k && (!Voice.has || Voice.has(k)); });
-                  if (Voice.seq && _seq2.length) Voice.seq(_seq2, {});
+                  if (window.playWrong) window.playWrong(_wk2, null, { letters: false });
                   else { try { Voice.play('ui-wrong2', {}); } catch (eWr2) {} }
                 }
               }

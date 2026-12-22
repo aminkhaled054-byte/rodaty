@@ -207,7 +207,7 @@ var Game = (function () {
       try { if (window.Celebrate) Celebrate.flyStar(btn); } catch (eFs2) {}
       if (window.Praise) Praise.show();
     } else {
-      Sound.sfx.bad();
+      /* مفيش «جرّب تاني» هنا — التسلسل الموحّد (playWrong) هو اللي بينطق الغلط كله */
       flash(host, 'جرّب تاني', false);
       try { if (window.Celebrate) Celebrate.miss(btn, 'جرّب تاني'); } catch (eM) {}
       try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
@@ -424,10 +424,13 @@ var Game = (function () {
           else {
             /* الطفل لازم يسمع الحرف اللي داس عليه الأول، وبعدها «جرّب تاني» —
                كان بيسمع «جرّب تاني» بس ومش بيعرف هو داس على إيه. */
+            /* نفس تسلسل الاختبار بالظبط: غلط · ده حرف (اللي داس) · بندور على حرف (الصح) */
             try {
-              var _wk3 = (window.Voice && Voice.letterKey) ? Voice.letterKey(L.ch) : null;
-              if (_wk3) Voice.play(_wk3, { onEnd: function () { try { Sound.sfx.softWrong(); } catch (eSW1) {} } });
-              else Sound.sfx.softWrong();
+              var _pk = (window.Voice && Voice.letterKey) ? Voice.letterKey(L.ch) : null;
+              var _ck = (window.Voice && Voice.letterKey) ? Voice.letterKey(target.ch) : null;
+              if (window.playWrong) window.playWrong(_pk, _ck, { letters: true });
+              else if (_pk && window.Voice) Voice.play(_pk, {});
+              try { flash(host, 'غلط — ده حرف «' + L.ch + '»، وإحنا بندور على حرف «' + target.ch + '»', false); } catch (eF2) {}
             } catch (eW2) { try { Sound.sfx.softWrong(); } catch (eW3) {} }
           }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });

@@ -67,6 +67,29 @@ const Voice = (function () {
   }
   window.__voiceNotReady = notReady;
 
+  /* مصدر واحد لتسلسل «إجابة غلط» — يستخدمه الاختبار واللعبة مع بعض:
+     غلط · ده حرف (اللي داس عليه) · وإحنا بندور على حرف (الصح) · جرّب تاني
+     pressedKey/correctKey = مفاتيح كليبات (letter-* أو name-*). */
+  window.playWrong = function (pressedKey, correctKey, o) {
+    o = o || {};
+    var seq = ['ui-wrong2'];
+    if (o.letters) {
+      seq.push('conn-deh-harf');
+      if (pressedKey) seq.push(pressedKey);
+      seq.push('conn-bendawwar');
+      if (correctKey) seq.push(correctKey);
+    } else if (pressedKey) {
+      seq.push(pressedKey);
+    }
+    seq.push('game-try-again');
+    try {
+      var plan = seq.filter(function (k) { return k && (!window.Voice || !Voice.has || Voice.has(k)); });
+      if (Voice.seq && plan.length) return Voice.seq(plan, {});
+      if (Voice.play) return Voice.play('ui-wrong2', {});
+    } catch (e) {}
+    return null;
+  };
+
   function play(key, opts) {
     opts = opts || {};
     try {
