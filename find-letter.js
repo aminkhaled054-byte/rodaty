@@ -430,8 +430,12 @@
         var h = Math.floor((boxH - gap * (n - 1)) / n);
         h = Math.max(78, Math.min(190, h));
         /* لو الصورة ٨٠px مش داخلة، الكروت تكبر ويبقى فيه سكرول بسيط جوه الصندوق */
+        /* v907: الحد الأدنى للكارت (١٢٦px) يتطبق بس لو الحاوية تقدر تشيله.
+           على ٣٦٠×٦٤٠ الحاوية ٢٩٢px والحد الأدنى بيفرض ٣٩٤px ⇒ ١٠٢px مخفي.
+           لو مش قادر يشيله، الكروت بتتقسم على المساحة المتاحة والصورة بتصغر معاها. */
         var _minCard = 80 + 26 + 20;
-        if (h < _minCard) { h = _minCard; try { cardsBox.style.overflowY = 'auto'; } catch (eOV) {} }
+        var _fitsMin = boxH >= (_minCard * n + gap * (n - 1));
+        if (h < _minCard && _fitsMin) { h = _minCard; try { cardsBox.style.overflowY = 'auto'; } catch (eOV) {} }
         _cards.forEach(function (c) {
           /* v878: الارتفاع النهائي بيتحسب الأول (بما فيه حد الصورة ٨٠px) وبعدين يتكتب —
              قبل كده كنا بنكتب الارتفاع القديم وبعدين نكبّر الصورة فتطلع بره الكارت. */
