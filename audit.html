@@ -41,6 +41,18 @@
 
   function setSum(t) { sumEl.textContent = t; }
   function dump() { out.textContent = JSON.stringify({ summary: summary(), lessons: rows }, null, 1); }
+  function byBook() {
+    var m = {};
+    rows.forEach(function (r) {
+      var k = r.level + '/' + r.path.split('/')[0];
+      m[k] = m[k] || { book: r.path.split('/')[0], level: r.level, total: 0, complete: 0, broken: 0, missing: {} };
+      m[k].total++;
+      if (r.complete) m[k].complete++;
+      if (r.err) m[k].broken++;
+      (r.missing || []).forEach(function (x) { m[k].missing[x] = (m[k].missing[x] || 0) + 1; });
+    });
+    return m;
+  }
   function summary() {
     var s = { total: rows.length, withGame: 0, withImage: 0, withAudio: 0, withStar: 0, complete: 0 };
     rows.forEach(function (r) {
@@ -49,6 +61,7 @@
       if (r.audio > 0) s.withAudio++;
       if (r.starStep != null) s.withStar++;
       if (r.complete) s.complete++;
+      if (r.err) s.broken = (s.broken || 0) + 1;
     });
     return s;
   }
@@ -68,7 +81,10 @@
       if (w.Sound) { w.Sound.setEnabled(false); w.Sound.sfx = function () {}; w.Sound.ui = function () {}; }
       if (w.Celebrate && w.Celebrate.win) w.Celebrate.win = function () {};
     } catch (e0) {}
-    await sleep(1200);
+    /* فهرس الأصوات لازم يكون محمّل قبل القياس: Voice.bind بيخفي الزرار لحد
+       ما يتأكد إن الكليب موجود، فبدون كده كل الأزرار تتحسب مقفولة. */
+    try { if (w.Voice && w.Voice.loadIndex) await w.Voice.loadIndex(); } catch (eIX) {}
+    await sleep(900);
     /* CURRICULUM معرّفة بـ const في السكربتات ⇒ مش على window.
        لازم تتقرا من نطاق الإطار نفسه. */
     var CUR = null;
@@ -116,6 +132,7 @@
     setSum('تم — ' + JSON.stringify(summary()));
     document.getElementById('state').textContent = 'جاهز';
     dump();
+    try { window.__AUDIT_RESULT = { summary: summary(), books: byBook(), lessons: rows }; } catch (eW) {}
     try { w.__AUDIT = { summary: summary(), lessons: rows }; } catch (eA) {}
   }
 
@@ -131,6 +148,10 @@
       var sec = w.App && w.App.Screens && w.App.Screens.dars ? w.App.Screens.dars(job.book, job.idx) : null;
       if (!sec) { rec.err = 'no-screen'; return rec; }
       host.appendChild(sec);
+      /* الشاشة المضافة يدويًا مش بتاخد كلاس التفعيل بتاع الراوتر، فبتفضل
+         display:none — وبكده كل فحوص الظهور (زرار صوت/تداخل) بتفشل.
+         بنفعّلها إجباريًا والحاوية نفسها مخفية بـvisibility. */
+      try { sec.style.setProperty('display', 'block', 'important'); sec.classList.add('is-active'); } catch (eD) {}
       await sleep(30);
       var wrap = sec.__stepsWrap || host.querySelector('.steps');
       var cards = [].slice.call(host.querySelectorAll('.step-card'));
@@ -148,7 +169,18 @@
         /* صورة */
         if (c.querySelector('img,svg,canvas')) rec.image = true;
         /* صوت */
-        rec.audio += c.querySelectorAll('[data-say],.step-hear,button[data-key],.ge-host audio').length;
+        /* الصوت: زرار مسموع فعلاً. Voice.bind بيخفي الزرار لحد ما يتأكد إن الكليب
+           موجود — فالظاهر = كليب حقيقي. (كان بيعدّ .say-btn ناقص) */
+        var _au = [].slice.call(c.querySelectorAll('.say-btn,.say-again,.step-hear,[data-say],button[data-key]'));
+        var _uniq = [];
+        _au.forEach(function (b) { if (_uniq.indexOf(b) < 0) _uniq.push(b); });
+        rec.audioAll = (rec.audioAll || 0) + _uniq.length;
+        /* Voice.bind بيحط display:'' لما الكليب موجود، ويسيبه none لما مفيش.
+           فالمعيار الصحيح هو display المحسوب — مش ظهور الكارت نفسه. */
+        /* Voice.bind بيحط display:'' على الزرار لما الكليب موجود، ويسيبه 'none'
+           لما مفيش. الـinline style هو الإشارة الموثوقة (getComputedStyle على
+           عنصر من إطار تاني بيرجع فاضي). */
+        _uniq.forEach(function (b) { if (b.style.display !== 'none') rec.audio++; });
         /* لعبة ظاهرة */
         var gh = c.querySelector('.ge-host');
         if (gh && gh.childElementCount > 0) {
@@ -172,7 +204,8 @@
           var gh2 = bd.querySelector('.ge-host') || g;
           rec.bridge = !!g;
           var t2 = gh2 ? (gh2.innerText || '').replace(/\s+/g, ' ').trim() : '';
-          rec.bridgeGame = !!(t2 && /جولة|لعبة|العب|دوس على/.test(t2));
+          var _gc = bd.querySelector('.br-game-card');
+          rec.bridgeGame = !!(_gc && _gc.childElementCount > 0) || !!(t2 && /جولة|لعبة|العب|دوس على/.test(t2));
           if (rec.bridgeGame) {
             rec.bridgeGameText = t2;
             rec.gameVisible = true;
@@ -182,7 +215,15 @@
       }
       /* صورة الدرس من الأصول */
       try { if (w.IMG_IDS && w.IMG_IDS[ls.id]) rec.image = true; } catch (eI) {}
-      rec.complete = !!(rec.image && rec.audio > 0 && rec.gameVisible && rec.starStep != null && rec.steps >= 5);
+      /* تعريف «الدرس الكامل» (قرار المالك ٢٢/١٢): خطوات + صورة + صوت + لعبة
+         موصّلة من البطاقة الفاصلة. خطوة النجمة **مش** شرط — بتفضل بيانات خام. */
+      rec.complete = !!(rec.image && rec.audio > 0 && rec.bridgeGame && rec.steps >= 3 && !rec.err);
+      rec.missing = [];
+      if (!rec.image) rec.missing.push('صورة');
+      if (!(rec.audio > 0)) rec.missing.push('صوت');
+      if (!rec.bridgeGame) rec.missing.push('لعبة');
+      if (!(rec.steps >= 3)) rec.missing.push('خطوات(' + rec.steps + ')');
+      if (rec.err) { rec.complete = false; rec.broken = true; rec.missing.push('خطأ'); }
     } catch (e) {
       rec.err = String(e && e.message || e).slice(0, 120);
     } finally {

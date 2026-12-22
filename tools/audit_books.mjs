@@ -1,0 +1,12 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10095';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage();
+await p.goto(`http://127.0.0.1:${PORT}/index.html`,{waitUntil:'domcontentloaded'}); await sleep(4000);
+const r=await p.evaluate(()=>{ const C=eval('(typeof CURRICULUM!=="undefined")?CURRICULUM:null');
+  const out=[]; C.forEach(lv=>(lv.subjects||[]).forEach(sj=>(sj.books||[]).forEach(bk=>out.push(lv.id+'\t'+bk.id+'\t'+((bk.lessons||[]).length))))); return out; });
+console.log(r.join('\n'));
+await br.close(); srv.kill();

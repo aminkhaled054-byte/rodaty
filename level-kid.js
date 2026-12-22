@@ -265,7 +265,21 @@
     bub.style.left = clampInCard(Math.round(pick.left), Math.round(pick.top), _w2, bh) + 'px';
     bub.style.top = Math.round(pick.top) + 'px';
   }
+  /* ممنوع الفقاعة العايمة على شاشة فيها مدح مكتوب أصلًا (الاختبار/اللعبة/البطاقة):
+     الطفل كان بيشوف مدحين في نفس اللحظة، والفقاعة كانت بتغطي زرار أو نص.
+     قرار المالك ٢٢/١٢: الفقاعة تتشال من الشاشات المليانة خالص. */
+  function praiseAlreadyThere() {
+    try {
+      if (document.body.classList.contains('game-mode')) return true;
+      var h = String(location.hash || '');
+      if (/^#\/(test|game|bridge|duel)\b/.test(h)) return true;
+      var fb = document.querySelector('.ts-fb, .ts-praise, .br-praise, .cel-praise');
+      if (fb && String(fb.textContent || '').trim().length > 3) return true;
+    } catch (e) {}
+    return false;
+  }
   function show(opts) {
+    if (praiseAlreadyThere()) { hide(); return; }
     var lv = level(), el = ensure();
     el.src = SPR[lv];
     place();
