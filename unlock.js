@@ -172,14 +172,10 @@
     App.Screens.game = function (key) {
       var LG = window.__lessonGame;
       if (LG && LG.kind === key && !isOpen(key)) return origGame.apply(App.Screens, arguments);
-      if (!isOpen(key)) {
-        var u = unlocker(key);
-        if (u) {
-          if (App.toast) App.toast('اللعبة دي بتتفتح بعد درس «' + u.lesson.title + '»');
-          App.go('#/games');
-          return App.el('section', 'screen');
-        }
-      }
+      /* v968: قبل كده كانت اللعبة المقفولة بترجّع الطفل على #/games — ستة أزرار ميتة.
+         دلوقتي الدوسة بتفتح اللعبة، والدرس بيفضل نصيحة على البطاقة بس. */
+      var u0 = (!isOpen(key)) ? unlocker(key) : null;
+      if (u0 && App.toast) App.toast('اللعبة دي ليها درس «' + u0.lesson.title + '»');
       return origGame.apply(App.Screens, arguments);
     };
   }
