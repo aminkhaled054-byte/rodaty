@@ -138,6 +138,12 @@
         try {
           var cb = card.getBoundingClientRect(), wb = wBox.getBoundingClientRect();
           rects.forEach(function (rc) {
+            var capOk = el('span', 'fl-okcap');
+            capOk.style.left = Math.round(rc.left - cb.left - 5) + 'px';
+            capOk.style.top = Math.round(rc.top - cb.top - 3) + 'px';
+            capOk.style.width = Math.round(rc.width + 10) + 'px';
+            capOk.style.height = Math.round(rc.height + 6) + 'px';
+            card.appendChild(capOk);
             var c = el('span', 'fl-word fl-word-ok', word);
             c.style.left = Math.round(wb.left - cb.left) + 'px';
             c.style.top = Math.round(wb.top - cb.top) + 'px';
@@ -232,6 +238,8 @@
         void card.offsetWidth;
         card.classList.add('is-shake');
         say.textContent = 'ده مش الحرف، دوّر على ' + letter;
+        try { say.style.display = 'block'; say.classList.add('is-wrong'); } catch (eSw) {}
+        try { clearTimeout(window.__flSayT); window.__flSayT = setTimeout(function () { try { say.style.display = 'none'; say.classList.remove('is-wrong'); } catch (e) {} }, 2200); } catch (eT) {}
         try { if (window.__flWrong) window.__flWrong++; } catch (eW) {}
         speak('ده مش الحرف، دوّر على ' + letter);
         setTimeout(function () { card.classList.remove('is-shake'); }, 600);

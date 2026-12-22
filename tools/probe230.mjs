@@ -1,0 +1,20 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10433';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1200);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+await bootGuest(p,BASE); await sleep(1400);
+await p.evaluate(()=>{location.hash='#/dars/pre-letters/1';}); await sleep(3500);
+const info=await p.evaluate(()=>{
+  const imgs=[...document.querySelectorAll('.step-card img')].map(i=>({src:i.getAttribute('src'),w:Math.round(i.getBoundingClientRect().width),h:Math.round(i.getBoundingClientRect().height),visible:!!i.offsetParent}));
+  const svgs=document.querySelectorAll('.step-card svg').length;
+  const steps=[...document.querySelectorAll('.step-card')].map(c=>(c.textContent||'').trim().slice(0,40));
+  return {title:document.querySelector('.steps-title,.dars-title,h1')?.textContent.trim(), imgs, svgs, steps, hash:location.hash};
+});
+console.log(JSON.stringify(info,null,1));
+await p.screenshot({path:'/tmp/pre-lesson-390.png'});
+await br.close(); srv.kill(); process.exit(0);
