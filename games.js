@@ -434,8 +434,8 @@ var Game = (function () {
                    الكامل ١٣ ثانية — طويل أوي على طفل، ومينفعش يفضل واقف). */
                 var _advDone = false;
                 var _adv = function () { if (_advDone) return; _advDone = true; try { nextRound(0); } catch (e) {} };
+                /* الشاشة تستنى الصوت — مفيش سقف ثابت (الحارس لكل كليب في Voice.seq) */
                 window.playWrong(_pk, _ck, { letters: true, onEnd: _adv });
-                setTimeout(_adv, 6000);
               }
               else if (_pk && window.Voice) Voice.play(_pk, {});
               try { flash(host, 'غلط — ده حرف «' + L.ch + '»، وإحنا بندور على حرف «' + target.ch + '»', false); } catch (eF2) {}

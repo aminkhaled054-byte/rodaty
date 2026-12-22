@@ -16,10 +16,10 @@ await p.evaluate(()=>{window.__t=[];const els=[...document.querySelectorAll('but
 await sleep(700);
 const mid=await p.evaluate(()=>({flash:(document.body.innerText.match(/غلط[^\n]{0,70}/)||[''])[0],prompt:(document.querySelector('.prompt')||{}).textContent||''}));
 console.log('MID',JSON.stringify(mid));
-await sleep(9000);
+await sleep(16000);
 const out=await p.evaluate(()=>({t:window.__t,round:(document.body.innerText.match(/جولة\s*\S+\s*from\s*\S+/)||document.body.innerText.match(/جولة\s*\S+\s*من\s*\S+/)||[''])[0],flash:(document.body.innerText.match(/غلط[^\n]{0,70}/)||[''])[0]}));
 console.log('R0',r0);
 console.log('T',JSON.stringify(out.t));
-console.log('SEQEND',await p.evaluate(()=>window.__seqEnd||0));
+console.log('SEQEND',await p.evaluate(()=>window.__seqEnd||0),'ROUND_AFTER_16s',await p.evaluate(()=>(document.body.innerText.match(/جولة\s*\S+\s*من\s*\S+/)||[''])[0]));
 console.log('R1',out.round,'| PROMPT',(await p.evaluate(()=>(document.querySelector('.prompt')||{}).textContent||'')));
 await br.close(); srv.kill();

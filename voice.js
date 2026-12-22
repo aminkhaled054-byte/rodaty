@@ -87,11 +87,8 @@ const Voice = (function () {
     try {
       var plan = seq.filter(function (k) { return k && (!window.Voice || !Voice.has || Voice.has(k)); });
       if (Voice.seq && plan.length) {
+        /* الحارس جوه seq لكل كليب (مدته الفعلية + ١.٥ث) — مفيش سقف ثابت هنا */
         Voice.seq(plan, { onEnd: _fire });
-        /* شبكة أمان: مدة التسلسل المحسوبة (٣ ثواني للكليب كحد أقصى) + ١.٥ ثانية.
-           لو ended ماجاش (كليب فشل/المتصفح وقف)، التقدّم بيحصل برضه — والـ_fire
-           محمي من التكرار فمفيش نداء مرتين. */
-        setTimeout(_fire, plan.length * 3000 + 1500);
         return;
       }
       if (Voice.play) { Voice.play('ui-wrong2', { onEnd: _fire }); setTimeout(_fire, 4000); return; }
@@ -192,9 +189,24 @@ const Voice = (function () {
       var playable = list.filter(function (k) { return ix[k]; });
       if (!playable.length) { if (opts && opts.onEnd) opts.onEnd(); return; }
       var i = 0;
+      /* حارس لكل كليب: لو ended ماجاش (فشل تحميل/المتصفح وقف)، نكمّل بعد
+         مدة الكليب الفعلية + ١.٥ ثانية — مش برقم ثابت للتسلسل كله. */
       function next() {
         if (i >= playable.length) { if (opts && opts.onEnd) opts.onEnd(); return; }
-        play(playable[i++], { onEnd: next });
+        var key = playable[i++];
+        var moved = false;
+        var timer = null;
+        var go = function () { if (moved) return; moved = true; if (timer) clearTimeout(timer); next(); };
+        /* حارس ابتدائي لو الكليب مبدأش أصلًا (تحميل معلّق): ٨ ثواني وبعدها نكمّل */
+        timer = setTimeout(go, 8000);
+        play(key, {
+          onEnd: go,
+          onStart: function (a) {
+            var ms = (a && isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 4000) + 1500;
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(go, ms);
+          }
+        });
       }
       next();
     });
