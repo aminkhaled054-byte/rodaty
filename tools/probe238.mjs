@@ -28,7 +28,7 @@ for(let i=0;i<4;i++){
   await sleep(1600);
   const cards=await dump();
   const cur=cards.filter(c=>c.vis);
-  if(cur.length && /انطق/.test(cur[0].head||'')){ console.log('MIC-STEP', JSON.stringify(cur[0])); break; }
+  if(cur.length && /انطق/.test(cur[0].head||'')){ const g=await p.evaluate(()=>{const c=[...document.querySelectorAll('.step-card')].find(x=>x.getBoundingClientRect().height>20);const r=c.getBoundingClientRect();const f=document.querySelector('.steps-foot');const ft=f?f.getBoundingClientRect().top:innerHeight;const tab=document.getElementById('tabs');const tt=tab&&tab.getBoundingClientRect().height>4?tab.getBoundingClientRect().top:innerHeight;return {cardTop:Math.round(r.top),cardBottom:Math.round(r.bottom),footTop:Math.round(ft),tabTop:Math.round(tt),gapBelowCard:Math.round(Math.min(ft,tt)-r.bottom),vh:innerHeight};}); console.log('MIC-STEP', JSON.stringify(cur[0]), 'GAP', JSON.stringify(g)); break; }
   if(i===3) console.log('LAST', JSON.stringify(cards.filter(c=>c.vis)));
 }
 await p.screenshot({path:'/tmp/micstep-390.png'});

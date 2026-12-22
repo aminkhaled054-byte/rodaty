@@ -2245,12 +2245,16 @@ body.in-lesson .letter-page.mic-step .mic-pic{ flex:0 0 auto !important }
 body.in-lesson .letter-page.mic-step .mic-wrap{ flex:0 0 auto !important }
 
 /* v859 — طلب المالك: الكارت ياخد الشاشة والمحتوى يتوسّط، مفيش فراغ ٢٥٠px */
+/* الحاوية تتمدد لارتفاع الشاشة الحقيقي (dvh للموبايل) والكارت يتوسّط فيها */
+body.in-lesson .letter-page.mic-step{ min-height:100dvh !important; display:flex !important; flex-direction:column !important }
+body.in-lesson .letter-page.mic-step .steps{ flex:1 1 auto !important; display:flex !important; flex-direction:column !important; justify-content:center !important; min-height:0 !important }
 body.in-lesson .letter-page.mic-step .steps-body{
   display:flex !important; flex-direction:column !important; justify-content:center !important;
+  flex:1 1 auto !important; min-height:0 !important;
 }
 body.in-lesson .letter-page.mic-step .step-node,
 body.in-lesson .letter-page.mic-step .step-card{
-  flex:1 1 auto !important; display:flex !important; flex-direction:column !important;
+  flex:1 1 auto !important; margin-block:0 !important; display:flex !important; flex-direction:column !important;
   justify-content:center !important; align-items:stretch !important; gap:10px !important;
   max-height:none !important; height:auto !important;
 }
