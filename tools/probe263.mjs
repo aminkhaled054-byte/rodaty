@@ -1,0 +1,31 @@
+/* إيه الدليل الصح على «مقفول»؟ بنقيس الزرار قبل وبعد خطوة السمع على ٣٦٠ */
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10461';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1000);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const p=await br.newPage(); await p.setViewport({width:360,height:640,isMobile:true,hasTouch:true});
+await bootGuest(p,BASE); await sleep(1200);
+await p.evaluate(()=>{location.hash='#/dars/pre-letters/0';}); await sleep(3600);
+const head=()=>p.evaluate(()=>{const c=[...document.querySelectorAll('.step-card')].find(x=>x.getBoundingClientRect().height>20); return c?(c.querySelector('.step-h')||{}).textContent:null;});
+const state=()=>p.evaluate(()=>{const n=document.querySelector('.steps-next'); const cs=getComputedStyle(n); return {disabled:n.disabled, aria:n.getAttribute('aria-disabled'), cls:n.className, pe:cs.pointerEvents, op:cs.opacity, attr:[...n.attributes].map(a=>a.name+'='+a.value).join(' | ').slice(0,160)};});
+const clickBtn=async(sel)=>{
+  const r=await p.evaluate((s)=>{let b=[...document.querySelectorAll(s)].filter(x=>x.offsetParent&&x.getBoundingClientRect().height>6); if(!b.length) return null; if(s==='.step-card button') b.sort((a,c)=>{const A=a.getBoundingClientRect(),C=c.getBoundingClientRect(); return C.width*C.height-A.width*A.height;}); const q=b[0].getBoundingClientRect(); return {x:q.left+q.width/2,y:q.top+q.height/2,txt:b[0].textContent.trim().slice(0,18),cls:b[0].className};}, sel);
+  if(!r) return null; await p.mouse.click(r.x,r.y); return r;
+};
+console.log('H0 '+await head());
+console.log('NEXT_BEFORE '+JSON.stringify(await state()));
+console.log('CLICK_NEXT_BEFORE '+JSON.stringify(await clickBtn('.steps-next')));
+await sleep(1200);
+console.log('H_AFTER_EARLY_NEXT '+await head());
+console.log('LISTEN_BTN '+JSON.stringify(await clickBtn('.step-card button')));
+await sleep(10000);
+console.log('NEXT_AFTER '+JSON.stringify(await state()));
+console.log('H_LISTEN_DONE '+await head());
+console.log('CLICK_NEXT '+JSON.stringify(await clickBtn('.steps-next')));
+await sleep(1500);
+console.log('H_FINAL '+await head());
+await br.close(); srv.kill(); process.exit(0);
