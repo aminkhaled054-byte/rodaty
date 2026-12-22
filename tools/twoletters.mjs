@@ -7,7 +7,7 @@ const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ig
 await sleep(900);
 const BASE='http://127.0.0.1:'+PORT;
 const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required','--mute-audio']});
-for (const [IDX,TAG] of [[0,'let-alef']]) {
+for (const [IDX,TAG] of [[0,'let-alef'],[1,'let-baa'],[7,'let-seen']]) {
   const p=await br.newPage();
   await p.setViewport({width:360,height:791,deviceScaleFactor:3,isMobile:true,hasTouch:true});
   try{

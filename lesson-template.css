@@ -541,3 +541,22 @@ html body.in-lesson .letter-page.listen-step .sa-letter-card img.sa-letter-img{
   margin-bottom: 10px !important;
   max-height: calc(100% - 10px) !important;
 }
+
+/* ---------- ١٨) v966: الحرف في نص المساحة، بعيد عن حواف الكارت ---------- */
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along img.sa-bigletter{
+  align-self: center !important;
+  margin: 0 auto !important;
+  width: 62% !important;
+  height: 100% !important;
+  max-width: 62% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+}
+
+/* v966: جسم خطوة «اسمع» يقف جوه الكارت بالظبط */
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along{
+  bottom: 16px !important;
+  height: auto !important;
+  overflow: hidden !important;
+}

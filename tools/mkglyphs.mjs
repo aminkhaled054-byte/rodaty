@@ -29,10 +29,13 @@ const out = await p.evaluate(async (letters)=>{
     let x0=c.width,y0=c.height,x1=0,y1=0,found=false;
     for(let y=0;y<c.height;y++){ for(let x=0;x<c.width;x++){ const a=d[(y*c.width+x)*4+3]; if(a>12){ found=true; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } } }
     if(!found){ res[L]=null; continue; }
-    const w=x1-x0+1, h=y1-y0+1, pad=16;
-    const c2=document.createElement('canvas'); c2.width=w+pad*2; c2.height=h+pad*2;
+    const w=x1-x0+1, h=y1-y0+1;
+    /* v966: مربّع + حشو ٤٪ متساوي ⇒ الحبر في نص الصورة بالظبط */
+    const side=Math.round(Math.max(w,h)*1.18);
+    const c2=document.createElement('canvas'); c2.width=side; c2.height=side;
     const g2=c2.getContext('2d');
-    g2.drawImage(c, x0,y0,w,h, pad,pad,w,h);
+    const dx=Math.round((side-w)/2), dy=Math.round((side-h)/2);
+    g2.drawImage(c, x0,y0,w,h, dx,dy,w,h);
     res[L]={url:c2.toDataURL('image/png'), w:c2.width, h:c2.height};
   }
   return res;
