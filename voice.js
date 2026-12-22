@@ -105,6 +105,9 @@ const Voice = (function () {
       if (correctKey) seq.push(correctKey);
     } else if (pressedKey) {
       seq.push(pressedKey);
+      /* مسار الكلمات: لازم يقول كمان «وإحنا بندور على (الإجابة الصح)» —
+         كان النص مكتوب والصوت مش بينطقه، والطفل اللي مش بيقرا يضيع. */
+      if (correctKey) { seq.push('conn-bendawwar'); seq.push(correctKey); }
     }
     seq.push('game-try-again');
     try {
@@ -222,14 +225,18 @@ const Voice = (function () {
         var go = function () { if (moved) return; moved = true; if (timer) clearTimeout(timer); next(); };
         /* حارس ابتدائي لو الكليب مبدأش أصلًا (تحميل معلّق): ٨ ثواني وبعدها نكمّل */
         timer = setTimeout(go, 8000);
-        play(key, {
+        var o2 = {
           onEnd: go,
           onStart: function (a) {
             var ms = (a && isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 4000) + 1500;
             if (timer) clearTimeout(timer);
             timer = setTimeout(go, ms);
           }
-        });
+        };
+        /* ٢٢٠ مللي سكوت بين كل كليبين — طفل ٤ سنين محتاج لحظة يهضم فيها */
+        var gap = (i > 1) ? 220 : 0;
+        if (gap) setTimeout(function () { if (!moved) play(key, o2); }, gap);
+        else play(key, o2);
       }
       next();
     });

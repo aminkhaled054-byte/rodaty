@@ -554,9 +554,10 @@
                   else if (Voice.play) Voice.play('ui-wrong2', {});
                 } else {
                   /* أسئلة الكلمات: «غلط» ← كليب الكلمة اللي داس عليها ← «جرّب تاني» */
-                  var _wk2 = null;
-                  try { if (Voice.wordKey) _wk2 = Voice.wordKey(label); } catch (eWK) {}
-                  if (window.playWrong) window.playWrong(_wk2, null, { letters: false });
+                  var _wk2 = null, _wkOk = null;
+                  try { if (Voice.wordKey) { _wk2 = Voice.wordKey(label); _wkOk = Voice.wordKey(q.answer); } } catch (eWK) {}
+                  /* لازم ينطق الإجابة الصح كمان — النص مكتوب والصوت لازم يقوله */
+                  if (window.playWrong) window.playWrong(_wk2, _wkOk, { letters: false });
                   else { try { Voice.play('ui-wrong2', {}); } catch (eWr2) {} }
                 }
               }

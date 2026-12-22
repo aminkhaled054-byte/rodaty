@@ -277,7 +277,11 @@
       if (apiBase()) {
         /* cid = معرّف الطفل الثابت (مش الاسم) · stars = رصيده · lstar = آخر درس خد نجمة */
         var _q = '?v=' + encodeURIComponent(appVer()) + '&kid=' + encodeURIComponent(kidId());
-        try { if (window.__sid) _q += '&cid=' + encodeURIComponent(window.__sid); } catch (e1) {}
+        /* cid عمره ما يبقى null: لو الهوية لسه ماتعملتش، بنعملها قبل النداء */
+        try {
+          if (!window.__sid && window.App && window.App.ensureProfile) { try { window.App.ensureProfile(); } catch (eEP) {} }
+          if (window.__sid) _q += '&cid=' + encodeURIComponent(window.__sid);
+        } catch (e1) {}
         try { if (window.App && App.state && typeof App.state.stars === 'number') _q += '&stars=' + encodeURIComponent(App.state.stars); } catch (e2) {}
         try {
           var _sc = (typeof window.childScope === 'function') ? window.childScope() : '';

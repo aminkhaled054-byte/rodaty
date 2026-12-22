@@ -141,17 +141,20 @@ var App = (function () {
     }
     store.sound = store.sound !== false;
     if (store.currentId && profileById(store.currentId)) loadProfile(store.currentId);
+    /* loadProfile بتصفّر state.stars وتقرا السجل — والنجوم الحقيقية في مفتاح
+       الطفل. من غير السطر ده النجوم المتنقّلة كانت بتتمسح من الحالة (٤ ← ٠). */
+    try { starsLoad(); } catch (eSL0) {}
     /* مفيش أي طفل محفوظ (جهاز جديد/بروفايل متصفح فاضي): التطبيق كان بيرسم
        شاشة «مين بيلعب؟» مكان أي مسار مباشر — بنعمل طفل ضيف صامت عشان
        الدرس/الاختبار/اللعبة يفتحوا عادي. */
     try {
-      if (!store.profiles.length) {
-        var _gp0 = mkProfile('ضيف', { name: 'ضيف' });
-        store.profiles.push(_gp0);
-        store.currentId = _gp0.id;
-        loadProfile(_gp0.id);
-        save();
-      }
+      /* بروفايل دايمًا موجود ومحفوظ قبل أي رسم — مش بس لما القايمة فاضية،
+         ومش مستنيين save() تقرر. */
+      try { ensureProfile(); } catch (eEP3) {}
+      /* كان هنا بروفايل «ضيف» بيتعمل قبل init() وبسكوب فاضي (من غير preset)،
+         فالترحيل ماكانش بيلاقي نجوم السكوب. ensureProfile هي اللي بتعمل
+         البروفايل بسكوبه الصح. */
+      try { ensureProfile(); } catch (eGP0) {}
       /* الراوتر بيوقف عند شاشة «مين بيلعب؟» لحد ما تختار شخصية — المسار المباشر
          لازم يشتغل، فبنختار شخصية افتراضية لو مفيش. */
       if (window.KidProfile && KidProfile.has && !KidProfile.has()) {
@@ -204,9 +207,12 @@ var App = (function () {
          والطفل كان بيقع على «تمهيدي» حتى وهو أونلاين. */
       /* الشخصيات الجاهزة (preset-*) مش بتعمل بروفايل: الهوية سكوب،
          والاسم زينة. إنشاء بروفايل هنا بينسب نجوم الطفل لبروفايل مشترك. */
-      var _scN = (typeof childScope === 'function') ? childScope() : null;
-      if (_scN && _scN.indexOf('preset-') === 0) { p = null; }
-      else try {
+      /* الشخصية الجاهزة بقى ليها بروفايل باسمها — الحماية القديمة (منع البروفايل
+         للـpreset) كانت بتسيب currentId = null للأبد فالتقدّم مايتحفظش. */
+      if (typeof ensureProfile === 'function' && !_ensuring) {
+        try { ensureProfile(); p = profileById(store.currentId); } catch (eEP2) { p = null; }
+      }
+      if (!p) try {
         /* ممنوع بروفايل جديد لو فيه واحد بنفس الاسم — كان بيعمل «بَطَل» تاني
            والتطبيق يتنقل بينهم، فالنجوم والعدّاد يروحوا لطفل تاني. */
         var _nm0 = String(state.name || '').trim();
@@ -230,7 +236,9 @@ var App = (function () {
       /* النجوم بتتكتب في البروفايل بس لو البروفايل ده هو الطفل الحالي بالسكوب.
          غير كده (مثلاً preset-*) النجوم مكانها مفتاح السكوب، وممنوع تتنسب للبروفايل المشترك. */
       var _scS = (typeof childScope === 'function') ? childScope() : null;
-      if (_scS && _scS === p.id) p.stars = state.stars;
+      /* النجوم مابتقلّش أبدًا بالكتابة: لو الحالة أقل من السجل، السجل يفضل.
+         (كانت الكتابة بتنزّل ٤ نجوم لصفر بعد الترحيل.) */
+      if (_scS && _scS === p.id) p.stars = Math.max(+p.stars || 0, +state.stars || 0);
       p.learned = state.learned; p.plays = state.plays;
       p.games = state.games; p.level = state.level; p.curLevel = state.curLevel;
       p.levels = state.levels || null;
@@ -417,6 +425,85 @@ var App = (function () {
   }
   window.childScope = childScope;
   try { window.App = window.App || {}; window.App.switchChild = switchChild; } catch (eSC) {}
+  /* السكوب الخام: من غير __sid (اللي ensureProfile نفسه بيحطه) — عشان مايبقاش
+     مرجع دائري لما نولّد البروفايل. */
+  function rawScope() {
+    var c = '';
+    try { c = String(store.currentId || ''); } catch (e) {}
+    if (!c) {
+      try {
+        var who = '';
+        try { who = (JSON.parse(localStorage.getItem('rodaty_kid') || 'null') || {}).who || ''; } catch (e1) {}
+        if (!who) { try { who = localStorage.getItem('rodaty_player') || ''; } catch (e2) {} }
+        who = String(who).toLowerCase().replace(/[^a-z0-9-]/g, '');
+        if (who) c = 'preset-' + who;
+      } catch (e3) {}
+    }
+    c = String(c).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+    return c || null;
+  }
+  /* الترحيل مرة واحدة: نجوم/تعلّم مكتوبين على مفتاح السكوب (preset-…/guest)
+     بيتنقلوا للبروفايل الجديد، وبعدها المفتاح القديم يتمسح — عشان مايتنقلوش تاني
+     ومايتضاعفوش. أمين كان عنده ٤ نجوم على السكوب ده. */
+  var _migrating = false;
+  var _ensuring = false;
+  function migrateScopeOnce(prof, scope) {
+    if (!prof || !scope || _migrating) return 0;
+    var flag = 'rodaty_scope_migrated_v2__' + scope;
+    try { if (localStorage.getItem(flag) === '1') return 0; } catch (e0) { return 0; }
+    _migrating = true;
+    var moved = 0;
+    try {
+      var sk = 'rodaty_stars_' + scope;
+      var sv = +(localStorage.getItem(sk) || 0) || 0;
+      if (sv > 0 && sv > (+(prof.stars || 0))) { prof.stars = sv; moved += sv; }
+      var lk = 'rodaty_learned_' + scope;
+      var lv = null;
+      try { lv = JSON.parse(localStorage.getItem(lk) || 'null'); } catch (e1) {}
+      if (lv && typeof lv === 'object') {
+        prof.learned = prof.learned || {};
+        Object.keys(lv).forEach(function (k) { if (lv[k] && !prof.learned[k]) { prof.learned[k] = true; moved++; } });
+      }
+      try { localStorage.removeItem(sk); localStorage.removeItem(lk); } catch (e2) {}
+      try { localStorage.setItem(flag, '1'); } catch (e3) {}
+    } catch (e4) {}
+    _migrating = false;
+    return moved;
+  }
+  /* مصدر واحد لضمان الهوية: أي طفل بيدخل، بروفايله بيتعمل ويتحفظ — قبل أي رسم
+     وقبل أي نداء شبكة. الشخصية الجاهزة (preset-…) ليها بروفايل باسمها، مش ممنوعة. */
+  function ensureProfile() {
+    if (_ensuring) return window.__sid || null;
+    _ensuring = true;
+    try {
+      if (store.currentId && profileById(store.currentId)) { window.__sid = store.currentId; return store.currentId; }
+      if ((store.profiles || []).length) {
+        store.currentId = store.profiles[0].id;
+        window.__sid = store.currentId;
+        try { loadProfile(store.currentId); } catch (eL) {}
+        return store.currentId;
+      }
+      var sc = rawScope();
+      var p = mkProfile(String(state.name || '').trim() || 'ضيف', state);
+      if (sc) { try { p.scope = sc; } catch (eSc) {} }
+      store.profiles.push(p);
+      store.currentId = p.id;
+      window.__sid = p.id;
+      try { loadProfile(p.id); } catch (eL2) {}
+      var _moved = migrateScopeOnce(profileById(p.id), sc);
+      /* النجوم المتنقّلة لازم تبان في الحالة كمان — save() بتكتب p.stars من
+         state.stars، فلو ما حدّدناش الحالة كانت هتمسح الـ٤ نجوم. */
+      var _pf = profileById(p.id);
+      if (_pf && (+_pf.stars || 0) > (+state.stars || 0)) { state.stars = +_pf.stars || 0; }
+      try { starsSave(); } catch (eSSv) {}   /* دالة محلية — مش على window */
+      try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (eW) {}
+      try { if (window.starsSync) starsSync(); } catch (eSS) {}
+      return p.id;
+    } catch (e) { return window.__sid || null; }
+    finally { _ensuring = false; }
+  }
+  window.ensureProfile = ensureProfile;
+  try { window.App = window.App || {}; window.App.ensureProfile = ensureProfile; } catch (eEP) {}
   function starsKey() { var c = childScope(); return c ? ('rodaty_stars_' + c) : null; }
   /* ترحيل مرة واحدة: قيمة المفتاح القديم تتنسب للطفل اللي فاتح دلوقتي بس.
      مفيش نسخ لأطفال تانية (قرار المالك: البيانات القديمة ماتتنسبش لطفل عشوائي). */
