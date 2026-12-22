@@ -431,3 +431,22 @@ select.m-input{ padding-inline-end:8px; }
   .m-tab.on{ background:var(--m-teal-soft); border-bottom:0; }
   .m-main{ padding-inline-start:236px; }
 }
+
+/* ---------- شاشة الاشتراك (v834) ---------- */
+.m-sub-warn{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:2px solid #F2704F; background:#FFF3EE; margin-bottom:12px; }
+.m-sub-warn b{ color:#B23A1E; font-size:16px; }
+.m-sub-warn span{ color:#7A4A38; font-size:14px; }
+.m-sub-row{ display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+.m-sub-badge{ display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 12px; font-weight:800; font-size:14px; }
+.m-sub-badge.teal{ background:#E6F6F4; color:#0F766E; }
+.m-sub-badge.green{ background:#E9F7EC; color:#1E7B36; }
+.m-sub-badge.sun{ background:#FFF6E0; color:#8A6100; }
+.m-sub-badge.coral{ background:#FFEDE7; color:#B23A1E; }
+.m-sub-badge.grey{ background:#F1EFEA; color:#6B6357; }
+.m-sub-left{ display:flex; flex-direction:column; gap:4px; font-size:14px; color:#4A3B2A; }
+.m-sub-left b{ font-size:16px; color:#2E2417; }
+.m-sub-pay{ margin-top:10px; font-size:14px; color:#4A3B2A; background:#FFF9EC; border:1px solid #F3E3C8; border-radius:12px; padding:8px 10px; }
+.m-sub-note{ color:#7A6A55; }
+.m-sub-steps{ margin:6px 0 8px; padding-inline-start:20px; font-size:14px; line-height:1.9; color:#3E2B1A; }
+.m-sub-price{ font-size:15px; margin:6px 0 10px; color:#2E2417; }
+.m-sub-form{ margin-top:6px; }

@@ -16,6 +16,7 @@
     { k: 'lessons', t: 'الدروس', e: '📖', h: '#/lessons' },
     { k: 'hw', t: 'الواجبات', e: '📋', h: '#/hw' },
     { k: 'exams', t: 'الامتحانات', e: '📊', h: '#/exams' },
+    { k: 'sub', t: 'الاشتراك', e: '💳', h: '#/sub' },
     { k: 'settings', t: 'الإعدادات', e: '⚙️', h: '#/settings' },
     { k: 'pin', t: 'الرمز', e: '🔑', h: '#/pin', noNav: true }
   ];
@@ -216,6 +217,14 @@
     if (!main) { chrome(); main = document.getElementById('m-main'); }
     main.innerHTML = '';
     main.className = 'm-main m-' + tab;
+    /* حالة الاشتراك: تحميل مرة واحدة + بانر تحذير لما يفضل ٣ أيام أو أقل */
+    try {
+      if (M.subLoad && !M.subLoaded) {
+        M.subLoaded = true;
+        M.subLoad().then(function () { try { if (M.subBanner) { main.innerHTML = ''; render(); } } catch (eB) {} });
+      }
+      if (M.subBanner) M.subBanner(main);
+    } catch (eSub) {}
     var sc = M.screens[tab];
     if (!sc) {
       /* N3: على تحميل بارد السكربتات لسه بتحمّل — نستنى بدل ما نرسم شاشة غلط */

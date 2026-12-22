@@ -397,6 +397,25 @@
     db.exams = function () { return call('GET', '/api/exams').then(function (r) { return r.exams || []; }); };
     db.addExam = function (o) { return call('POST', '/api/exams', o || {}).then(function (r) { return r.exam; }); };
 
+    /* ---------- الاشتراك والدفع (شاشة «الاشتراك» في اللوحة) ---------- */
+    /* حالة الاشتراك من السيرفر — مفيش أي حساب محلي بديل: لو السيرفر مش متاح
+       الشاشة بتقول كده، مش بتخترع تاريخ. */
+    db.subscription = function () {
+      return call('GET', '/api/billing/me').then(function (r) { return (r && r.subscription) || null; });
+    };
+    /* السعر والتجربة من الـAPI العام — ممنوع يتكتب في الكود (قرار المالك) */
+    db.price = function () {
+      return fetch(base + '/api/public/price', { method: 'GET' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    };
+    db.payments = function () {
+      return call('GET', '/api/billing/payments').then(function (r) { return (r && r.payments) || []; });
+    };
+    db.addPayment = function (o) {
+      return call('POST', '/api/billing/payments', o || {}).then(function (r) { return (r && r.payment) || null; });
+    };
+
     return db;
   };
 })();
