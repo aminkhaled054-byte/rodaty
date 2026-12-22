@@ -107,7 +107,8 @@ const Praise = (function () {
     return playClip(key).then(function (ms) {
       if (ms < 0) {
         /* الملف مش راضي يشتغل: نجرّب صوت الجهاز، وأقل مدة ١٥٠٠ */
-        try { if (window.Speak) Speak.arabic(text); } catch (e) {}
+        /* مفيش نطق آلي في المدح: لو الكليب المسجّل مش موجود، نسكت.
+           أمين رافض الأصوات الصناعية وبيسمع الفرق. */
         if (window.Voice) { try { Voice.play('praise-generic-' + (i + 1)); } catch (e) {} }
         ms = 0;
       }

@@ -694,9 +694,9 @@
       /* الصوت كمان بيتبع النتيجة: كليب المدح للنتيجة العالية بس، والنتيجة الضعيفة
          بتسمع دعوة للإعادة — قبل كده كان «برافو» بيتشغّل على ١ من ٨. */
       try {
+        /* كليب مسجّل بس — مفيش نطق آلي في شاشة النتيجة (أمين بيرفض الأصوات الصناعية) */
         if (full && window.Voice && Voice.play) Voice.play('praise-generic-1');
-        else if (window.Speak && Speak.arabic) Speak.arabic(full ? ('برافو يا ' + nm) : (mid ? ('حلو يا ' + nm + '، كمّل') : 'تعالى نجرب تاني، نعيد الدرس الأول'));
-      } catch (e) { try { if (window.Speak) Speak.arabic(full ? ('برافو يا ' + nm) : 'تعالى نجرب تاني'); } catch (e2) {} }
+      } catch (e) {}
       var nh = nextHashFor(backHash);
       /* النتيجة الضعيفة: الأولوية إنه يعيد، مش إنه يعدّي */
       var nx = null;
