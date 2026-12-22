@@ -91,8 +91,12 @@ const Sound = (function () {
     var s2 = UI[k];
     if (!s2) return;
     try {
-      if (uiCur && uiCur !== s2 && !uiCur.paused) { uiCur.pause(); uiCur.currentTime = 0; }
-      if (uiCur === s2 && !s2.paused) { s2.pause(); }
+      /* v913: وقّف كل أصوات الواجهة مش آخر واحد بس — كان اتنين بيلعبوا مع بعض */
+      Object.keys(UI).forEach(function (kk) {
+        var e3 = UI[kk];
+        if (e3 && e3 !== s2 && !e3.paused) { try { e3.pause(); e3.currentTime = 0; } catch (e4) {} }
+      });
+      if (!s2.paused) { try { s2.pause(); } catch (e5) {} }
       s2.currentTime = 0;
     } catch (e) {}
     uiCur = s2;

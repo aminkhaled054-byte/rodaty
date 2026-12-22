@@ -2252,6 +2252,8 @@ const CURRICULUM = [
 
   function letterLessonPage(ls, ch, bookId, idx, hostSection) {
     var s = el('section', 'screen letter-page');
+    /* v914: معرّف الدرس على الصفحة نفسها — عشان الإصلاحات تبقى مقصورة على درس واحد */
+    try { s.setAttribute('data-lesson', String(ls.id || '')); } catch (eDL) {}
     var LW = window.LETTER_WORDS || {};
     var W = LW[ch] || LW[String(ch).replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')] || null;
     /* الحروف الزيادة (٢٩–٣٣): الخريطة فيها «ا: أَسَد» — فدرس «أَلِف (ا)» كان بيعرض
