@@ -2281,3 +2281,7 @@ body.in-lesson .letter-page.mic-step .mic-skip{
   color:#8A7F6B !important; font-size:var(--fs-xs) !important; font-weight:700 !important;
   min-height:0 !important; height:auto !important; padding:2px 6px !important; margin:0 auto !important;
 }
+/* v863: الكارت بياخد المساحة الفاضية — القاعدة اللي فوق كانت بتتغلب (flex محسوب 0 0 auto) */
+html body.in-lesson .letter-page.mic-step .steps-body > .step-card.step-node{
+  flex:1 1 auto !important; min-height:0 !important; max-height:none !important;
+}

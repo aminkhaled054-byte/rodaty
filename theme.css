@@ -2407,3 +2407,15 @@ body.in-lesson .step-card.step-pos .fl-hit{ background:transparent !important; b
 /* v862: الكارت بقى كلمة بس — الكلمة تاخد الكارت وتتقري من بعيد */
 body.in-lesson .step-card.step-pos .fl-card{ justify-content:center !important; padding:10px 14px !important }
 body.in-lesson .step-card.step-pos .fl-word{ font:900 clamp(34px, min(13vw, 8.2vh), 60px)/1.2 Tajawal,system-ui,sans-serif !important; text-align:center !important; width:100% !important; margin:0 auto !important }
+
+/* v863: لما تبقى فيه صورة للكلمة — صورة فوق والكلمة تحتها في نص الكارت */
+body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic){
+  flex-direction:column !important; justify-content:center !important; gap:4px !important; padding:8px 12px !important;
+}
+body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-pic{
+  width:auto !important; height:calc(var(--flh,104px) - 44px) !important; margin:0 auto !important;
+}
+body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-pic img{ height:100% !important; width:auto !important; object-fit:contain !important }
+body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-word{
+  font-size:clamp(22px, min(7vw, 5vh), 34px) !important; text-align:center !important; width:100% !important;
+}

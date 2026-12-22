@@ -26,6 +26,9 @@
   };
   function imgFor(word) {
     var b = bare(word);
+    /* v863: بنك الصور المولَّد (word-bank.js) الأول — أي كلمة لها مفتاح لاتيني
+       بترجع مسار صورتها، ولو الملف مش موجود الصورة بتتشال والكارت يفضل نص. */
+    try { if (window.WORD_IMG && window.WORD_IMG[b]) return window.WORD_IMG[b]; } catch (eW) {}
     return WORD_IMG[b] || '';
   }
   function speak(text) {
@@ -65,6 +68,18 @@
     var want = bare(letter);
     /* v861 — قرار المالك: كلمة واحدة بس فيها الحرف المستهدف، والاتنين التانيين
        مفيهمش الحرف خالص (كان التلاتة فيهم الألف فالطفل تايه). */
+    /* v863: بنك الكلمات (حرف → إجابة + مشتّتين) لو موجود، وإلا القواعد القديمة */
+    var _bankRow = null;
+    try {
+      (window.WORD_BANK || []).forEach(function (r) { if (r && bare(r.letter) === want) _bankRow = r; });
+    } catch (eBk) {}
+    if (_bankRow && _bankRow.answer && (_bankRow.distractors || []).length >= 2) {
+      var _posB = want.charCodeAt(0) % 3;
+      var _w3 = [_bankRow.distractors[0], _bankRow.distractors[1]];
+      _w3.splice(_posB, 0, _bankRow.answer);
+      opts = Object.assign({}, opts, { words: _w3 });
+      try { window.__flPick = { answer: _bankRow.answer, distractors: _bankRow.distractors, pos: _posB, from: 'bank' }; } catch (eBk2) {}
+    }
     var _given = (opts.words || []).filter(function (w) { return w && !!pic(w); });
     var answer = null;
     for (var _gi = 0; _gi < _given.length; _gi++) {
@@ -110,10 +125,17 @@
 
     words.forEach(function (word) {
       var card = el('div', 'fl-card');
-      /* v862 — قرار المالك: مفيش إيموجي في اللعبة، ومفيش صورة على كارت واحد
-         (كانت بتفضح الإجابة). الكلمة هي بطل الكارت، والرسومات بترجع لما يبقى
-         لكل الكروت رسمة بنفس الأسلوب. */
-      var picEl = null;
+      /* v863: صورة الكلمة فوق والكلمة تحتها — بس لما تكون الصورة موجودة فعلًا.
+         مفيش إيموجي ومفيش صورة على كارت واحد بس (ده كان بيفضح الإجابة). */
+      var _src = imgFor(word);
+      if (_src) {
+        var picEl = el('div', 'fl-pic');
+        var im = document.createElement('img');
+        im.src = _src; im.alt = '';
+        im.onerror = function () { try { picEl.parentNode && picEl.parentNode.removeChild(picEl); } catch (e) {} };
+        picEl.appendChild(im);
+        card.appendChild(picEl);
+      }
 
       var wBox = el('div', 'fl-word');
       var txt = document.createTextNode(word);
