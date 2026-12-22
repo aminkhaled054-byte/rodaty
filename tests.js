@@ -479,6 +479,9 @@
           }
         }
       } catch (eWarm3) {}
+      /* كليبات الغلط نفسها (ui-wrong2 · conn-deh-harf · conn-bendawwar · game-try-again)
+         كانت بتتعمل لحظة الضغطة بمصدر فاضي — بنسخّنها مع عرض السؤال */
+      try { if (window.warmWrong) window.warmWrong(); } catch (eWarmW) {}
       var hearBtn = el('button', 'ts-hear', _svgSound(18) + '<span>اسمع السؤال</span>');
       hearBtn.type = 'button';
       /* ممنوع كليب الحرف كـfallback لصوت السؤال: كان بيقول الإجابة
