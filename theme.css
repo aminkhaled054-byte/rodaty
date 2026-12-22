@@ -2150,3 +2150,40 @@ button.opt.wrong, .opt.wrong{ border-width:2.5px !important; border-color:#E4572
   .ts-q .ts-fb{ font-size:17px !important; margin-top:4px !important }
   .ts-q .ts-hear{ min-height:42px !important; font-size:17px !important }
 }
+
+/* ---------- بطاقة «شوف الحرف في الكلمات» (v827) ----------
+   صور + دوس على الكلمة تسمعها + الحرف ملوّن في مكانه + نقطة الموضع.
+   مفيش نص «في الأول/الوسط/الآخر» الطفل يقراه. */
+.pos3{ display:grid; gap:10px; margin:8px 0 4px; }
+@media (min-width:600px){ .pos3{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.pos-tile{
+  display:flex; align-items:center; gap:10px; width:100%;
+  background:#fff; border:2px solid #F3E3C8; border-radius:18px;
+  padding:10px 12px; min-height:84px; cursor:pointer; font:inherit;
+  box-shadow:0 2px 0 rgba(190,160,110,.18); -webkit-tap-highlight-color:transparent;
+  text-align:right;
+}
+.pos-tile:active{ transform:scale(.985); }
+.pos-tile:focus-visible{ outline:3px solid #14B8A6; outline-offset:2px; }
+.pos-pic{ flex:0 0 52px; width:52px; height:52px; display:grid; place-items:center; font-size:38px; line-height:1; }
+.pos-pic svg{ width:52px; height:52px; display:block; }
+.pos-pic img{ width:52px; height:52px; object-fit:contain; border-radius:10px; }
+.pos-word{ font-size:26px; font-weight:900; color:#3E2B1A; line-height:1.35; }
+.pos-word .pos-hl{ color:#D2502F; position:relative; padding:0 1px; }
+.pos-word .pos-hl::after{
+  content:''; position:absolute; inset-inline:-2px; bottom:-1px; height:5px;
+  border-radius:3px; background:#F2704F; opacity:.45;
+}
+.pos-tile.is-on .pos-hl{ animation:posPulse .7s ease-out; }
+@keyframes posPulse{ 0%{ transform:scale(1); } 35%{ transform:scale(1.35); } 100%{ transform:scale(1); } }
+.pos-mark{ display:flex; gap:4px; margin-inline-start:auto; }
+.pos-mark i{ width:7px; height:7px; border-radius:50%; background:#E7D9C4; }
+.pos-mark i.on{ background:#14B8A6; transform:scale(1.3); }
+.pos-spk{ font-size:18px; opacity:.85; }
+.pos-tile.no-audio .pos-spk{ display:none; }
+.pos-tile.no-audio{ cursor:default; }
+@media (max-width:400px){
+  .pos-word{ font-size:24px; }
+  .pos-pic{ flex-basis:46px; width:46px; height:46px; }
+  .pos-pic svg{ width:46px; height:46px; }
+}

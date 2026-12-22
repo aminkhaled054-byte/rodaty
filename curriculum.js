@@ -3732,7 +3732,19 @@ const CURRICULUM = [
 
             }
           } catch (eHearPos) {}
-          _posBlocks.forEach(function (b) { try { _posCard.appendChild(blockEl(b)); } catch (eB) {} });
+          /* الترتيب: الصور الأول (الطفل مش بيقرأ)، وبعدها بقية بلوكات الدرس.
+             البلوكات نفسها ما اتشالتش — بس اتحركت تحت البطاقة. */
+          var _posWordsBlk = null;
+          _posBlocks.forEach(function (b) {
+            if (!_posWordsBlk && b && b.t === 'words' && /في\s*الأول\s*[:：]/.test(String((b.items || []).join('|')))) _posWordsBlk = b;
+          });
+          if (_posWordsBlk) { try { _posCard.appendChild(posTilesEl(_posWordsBlk.items || [], ls.letter)); } catch (eT0) {} }
+          _posBlocks.forEach(function (b) {
+            try {
+              if (b === _posWordsBlk) return;
+              _posCard.appendChild(blockEl(b));
+            } catch (eB) {}
+          });
           stepsWrap.__addStep(_posCard);
           try {
             var _cards = stepsWrap.querySelectorAll('.step-card');
@@ -3749,6 +3761,63 @@ const CURRICULUM = [
       s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
     }
     return s;
+  }
+
+  /* ---------- بطاقة «شوف الحرف في الكلمات»: صور + دوس تسمع + الحرف ملوّن ----------
+     أمين ٢٢/١٢: البطاقة كانت صفحة نص لطفل مش بيقرأ. المواضع بقت تتشاف من
+     تلوين الحرف + نقطة الموضع، والكلمة تتسمع لما الطفل يدوس عليها.
+     الصوت كليب مسجّل بس — مفيش TTS، والكلمة اللي ملهاش كليب مكان الزرار فاضي. */
+  function _posEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function posTilesEl(items, letter) {
+    var wrap = el('div', 'pos3');
+    var POS = { 'الأول': 0, 'الوسط': 1, 'الآخر': 2 };
+    (items || []).forEach(function (raw) {
+      var m = /^\s*في\s*(الأول|الوسط|الآخر)\s*[:：]\s*(.+?)\s*$/.exec(String(raw || ''));
+      if (!m) return;
+      var word = m[2], pos = POS[m[1]];
+      var pic = (window.WORD_PIC && window.WORD_PIC[word]) || '';
+      var btn = el('button', 'pos-tile');
+      btn.type = 'button';
+      var picEl = el('span', 'pos-pic');
+      if (/^\s*</.test(pic)) { try { picEl.innerHTML = pic; } catch (eP) { picEl.textContent = '🔤'; } }
+      else picEl.textContent = pic || '🔤';
+      btn.appendChild(picEl);
+      var wEl = el('span', 'pos-word');
+      var i = (letter && word) ? word.indexOf(letter) : -1;
+      if (i >= 0) {
+        var j = i + letter.length;
+        while (j < word.length && /[\u064B-\u0652\u0670]/.test(word.charAt(j))) j++;
+        wEl.innerHTML = _posEsc(word.slice(0, i)) + '<b class="pos-hl">' + _posEsc(word.slice(i, j)) + '</b>' + _posEsc(word.slice(j));
+      } else { wEl.textContent = word; }
+      btn.appendChild(wEl);
+      var mark = el('span', 'pos-mark');
+      for (var k = 0; k < 3; k++) { var d = document.createElement('i'); if (k === pos) d.className = 'on'; mark.appendChild(d); }
+      btn.appendChild(mark);
+      btn.appendChild(el('span', 'pos-spk', '🔊'));
+      btn.setAttribute('data-word', word);
+      btn.onclick = function (ev) {
+        try { ev.preventDefault(); } catch (e0) {}
+        if (btn.__clip && window.Voice) { try { Voice.play(btn.__clip, {}); } catch (e1) {} }
+        btn.classList.remove('is-on');
+        void btn.offsetWidth;
+        btn.classList.add('is-on');
+        setTimeout(function () { btn.classList.remove('is-on'); }, 700);
+      };
+      wrap.appendChild(btn);
+    });
+    function resolve() {
+      Array.prototype.forEach.call(wrap.querySelectorAll('.pos-tile'), function (b) {
+        var w = b.getAttribute('data-word') || '';
+        var k = null;
+        try { if (window.__SMAP && window.__SMAP[w]) k = window.__SMAP[w]; } catch (e2) {}
+        try { if (!k && window.Voice && Voice.wordKey) { var wk = Voice.wordKey(w); if (Voice.has && Voice.has(wk)) k = wk; } } catch (e3) {}
+        b.__clip = k || null;
+        if (!k) b.classList.add('no-audio'); else b.classList.remove('no-audio');
+      });
+    }
+    resolve();
+    try { if (window.__SMAP_P && window.__SMAP_P.then) window.__SMAP_P.then(function () { resolve(); }); } catch (e4) {}
+    return wrap;
   }
 
   S.micBtn = micBtn;
