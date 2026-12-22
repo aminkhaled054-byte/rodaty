@@ -121,7 +121,9 @@
           var p0 = mine[0];
           var line = h('div', 'm-sub-pay');
           line.appendChild(h('b', null, p0.status === 'approved' ? '✅ آخر دفعة اتقبلت' : '⏳ آخر دفعة بانتظار التفعيل'));
-          line.appendChild(h('span', null, ' · ' + ar(p0.amount || 0) + ' جنيه · ' + dateAr(p0.created_at) + (p0.ref ? (' · مرجع: ' + p0.ref) : '')));
+          line.appendChild(h('span', null, ' · ' + ar(p0.amount || 0) + ' جنيه · ' + dateAr(p0.created_at)));
+          /* المرجع ما يتقسمش على سطرين — «IP-9931» لو اتقطع بيتقري غلط */
+          if (p0.ref) line.appendChild(h('span', 'm-sub-ref', ' · مرجع: ' + p0.ref));
           if (p0.status !== 'approved') line.appendChild(h('span', 'm-sub-note', ' التفعيل يدوي — بيتم خلال يوم عمل بعد ما الإيصال يتأكد.'));
           statusBody.appendChild(line);
         }).catch(function () {});

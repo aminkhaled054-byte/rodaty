@@ -457,3 +457,4 @@ select.m-input{ padding-inline-end:8px; }
 .m-sub-form .m-input{ height:46px; min-height:46px; flex:none; }
 .m-sub-form .m-form{ display:flex; }
 .m-sub-pending-pay{ color:#B23A1E; font-weight:700; }
+.m-sub-ref{ white-space:nowrap; direction:ltr; unicode-bidi:embed; display:inline-block; }
