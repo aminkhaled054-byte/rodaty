@@ -161,6 +161,7 @@ html body.in-lesson #app > .screen.letter-page.writing-step .tp-box{
   --tpl-btn-h: 52px;
   --tpl-chrome: 182px;   /* عنوان + نقط + زرار + فراغات */
   --tpl-write-max: 320px;
+  --tpl-title-h: 34px;
 }
 @media (min-width:390px){
   :root{
@@ -171,6 +172,7 @@ html body.in-lesson #app > .screen.letter-page.writing-step .tp-box{
     --tpl-btn-h: 56px;
     --tpl-chrome: 196px;
     --tpl-write-max: 360px;
+    --tpl-title-h: 38px;
   }
 }
 @media (min-width:768px){
@@ -183,6 +185,7 @@ html body.in-lesson #app > .screen.letter-page.writing-step .tp-box{
     --tpl-btn-h: 60px;
     --tpl-chrome: 240px;
     --tpl-write-max: 420px;
+    --tpl-title-h: 46px;
     --tpl-max: 900px;
     --tpl-pic-wide: 820px;
     --tpl-side: 240px;
@@ -198,6 +201,7 @@ html body.in-lesson #app > .screen.letter-page.writing-step .tp-box{
     --tpl-btn-h: 64px;
     --tpl-chrome: 280px;
     --tpl-write-max: 460px;
+    --tpl-title-h: 50px;
     --tpl-max: 1040px;
     --tpl-pic-wide: 900px;
     --tpl-side: 300px;
@@ -297,4 +301,31 @@ html body.in-lesson #app > .screen.letter-page .step-card.step-pos .fl-say > *{ 
     align-self: stretch !important;
     text-align: right !important;
   }
+}
+
+/* ---------- ٩) v955: العنوان في مساحة فوق الصورة، والصورة كاملة من غير قص ---------- */
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card{ position: relative !important; }
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along{
+  position: absolute !important;
+  top: calc(var(--tpl-card-pad) + var(--tpl-title-h)) !important;
+  right: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  inset-block-start: calc(var(--tpl-card-pad) + var(--tpl-title-h)) !important;
+}
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-pic{
+  background: #F7EFDF !important;
+}
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-pic img{
+  object-fit: contain !important;
+  background: #F7EFDF !important;
+}
+
+/* v955: أي صورة مشهد في خطوة «اسمع» تبان كاملة — بأعلى أولوية ممكنة */
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-pic img.merged-img,
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-pic img.scene-img,
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-pic img.letter-img{
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  background: #F7EFDF !important;
 }

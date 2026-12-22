@@ -23,23 +23,9 @@
     /* ممنوع النطق الآلي في التطبيق كله: صاحب التطبيق رافض الأصوات الصناعية
        وبيسمع الفرق. لو الكليب المسجّل مش موجود، بنسكت — الصمت أهون من صوت آلي.
        (المفتاح ده بيقفل كل مسارات Speak.arabic مرة واحدة.) */
-    try { if (window.__NO_TTS !== false) return false; } catch (eNT) { return false; }
-    if (!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
-    /* لو الصوت مقفول في الإعدادات، ماننطقش */
-    try { if (window.Sound && Sound.isEnabled && !Sound.isEnabled()) return false; } catch (e) {}
-    var v = arabicVoice();
-    if (!v) return false;                       /* مفيش صوت عربي: مانكذبش على حد */
-    try {
-      var u = new SpeechSynthesisUtterance(text);
-      u.voice = v;
-      u.lang = v.lang || 'ar-EG';
-      u.rate = opts.rate || 0.92;
-      u.pitch = opts.pitch || 1.05;
-      if (opts.onend) u.onend = opts.onend;
-      try { speechSynthesis.cancel(); } catch (e) {}
-      speechSynthesis.speak(u);
-      return true;
-    } catch (e) { return false; }
+    /* v955: اتشال النطق الآلي من الجذر — الدالة موجودة عشان النداءات القديمة
+       ما تكسرش، وبترجع false دايمًا. مفيش أي كلام من صوت الجهاز في التطبيق. */
+    return false;
   }
 
   window.Speak = {

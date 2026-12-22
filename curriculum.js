@@ -2364,21 +2364,28 @@ const CURRICULUM = [
                       _im.removeAttribute('width'); _im.removeAttribute('height');
                       _im.style.setProperty('width', Math.round(cw) + 'px', 'important');
                       _im.style.setProperty('height', Math.round(chh) + 'px', 'important');
-                      _im.style.setProperty('object-fit', 'cover', 'important');
-                      /* v951: نوسّط الأسد في الإطار — مركزه في الصورة الأصلية ٠٫٦٦ */
+                      /* v955: الصورة كاملة من غير قص — contain مش cover.
+                         الإطار بيفضل مالي الكارت، والصورة بتتوسّط جواه كاملة
+                         (الأسد بشعره وذيله، والشمس كلها). */
+                      _im.style.setProperty('object-fit', 'contain', 'important');
                       try {
-                        var _SUBJ = 0.70;
+                        _im.style.setProperty('object-position', '50% 50%', 'important');
                         var _nw = _im.naturalWidth || 1200, _nh = _im.naturalHeight || 900;
-                        var _sc = Math.max(cw / _nw, chh / _nh);
-                        var _dw = _nw * _sc;
-                        if (_dw > cw + 1) {
-                          var _X = (cw / 2 - _SUBJ * _dw) / (cw - _dw);
-                          _X = Math.max(0, Math.min(1, _X));
-                          _im.style.setProperty('object-position', Math.round(_X * 100) + '% 50%', 'important');
-                          try { window.__picFit = { w: Math.round(cw), h: Math.round(chh), posX: Math.round(_X * 100) }; } catch (e00) {}
-                        } else {
-                          _im.style.setProperty('object-position', '50% 50%', 'important');
-                        }
+                        var _sc = Math.min(cw / _nw, chh / _nh);
+                        var _dw = Math.round(_nw * _sc), _dh = Math.round(_nh * _sc);
+                        /* v955: الإطار نفسه ياخد مقاس الصورة المرسومة ويتوسّط —
+                           فمفيش شريط فاضي جوه الإطار، والصورة كاملة. */
+                        try {
+                          _fig.style.setProperty('position', 'relative', 'important');
+                          _fig.style.setProperty('inset', 'auto', 'important');
+                          _fig.style.setProperty('width', _dw + 'px', 'important');
+                          _fig.style.setProperty('height', _dh + 'px', 'important');
+                          _fig.style.setProperty('margin', 'auto', 'important');
+                          _fig.style.setProperty('flex', '0 0 auto', 'important');
+                        } catch (e0f) {}
+                        _im.style.setProperty('width', _dw + 'px', 'important');
+                        _im.style.setProperty('height', _dh + 'px', 'important');
+                        window.__picFit = { w: Math.round(cw), h: Math.round(chh), drawnW: _dw, drawnH: _dh, fit: 'contain' };
                       } catch (e01) {}
                       try { window.__picFit = { w: Math.round(r.width), h: Math.round(r.height), rect: _im.getBoundingClientRect().height | 0 }; } catch (e0) {}
                     } catch (e1) {}

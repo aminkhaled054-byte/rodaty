@@ -32,12 +32,10 @@
     return WORD_IMG[b] || '';
   }
   function speak(text) {
-    try {
-      if (!window.speechSynthesis) return;
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ar-SA'; u.rate = 0.92;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-    } catch (e) {}
+    /* v955: ممنوع نطق الجهاز (TTS) في التطبيق كله — صوت روبوت في تطبيق أطفال أسوأ من السكوت.
+       لو الكليب المسجّل مش موجود، اللعبة بتفضل ساكتة. */
+    try { if (window.Sfx && Sfx.soft) Sfx.soft(); } catch (e0) {}
+    return false;
   }
   function praise() {
     /* v881: شيلنا فقاعة المدح العايمة — سطر الردّ نفسه بيقول «برافو»، والفقاعة
