@@ -462,9 +462,21 @@
       /* تسخين كليبات الخيارات قبل عرضها: أول ضغطة كانت بتطلع توست «الصوت مش جاهز» */
       try {
         if (window.Voice && Voice.warm && Voice.wordKey) {
+          /* أسئلة اسم الحرف بتشغّل كليبات name-* مش word-* — كانت مش مسخّنة خالص،
+             فأول ضغطة غلط كانت بتفتح عنصر جديد بمصدر فاضي (٤ تشغيلات بمصدر فاضي). */
+          var _isNameW = /اسم الحرف/.test(String(q.prompt || ''));
           (q.options || []).forEach(function (o3) {
-            try { var k3 = Voice.wordKey(String(o3)); if (k3) Voice.warm(k3); } catch (e3) {}
+            try {
+              if (_isNameW && window.Tests && Tests.nameClip) {
+                var kn = Tests.nameClip(String(o3)); if (kn) Voice.warm(kn);
+              } else {
+                var k3 = Voice.wordKey(String(o3)); if (k3) Voice.warm(k3);
+              }
+            } catch (e3) {}
           });
+          if (_isNameW && window.Tests && Tests.nameClip) {
+            try { var ka2 = Tests.nameClip(String(q.answer)); if (ka2) Voice.warm(ka2); } catch (e4) {}
+          }
         }
       } catch (eWarm3) {}
       var hearBtn = el('button', 'ts-hear', _svgSound(18) + '<span>اسمع السؤال</span>');

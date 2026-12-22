@@ -408,8 +408,11 @@
                 for (var i3 = 1; i3 < pp.length; i3++) ctx.lineTo(pp[i3][0], pp[i3][1]);
                 if (pp.length < 2) ctx.lineTo(pp[0][0] + 0.01, pp[0][1]);
               };
-              mk(); ctx.strokeStyle = '#d3c09b'; ctx.lineWidth = gw; ctx.stroke();
-              mk(); ctx.strokeStyle = '#efe2c6'; ctx.lineWidth = gw * 0.72; ctx.stroke();
+              /* همزة «أ/إ/آ» = أول ضربة: مجراها أرفع (٦٢٪) عشان تبان خطاف مفتوح مش بلوبة مقفولة */
+              var _isHamzaComp = ('\u0623\u0625\u0622'.indexOf(gch) >= 0 && String(ci) === '0');
+              var _gw = _isHamzaComp ? gw * 0.62 : gw;
+              mk(); ctx.strokeStyle = '#d3c09b'; ctx.lineWidth = _gw; ctx.stroke();
+              mk(); ctx.strokeStyle = '#efe2c6'; ctx.lineWidth = _gw * 0.72; ctx.stroke();
             });
             window.__grooves = Object.keys(byC).length;
           } else {
@@ -717,7 +720,18 @@
         grab = true; lastPt = p;
         if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
       } else {
-        sayHint();
+        /* الطفل بيدوس في نص العمود مش على الهمزة: بنلقط أقرب نقطة على المسار
+           (على ١٤٤٠ كانت الدوسة في النص بتسيب التقدّم صفر خالص) */
+        var _snapped = false;
+        if (window.__guideSrc === 'shater' && gPath && gPath.length) {
+          var _bt = tolGrab(st) * 1.15, _bi = -1, _bd = 1e9;
+          for (var _gi = Math.max(0, gIdx); _gi < gPath.length; _gi++) {
+            var _gp = gPath[_gi].p, _gd = Math.hypot(_gp[0] - p[0], _gp[1] - p[1]);
+            if (_gd < _bd) { _bd = _gd; _bi = _gi; }
+          }
+          if (_bi >= 0 && _bd <= _bt) { gIdx = _bi; _snapped = true; grab = true; lastPt = p; }
+        }
+        if (!_snapped) sayHint();
       }
     }
 
