@@ -2566,6 +2566,27 @@ const CURRICULUM = [
           }, 1200);
         } }));
     }
+    /* v895: «التالي» مايبقاش زرار ميّت في خطوة الكتابة.
+       الطفل اللي رسم ≥٦٠٪ الخطوة تتعلّم مكتملة لوحدها، واللي داس «التالي»
+       بعد ما رسم ≥٤٠٪ الخطوة تكمّل — مش يفضل واقف مكانه. */
+    try {
+      var _cv895 = step2.querySelector('.tp-canvas');
+      var _won895 = false;
+      var _pct895 = function () { try { return +(_cv895 && _cv895.getAttribute('data-progress')) || 0; } catch (e) { return 0; } };
+      var _fin895 = function () { if (_won895) return; _won895 = true; try { _wonWrite(); } catch (eF) {} };
+      if (_cv895 && window.MutationObserver) {
+        var _mo895 = new MutationObserver(function () { if (_pct895() >= 60) _fin895(); });
+        _mo895.observe(_cv895, { attributes: true, attributeFilter: ['data-progress'] });
+        setTimeout(function () { try { _mo895.disconnect(); } catch (eM) {} }, 180000);
+      }
+      var _nb895 = stepsWrap && stepsWrap.querySelector ? stepsWrap.querySelector('.steps-next') : null;
+      if (_nb895) {
+        _nb895.addEventListener('click', function () {
+          if (_won895) return;
+          if (_pct895() >= 40) { _fin895(); setTimeout(function () { try { if (_nb895 && !_nb895.disabled) _nb895.click(); } catch (eC) {} }, 90); }
+        }, true);
+      }
+    } catch (e895) {}
     var _hasGuided = false;
     try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); var _tk = (window.LetterTrace && LetterTrace.keyOf) ? LetterTrace.keyOf(ch) : ch; _hasGuided = !!_tb[_tk] || !!_tb[ch]; } catch (eHG) {}
     if (_hasGuided) mountGuided(); else mountFree();

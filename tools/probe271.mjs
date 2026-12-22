@@ -1,0 +1,26 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10477';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1000);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+await bootGuest(p,BASE); await sleep(1200);
+await p.evaluate(()=>{location.hash='#/dars/kg1-ar-letters/28';}); await sleep(4200);
+const next=async()=>{const s=await p.evaluate(()=>{const bs=[...document.querySelectorAll('.steps-foot button, .steps-foot .btn')].filter(b=>b.offsetParent&&b.getBoundingClientRect().height>6); const n=bs.find(b=>/التالي|خلّص|كمّل/.test(b.textContent)); if(!n) return null; const q=n.getBoundingClientRect(); return {x:q.left+q.width/2,y:q.top+q.height/2,t:n.textContent.trim(),d:n.disabled};}); if(!s) return null; await p.mouse.click(s.x,s.y); await sleep(2500); return s;};
+const head=()=>p.evaluate(()=>[...document.querySelectorAll('.step-card')].filter(x=>x.getBoundingClientRect().height>20).map(x=>(x.querySelector('.step-h')||{}).textContent)[0]);
+console.log('N1 '+JSON.stringify(await next())); console.log('H1 '+await head());
+console.log('N2 '+JSON.stringify(await next())); console.log('H2 '+await head());
+const cv=await p.evaluate(()=>{const c=document.querySelector('canvas.gt-canvas'); if(!c) return null; const q=c.getBoundingClientRect(); return {x:q.left,y:q.top,w:q.width,h:q.height,cov:c.getAttribute('data-cov')};});
+console.log('CV '+JSON.stringify(cv));
+await p.mouse.move(cv.x+10,cv.y+10); await p.mouse.down();
+let flip=false;
+for(let yy=cv.y+10; yy<cv.y+cv.h-10; yy+=26){ await p.mouse.move(flip?cv.x+10:cv.x+cv.w-10, yy, {steps:3}); flip=!flip; }
+await p.mouse.up(); await sleep(900);
+console.log('COV_AFTER '+await p.evaluate(()=>{const c=document.querySelector('canvas.gt-canvas'); return JSON.stringify({cov:c&&c.getAttribute('data-cov'), tp:window.__tp});}));
+console.log('N3 '+JSON.stringify(await next()));
+console.log('HEAD_FINAL '+await head());
+await p.screenshot({path:'/tmp/step3b.png'});
+await br.close(); srv.kill(); process.exit(0);

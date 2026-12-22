@@ -1,0 +1,23 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10481';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1000);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+p.on('pageerror',e=>console.log('PAGEERR '+String(e).slice(0,140)));
+p.on('console',m=>{const t=m.text(); if(/err|Error|step|Step/.test(t)) console.log('CONSOLE '+t.slice(0,140));});
+await bootGuest(p,BASE); await sleep(1200);
+await p.evaluate(()=>{location.hash='#/dars/kg1-ar-letters/28';}); await sleep(4200);
+const nx=async()=>{await p.evaluate(()=>{const bs=[...document.querySelectorAll('.steps-foot button, .steps-foot .btn')].filter(b=>b.offsetParent&&!b.disabled); const n=bs.find(b=>/التالي|خلّص|كمّل/.test(b.textContent)); if(n) n.click();}); await sleep(2500);};
+await nx(); await nx();
+console.log('LEN '+await p.evaluate(()=>{const s=document.querySelector('.steps'); return JSON.stringify({len:s&&s.__len?s.__len():null, idx:window.__stepIdx});}));
+console.log('AT '+await p.evaluate(()=>[...document.querySelectorAll('.step-card')].filter(x=>x.getBoundingClientRect().height>20).map(x=>(x.querySelector('.step-h')||{}).textContent)[0]));
+/* دوسة على التالي من خطوة ٣ واشوف إيه بيحصل في الـDOM */
+await p.evaluate(()=>{const n=document.querySelector('.steps-foot .steps-next')||document.querySelector('.steps-next'); if(n){console.log('clicking next; disabled='+n.disabled); n.click();}});
+await sleep(2500);
+console.log('AFTER_CLICK '+await p.evaluate(()=>JSON.stringify({hash:location.hash, head:[...document.querySelectorAll('.step-card')].filter(x=>x.getBoundingClientRect().height>20).map(x=>(x.querySelector('.step-h')||{}).textContent)[0], gameVis:(()=>{const g=document.querySelector('.fl-game'); return !!(g&&g.offsetParent&&g.getBoundingClientRect().height>20);})(), nextTxt:(document.querySelector('.steps-next')||{}).textContent})));
+console.log('GUARD '+await p.evaluate(()=>JSON.stringify({hasGuided:!!window.GuidedTrace, won:window.__wonWrite, len:(document.querySelector('.steps')||{}).__len?document.querySelector('.steps').__len():null})));
+await br.close(); srv.kill(); process.exit(0);

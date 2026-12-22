@@ -1,0 +1,30 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10483';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1000);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+await bootGuest(p,BASE); await sleep(1200);
+await p.evaluate(()=>{location.hash='#/dars/kg1-ar-letters/28';}); await sleep(4200);
+const nx=async()=>{await p.evaluate(()=>{const bs=[...document.querySelectorAll('.steps-foot button, .steps-foot .btn')].filter(b=>b.offsetParent&&!b.disabled); const n=bs.find(b=>/التالي|خلّص|كمّل/.test(b.textContent)); if(n) n.click();}); await sleep(2500);};
+await nx(); await nx();
+console.log('AT '+await p.evaluate(()=>[...document.querySelectorAll('.step-card')].filter(x=>x.getBoundingClientRect().height>20).map(x=>(x.querySelector('.step-h')||{}).textContent)[0]));
+console.log('GLOB '+await p.evaluate(()=>JSON.stringify(Object.keys(window).filter(k=>/guide|dot|path|gt/i.test(k)).slice(0,12))));
+console.log('GTS '+await p.evaluate(()=>{try{return JSON.stringify(window.__gtState?window.__gtState():null).slice(0,200);}catch(e){return 'err';}}));
+const cv=await p.evaluate(()=>{const c=document.querySelector('.tp-canvas'); if(!c) return null; const q=c.getBoundingClientRect(); return {x:q.left,y:q.top,w:q.width,h:q.height};});
+console.log('CV '+JSON.stringify(cv));
+/* رسم بمسار متعرّج كثيف على الـtp-canvas بماوس (pointer events) */
+await p.mouse.move(cv.x+10,cv.y+10); await p.mouse.down();
+let flip=false;
+for(let yy=cv.y+10; yy<cv.y+cv.h-10; yy+=18){ await p.mouse.move(flip?cv.x+10:cv.x+cv.w-10, yy, {steps:4}); flip=!flip; }
+await p.mouse.up(); await sleep(1200);
+console.log('PROG '+await p.evaluate(()=>{const c=document.querySelector('.tp-canvas'); return JSON.stringify({p:c&&c.getAttribute('data-progress'),s:c&&c.getAttribute('data-stroke'), won:!!document.querySelector('.steps-next:not([disabled])')});}));
+console.log('CLICK '+await p.evaluate(()=>{const n=document.querySelector('.steps-foot .steps-next'); if(!n) return 'no'; const q=n.getBoundingClientRect(); return JSON.stringify({d:n.disabled,x:q.left+q.width/2,y:q.top+q.height/2});}));
+const pos=JSON.parse(await p.evaluate(()=>{const n=document.querySelector('.steps-foot .steps-next'); const q=n.getBoundingClientRect(); return JSON.stringify({x:q.left+q.width/2,y:q.top+q.height/2});}));
+await p.mouse.click(pos.x,pos.y); await sleep(2500);
+console.log('AFTER '+await p.evaluate(()=>JSON.stringify({head:[...document.querySelectorAll('.step-card')].filter(x=>x.getBoundingClientRect().height>20).map(x=>(x.querySelector('.step-h')||{}).textContent)[0], gameVis:(()=>{const g=document.querySelector('.fl-game'); return !!(g&&g.offsetParent&&g.getBoundingClientRect().height>20);})()})));
+await p.screenshot({path:'/tmp/w390.png'});
+await br.close(); srv.kill(); process.exit(0);
