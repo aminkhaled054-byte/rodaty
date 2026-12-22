@@ -2,12 +2,13 @@
    تمهيدي → تسنيم · KG1 → سجدة · KG2 → حمزة
    بتظهر وقت المدح بس: فيد إن → بتتكلم → ٣ ثواني → فيد أوت. الحافة، مش في النص. */
 (function () {
+  /* أمين حدّد المابنج: تمهيدي = سجدة · KG1 = تسنيم · KG2 = حمزة */
   var SPR = {
-    pre: 'assets/puppet/school/tasneem-512.webp',
-    kg1: 'assets/puppet/school/sajda-512.webp',
+    pre: 'assets/puppet/school/sajda-512.webp',
+    kg1: 'assets/puppet/school/tasneem-512.webp',
     kg2: 'assets/puppet/school/hamza-512.webp'
   };
-  var VOICE = { pre: 'tasneem', kg1: 'sagda', kg2: 'hamza' };
+  var VOICE = { pre: 'sagda', kg1: 'tasneem', kg2: 'hamza' };
   var USE_CHARACTER_VOICE = false;   /* لما تسجيلات الأصوات توصل: true */
   var box = null, bub = null, hideT = null;
 
@@ -104,7 +105,7 @@
   }
   /* الفقاعة بتتحط جنب الشخصية في أول مكان فاضي فعلًا — مش توست عائم */
   function blockers() {
-    var sel = ['.steps-next', '.mic-round', '.mic-skip', '#tabs', 'header', '.mic-card', '.blk-kid', '.sa-ch', '.tp-card', '.listen-big', '.lhero',
+    var sel = ['.steps-next', '.mic-round', '.mic-skip', '#tabs', 'header', '#topbar', '.ts-top', '.mic-card', '.blk-kid', '.sa-ch', '.tp-card', '.listen-big', '.lhero',
                /* اختيارات الاختبار واللعبة: المدح كان بيركب فوقها على ١٥١٢ */
                '.ts-opt', '.ts-tiles', '.opt', '.opts', '.br-game-card', '.ts-q', '.balloon', '.ts-fb', '.lk-bubble'];
     var out = [];
@@ -113,7 +114,7 @@
         if (e === bub) return;                       /* الفقاعة ما تعتبرش نفسها عقبة */
         /* العناصر المثبّتة (position:fixed) زي شريط التنقل مالهاش offsetParent —
            كانت بتتشال من القايمة، فالفقاعة كانت تقعد فوق التاب بار وتغطيه. */
-        if (!e.offsetParent && q !== 'header') {
+        if (!e.offsetParent && q !== 'header' && q !== '#topbar' && q !== '.ts-top' && q !== '#tabs') {
           try { if (getComputedStyle(e).position !== 'fixed') return; } catch (eFx) { return; }
         }
         var r = e.getBoundingClientRect();
@@ -139,6 +140,17 @@
     bub.style.left = '0px'; bub.style.top = '0px'; bub.style.bottom = 'auto';
     var bw = bub.offsetWidth, bh = bub.offsetHeight || 34;
     var list = blockers();
+    /* أرضية الهيدر: الفقاعة تفضل جوه مساحة الكارت، مش فوق هيدر «اختبار الحروف» */
+    var hdrBottom = 0;
+    try {
+      ['.ts-top', 'header', '#topbar'].forEach(function (q) {
+        Array.prototype.forEach.call(document.querySelectorAll(q), function (e) {
+          var rr = e.getBoundingClientRect();
+          if (rr.height > 4 && rr.width > 4 && rr.bottom > hdrBottom) hdrBottom = rr.bottom;
+        });
+      });
+    } catch (eHB) {}
+    var floorY = Math.round(hdrBottom) + 6;
     var mid = r.top + r.height / 2 - bh / 2;
     var cands = [
       { cls: 'on-top',    left: r.left,       top: r.top - bh - 8 },
@@ -171,7 +183,7 @@
         bub.style.maxWidth = 'min(300px, calc(100vw - 24px))';
         bub.classList.add('on-top');
         bub.style.left = Math.round(Math.max(8, Math.min(r.left, vw - bw - 8))) + 'px';
-        bub.style.top = Math.round(Math.max(8, optTop - bh - 10)) + 'px';
+        bub.style.top = Math.round(Math.max(floorY, optTop - bh - 10)) + 'px';
         return;
       }
     }
@@ -189,7 +201,7 @@
     for (var i = 0; i < cands.length; i++) {
       var c = cands[i];
       var b4 = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh };
-      var inView = b4.left >= 8 && b4.right <= vw - 8 && b4.top >= 8 && b4.bottom <= vh - 8;
+      var inView = b4.left >= 8 && b4.right <= vw - 8 && b4.top >= floorY && b4.bottom <= vh - 8;
       if (!inView) continue;
       var a = area(b4);
       if (a === 0) {
@@ -201,7 +213,7 @@
       if (a < bestA) { bestA = a; best = c; }
     }
     /* مفيش مكان نضيف: أقل تغطية ممكنة، ولو مفيش ولا مكان في الشاشة نحطها فوق الشخصية */
-    var pick = best || { cls: 'on-top', left: Math.max(4, Math.min(r.left, vw - bw - 4)), top: Math.max(4, r.top - bh - 10) };
+    var pick = best || { cls: 'on-top', left: Math.max(4, Math.min(r.left, vw - bw - 4)), top: Math.max(floorY, r.top - bh - 10) };
     /* حارس التغطية: لو الكاندید الأخير لسه بيركب على اختيار، نرفعه فوق أعلى
        عنصر متقاطع معاه — قاعدة واحدة تشتغل على أي مقاس بدل رقم لكل شاشة. */
     try {
@@ -213,10 +225,14 @@
         var oy2 = Math.min(b5.bottom, ob.bottom) - Math.max(b5.top, ob.top);
         if (ox2 > 2 && oy2 > 2) { if (topMost === null || ob.top < topMost) topMost = ob.top; }
       }
-      if (topMost !== null) {
-        var nt = Math.max(8, Math.round(topMost - bh - 8));
+      if (topMost !== null && topMost >= floorY) {
+        var nt = Math.max(floorY, Math.round(topMost - bh - 8));
         pick.top = nt; pick.cls = 'on-top';
+      } else if (topMost !== null) {
+        /* اللي اتغطّى هو الهيدر/التاب بار: ننزل تحته بدل ما نطلع فوقه */
+        pick.top = floorY; pick.cls = 'on-top';
       }
+      if (pick.top < floorY) pick.top = floorY;
     } catch (eGd) {}
     bub.classList.add(pick.cls);
     bub.style.left = Math.round(pick.left) + 'px';
