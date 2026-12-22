@@ -1252,12 +1252,18 @@ body.in-lesson .letter-page.play-step .play-top{ gap:6px !important }
   /* على الشاشة القصيرة سطر «آخر نتيجة» بيتشال — سطر التشخيص الحي بيقول نفس الحاجة وأكتر */
   body.in-lesson .letter-page.mic-step .mic-last { display: none !important }
   /* الصورة توضيحية والكلمة نفسها مكتوبة تحت — على الشاشة القصيرة بنشيلها عشان «قلتها ✓» تبان كاملة */
-  body.in-lesson .letter-page.mic-step .mic-pic { display: none !important }
+  /* v857: المالك طلب الحرف والصورة يرجعوا في خطوة «انطق الحرف» — كانت فاضية.
+   الصورة بمقاس محبوس عشان متتقصّش زي الأول. */
+body.in-lesson .letter-page.mic-step .mic-pic { display: flex !important; }
+body.in-lesson .letter-page.mic-step .mic-pic img{ max-height: clamp(72px, 16vh, 132px) !important; width: auto !important; max-width: 74% !important }
 }
 
 /* خطوة المايك: الصورة التوضيحية بتتقص من فوق على مقاسات معينة — بنشيلها خلاص والكلمة نفسها مكتوبة.
    (قرار: مفيش صورة مقطوعة؛ الكلمة «أَسَد» هي الموديل) */
-body.in-lesson .letter-page.mic-step .mic-pic { display: none !important }
+/* v857: المالك طلب الحرف والصورة يرجعوا في خطوة «انطق الحرف» — كانت فاضية.
+   الصورة بمقاس محبوس عشان متتقصّش زي الأول. */
+body.in-lesson .letter-page.mic-step .mic-pic { display: flex !important; }
+body.in-lesson .letter-page.mic-step .mic-pic img{ max-height: clamp(72px, 16vh, 132px) !important; width: auto !important; max-width: 74% !important }
 
 /* عنوان خطوة النطق «٢) ردّد مع حمزة»: النص أطول من العنوان القديم وكان بيتقص من فوق
    ويدخل تحت الكلمة — بنخليه سطر كامل ارتفاعه تلقائي. */
@@ -2226,3 +2232,15 @@ body.in-lesson .dars-head{ min-height: 0 !important; padding: 10px 12px !importa
 body.in-lesson .steps-body{ padding-bottom: 6px !important }
 body.in-lesson .letter-page.mic-step .steps-body,
 body.in-lesson .letter-page.play-step .steps-body{ padding-bottom: 96px !important }
+
+/* ===== v858: خطوة «انطق الحرف» بعد رجوع الصورة والكلمة =====
+   زرار «المايك مش مسموح» كان بيتمدّد ٣٤٠px (flex-grow) ويبان كنص سايب في نص الشاشة. */
+body.in-lesson .letter-page.mic-step .mic-skip{
+  flex:0 0 auto !important; height:auto !important; max-height:none !important;
+  min-height:40px !important; align-self:center !important; margin:2px auto 0 !important;
+  font-size: var(--fs-xs) !important; padding:4px 10px !important;
+}
+body.in-lesson .letter-page.mic-step .step-node{ justify-content:flex-start !important }
+body.in-lesson .letter-page.mic-step .train-card{ flex:0 0 auto !important }
+body.in-lesson .letter-page.mic-step .mic-pic{ flex:0 0 auto !important }
+body.in-lesson .letter-page.mic-step .mic-wrap{ flex:0 0 auto !important }
