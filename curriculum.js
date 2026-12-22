@@ -3752,6 +3752,12 @@ const CURRICULUM = [
           _posBlocks.forEach(function (b) {
             if (!_posWordsBlk && b && b.t === 'words' && /في\s*الأول\s*[:：]/.test(String((b.items || []).join('|')))) _posWordsBlk = b;
           });
+          _posBlocks.forEach(function (b) {
+            try {
+              if (b === _posWordsBlk) return;
+              _posCard.appendChild(blockEl(b));
+            } catch (eB) {}
+          });
           /* v845: خطوة «شوف الحرف» بقت لعبة «دوّر على الحرف» — كروت كلمات،
              والطفل يدوس على الحرف جوّه الكلمة. مفيش بلاطات كلمات ولا كارت فاضي. */
           try {
@@ -3789,12 +3795,6 @@ const CURRICULUM = [
             }
             if (window.FindLetter) FindLetter.mount(_posCard, { letter: ls.letter, words: _words });
           } catch (eFL) {}
-          _posBlocks.forEach(function (b) {
-            try {
-              if (b === _posWordsBlk) return;
-              _posCard.appendChild(blockEl(b));
-            } catch (eB) {}
-          });
           stepsWrap.__addStep(_posCard);
           try {
             var _cards = stepsWrap.querySelectorAll('.step-card');

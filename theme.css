@@ -2263,6 +2263,7 @@ body.in-lesson .steps-body{ flex-direction:column !important; justify-content:ce
 
 /* ===== لعبة «دوّر على الحرف» (v845) ===== */
 .fl-game{ display:flex; flex-direction:column; gap:10px; width:100% }
+.fl-cards{ display:flex; flex-direction:column; gap:10px; width:100% }
 .fl-bar{ display:flex; align-items:center; justify-content:space-between; gap:8px }
 .fl-title{ font:900 18px/1.3 Tajawal,system-ui,sans-serif; color:#3E2B1A }
 .fl-stars{ display:flex; gap:2px; font-size:18px }
@@ -2302,3 +2303,32 @@ body.in-lesson .steps-body{ flex-direction:column !important; justify-content:ce
 .fl-pic{ flex:0 0 clamp(60px, 8.5vh, 84px); width:clamp(60px, 8.5vh, 84px); height:clamp(60px, 8.5vh, 84px) }
 .fl-pic svg{ width:clamp(44px, 6.4vh, 62px); height:clamp(44px, 6.4vh, 62px) }
 .fl-word{ font-size:clamp(30px, 4vh, 40px) }
+
+/* ===== v846: طبقة لمس فوق الكلمة المتصلة + تلوين الحرف بالقص ===== */
+.fl-card{ position:relative }
+.fl-word{ position:relative; display:block; text-align:right; line-height:1.6; padding:0 2px }
+.fl-hits{ position:absolute; inset:0; pointer-events:none }
+.fl-hit{ position:absolute; background:transparent; border:0; padding:0; pointer-events:auto; border-radius:12px }
+.fl-hit:focus-visible{ outline:3px solid #14B8A6; outline-offset:2px }
+.fl-underline{ position:absolute; height:3px; border-radius:2px; background:rgba(15,118,110,.35); pointer-events:none }
+.fl-word-ok{ position:absolute; color:#0F766E; pointer-events:none; margin:0 }
+.fl-card.is-solved .fl-underline{ background:#14B8A6; height:4px }
+.fl-okmark{ position:absolute; inset-inline-start:8px; top:8px; color:#0F766E; font-weight:900; font-size:20px }
+.fl-card.is-whole{ cursor:pointer }
+
+/* v846ب: التلات كروت تبان كلها من غير سكرول على ٣٩٠ */
+.fl-card{ min-height:clamp(76px, 15.5vh, 132px) }
+
+/* v846ج: الحرف الكبير في خطوة اللعبة يبقى مدمج عشان الشاشة تبان كلها من غير سكرول */
+.step-pos .blk-lines, .step-pos .letter-big{ font-size:56px !important; line-height:1.1 !important }
+.step-pos .step-pic, .step-pos img{ max-height:120px !important }
+
+/* v846د: على الشاشات العريضة الكروت التلاتة جنب بعض عشان اللعبة تبان كلها من غير سكرول */
+@media (min-width:700px){
+  .fl-game .fl-cards{ display:flex !important; flex-direction:row !important; align-items:stretch; gap:14px }
+  .fl-game .fl-card{ flex:1 1 0; min-width:0 }
+  .step-pos .blk-lines, .step-pos .letter-big{ font-size:34px !important }
+  .step-pos .step-pic, .step-pos img{ max-height:80px !important }
+  .fl-cards{ gap:14px }
+  .fl-card{ min-height:96px !important }
+}

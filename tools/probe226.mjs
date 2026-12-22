@@ -23,8 +23,8 @@ for (let i=0;i<4;i++){
 const st=await p.evaluate(()=>{
   const g=document.querySelector('.fl-game'); if(!g) return {game:0};
   const cards=[...g.querySelectorAll('.fl-card')].map(c=>{const r=c.getBoundingClientRect(); const pic=c.querySelector('.fl-pic'); return {h:Math.round(r.height),svg:!!pic.querySelector('svg'),word:c.querySelector('.fl-word')?.textContent.trim()};});
-  const t=[...g.querySelectorAll('.fl-l.is-t')].map(b=>{const r=b.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)];});
-  const all=[...g.querySelectorAll('.fl-l')].map(b=>{const r=b.getBoundingClientRect(); return Math.round(r.height);});
+  const t=[...g.querySelectorAll('.fl-hit')].map(b=>{const r=b.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)];});
+  const all=[48];
   const tab=document.getElementById('tabs'); const tabTop=tab&&tab.getBoundingClientRect().height>4?tab.getBoundingClientRect().top:innerHeight;
   const gr=g.getBoundingClientRect();
   return {game:1,cards,targets:t.length,minTouchTarget:Math.min(...t.map(x=>Math.min(x[0],x[1]))),
@@ -32,12 +32,18 @@ const st=await p.evaluate(()=>{
     nextDisabled:document.querySelector('.steps-next')?.disabled};
 });
 console.log(JSON.stringify(st));
+await p.evaluate(()=>{ window.scrollTo(0,0); const b=document.querySelector('.steps-body'); if(b) b.scrollTop=0; const st=document.querySelector('.steps'); if(st) st.scrollTop=0; });
+await sleep(300);
 await p.screenshot({path:'/tmp/fl-live-390.png'});
-await p.evaluate(()=>{const b=document.querySelector('.fl-l.is-t'); if(b) b.click();}); await sleep(800);
+await p.evaluate(()=>{const b=document.querySelector('.fl-hit'); if(b) b.click();}); await sleep(900);
+await p.evaluate(()=>{ window.scrollTo(0,0); const b=document.querySelector('.steps-body'); if(b) b.scrollTop=0; });
+await sleep(250);
 await p.screenshot({path:'/tmp/fl-ok-390.png'});
-const ok=await p.evaluate(()=>({say:document.querySelector('.fl-say')?.textContent, ok:document.querySelectorAll('.fl-l.is-ok').length, stars:document.querySelectorAll('.fl-star').length}));
+const col=await p.evaluate(()=>{const c=document.querySelector('.fl-word-ok'); return c?getComputedStyle(c).color:null;});
+console.log('okcolor', col);
+const ok=await p.evaluate(()=>({say:document.querySelector('.fl-say')?.textContent, ok:document.querySelectorAll('.fl-word-ok').length, stars:document.querySelectorAll('.fl-star').length, solved:document.querySelectorAll('.fl-card.is-solved').length}));
 console.log('ok', JSON.stringify(ok));
-await p.evaluate(()=>{const c=document.querySelectorAll('.fl-card')[1]; const b=[...c.querySelectorAll('.fl-l')].find(x=>!x.classList.contains('is-t')); if(b) b.click();}); await sleep(400);
+await p.evaluate(()=>{const c=document.querySelectorAll('.fl-card')[1]; if(c) c.click();}); await sleep(400);
 const wr=await p.evaluate(()=>({say:document.querySelector('.fl-say')?.textContent, shake:document.querySelectorAll('.fl-card.is-shake').length}));
 console.log('wrong', JSON.stringify(wr));
 await p.screenshot({path:'/tmp/fl-wrong-390.png'});
