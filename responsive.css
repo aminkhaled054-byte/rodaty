@@ -2219,3 +2219,10 @@ body.in-lesson .step-node .step-pic{
 body.in-lesson .dars-head .lesson-pic{ display: none !important; }
 body.in-lesson .dars-head .dh-listen{ display: none !important; }
 body.in-lesson .dars-head{ min-height: 0 !important; padding: 10px 12px !important; }
+
+/* ===== v842: «التالي» بقى في التدفّق، فالحشوة ١٢٤px تحته بقت شريط ميت =====
+   كانت body.in-lesson .steps-body{padding-bottom:124px!important} بتاكل الفراغ
+   فالكارت يبان ملزوق فوق. اتشالت، وسيبت الحشوة للخطوات اللي زرارها لسه عايم. */
+body.in-lesson .steps-body{ padding-bottom: 6px !important }
+body.in-lesson .letter-page.mic-step .steps-body,
+body.in-lesson .letter-page.play-step .steps-body{ padding-bottom: 96px !important }

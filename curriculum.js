@@ -3769,6 +3769,9 @@ const CURRICULUM = [
      الصوت كليب مسجّل بس — مفيش TTS، والكلمة اللي ملهاش كليب مكان الزرار فاضي. */
   function _posEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function posTilesEl(items, letter) {
+    /* قرار المالك ٢٢/١٢ (٢:٠٢): بطاقة المواضع تتشال بالكامل من خطوة «شوف الحرف»
+       على كل الحروف — تفضل التعليمات + الحرف الكبير وبس، ومفيش كارت بديل. */
+    if (window.POS_CARD_OFF !== false) { var _off = el('div', 'pos3 is-off'); return _off; }
     var wrap = el('div', 'pos3');
     var POS = { 'الأول': 0, 'الوسط': 1, 'الآخر': 2 };
     (items || []).forEach(function (raw) {

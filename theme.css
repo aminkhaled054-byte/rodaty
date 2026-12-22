@@ -2258,3 +2258,5 @@ body.dars-mode .steps-body > .step-card,
 body.in-lesson .steps-body > .step-card{ margin-top:auto; margin-bottom:auto }
 body.dars-mode .steps-body,
 body.in-lesson .steps-body{ flex-direction:column !important; justify-content:center !important }
+
+.pos3.is-off{ display:none !important }
