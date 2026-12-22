@@ -67,6 +67,7 @@
     wrap.appendChild(bar);
     var say = el('div', 'fl-say', 'دوس على حرف ' + letter + ' جوّه الكلمة');
     wrap.appendChild(say);
+    try { say.style.display = 'none'; } catch (eSay) {}
     var cardsBox = el('div', 'fl-cards');
 
     var left = words.length, doneCount = 0;
@@ -152,6 +153,7 @@
         var cb = card.getBoundingClientRect();
         rects.forEach(function (rc) {
           var b = el('button', 'fl-hit');
+          try { b.setAttribute('data-letter', letter); b.setAttribute('data-word', word); } catch (eDL) {}
           b.type = 'button';
           var w = Math.max(48, rc.width), h = Math.max(48, rc.height);
           b.style.left = Math.round(rc.left - cb.left - (w - rc.width) / 2) + 'px';
@@ -194,6 +196,18 @@
 
     wrap.appendChild(cardsBox);
     host.appendChild(wrap);
+    /* v850: شريط «فاضل: …» يقول عدد الكلمات الباقية ويقل مع كل صح */
+    var _syncLock = function () {
+      try {
+        var lk = document.querySelector('.steps-lock');
+        if (!lk) return;
+        var done = wrap.querySelectorAll('.fl-card.is-solved').length;
+        var left = Math.max(0, cards.length - done);
+        var w = left === 0 ? 'خلصت!' : (left === 1 ? 'كلمة واحدة' : (left === 2 ? 'كلمتين' : left + ' كلمات'));
+        if (lk.textContent !== 'فاضل: ' + w) lk.textContent = 'فاضل: ' + w;
+      } catch (eLk) {}
+    };
+    try { _syncLock(); var _lkT = 0; var _lkI = setInterval(function () { _syncLock(); if (++_lkT > 40) clearInterval(_lkI); }, 400); } catch (eLk2) {}
     try { window.__fl = { words: words.length, letter: letter }; } catch (eF) {}
     return wrap;
   }

@@ -2344,3 +2344,6 @@ body.in-lesson .steps-body{ flex-direction:column !important; justify-content:ce
 .step-pos .fl-pic svg{ width:36px !important; height:36px !important }
 .step-pos .fl-word{ font-size:clamp(26px,7vw,32px) !important; line-height:1.35 !important }
 .step-pos .fl-cards{ gap:8px !important }
+
+/* v850: البلوكين اللي فوق اللعبة (بلوك الفقرة + بلوك الحرف) بيتشالوا من شاشة اللعبة بس */
+.step-pos .blk-p, .step-pos .blk-lines{ display:none !important }

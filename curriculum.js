@@ -3797,6 +3797,18 @@ const CURRICULUM = [
             /* v847: اللعبة هي محتوى الخطوة — بلوك الحرف الكبير وشريط «كلمة الدرس»
                بيتشالوا من الشاشة دي بس (محتواهم موجود في خطوات الدرس التانية). */
             try {
+              var _sw0 = _posCard.parentNode;
+              if (_sw0 && _sw0.querySelectorAll) {
+                Array.prototype.slice.call(_sw0.querySelectorAll('.step-card')).forEach(function (sc) {
+                  if (!sc || sc === _posCard) return;
+                  if (sc.querySelector('.fl-game')) return;
+                  var hasBlocks = !!(sc.querySelector('.blk-lines') || sc.querySelector('.blk-words'));
+                  var t = sc.textContent || '';
+                  if (hasBlocks || /كلمة الدرس/.test(t)) sc.style.display = 'none';
+                });
+              }
+            } catch (eHide0) {}
+            try {
               var _root = _posCard.parentNode || _posCard;
               var _hideThese = _root.querySelectorAll('.blk-lines, .blk-words');
               Array.prototype.slice.call(_hideThese).forEach(function (b) {
