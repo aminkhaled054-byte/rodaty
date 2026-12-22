@@ -3710,8 +3710,22 @@ const CURRICULUM = [
          فتصحيح كلمات المواضع كان بيعدّي على الداتا والطفل مش شايفها.
          بتتضاف في الآخر عشان مؤشرات الخطوات التانية (المايك = ١) تفضل زي ما هي. */
       try {
+        /* قرار المالك ٢٢/١٢: بلوك الكلمات (word-chips + عنوان «في الأول/الوسط/الآخر»)
+           بيتشال بالكامل من خطوة «شوف الحرف» على كل الحروف. الفلتر ده هو المكان
+           الوحيد اللي بيبني الكارت ده — blockEl('words') في سطر ٨٠٤ هو اللي بيرسمه. */
+        var _isPosWords = function (b) {
+          if (!b || b.t !== 'words') return false;
+          var t = String(b.title || '');
+          if (/في أول الكلمة|في الكلمة/.test(t)) return true;
+          var it = (b.items || []).join('|');
+          return /^\s*في (الأول|الوسط|الآخر)\s*[:：]/.test(it);
+        };
         var _posBlocks = (ls.blocks || []).filter(function (b) {
-          return b && (b.t === 'words' || b.t === 'p' || b.t === 'lines');
+          if (!b) return false;
+          if (_isPosWords(b)) return false;   /* بلوك المواضع اتشال */
+          /* قرار المالك: الشاشة تفضل التعليمات + الحرف الكبير — مفيش بلاطات كلمات خالص */
+          if (b.t === 'words') return false;
+          return (b.t === 'p' || b.t === 'lines');
         });
         if (_posBlocks.length && stepsWrap && stepsWrap.__addStep) {
           var _posCard = el('div', 'step-card step-pos');

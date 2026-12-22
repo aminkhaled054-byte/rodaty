@@ -12,12 +12,6 @@
     var say = s.say || {};
     var L = s.letter, W = s.word;
 
-    var posItems = [
-      'في الأول: ' + first.w,
-      'في الوسط: ' + middle.w,
-      'في الآخر: ' + last.w
-    ];
-    var posSay = [first.w, middle.w, last.w].join('. ') + '.';
 
     return {
       id: s.id,
@@ -36,7 +30,6 @@
       blocks: [
         { t: 'p', x: s.intro },
         { t: 'lines', x: [L, L + ' ' + L + ' ' + L, s.name] },
-        { t: 'words', title: s.name + ' في أول الكلمة ووسطها وآخرها', items: posItems, say: posSay },
         { t: 'p', x: 'كلمة الدرس: ' + W },
         {
           t: 'words', title: 'تدرّب معايا',
