@@ -1,0 +1,300 @@
+/* عالم حمزة — قالب درس الحرف (v954)
+   مكوّن واحد لكل الحروف: إطار الشاشة، الكارت، الصورة، والزرار السفلي.
+   كل المقاسات من متغيّرين مقيسين وقت التشغيل:
+     --vvh     = visualViewport.height (المساحة الظاهرة فعلًا، تحت شريط عنوان المتصفح)
+     --tpl-top = ارتفاع الشريط العلوي المقيس
+   مفيش 100vh ولا 100dvh هنا: أي ارتفاع بيتحسب من --vvh.
+   الأرقام المكتوبة تحت هي الـspec نفسه: docs/LESSON-TEMPLATE.md
+   الملف ده بيحمّل بعد responsive.css، وبيقفل أي قاعدة قديمة بتعارضه. */
+
+/* ---------- ١) الإطار: الشاشة بتاخد المساحة الظاهرة بس ---------- */
+html body.in-lesson #app{
+  height: calc(var(--vvh, 100dvh) - var(--tpl-top, 66px)) !important;
+  max-height: calc(var(--vvh, 100dvh) - var(--tpl-top, 66px)) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html body.in-lesson #app > .screen.letter-page,
+html body.in-lesson #app > .screen.letter-page.listen-step,
+html body.in-lesson #app > .screen.letter-page.writing-step,
+html body.in-lesson #app > .screen.letter-page.mic-step,
+html body.in-lesson #app > .screen.letter-page.late-step{
+  position: fixed !important;
+  top: var(--tpl-top, 66px) !important;
+  right: 0 !important;
+  left: 0 !important;
+  bottom: auto !important;
+  height: calc(var(--vvh, 100dvh) - var(--tpl-top, 66px)) !important;
+  max-height: calc(var(--vvh, 100dvh) - var(--tpl-top, 66px)) !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: var(--tpl-pad-t) var(--tpl-pad-x) calc(var(--tpl-pad-b) + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--tpl-gap) !important;
+  overflow: hidden !important;
+  z-index: 20;
+}
+
+/* ---------- ٢) العمود الداخلي: جسم الخطوة ياخد المساحة، الزرار ثابت تحت ---------- */
+html body.in-lesson #app > .screen.letter-page > .steps,
+html body.in-lesson #app > .screen.letter-page.listen-step > .steps,
+html body.in-lesson #app > .screen.letter-page.writing-step > .steps,
+html body.in-lesson #app > .screen.letter-page.mic-step > .steps{
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--tpl-gap) !important;
+}
+html body.in-lesson #app > .screen.letter-page .steps-body,
+html body.in-lesson #app > .screen.letter-page.listen-step .steps-body,
+html body.in-lesson #app > .screen.letter-page.writing-step .steps-body,
+html body.in-lesson #app > .screen.letter-page.mic-step .steps-body{
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: var(--tpl-gap) !important;
+}
+html body.in-lesson #app > .screen.letter-page .steps-foot{
+  flex: 0 0 auto !important;
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body.in-lesson #app > .screen.letter-page .steps-next,
+html body.in-lesson #app > .screen.letter-page .steps-lock{
+  position: static !important;
+  margin: 0 !important;
+  width: 100% !important;
+  min-height: var(--tpl-btn-h) !important;
+  flex: 0 0 auto !important;
+}
+html body.in-lesson #app > .screen.letter-page .steps-dots{
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  min-height: 0 !important;
+}
+
+/* ---------- ٣) الكارت: ارتفاعه من المساحة المتاحة ---------- */
+html body.in-lesson #app > .screen.letter-page .step-card{
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: var(--tpl-card-pad) !important;
+  box-sizing: border-box !important;
+  display: flex;                 /* مش !important: الخطوة غير النشطة بتتخفي بـdisplay:none inline */
+  flex-direction: column;
+  gap: var(--tpl-gap) !important;
+  overflow: hidden !important;
+}
+html body.in-lesson #app > .screen.letter-page .step-h{
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  font-size: var(--fs-base) !important;
+  line-height: 1.3 !important;
+}
+
+/* ---------- ٤) خطوة «اسمع»: الصورة تملأ إطارها ---------- */
+html body.in-lesson #app > .screen.letter-page.listen-step .say-along{
+  margin: 0 !important;
+  gap: var(--tpl-gap) !important;
+  min-height: 0 !important;
+}
+html body.in-lesson #app > .screen.letter-page.listen-step .sa-pic{
+  width: 100% !important;
+  max-width: var(--tpl-pic-max) !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border-radius: var(--tpl-pic-radius) !important;
+  display: block;
+}
+html body.in-lesson #app > .screen.letter-page.listen-step .sa-pic img{
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  display: block !important;
+  border-radius: var(--tpl-pic-radius) !important;
+}
+
+/* ---------- ٥) خطوة الكتابة: اللوحة تاخد المساحة الفاضلة ---------- */
+html body.in-lesson #app > .screen.letter-page.writing-step .tp-box{
+  height: min(calc(var(--vvh, 100dvh) - var(--tpl-top, 66px) - var(--tpl-chrome)), var(--tpl-write-max)) !important;
+  min-height: 170px !important;
+  max-height: var(--tpl-write-max) !important;
+}
+
+/* ---------- ٦) المقاسات لكل breakpoint ---------- */
+:root{
+  --tpl-gap: 6px;
+  --tpl-pad-t: 4px;
+  --tpl-pad-x: 8px;
+  --tpl-pad-b: 8px;
+  --tpl-card-pad: 8px;
+  --tpl-pic-max: 344px;
+  --tpl-pic-radius: 16px;
+  --tpl-btn-h: 52px;
+  --tpl-chrome: 182px;   /* عنوان + نقط + زرار + فراغات */
+  --tpl-write-max: 320px;
+}
+@media (min-width:390px){
+  :root{
+    --tpl-gap: 8px;
+    --tpl-card-pad: 10px;
+    --tpl-pic-max: 372px;
+    --tpl-pic-radius: 18px;
+    --tpl-btn-h: 56px;
+    --tpl-chrome: 196px;
+    --tpl-write-max: 360px;
+  }
+}
+@media (min-width:768px){
+  :root{
+    --tpl-gap: 12px;
+    --tpl-pad-x: 20px;
+    --tpl-card-pad: 14px;
+    --tpl-pic-max: 520px;
+    --tpl-pic-radius: 22px;
+    --tpl-btn-h: 60px;
+    --tpl-chrome: 240px;
+    --tpl-write-max: 420px;
+    --tpl-max: 900px;
+    --tpl-pic-wide: 820px;
+    --tpl-side: 240px;
+  }
+}
+@media (min-width:1440px){
+  :root{
+    --tpl-gap: 14px;
+    --tpl-pad-x: 28px;
+    --tpl-card-pad: 16px;
+    --tpl-pic-max: 620px;
+    --tpl-pic-radius: 24px;
+    --tpl-btn-h: 64px;
+    --tpl-chrome: 280px;
+    --tpl-write-max: 460px;
+    --tpl-max: 1040px;
+    --tpl-pic-wide: 900px;
+    --tpl-side: 300px;
+  }
+}
+
+/* ---------- ٧) رسالة التقييم: تتقري كاملة — مش مقصوصة ولا مزنوقة ---------- */
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ min-width: 0 !important; }
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos .fl-say,
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos .fl-say.is-wrong{
+  display: block !important;
+  height: auto !important;
+  min-height: 54px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: right !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+  line-height: 1.45 !important;
+}
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos .fl-say > *{ min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- ٨) تابلت/كمبيوتر: كارت أفقي في النص — صورة على جنب وكلام على الجنب التاني ---------- */
+@media (min-width:768px){
+  html body.in-lesson #app > .screen.letter-page > .steps{
+    width: 100% !important;
+    max-width: var(--tpl-max) !important;
+    margin: 0 auto !important;
+  }
+  html body.in-lesson #app > .screen.letter-page .steps-body{ align-items: center !important; }
+  html body.in-lesson #app > .screen.letter-page .step-card{
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    max-width: var(--tpl-max) !important;
+    max-height: 100% !important;
+    margin: 0 auto !important;
+  }
+  html body.in-lesson #app > .screen.letter-page .step-h{ font-size: var(--fs-lg) !important; }
+
+  /* خطوة «اسمع»: صف أفقي — الصورة 4:3 كاملة على جنب، والعنوان والزرار على الجنب التاني */
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card{
+    display: flex;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: calc(var(--tpl-gap) * 2) !important;
+    padding: 18px !important;
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    max-width: var(--tpl-max) !important;
+    margin: 0 auto !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along{
+    position: static !important;
+    inset: auto !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: var(--tpl-gap) !important;
+    overflow: visible !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-pic{
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: calc(var(--vvh, 100dvh) - var(--tpl-top, 66px) - var(--tpl-chrome)) !important;
+    aspect-ratio: 4 / 3;
+    flex: 0 1 auto !important;
+    overflow: hidden !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-pic img{
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-again{
+    position: static !important;
+    inset: auto !important;
+    align-self: flex-start !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-h{
+    order: 0;
+    flex: 0 0 auto !important;
+    align-self: stretch !important;
+    text-align: right !important;
+  }
+}
