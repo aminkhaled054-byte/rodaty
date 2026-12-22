@@ -113,6 +113,13 @@
     function refresh() {
       if (done[cur]) unlockedOnce[cur] = true;
       var ok = !!(done[cur] || unlockedOnce[cur]);
+      /* v942: خطوة اللعبة (آخر خطوة) مقفولة إلا لو اللعبة محلولة فعلاً في الجلسة دي.
+         القفل بيتحسب وقت الرسم من حالة الـDOM — مش من علم قديم ولا من مسار سابق.
+         كان الزرار بيفتح قبل الإجابة في مسار دخول مباشر/reload. */
+      try {
+        var _isGameStep = !!(steps[cur] && steps[cur].node && steps[cur].node.querySelector && steps[cur].node.querySelector('.fl-game'));
+        if (_isGameStep) ok = !!document.querySelector('.fl-card.is-solved');
+      } catch (eGS) {}
       next.disabled = !ok;
       next.classList.toggle('is-locked', !ok);
       next.setAttribute('aria-disabled', ok ? 'false' : 'true');
