@@ -2428,10 +2428,28 @@ const CURRICULUM = [
       saTxt.className = 'sa-letter-card';
       var over = el('div', 'sa-letter-over', String(ch));
       over.setAttribute('aria-hidden', 'true');
-      saTxt.insertBefore(over, saTxt.firstChild);
+      /* v963: الحرف الكبير صورة PNG كمان في دروس pre-let-* (دروس الحروف الحقيقية)
+         — نفس سبب v961: مقاييس الخط بتختلف على كل جهاز والحبر بيتقص. */
+      var _letterEl = over;
+      try {
+        var _hx = [];
+        var _cs0 = String(ch || '');
+        for (var _ci0 = 0; _ci0 < _cs0.length; _ci0++) { _hx.push(_cs0.codePointAt(_ci0).toString(16)); }
+        var _gimg2 = el('img', 'sa-letter-over sa-letter-img');
+        _gimg2.alt = _cs0;
+        _gimg2.setAttribute('decoding', 'sync');
+        _gimg2.src = 'assets/letters/glyph/' + _hx.join('-') + '.png';
+        _gimg2.onerror = function () {
+          try { if (_gimg2.parentNode) { _gimg2.parentNode.replaceChild(over, _gimg2); } } catch (eG2) {}
+        };
+        _letterEl = _gimg2;
+        try { window.__bigLetter = 'img:' + _gimg2.src.split('/').pop(); } catch (eBL2) {}
+      } catch (eGL) {}
+      saTxt.insertBefore(_letterEl, saTxt.firstChild);
       sayAlong.insertBefore(saTxt, stamped);
       /* الحرف لازم يقعد جوه الكارت من غير ما يتقص: نقيس العرض الحقيقي ونصغّر لو محتاج */
       var fitLetter = function () {
+        if (_letterEl && _letterEl.tagName === 'IMG') return;   /* v963: الصورة بتتمدد بالـCSS */
         var innerW = saTxt.clientWidth - 16;
         var innerH = saTxt.clientHeight - 16;
         if (!(innerW > 0) || !(innerH > 0)) return;

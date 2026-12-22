@@ -470,3 +470,63 @@ html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along
 
 /* v961: الفراغ تحت الزرار ينزل لـ١٦px */
 html body.in-lesson #app > .screen.letter-page{ padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* ---------- ١٥) v963: الحرف الكبير في كارت «اسمع» صورة تملأ الكارت ---------- */
+html body.in-lesson #app > .screen.letter-page .sa-letter-card img.sa-letter-img{
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  margin: auto !important;
+}
+/* زرار «اسمع تاني» برّه الكارت — تحت الكارت بمسافة ثابتة */
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-again{
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  bottom: auto !important;
+  inset-inline-end: 0 !important;
+  inset-inline-start: auto !important;
+  width: auto !important;
+  min-width: 132px !important;
+  max-width: 46% !important;
+  z-index: 60 !important;
+}
+html body.in-lesson #app > .screen.letter-page.listen-step .steps-foot .steps-next{
+  width: calc(100% - 148px) !important;
+  max-width: calc(100% - 148px) !important;
+}
+
+/* ---------- ١٦) v963: الحرف الكبير يبان في درس pre-let-* (كان مخفي بـis-merged) ---------- */
+html body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-letter-card:has(img.sa-letter-img){
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* v963: كارت الحرف الكبير بعرض الكارت ومتمركز، والصورة جواه بالكامل */
+html body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-letter-card:has(img.sa-letter-img){
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  align-self: stretch !important;
+}
+html body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-letter-card img.sa-letter-img{
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+}
