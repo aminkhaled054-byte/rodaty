@@ -660,7 +660,8 @@
   App.Screens.cert = function () {
     var s = el('section', 'screen');
     var st = App.state;
-    var name = st.name || 'بَطَل عَالَم حَمْزَة';
+    /* v968: ممنوع «بَطَل» كاسم — الشهادة بتاخد اسم الطفل من البروفايل، ولو مفيش اسم السطر يفضل فاضي */
+    var name = String(st.name || '').trim();
     var known = Object.keys(st.learned).length;
     var today = new Date();
     var dateStr = today.getDate() + ' / ' + (today.getMonth() + 1) + ' / ' + today.getFullYear();
@@ -854,7 +855,7 @@
         '<span class="rr-n">' + arNum(i + 1) + '</span>' +
         '<span class="rr-av">' + (pf.avatar || '\uD83E\uDD81') + '</span>' +
         '<span class="rr-main">' +
-          '<span class="rr-name">' + (pf.name || 'بَطَل') + '</span>' +
+          '<span class="rr-name">' + (String(pf.name || '').trim() || ('الطفل ' + arNum(i + 1))) + '</span>' +
           '<span class="rr-grade">🎓 ' + gradeLabel(pf.grade) + '</span>' +
           '<span class="rr-now">📖 ' + lessonTitle(pf) + '</span>' +
         '</span>' +

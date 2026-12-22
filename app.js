@@ -45,7 +45,8 @@ var App = (function () {
     src = src || {};
     return {
       id: uid(),
-      name: name || 'بَطَل',
+      /* v968: مفيش اسم افتراضي — البروفايل بيفضل من غير اسم لحد ما الطفل يكتبه */
+      name: String(name || '').trim(),
       avatar: src.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
       color: src.color || AV_COLORS[Math.floor(Math.random() * AV_COLORS.length)],
       /* بروفايل جديد بيبدأ من صفر — ممنوع يورث نجوم/تقدم من ضيف أو طفل تاني. */
@@ -135,7 +136,7 @@ var App = (function () {
       try {
         var old = JSON.parse(localStorage.getItem(OLDKEY) || 'null');
         if (old && (old.name || old.stars)) {
-          var p0 = mkProfile(old.name || 'بَطَل', old);
+          var p0 = mkProfile(old.name || '', old);
           store.profiles.push(p0);
           store.currentId = p0.id;
         }
@@ -227,7 +228,7 @@ var App = (function () {
         }
         if (_dup0) { p = _dup0; }   /* ممنوع save() تغيّر الطفل — الهوية للجلسة */
         else {
-          p = mkProfile(state.name || 'بَطَل', state);
+          p = mkProfile(state.name || '', state);
           store.profiles.push(p);
           if (!store.currentId) store.currentId = p.id;
         }
@@ -325,7 +326,7 @@ var App = (function () {
   function importProfile(obj) {
     if (!obj || obj.kind !== 'profile' || !obj.profile) throw new Error('الملف مش ملف طفل من عالم حمزة');
     var src = obj.profile;
-    var p = mkProfile(String(src.name || 'بَطَل').slice(0, 20), src);
+    var p = mkProfile(String(src.name || '').slice(0, 20), src);
     /* الاستيراد هو الحالة الوحيدة اللي بتاخد التقدم من الملف نفسه. */
     p.stars = src.stars || 0; p.learned = src.learned || {}; p.plays = src.plays || 0;
     p.games = src.games || {}; p.levels = src.levels || null;
@@ -627,7 +628,7 @@ var App = (function () {
     var sc = document.getElementById('star-count');
     if (sc) { sc.textContent = starsAr(state.stars); }
   }
-  window.starsSync = function () { starsLoad(); var sc = document.getElementById('star-count'); if (sc) { sc.textContent = starsAr(state.stars); } };
+  window.starsSync = function () { starsLoad(); var sc = document.getElementById('star-count'); if (sc) { sc.textContent = starsAr(starsTotal()); } };
 
   /* عدّ عربي سليم: ١ / ٢ / ٣-١٠ / ١١+ */
   function countAr(n, zero, one, two, few, many) {
@@ -725,14 +726,14 @@ var App = (function () {
   Screens.home = function (compact) {
     var s = el('section', 'screen' + (compact === false ? '' : ' home-compact'));
     var hero = el('div', 'hero');
-    var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : ((window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!');
+    var hello = state.name ? 'أَهْلًا يَا ' + state.name + '!' : 'أَهْلًا!';
     hero.appendChild(el('div', 'hero-inner',
       '<h2>' + hello + '</h2><p>إيه اللي هنلعبه النهاردة؟</p>'));
     var st = el('div', 'hero-stage');
     st.setAttribute('data-hero3d', '1');
     st.setAttribute('data-h', '300');
     st.setAttribute('data-balloons', JSON.stringify([
-      { side: 'l', text: (window.PlayerVoice && PlayerVoice.girl()) ? 'أَهْلًا يَا بَطَلَة!' : 'أَهْلًا يَا بَطَل!' },
+      { side: 'l', text: 'أَهْلًا!' },
       { side: 'r', text: 'يَلَّا نِلْعَب وِنِتْعَلِّم!' }
     ]));
     hero.appendChild(st);
@@ -810,7 +811,7 @@ var App = (function () {
 
     var card = el('div', 'done-card');
     card.appendChild(el('div', 'done-star', '<svg viewBox="0 0 24 24" width="104" height="104" aria-hidden="true"><path d="M12 1.8l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.6 5.8 20.9 7 14 2 9.1l6.9-1z" fill="#F5B731" stroke="#C98F00" stroke-width="1.1" stroke-linejoin="round"/></svg>'));
-    card.appendChild(el('div', 'done-t', nm ? ('برافو يا ' + nm + '!') : 'برافو يا بَطَل!'));
+    card.appendChild(el('div', 'done-t', nm ? ('برافو يا ' + nm + '!') : 'برافو!'));
     /* لو الدرس كان مكتمل قبل كده مفيش نجمة جديدة — النص مايقولش «كسبت نجمة». */
     /* نفس مصدر الحقيقة بتاع كارت الألوان: مفتاح نجمة الدرس، مش __lastAward */
     var _gotStar = (typeof window.__lessonStarsGained === 'function')
@@ -1613,7 +1614,7 @@ var App = (function () {
     /* الرقم العربي ٥ بيترسم دايرة في الخط ده وبيتقري ٠ — العدّاد لاتيني معزول */
     var _scEl = document.getElementById('star-count');
     /* الطفل بيقرا العدّاد — بالكلام: «نجمة واحدة» بدل «1» */
-    _scEl.textContent = starsAr(state.stars);
+    _scEl.textContent = starsAr(starsTotal());
     Sound.stop();
   }
 
@@ -1749,7 +1750,8 @@ var App = (function () {
       e0.setAttribute('dir', 'ltr');
       /* في وسط الاختبار العدّاد بيعرض نجوم الاختبار (window.__testStars) —
          إعادة رسم الهيدر كانت بترجّعه ٠ فبيبان واقف طول الأسئلة. */
-      var ov = window.__testStars;
+      /* v968: لو مفيش اختبار شغال، العدّاد يقرا من نفس مصدر الشهادة (starsTotal) مش من undefined */
+      var ov = (window.__testStars != null) ? window.__testStars : starsTotal();
       /* الطفل بيقرا العدّاد — بالكلام مش أرقام (٥ الصغيرة بتتقري ٠) */
       e0.textContent = starsAr(ov);
     }

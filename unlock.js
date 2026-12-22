@@ -123,18 +123,15 @@
       var u = unlocker(key);
       if (!u) return;
       a.classList.add('locked');
-      /* المقفول ما يودّيش مكان: يقول مقفول ليه ويفضل في مكانه */
-      a.setAttribute('href', '#/games');
-      a.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        if (App.toast) App.toast('بتتفتح بعد درس «' + u.lesson.title + '»');
-      });
+      /* v968: البطاقة بتفضل شكلها «مقفول» كنصيحة، لكن الدوسة بتفتح اللعبة فعلاً —
+         قبل كده كانت بتتودّي على #/games وتقول «بتتفتح بعد درس…» فكانت زر ميت. */
+      a.setAttribute('href', '#/game/' + key);
       var desc = a.querySelector('.g-desc');
       if (desc) {
         /* عنوان الدرس فيه أرقام وعلامات («رقم ٦ · سِتَّة») — بيدخل في جملة RTL
            فبيتقلب ترتيبه. <bdi> + unicode-bidi:plaintext بيعزل اتجاهه عن الجملة. */
         desc.textContent = '';
-        desc.appendChild(document.createTextNode('بعد درس «'));
+        desc.appendChild(document.createTextNode('يفضّل بعد درس «'));
         var bdi = document.createElement('bdi');
         bdi.textContent = u.lesson.title;
         bdi.style.unicodeBidi = 'plaintext';

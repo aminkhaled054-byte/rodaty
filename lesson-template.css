@@ -560,3 +560,23 @@ html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along
   height: auto !important;
   overflow: hidden !important;
 }
+
+/* ---------- ١٩) v968: حاوية الحرف = المساحة البيضا نفسها، والحرف في نصها ---------- */
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along{
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+}
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along img.sa-bigletter{
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  width: 62% !important;
+  max-width: 62% !important;
+  max-height: 100% !important;
+  margin: 0 auto !important;
+  align-self: center !important;
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+}
