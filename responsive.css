@@ -2327,3 +2327,24 @@ html body.in-lesson .letter-page.mic-step .steps-body > .step-card.step-node{
   html body.in-lesson.dars-mode .step-card.step-pos .fl-say{ font-size:13px !important; line-height:1.15 !important; margin:0 0 2px !important; padding:0 2px !important }
   html body.in-lesson.dars-mode .step-card.step-pos .fl-bar{ padding:0 !important }
 }
+
+/* v917: درس الألف التمهيدي — تخطيط ميقدرش يتقصّ على أي ارتفاع.
+   الحاوية تاخد ارتفاع الشاشة الفعلي (dvh)، الكارت ياخد الباقي والصورة تتقلّص،
+   والفوتر ملزوق في آخر الحاوية مع مساحة الأمان تحت. */
+html body[data-dars="pre-letters/0"] .letter-page .steps{
+  height:calc(100dvh - 4px) !important; min-height:0 !important;
+  display:flex !important; flex-direction:column !important;
+}
+html body[data-dars="pre-letters/0"] .letter-page .steps-body{
+  flex:1 1 auto !important; min-height:0 !important; overflow-y:auto !important; -webkit-overflow-scrolling:touch !important;
+  display:flex !important; flex-direction:column !important;
+}
+html body[data-dars="pre-letters/0"] .letter-page .step-card{ flex:1 1 auto !important }
+html body[data-dars="pre-letters/0"] .letter-page .step-card{ min-height:0 !important; max-height:100% !important }
+html body[data-dars="pre-letters/0"] .letter-page .steps-foot{
+  flex:0 0 auto !important; position:sticky !important; bottom:0 !important;
+  padding-bottom:calc(6px + env(safe-area-inset-bottom)) !important; z-index:5 !important;
+}
+html body[data-dars="pre-letters/0"] .letter-page .step-card img,
+html body[data-dars="pre-letters/0"] .letter-page .pre-ill,
+html body[data-dars="pre-letters/0"] .letter-page .step-pic{ max-height:100% !important; object-fit:contain !important }
