@@ -315,6 +315,16 @@
         }
         else break;
       }
+      /* لو الصباع بعيد عن النقطة الحالية: بنلقط أقرب نقطة قدامه جوه التسامح
+         (الدوسة اللي بتبدأ في نص العمود كانت بتسيب التقدّم صفر) */
+      if (!moved && gIdx < gPath.length) {
+        var bi = -1, bd = 1e9;
+        for (var gi = gIdx; gi < gPath.length; gi++) {
+          var gp = gPath[gi].p, gd = Math.hypot(gp[0] - p[0], gp[1] - p[1]);
+          if (gd < bd) { bd = gd; bi = gi; }
+        }
+        if (bi > gIdx && bd <= tol) { gIdx = bi + 1; gPassed.push(gPath[bi].p); moved = true; }
+      }
       return moved;
     }            /* نقاط إصبع الطفل بنفس إحداثيات الكانفس */
     var glyphCv = null, glyphMask = null;
