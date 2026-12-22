@@ -39,6 +39,11 @@ const g=await p.evaluate(()=>{
   out.hits=out.hits.slice(-6);
   out.imgCls=img?img.className:null;
   out.inline=img?img.getAttribute('style'):null;
+  const sa=document.querySelector('.say-along');
+  out.kids=sa?[...sa.children].map(c=>[c.className,Math.round(c.getBoundingClientRect().top),Math.round(c.getBoundingClientRect().bottom),getComputedStyle(c).flex]):null;
+  out.saBox=sa?[Math.round(sa.getBoundingClientRect().top),Math.round(sa.getBoundingClientRect().bottom)]:null;
+  out.pics=[...document.querySelectorAll('.sa-pic')].map(e=>{const r=e.getBoundingClientRect();const c=getComputedStyle(e);
+    return {vis:!!e.offsetParent, t:Math.round(r.top), b:Math.round(r.bottom), pos:c.position, flex:c.flex, st:(e.getAttribute('style')||'').slice(0,60)};});
   return out;
 });
 console.log(JSON.stringify(g));

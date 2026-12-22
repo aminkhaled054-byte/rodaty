@@ -37,7 +37,13 @@ for (const [W,H,TB,TAG] of [[390,844,56,'a390'],[360,780,80,'a360']]) {
       audio:window.__aud.slice(0,4), title:R(t), pic:R(pic), img:R(img),
       imgInsidePic: img&&pic ? (img.getBoundingClientRect().top>=pic.getBoundingClientRect().top-1 && img.getBoundingClientRect().bottom<=pic.getBoundingClientRect().bottom+1):null,
       card:R(document.querySelector('.letter-page .step-card')), below: nx?Math.round(nx.getBoundingClientRect().bottom-vvh):null,
-      obj: img?getComputedStyle(img).objectFit:null};
+      obj: img?getComputedStyle(img).objectFit:null,
+      fit:window.__picFit||null,
+      whiteBottom:(()=>{const c=document.querySelector('.letter-page .step-card'); if(!c) return null;
+        const kids=[...c.querySelectorAll('*')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height>4);
+        let last=0; kids.forEach(e=>{const b=e.getBoundingClientRect().bottom; if(b>last) last=b;});
+        return Math.round(c.getBoundingClientRect().bottom-last);})(),
+      letter:(()=>{const l=document.querySelector('.sa-letter-card'); if(!l) return null; const r=l.getBoundingClientRect(); return [Math.round(r.top),Math.round(r.bottom)];})()};
   });
   console.log(TAG+' clicked='+clicked+' '+JSON.stringify(g));
   await p.screenshot({path:`/tmp/${TAG}.png`});

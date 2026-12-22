@@ -1,3 +1,3 @@
 /* مولّد من tools/versions.mjs — ممنوع يتعدّل بإيد */
-window.APP_VER = 'hamza-v955';
+window.APP_VER = 'hamza-v956';
 try { console.log('APP_VER', window.APP_VER); } catch (e) {}

@@ -2353,41 +2353,22 @@ const CURRICULUM = [
                 sayAlong.setAttribute('data-merged', '1');
                 /* v948: الصورة تاخد مقاس إطارها بالبكسل صريح، وتتشال سمات width/height */
                 try {
+                  /* v956: القياس والتنسيق بقوا في lesson-template.css —
+                     الإطار ٤:٣ والصورة contain جواه، والحرف الكبير بياخد الباقي.
+                     الدالة لسه موجودة (كل الهوكس تحتها بتنده عليها) لكن مش بتكتب
+                     أي inline style، عشان الـCSS يبقى هو المصدر الوحيد للمقاسات. */
                   var _fitPic = function () {
                     try {
                       var _fig = sayAlong.querySelector('.sa-pic');
                       var _im = _fig ? _fig.querySelector('img') : null;
                       if (!_fig || !_im) return;
-                      var r = _fig.getBoundingClientRect();
-                      var cw = _fig.clientWidth || r.width, chh = _fig.clientHeight || r.height;
-                      if (!(cw > 20 && chh > 20)) return;
-                      _im.removeAttribute('width'); _im.removeAttribute('height');
-                      _im.style.setProperty('width', Math.round(cw) + 'px', 'important');
-                      _im.style.setProperty('height', Math.round(chh) + 'px', 'important');
-                      /* v955: الصورة كاملة من غير قص — contain مش cover.
-                         الإطار بيفضل مالي الكارت، والصورة بتتوسّط جواه كاملة
-                         (الأسد بشعره وذيله، والشمس كلها). */
-                      _im.style.setProperty('object-fit', 'contain', 'important');
-                      try {
-                        _im.style.setProperty('object-position', '50% 50%', 'important');
-                        var _nw = _im.naturalWidth || 1200, _nh = _im.naturalHeight || 900;
-                        var _sc = Math.min(cw / _nw, chh / _nh);
-                        var _dw = Math.round(_nw * _sc), _dh = Math.round(_nh * _sc);
-                        /* v955: الإطار نفسه ياخد مقاس الصورة المرسومة ويتوسّط —
-                           فمفيش شريط فاضي جوه الإطار، والصورة كاملة. */
-                        try {
-                          _fig.style.setProperty('position', 'relative', 'important');
-                          _fig.style.setProperty('inset', 'auto', 'important');
-                          _fig.style.setProperty('width', _dw + 'px', 'important');
-                          _fig.style.setProperty('height', _dh + 'px', 'important');
-                          _fig.style.setProperty('margin', 'auto', 'important');
-                          _fig.style.setProperty('flex', '0 0 auto', 'important');
-                        } catch (e0f) {}
-                        _im.style.setProperty('width', _dw + 'px', 'important');
-                        _im.style.setProperty('height', _dh + 'px', 'important');
-                        window.__picFit = { w: Math.round(cw), h: Math.round(chh), drawnW: _dw, drawnH: _dh, fit: 'contain' };
-                      } catch (e01) {}
-                      try { window.__picFit = { w: Math.round(r.width), h: Math.round(r.height), rect: _im.getBoundingClientRect().height | 0 }; } catch (e0) {}
+                      var _fb = _fig.getBoundingClientRect();
+                      var _ib = _im.getBoundingClientRect();
+                      window.__picFit = {
+                        figW: Math.round(_fb.width), figH: Math.round(_fb.height),
+                        imgW: Math.round(_ib.width), imgH: Math.round(_ib.height),
+                        fit: getComputedStyle(_im).objectFit
+                      };
                     } catch (e1) {}
                   };
                   _fitPic();
