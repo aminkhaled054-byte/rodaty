@@ -1625,7 +1625,9 @@ const CURRICULUM = [
     /* أهم سطر في اللوحة: رقم النسخة اللي الموبايل شغّال عليها */
     var verLine = el('div', 'mic-ver', '');
     try { verLine.textContent = 'نسخة ' + appVer(); } catch (eV) { verLine.textContent = 'نسخة v?'; }
-    moreRow.appendChild(verLine);
+    /* رقم النسخة كان بيطفو فوق زرار المايك في شاشة الطفل — ده نص مطوّرين.
+       الرقم باقي في لوحة التشخيص (diag) وفي appVer()، ومش بيتعرض للطفل. */
+    verLine.style.display = 'none';
     /* «قلتها ✓» مينفعش تتحبس جوه صف مخفي — لما زرار «⋯» اتشال من الـDOM، الزرار
        بقى جوه صندوق مخفي ومحدش يقدر يوصله. البديل الوحيد لو التعرّف مش شغال لازم يبان. */
     moreRow.appendChild(selfPlay);

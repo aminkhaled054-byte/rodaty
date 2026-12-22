@@ -492,13 +492,13 @@
         b.type = 'button';
         b.onclick = function () {
           /* الاختيار بيتنطق لما الطفل يدوس عليه — قبل الحكم */
+          var right = (opt === q.answer) || (String(opt) === String(q.answer));
+          var _isNameQ2 = /اسم الحرف/.test(String(q.prompt || ''));
           var _heardClip = false;
-          /* سؤال اسم الحرف: التسلسل بيتكلم باسم الحرف نفسه، فمفيش داعي لكليب تاني
-             يشتغل ويقطع أول التسلسل (كان صوتين ورا بعض) */
-          if (!/اسم الحرف/.test(String(q.prompt || ''))) {
+          /* صح: كليب الكلمة. غلط: مفيش كليب هنا — التسلسل بيتكلم (بيبدأ بـ«غلط») */
+          if (right && !_isNameQ2) {
             try { _heardClip = hear(label); } catch (eH) {}
           }
-          var right = (opt === q.answer) || (String(opt) === String(q.answer));
           if (right) {
             b.classList.add('ok');
             fb.className = 'ts-fb ok';
@@ -533,8 +533,13 @@
                   if (Voice.seq && _seq.length) Voice.seq(_seq, {});
                   else if (Voice.play) Voice.play('ui-wrong2', {});
                 } else {
-                  var _goWrong = function () { try { Voice.play('ui-wrong', {}); } catch (eWr2) {} };
-                  if (_heardClip) setTimeout(_goWrong, 750); else _goWrong();
+                  /* أسئلة الكلمات: «غلط» ← كليب الكلمة اللي داس عليها ← «جرّب تاني» */
+                  var _wk2 = null;
+                  try { if (Voice.wordKey) _wk2 = Voice.wordKey(label); } catch (eWK) {}
+                  var _seq2 = ['ui-wrong2', _wk2, 'game-try-again']
+                    .filter(function (k) { return k && (!Voice.has || Voice.has(k)); });
+                  if (Voice.seq && _seq2.length) Voice.seq(_seq2, {});
+                  else { try { Voice.play('ui-wrong2', {}); } catch (eWr2) {} }
                 }
               }
             } catch (eWr) {}
