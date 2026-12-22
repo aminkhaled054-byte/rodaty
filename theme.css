@@ -2467,3 +2467,7 @@ body.in-lesson .step-card.step-pos .lk-praise{
 /* v883: النجمة الكبيرة كانت بتغطي صورة الكارت وكلمته — اتشالت.
    علامة الصح ✓ في الركن كفاية، والكلمة تفضل مقروءة. */
 body.in-lesson .step-card.step-pos .fl-bigstar{ display:none !important }
+
+/* v885: لو الكروت أكبر من الصندوق (صورة ٨٠px حد أدنى) الصندوق ياخد سكرول بسيط
+   بدل ما الصورة تطلع بره الكارت */
+body.in-lesson .step-card.step-pos .fl-cards{ overflow-y:auto !important; -webkit-overflow-scrolling:touch }

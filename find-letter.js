@@ -145,7 +145,8 @@
         var all = Array.prototype.slice.call(document.querySelectorAll('.steps-foot button, .steps-foot .btn'));
         all.forEach(function (b) {
           var t = (b.textContent || '').trim();
-          if (/خلّص الدرس|^التالي/.test(t)) {
+          if (/اسمع/.test(t)) return;   /* «اسمع تاني» يفضل شغال */
+          if (/خلّص الدرس|التالي|كمّل/.test(t)) {
             _footBtn = b;
             if (!document.querySelector('.fl-card.is-solved')) { b.disabled = true; b.classList.add('is-locked'); }
           }
@@ -153,8 +154,13 @@
       } catch (eFB) {}
     };
     _lockFoot();
-    var _footIv = setInterval(_lockFoot, 200);
-    setTimeout(function () { try { clearInterval(_footIv); _lockFoot(); } catch (eIv) {} }, 8000);
+    var _footIv = setInterval(_lockFoot, 150);
+    /* v888: القفل يتعاد على أي تغيير في الشجرة (الخطوات بتتبني من جديد) */
+    try {
+      var _mo = new MutationObserver(function () { _lockFoot(); });
+      _mo.observe(document.querySelector('.steps') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class'] });
+    } catch (eMo) {}
+    setTimeout(function () { try { clearInterval(_footIv); _lockFoot(); } catch (eIv) {} }, 20000);
     var left = 1, doneCount = 0;
     var placers = [];
 
@@ -346,11 +352,11 @@
         card.classList.add('is-shake');
         var _wl = bare(word).charAt(0), _wln = '';
         try { _wln = (window.letterName && window.letterName(word.replace(/[\u064B-\u0652]/g, '').charAt(0))) || _wl; } catch (eWL) { _wln = _wl; }
-        say.textContent = word + ' بتبدأ بحرف ' + _wln + '. جرّب تاني.';
+        say.textContent = word + ' بتبدأ بحرف ' + _wln + '. جرّب تاني، الصح هو ' + (_lname || letter) + '.';
         try { say.style.display = 'block'; say.classList.add('is-wrong'); } catch (eSw) {}
         /* v875: الرسالة تفضل مكانها — مفيش إخفاء يهزّ التخطيط */
         try { if (window.__flWrong) window.__flWrong++; } catch (eW) {}
-        speak(word + ' بتبدأ بحرف ' + _wln + '. جرّب تاني.');
+        speak(word + ' بتبدأ بحرف ' + _wln + '. جرّب تاني، الصح هو ' + (_lname || letter) + '.');
         setTimeout(function () { card.classList.remove('is-shake'); }, 600);
       }
       card.addEventListener('click', function (ev) {
@@ -395,13 +401,17 @@
             if (wEl && pEl) {
               var wf = Math.max(17, Math.min(34, Math.round(h * 0.27)));
               var wordH = Math.round(wf * 1.32);
-              var pic = Math.max(80, h - wordH - 20);
-              ch = Math.max(h, pic + wordH + 20);
+              /* v888: الصورة متبقاش أكبر من الكارت — ٨٠ حد أعلى مش إجباري */
+              var pic = Math.max(24, Math.min(80, h - wordH - 20));
+              ch = h;
               wEl.style.setProperty('font-size', wf + 'px', 'important');
               pEl.style.setProperty('width', pic + 'px', 'important');
               pEl.style.setProperty('height', pic + 'px', 'important');
             }
           } catch (eSz) {}
+          /* v886: flex-basis:0 من CSS كان بيتغلّب على height — الكارت كان بيفضل ٧٨px
+             والصورة ٨٠px تطلع بره. بنثبّت الـflex مع الارتفاع. */
+          c.style.setProperty('flex', '0 0 auto', 'important');
           c.style.height = ch + 'px'; c.style.minHeight = ch + 'px';
         });
         try { wrap.style.setProperty('--flh', h + 'px'); } catch (eV) {}
@@ -425,6 +435,15 @@
       } catch (eFit) {}
     };
     fit(); setTimeout(fit, 250); setTimeout(fit, 900);
+    /* v885: الصور بتوصل بعد أول fit — لازم نعيد الحساب لما تحمّل عشان الكارت
+       ياخد ارتفاع الصورة ٨٠px بدل ما الصورة تطلع بره الكارت. */
+    try {
+      Array.prototype.slice.call(wrap.querySelectorAll('.fl-pic img')).forEach(function (im) {
+        if (im.complete) return;
+        im.addEventListener('load', function () { setTimeout(fit, 60); });
+        im.addEventListener('error', function () { setTimeout(fit, 60); });
+      });
+    } catch (eLd) {}
     try { window.addEventListener('resize', fit); } catch (eR) {}
     /* v850: شريط «فاضل: …» يقول عدد الكلمات الباقية ويقل مع كل صح */
     var _syncLockRef = null;
