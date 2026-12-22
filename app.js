@@ -30,6 +30,17 @@ var App = (function () {
     if (/kg1|كيجي\s*١|كيجي\s*1/.test(s)) return 'kg1';
     return '';
   }
+  /* آخر صف معروف على الجهاز: من مفتاح الصف، وإلا من آخر مزامنة ناجحة */
+  function cachedGrade() {
+    try {
+      var g = levelFromGrade(localStorage.getItem('rodaty.lastGrade') || '');
+      if (g) return g;
+      var syn = String(localStorage.getItem('rodaty.srv.synced') || '');
+      var lv = (syn.split('|')[1] || '').trim().toLowerCase();
+      if (/^(pre|kg1|kg2)$/.test(lv)) return lv;
+    } catch (e) {}
+    return '';
+  }
   function mkProfile(name, src) {
     src = src || {};
     return {
@@ -43,7 +54,9 @@ var App = (function () {
       plays: src.plays || 0,
       games: src.games || {},
       level: src.level || 2,
-      curLevel: src.curLevel || levelFromGrade(src.grade) || 'pre',   /* الافتراضي تمهيدي — مش kg2 (كان بيطلّع كتب كيجي٢ في أول ثانية) */
+      /* الافتراضي «تمهيدي» كان بيخلّي طفل KG1 أوفلاين (grade = null) يشوف كتب التمهيدي.
+         بنقرا آخر صف معروف على الجهاز قبل أي افتراض. */
+      curLevel: src.curLevel || levelFromGrade(src.grade) || cachedGrade() || 'pre',
       levels: src.levels || null,
       lastBook: src.lastBook || null,
       lastLesson: src.lastLesson || null,
@@ -88,12 +101,14 @@ var App = (function () {
     state.plays = p.plays;
     state.games = p.games;
     state.level = p.level;
-    state.curLevel = p.curLevel || levelFromGrade(p.grade) || 'pre';
+    state.curLevel = p.curLevel || levelFromGrade(p.grade) || cachedGrade() || 'pre';
     state.levels = p.levels || null;
     state.lastBook = p.lastBook;
     state.lastLesson = p.lastLesson || null;
     state.created = p.created;
     state.grade = p.grade || null;
+    /* آخر صف معروف بيتحفظ على الجهاز — أوفلاين مفيش سيرفر، والصف لازم يفضل معروف */
+    try { if (state.grade) localStorage.setItem('rodaty.lastGrade', String(state.grade)); } catch (eLG) {}
     state.usage = p.usage || null;
     /* تبديل الطفل: النجوم من مفتاح الطفل الجديد نفسه، مش من رقم قديم
        في البروفايل ولا من الطفل اللي قبله. والصوت بيتوقف قبل أي حاجة. */
@@ -130,9 +145,8 @@ var App = (function () {
        — البيانات دي موجودة على الجهاز أصلاً (rodaty.srv.synced = "CODE|kg1") */
     try {
       if (!state.grade) {
-        var _syn = String(localStorage.getItem('rodaty.srv.synced') || '');
-        var _lv = (_syn.split('|')[1] || '').trim().toLowerCase();
-        if (/^(pre|kg1|kg2)$/.test(_lv)) { state.grade = _lv; state.curLevel = _lv; save(); }
+        var _lv = cachedGrade();
+        if (_lv) { state.grade = _lv; state.curLevel = _lv; save(); }
       }
     } catch (eLv) {}
     Sound.setEnabled(store.sound);
