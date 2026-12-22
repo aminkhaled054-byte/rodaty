@@ -2,7 +2,7 @@ import { spawn } from 'child_process';
 import puppeteer from 'puppeteer-core';
 import { bootGuest } from './_boot.mjs';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const PORT='9961';
+const PORT='9993';
 const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
 const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
 const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:1,isMobile:true,hasTouch:true});
