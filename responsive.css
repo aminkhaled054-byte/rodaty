@@ -2298,3 +2298,12 @@ html body.in-lesson .letter-page.mic-step .steps-body > .step-card.step-node{
   body.in-lesson .letter-page.mic-step .step-h{ margin:0 0 2px !important }
   body.in-lesson .letter-page.mic-step .mic-skip{ margin-top:0 !important }
 }
+
+/* v884: على ٣٦٠×٦٤٠ «المايك مش مسموح» كان بيطلع ٣px تحت حد الكارت — تنحيف بسيط */
+@media (max-height:700px){
+  body.in-lesson .letter-page.mic-step .step-card{ gap:4px !important }
+  body.in-lesson .letter-page.mic-step .mic-pic img{ max-height:84px !important }
+  body.in-lesson .letter-page.mic-step .tr-word{ font-size:clamp(30px, 8vw, 38px) !important }
+  body.in-lesson .letter-page.mic-step .mic-skip{ padding:0 4px !important }
+  body.in-lesson .letter-page.mic-step .train-card{ margin:0 !important }
+}
