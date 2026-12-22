@@ -435,8 +435,24 @@
            لو مش قادر يشيله، الكروت بتتقسم على المساحة المتاحة والصورة بتصغر معاها. */
         var _minCard = 80 + 26 + 20;
         var _fitsMin = boxH >= (_minCard * n + gap * (n - 1));
-        if (h < _minCard && _fitsMin) { h = _minCard; try { cardsBox.style.overflowY = 'auto'; } catch (eOV) {} }
-        _cards.forEach(function (c) {
+        /* v908: على الشاشات القصيرة (٣٦٠×٦٤٠) تلات كروت في عمود = صور ٣٧px.
+           كارتين جنب بعض والكارت التالت عريض تحتهم ⇒ صورة ~٧٥px والتلاتة ظاهرين. */
+        var _twoCol = (boxH > 0 && boxH < 340) && (window.innerWidth < 420);
+        try {
+          if (_twoCol) {
+            cardsBox.style.display = 'grid';
+            cardsBox.style.gridTemplateColumns = '1fr 1fr';
+            cardsBox.style.gap = gap + 'px';
+            cardsBox.style.overflowY = 'hidden';
+            h = Math.floor((boxH - gap) / 2) - 3;   /* ٣px أمان: مفيش أي كارت يطلع بره كارت الخطوة */
+          } else {
+            cardsBox.style.display = '';
+            cardsBox.style.gridTemplateColumns = '';
+            cardsBox.style.overflowY = '';
+          }
+        } catch (e2c) {}
+        if (!_twoCol && h < _minCard && _fitsMin) { h = _minCard; try { cardsBox.style.overflowY = 'auto'; } catch (eOV) {} }
+        _cards.forEach(function (c, ci) {
           /* v878: الارتفاع النهائي بيتحسب الأول (بما فيه حد الصورة ٨٠px) وبعدين يتكتب —
              قبل كده كنا بنكتب الارتفاع القديم وبعدين نكبّر الصورة فتطلع بره الكارت. */
           var ch = h;
@@ -457,6 +473,8 @@
              والصورة ٨٠px تطلع بره. بنثبّت الـflex مع الارتفاع. */
           c.style.setProperty('flex', '0 0 auto', 'important');
           c.style.height = ch + 'px'; c.style.minHeight = ch + 'px';
+          /* v908: الكارت التالت بياخد الصف كله في وضع العمودين */
+          try { c.style.gridColumn = (_twoCol && ci === 2) ? '1 / -1' : ''; } catch (eGC) {}
         });
         try { wrap.style.setProperty('--flh', h + 'px'); } catch (eV) {}
         /* v857: الموضع بيتقاس بعد ما الخط والـlayout يستقروا — الخط (Tajawal) بيتحمّل
