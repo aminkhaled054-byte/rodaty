@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="app-ver" content="hamza-v926">
+<meta name="app-ver" content="hamza-v928">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F7EEDD">
 <meta name="mobile-web-app-capable" content="yes">
@@ -73,6 +73,17 @@
       if (m) document.body.setAttribute('data-dars', decodeURIComponent(m[1])); else document.body.removeAttribute('data-dars');
     } catch (e8) {}
   }
+  /* v927: ارتفاع الشاشة الفعلي (متصفح بشريط أدوات) — --vvh */
+  function _vv() {
+    try {
+      var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      document.documentElement.style.setProperty('--vvh', Math.round(h) + 'px');
+    } catch (e9) {}
+  }
+  _vv();
+  window.addEventListener('resize', _vv);
+  window.addEventListener('orientationchange', _vv);
+  try { if (window.visualViewport) { visualViewport.addEventListener('resize', _vv); visualViewport.addEventListener('scroll', _vv); } } catch (e10) {}
   window.addEventListener('hashchange', _tagDars);
   document.addEventListener('DOMContentLoaded', _tagDars);
   _tagDars();
@@ -187,7 +198,7 @@ window.VAPID_PUBLIC = "BJYHyBVWblTbQ2oSsZAlSaMi3QjZ5n7crXlAN2YnKOSFBc5oHDu4NSerC
 <script defer src="game-tens.js?v=5bb2f778"></script>
 <link rel="stylesheet" href="warn.css?v=6461a787">
 <link rel="stylesheet" href="celebrate.css?v=ea2e91c1">
-<link rel="stylesheet" href="responsive.css?v=b2886fd4">
+<link rel="stylesheet" href="responsive.css?v=ac3ebc79">
 <script src="warn.js?v=cb27f4ec"></script>
 <script defer src="lesson-nav.js?v=83588b08"></script>
 <script defer src="steps.js?v=00db55c5"></script>
@@ -209,7 +220,7 @@ window.__verText = function () {
   } catch (e) { return ''; }
 };
 </script>
-<script defer src="app-ver.js?v=96f1b482"></script>
+<script defer src="app-ver.js?v=e5ce99d1"></script>
 <script defer src="selfupdate.js?v=8e7704fb"></script>
 <script defer src="app.js?v=e033b028"></script>
 <script defer src="letter-trace.js?v=cfd40ec3"></script>

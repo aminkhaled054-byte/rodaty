@@ -2332,7 +2332,7 @@ html body.in-lesson .letter-page.mic-step .steps-body > .step-card.step-node{
    الحاوية تاخد ارتفاع الشاشة الفعلي (dvh)، الكارت ياخد الباقي والصورة تتقلّص،
    والفوتر ملزوق في آخر الحاوية مع مساحة الأمان تحت. */
 html body[data-dars="pre-letters/0"] .letter-page .steps{
-  height:calc(100dvh - 4px) !important; min-height:0 !important;
+  height:calc(var(--vvh, 100dvh) - 4px) !important; min-height:0 !important;
   display:flex !important; flex-direction:column !important;
 }
 html body[data-dars="pre-letters/0"] .letter-page .steps-body{
