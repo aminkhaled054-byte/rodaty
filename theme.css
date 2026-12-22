@@ -2099,3 +2099,36 @@ body.in-lesson .writing-step .steps-body,
   .ts-screen > .ts-top{ flex:0 0 auto !important }
   .ts-screen > div:not(.ts-top){ flex:1 1 auto !important; display:flex !important; align-items:center !important; justify-content:center !important }
 }
+
+/* ===== تكبير الكونتنت على التابلت والشاشات الكبيرة =====
+   كارت ٢٤٥px في شاشة ١٣٦٦ بيبان صغير جدًا. الخط والكروت والأزرار بتكبر مع المقاس. */
+@media (min-width:600px){
+  .ts-q{ padding:20px 22px !important; border-radius:24px !important }
+  .ts-q .ts-p{ font-size:26px !important; line-height:1.5 !important }
+  .ts-q .ts-opt{ font-size:24px !important; min-height:66px !important; border-radius:16px !important }
+  .ts-q .ts-glyph{ font-size:96px !important }
+  .ts-q .ts-slot{ width:66px !important; height:66px !important; font-size:30px !important }
+  .ts-q .ts-hear{ font-size:20px !important; min-height:52px !important }
+  .ts-q .ts-fb{ font-size:19px !important }
+  .br-card{ padding:20px 22px 16px !important }
+  .br-card .br-h{ font-size:26px !important }
+  .br-card .br-btn{ font-size:21px !important; min-height:60px !important }
+}
+@media (min-width:1100px){
+  .ts-q{ max-width:min(92vw,900px) !important }
+  .ts-q .ts-p{ font-size:30px !important }
+  .ts-q .ts-opt{ font-size:27px !important; min-height:76px !important }
+  .ts-q .ts-glyph{ font-size:120px !important }
+  .br-card{ max-width:min(92vw,640px) !important }
+}
+@media (min-width:600px){
+  .ts-q .ts-opt{ min-height:104px !important }
+  .ts-q .ts-opt-pic{ min-height:104px !important }
+  .ts-q .ts-opt-pic .ts-opt-im{ font-size:46px !important }
+  .ts-q .ts-opt-pic .ts-opt-im svg{ width:46px !important; height:46px !important }
+  .ts-q .ts-opt-pic .ts-opt-tx{ font-size:26px !important }
+}
+@media (min-width:600px){
+  /* على التابلت الخيارات تحت بعض: مساحة لمس أكبر والكارت يبقى أطول وأوضح */
+  .ts-q .ts-tiles{ grid-template-columns:1fr !important }
+}
