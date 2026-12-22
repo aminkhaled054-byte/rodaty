@@ -2112,3 +2112,13 @@ body.in-lesson .letter-page .step-node.step-card{ margin-top:0 !important; margi
   body.in-lesson .letter-page .word-chips{ gap:6px !important }
   body.in-lesson .letter-page .blk-p{ padding:4px 8px !important }
 }
+
+/* خطوة «اكتب»: سطر «فاضل: …» كان بيقع تحت الشريط السفلي (y≈750 في شاشة ٨٤٤،
+   والشريط بيبدأ ٧٠٢) فكان مقطوع. بنطلّعه فوق اللوحة بـorder بدل ما نحرّكه بالماوس. */
+body.in-lesson .letter-page.writing-step .steps-lock{
+  order:-1 !important; position:static !important; flex:0 0 auto !important;
+  margin:0 0 4px !important; padding:0 10px !important;
+}
+@media (max-width:430px){
+  body.in-lesson .letter-page.writing-step .tp-box{ max-height:min(40vh,300px) !important; min-height:170px !important }
+}

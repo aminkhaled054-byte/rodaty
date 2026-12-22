@@ -471,7 +471,8 @@
         b.type = 'button';
         b.onclick = function () {
           /* الاختيار بيتنطق لما الطفل يدوس عليه — قبل الحكم */
-          try { hear(label); } catch (eH) {}
+          var _heardClip = false;
+          try { _heardClip = hear(label); } catch (eH) {}
           var right = (opt === q.answer) || (String(opt) === String(q.answer));
           if (right) {
             b.classList.add('ok');
@@ -488,8 +489,14 @@
             b.disabled = true;
             fb.className = 'ts-fb';
             fb.textContent = q.wrong_feedback || 'قربت، جرّب تاني';
-            /* كليب ui-wrong كان موجود ومش مستخدم في أي مكان */
-            try { if (window.Voice) Voice.play('ui-wrong', {}); } catch (eWr) {}
+            /* غلط ⇒ الأول كليب الحرف اللي الطفل داس عليه، وبعده «جرّب تاني».
+               قبل كده ui-wrong كان بيشتغل فورًا فبيقطع نطق الحرف. */
+            try {
+              if (window.Voice) {
+                var _goWrong = function () { try { Voice.play('ui-wrong', {}); } catch (eWr2) {} };
+                if (_heardClip) setTimeout(_goWrong, 750); else _goWrong();
+              }
+            } catch (eWr) {}
             tried = true;
           }
         };
