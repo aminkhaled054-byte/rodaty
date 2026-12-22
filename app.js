@@ -625,12 +625,16 @@ var App = (function () {
     try { localStorage.setItem('rodaty.stars.total', String(state.stars || 0)); } catch (eT) {}
     starsSave();
     var sc = document.getElementById('star-count');
-    if (sc) { sc.textContent = starsAr(state.stars || 0); }
+    if (sc) { sc.textContent = starsAr(state.stars); }
   }
-  window.starsSync = function () { starsLoad(); var sc = document.getElementById('star-count'); if (sc) { sc.textContent = starsAr(state.stars || 0); } };
+  window.starsSync = function () { starsLoad(); var sc = document.getElementById('star-count'); if (sc) { sc.textContent = starsAr(state.stars); } };
 
   /* عدّ عربي سليم: ١ / ٢ / ٣-١٠ / ١١+ */
   function countAr(n, zero, one, two, few, many) {
+    /* v967: رقم لسه ما اتحمّلش ≠ صفر — منعرضش «ولا نجمة» على قيمة مش معروفة */
+    var v = Number(n);
+    if (n === null || n === undefined || n === '' || !isFinite(v)) return '';
+    n = v;
     if (!n) return zero;
     if (n === 1) return one;
     if (n === 2) return two;
@@ -1609,7 +1613,7 @@ var App = (function () {
     /* الرقم العربي ٥ بيترسم دايرة في الخط ده وبيتقري ٠ — العدّاد لاتيني معزول */
     var _scEl = document.getElementById('star-count');
     /* الطفل بيقرا العدّاد — بالكلام: «نجمة واحدة» بدل «1» */
-    _scEl.textContent = starsAr(state.stars || 0);
+    _scEl.textContent = starsAr(state.stars);
     Sound.stop();
   }
 
@@ -1747,7 +1751,7 @@ var App = (function () {
          إعادة رسم الهيدر كانت بترجّعه ٠ فبيبان واقف طول الأسئلة. */
       var ov = window.__testStars;
       /* الطفل بيقرا العدّاد — بالكلام مش أرقام (٥ الصغيرة بتتقري ٠) */
-      e0.textContent = starsAr((ov === null || ov === undefined) ? (state.stars || 0) : ov);
+      e0.textContent = starsAr(ov);
     }
   };
 })();
