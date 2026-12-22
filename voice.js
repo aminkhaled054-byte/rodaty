@@ -75,13 +75,14 @@ const Voice = (function () {
   window.wrongStrip = function (pressedLabel, correctLabel, isLetter) {
     var P = String(pressedLabel == null ? '' : pressedLabel).trim();
     var C = String(correctLabel == null ? '' : correctLabel).trim();
-    /* مفيش كلمة «حرف»: الصوت المسجّل بيقول «وإحنا بندور على» + اسم الحرف،
-       فالنص لازم يقول نفس الكلام بالحرف. */
-    var kind = '';
+    /* «حرف» في الجزء الأول بس: الكليب المسجّل بيقول «ده حرف» + اسم الحرف،
+       وبعدها «وإحنا بندور على» + الاسم من غير «حرف». النص لازم يطابق الصوت
+       كلمة بكلمة. مسار الكلمات مابيقولش «ده حرف» أصلًا (isLetter === false). */
+    var kind = (isLetter === false) ? '' : 'حرف ';
     if (!P && !C) return 'غلط — جرّب تاني';
-    if (!P) return 'غلط — وإحنا بندور على ' + kind + '«' + C + '»';
+    if (!P) return 'غلط — وإحنا بندور على «' + C + '»';
     if (!C) return 'غلط — ده ' + kind + '«' + P + '»';
-    return 'غلط — ده ' + kind + '«' + P + '»، وإحنا بندور على ' + kind + '«' + C + '»';
+    return 'غلط — ده ' + kind + '«' + P + '»، وإحنا بندور على «' + C + '»';
   };
 
   /* تحميل كليبات تسلسل الغلط مقدّمًا: أول ضغطة غلط كانت بتاخد ~٢ ثانية

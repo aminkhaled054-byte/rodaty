@@ -443,7 +443,7 @@ var Game = (function () {
               }
               else if (_pk && window.Voice) Voice.play(_pk, {});
               /* الشريط يفضل ظاهر لحد ما السؤال الجديد يبدأ (كان بيختفي بعد ١.٦ ثانية) */
-              try { flash(host, (window.wrongStrip ? window.wrongStrip(L.ch, target.ch, true) : ('غلط — ده «' + L.ch + '»، وإحنا بندور على «' + target.ch + '»')), false, 0); } catch (eF2) {}
+              try { flash(host, (window.wrongStrip ? window.wrongStrip(L.ch, target.ch, true) : ('غلط — ده حرف «' + L.ch + '»، وإحنا بندور على «' + target.ch + '»')), false, 0); } catch (eF2) {}
             } catch (eW2) { try { Sound.sfx.softWrong(); } catch (eW3) {} }
           }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });
