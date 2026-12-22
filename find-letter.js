@@ -288,7 +288,17 @@
         h = Math.max(78, Math.min(190, h));
         _cards.forEach(function (c) { c.style.height = h + 'px'; c.style.minHeight = h + 'px'; });
         try { wrap.style.setProperty('--flh', h + 'px'); } catch (eV) {}
-        placers.forEach(function (fn) { try { fn(); } catch (e) {} });
+        /* v857: الموضع بيتقاس بعد ما الخط والـlayout يستقروا — الخط (Tajawal) بيتحمّل
+           بعد أول رندر، فالكبسولة كانت بتتحسب على عرض كلمة قديم وتنزلق. */
+        var runPlacers = function () { placers.forEach(function (fn) { try { fn(); } catch (e) {} }); };
+        runPlacers();
+        try {
+          requestAnimationFrame(function () { requestAnimationFrame(runPlacers); });
+          if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+            document.fonts.ready.then(function () { try { runPlacers(); } catch (eF) {} });
+          }
+          setTimeout(runPlacers, 600); setTimeout(runPlacers, 1400);
+        } catch (eStab) { }
         try {
           Array.prototype.slice.call(document.querySelectorAll('.steps-lock, .steps-hint, .steps-foot *')).forEach(function (n) {
             if (n && n.children.length === 0 && /^\s*فاضل/.test(n.textContent || '')) n.style.display = 'none';
