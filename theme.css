@@ -2463,3 +2463,7 @@ body.in-lesson .step-card.step-pos .lk-praise{
   position:absolute !important; inset-inline:8px !important; bottom:6px !important;
   z-index:6 !important; margin:0 !important; pointer-events:none !important;
 }
+
+/* v883: النجمة الكبيرة كانت بتغطي صورة الكارت وكلمته — اتشالت.
+   علامة الصح ✓ في الركن كفاية، والكلمة تفضل مقروءة. */
+body.in-lesson .step-card.step-pos .fl-bigstar{ display:none !important }
