@@ -194,8 +194,13 @@ var App = (function () {
         if (k.indexOf(pre) !== 0) continue;
         var id = k.slice(pre.length);
         if (!id) continue;
+        /* v972: خطوة واحدة مش إتمام درس. التقدّم مايتحسبش «متعلّم» غير
+           لما الدرس يخلص فعلاً (الخطوات الأربع + الجسر) — الماركر ده بيتكتب
+           في awardDone بس. قبل كده مجرد فتح درس كان بيزوّد العدّاد. */
         var v = +(localStorage.getItem(k) || 0);
-        if (v > 0 && state.learned['dars_' + id] !== true) { state.learned['dars_' + id] = true; changed = true; n++; }
+        var _done = false;
+        try { _done = localStorage.getItem('rodaty_done_' + code + '__' + id) === '1'; } catch (eD) {}
+        if (v > 0 && _done && state.learned['dars_' + id] !== true) { state.learned['dars_' + id] = true; changed = true; n++; }
       }
       if (changed) { save(); }
       return n;
@@ -665,14 +670,18 @@ var App = (function () {
        state.learned بيوقف المنح، فأي مسار بيعلّم الدرس قبل awardDone
        كان بيضيّع النجمة (والحارس بيتحرق). الحارس الوحيد بقى rodaty_lstar. */
     markLearned(key);
+    /* v972: ماركر الإتمام — العدّاد بيعتمد عليه مش على فتح الدرس */
+    try {
+      var _scm = (typeof childScope === 'function') ? childScope() : null;
+      if (_scm) localStorage.setItem('rodaty_done_' + _scm + '__' + String(lessonId), '1');
+    } catch (eDM) {}
     var _gKey = null;
     try {
       var _sc0 = (typeof childScope === 'function') ? childScope() : null;
       var _h0 = location.hash || '';
-      var _act0 = /^#\/dars\//.test(_h0) ? _h0.replace(/^#\//, '').replace(/[\/#]/g, ':') : '';
-      /* بره مسار الدرس: المفتاح من معرّف الدرس نفسه — عشان الدرس مايديش
-         نجمة تانية لو المنح حصل والشاشة مش على #/dars. */
-      if (!_act0 && lessonId) _act0 = 'dars:' + String(lessonId);
+      /* v972: مفتاح ثابت لكل درس (dars:<lessonId>) — نفس المفتاح من الدرس
+         ومن الجسر ومن أي شاشة، فمستحيل نجمة تانية لنفس الدرس. */
+      var _act0 = 'dars:' + String(lessonId);
       if (_sc0 && _act0) {
         _gKey = 'rodaty_lstar_' + _sc0 + '__' + _act0;
         if (localStorage.getItem(_gKey) === '1') return { stars: state.stars, done: true, already: true };
@@ -1420,6 +1429,8 @@ var App = (function () {
   }
 
   function go(hash) {
+    /* v972: التنقّل كله من مكان واحد — Nav بيسجّل الستاك ويحافظ على التاريخ */
+    if (window.Nav && Nav.go) { Nav.go(hash); return; }
     if (location.hash === hash) render();
     else location.hash = hash;
   }
@@ -1692,6 +1703,9 @@ var App = (function () {
     if (window.Sound && Sound.uiLoad) { try { Sound.uiLoad(); } catch (e) {} }
     document.getElementById('btn-back').addEventListener('click', function () {
       Sound.sfx.tap();
+      /* v972: زرار الرجوع كله على دالة واحدة — Nav.back()
+         (ستاك واحد لكل الشاشات: الدرس خطوة خطوة · الجسر · اللعبة · الفيديو · الامتحان) */
+      if (window.Nav && Nav.back) { try { Nav.back(); } catch (eNB) {} return; }
       /* «←» بيروح لوالد ثابت — history.back() كان بيرجع لللي دخل منه الطفل:
          من الجسر كان بيرجع للعبة من جولة ١، ومن خطوة ١ بيروح للجسر. */
       var _h = String(location.hash || '');

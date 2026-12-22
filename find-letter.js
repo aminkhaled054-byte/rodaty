@@ -285,6 +285,8 @@
         if (left <= 0) {
           var fin = document.querySelector('.steps-next');
           if (fin) { fin.disabled = false; fin.classList.add('is-ready'); }
+          /* v972: الزرار يتحدّث بالكلام الصح («خلّص الدرس») — كان بيفضل «التالي» */
+          try { if (window.__lessonSteps && window.__lessonSteps.__refresh) window.__lessonSteps.__refresh(); } catch (eRF) {}
           try { clearInterval(_footIv); } catch (eIv2) {}
           try {
             if (_footBtn) {

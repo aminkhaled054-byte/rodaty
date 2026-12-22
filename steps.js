@@ -206,6 +206,8 @@
         } catch (eG) {}
       }
       steps.forEach(function (st, k) { gateStep(st.node, k === i); });
+      /* v972: خطوة الدرس بتتسجّل في تاريخ المتصفح بـreplaceState (مش push) */
+      try { if (window.Nav && Nav.setStep) Nav.setStep(i); } catch (eNS) {}
       dots.forEach(function (d, k) {
         d.classList.toggle('is-on', k === i);
         d.classList.toggle('is-done', k < i);
@@ -245,7 +247,16 @@
          (فك الحبس) والشرط لسه مش متحقق، بنعتبرها مكتملة وقت الدوس — قبل كده
          كان الزرار disabled=false والدوسة بترجع من غير أي حاجة = الطفل بيتحبس. */
       if (!done[cur]) {
-        if (unlockedOnce[cur]) { try { complete(cur); } catch (eU9) {} }
+        /* v972: خطوة اللعبة — اللعبة نفسها بتفتح الزرار (find-letter.js بيعمل
+           disabled=false) من غير ما تسجّل الخطوة «خلصت»، فالزرار كان بيبان
+           مفتوح والدوسة مابتعملش حاجة: الدرس مايخلصش ولا نجمة تطلع.
+           دلوقتي: اللعبة محلولة ⇒ الخطوة خلصت وقت الدوس. */
+        var _solvedGame = false;
+        try {
+          var _sn = steps[cur] && steps[cur].node;
+          _solvedGame = !!(_sn && _sn.querySelector && _sn.querySelector('.fl-card.is-solved'));
+        } catch (eSG) {}
+        if (unlockedOnce[cur] || _solvedGame) { try { complete(cur); } catch (eU9) {} }
         else { refresh(); return; }
       }
       /* صوت الانتقال — كان ساكت تمامًا */

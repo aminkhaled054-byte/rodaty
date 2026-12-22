@@ -564,7 +564,8 @@ const CURRICULUM = [
       var done0 = !!state.learned['dars_' + ls.id];
       var p0 = (window.Unlock ? Unlock.lessonLock(_guard0, i) : (i > 0 ? bk.lessons[i - 1] : null));
       if (window.Unlock && !p0) p0 = null;
-      if (!_firstLocked && !done0 && p0) _firstLocked = { lesson: ls, prev: p0 };
+      /* v972: لو الدرس اللي قبله خلص فعلاً مفيش قفل — والنص المضلل مايظهرش */
+      if (!_firstLocked && !done0 && p0 && !state.learned['dars_' + p0.id]) _firstLocked = { lesson: ls, prev: p0 };
     });
     if (_firstLocked) {
       wrap.appendChild(el('div', 'dars-locknote', 'الدرس بيفتح بعد اللي قبله: خلّص «' + _firstLocked.prev.title + '» الأول، وبعده يفتح «' + _firstLocked.lesson.title + '».'));
@@ -3808,6 +3809,9 @@ const CURRICULUM = [
           window.__letterGoHome = true;
           /* مودال الاحتفال يتشال قبل شاشة النهاية */
           try { var _ovl = document.querySelectorAll('.cel-overlay'); for (var _j = 0; _j < _ovl.length; _j++) _ovl[_j].remove(); } catch (eOv2) {}
+          /* v972: الزرار ده بيبقى disabled (بوابة الخطوات بتقفله) فالدوسة
+             كانت بتضيع: الدرس مايتعلّمش ولا نجمة تطلع. بنفتحه قبل الدوس. */
+          try { doneBtn.disabled = false; } catch (eDB) {}
           doneBtn.click();
           /* حالة «خلصت ✓» ظاهرة قبل الرجوع للرئيسية */
           try {
@@ -4047,7 +4051,9 @@ const CURRICULUM = [
       /* حارس المكافآت: نجمة واحدة لكل (طفل، درس) — مش نجمة لكل خطوة، ومش
          نجمة تانية لو الدرس اتعاد. المفتاح بيتكتب قبل المنح. */
       try {
-        var _lk = (/^#\/dars\//.test(location.hash || '') ? (location.hash || '').replace(/^#\//, '').replace(/[\/#]/g, ':') : null) || (window.__lsKeys && window.__lsKeys[0]) || (function () {
+        /* v972: مفتاح واحد لكل درس (dars:<lessonId>) — مش مربوط بالمسار،
+           عشان الجسر والدرس مايدّوش نجمتين ولا يمنعوا النجمة. */
+        var _lk = (window.__lsKeys && window.__lsKeys[0]) ? ('dars:' + window.__lsKeys[0]) : ((location.hash || '').replace(/^#\//, '').replace(/[\/#]/g, ':')) || (function () {
           /* مفيش درس نشط (لعبة/مراجعة/شاشة حرف): مفتاح النشاط من الـroute نفسه،
              عشان كل نشاط يبقى ليه مفتاحه بدل ما يتشاركوا مفتاح واحد. */
           var h = location.hash || '';
@@ -4567,6 +4573,9 @@ const CURRICULUM = [
         onLast: function () {
           /* الدرس خلص: مودال الاحتفال بيتشال — كان بيفضل فوق شاشة النهاية */
           try { var _ovs = document.querySelectorAll('.cel-overlay'); for (var _i = 0; _i < _ovs.length; _i++) _ovs[_i].remove(); } catch (eOv) {}
+          /* v972: الزرار ده بيبقى disabled (بوابة الخطوات بتقفله) فالدوسة
+             كانت بتضيع: الدرس مايتعلّمش ولا نجمة تطلع. بنفتحه قبل الدوس. */
+          try { doneBtn.disabled = false; } catch (eDB) {}
           doneBtn.click();
           /* «خلّص الدرس» لازم يوصّل مكان حتى لو المايك مقفول (مفيش انتقال تلقائي ساعتها) */
           var nx1 = nextInLevel(f.level.id, bookId, +idx);
