@@ -148,12 +148,12 @@ const Praise = (function () {
     var text = praiseSet()[i].replace('{name}', name || 'بَطَل');
     /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
     var key = clipKey(i, name);
-    /* جوّه الدرس مفيش شخصية مساعدة تانية: شخصية واحدة بس (اللي جوّه كارت الرسم)
-       — LevelKid بتظهر في الألعاب/الرئيسية بس */
+    /* قرار المالك ٢٢/١٢: سطر مدح محجوز **جوّه الكارت** في كل الشاشات،
+       والشخصية بتظهر جواه. قبل كده كانت LevelKid بتتشال جوّه الدرس خالص
+       (عشان شخصية كارت الرسم) فالطفل مكانش بيشوف المدح إلا صوت.
+       الشاشات اللي فيها مدح مكتوب (اختبار/لعبة/بطاقة) LevelKid نفسها بتستثنيها. */
     try {
-      var inLesson = document.body.classList.contains('in-lesson');
-      if (window.LevelKid && !inLesson) LevelKid.show({ n: i + 1, text: text });
-      else if (window.LevelKid && inLesson) LevelKid.hide();
+      if (window.LevelKid) LevelKid.show({ n: i + 1, text: text });
     } catch (e) {}
     /* الكليب بيتشغّل من هنا، والانتقال بيستنى نهايته الحقيقية */
     _lastP = waitForPraise(key, text, i);
