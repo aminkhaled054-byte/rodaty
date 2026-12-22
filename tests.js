@@ -751,6 +751,8 @@
      شاشة مستقلة، زرار واحد أساسي: «ابدأ الاختبار». التعلّم صفحة، والاختبار صفحة. */
   App.Screens.bridge = function (lessonId) {
     var nm = (window.KidName && window.KidName()) || 'بطل';
+    /* الطفل مش «ضيف» — دي كانت fallback لما مفيش اسم */
+    if (!nm || nm === 'ضيف') nm = 'بطل';
     var t = '';
     lessons().forEach(function (L) { if (L.lesson_id === lessonId) t = L.title || lessonId; });
     var n = byLesson(lessonId).length;

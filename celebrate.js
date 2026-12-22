@@ -13,7 +13,17 @@ window.KidName = function () {
     try { var ls = localStorage.getItem('hamza.student.name'); if (ls && String(ls).trim()) return String(ls).trim(); } catch (e2) {}
   } catch (e) {}
   return 'بطل';
+  /* ملاحظة: بروفايل الزائر اسمه «ضيف» في App.state — والطفل مش ضيف،
+     فبنستبدله بـ«بطل» عند القراءة (شوف kidName أدناه). */
 };
+window.KidName = (function (orig) {
+  return function () {
+    var n = '';
+    try { n = String(orig() || '').trim(); } catch (e0) { n = ''; }
+    if (!n || n === 'ضيف') return 'بطل';   /* الزائر مش ضيف عند الطفل */
+    return n;
+  };
+})(window.KidName);
 var Celebrate = (function () {
   function arNum(n) { return (window.App && App.arNum) ? App.arNum(n) : String(n); }
   function kidName() { return window.KidName(); }

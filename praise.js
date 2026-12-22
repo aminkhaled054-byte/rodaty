@@ -41,9 +41,12 @@ const Praise = (function () {
 
   function childName() {
     try {
+      /* بروفايل الزائر اسمه «ضيف» — والطفل مش ضيف، فبنرجّع «بطل» */
+      if (window.KidName) { var k = String(window.KidName() || '').trim(); if (k && k !== 'ضيف') return k; }
       var st = (window.App && App.state) || {};
-      return (st.name || '').trim();
-    } catch (e) { return ''; }
+      var n = String(st.name || '').trim();
+      return (n && n !== 'ضيف') ? n : 'بطل';
+    } catch (e) { return 'بطل'; }
   }
 
   function pick() {
