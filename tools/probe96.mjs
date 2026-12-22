@@ -8,7 +8,7 @@ const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args
 const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:1,isMobile:true,hasTouch:true});
 p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,120)));
 await bootGuest(p,`http://127.0.0.1:${PORT}`);
-await p.evaluate(()=>{window.__t=[];if(window.Voice){const o=Voice.play;Voice.play=function(k){window.__t.push({k:String(k),t:Math.round(performance.now())});return o.apply(this,arguments)};const q=Voice.seq;if(q)Voice.seq=function(ks,op){window.__t.push({k:'SEQ:'+JSON.stringify(ks),t:Math.round(performance.now())});return q.apply(this,arguments)};}});
+await p.evaluate(()=>{window.__t=[];if(window.Voice){const o=Voice.play;Voice.play=function(k){window.__t.push({k:String(k),t:Math.round(performance.now())});return o.apply(this,arguments)};const q=Voice.seq;if(q)Voice.seq=function(ks,op){window.__t.push({k:'SEQ:'+JSON.stringify(ks),t:Math.round(performance.now())});var o2=Object.assign({},op||{});o2.onEnd=function(){window.__seqEnd=Math.round(performance.now());try{op&&op.onEnd&&op.onEnd()}catch(e){}};return q.call(Voice,ks,o2)};}});
 await p.evaluate(()=>{location.hash='#/bridge/kg1-ar-let-01';}); await sleep(2600);
 await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/العب|اللعبة/.test(x.textContent||''));if(b)b.click();}); await sleep(3200);
 const r0=await p.evaluate(()=>(document.body.innerText.match(/جولة\s*\S+\s*من\s*\S+/)||[''])[0]);
@@ -16,9 +16,10 @@ await p.evaluate(()=>{window.__t=[];const els=[...document.querySelectorAll('but
 await sleep(700);
 const mid=await p.evaluate(()=>({flash:(document.body.innerText.match(/غلط[^\n]{0,70}/)||[''])[0],prompt:(document.querySelector('.prompt')||{}).textContent||''}));
 console.log('MID',JSON.stringify(mid));
-await sleep(5500);
+await sleep(9000);
 const out=await p.evaluate(()=>({t:window.__t,round:(document.body.innerText.match(/جولة\s*\S+\s*from\s*\S+/)||document.body.innerText.match(/جولة\s*\S+\s*من\s*\S+/)||[''])[0],flash:(document.body.innerText.match(/غلط[^\n]{0,70}/)||[''])[0]}));
 console.log('R0',r0);
 console.log('T',JSON.stringify(out.t));
+console.log('SEQEND',await p.evaluate(()=>window.__seqEnd||0));
 console.log('R1',out.round,'| PROMPT',(await p.evaluate(()=>(document.querySelector('.prompt')||{}).textContent||'')));
 await br.close(); srv.kill();

@@ -86,7 +86,14 @@ const Voice = (function () {
     seq.push('game-try-again');
     try {
       var plan = seq.filter(function (k) { return k && (!window.Voice || !Voice.has || Voice.has(k)); });
-      if (Voice.seq && plan.length) { Voice.seq(plan, { onEnd: _fire }); setTimeout(_fire, 12000); return; }
+      if (Voice.seq && plan.length) {
+        Voice.seq(plan, { onEnd: _fire });
+        /* شبكة أمان: مدة التسلسل المحسوبة (٣ ثواني للكليب كحد أقصى) + ١.٥ ثانية.
+           لو ended ماجاش (كليب فشل/المتصفح وقف)، التقدّم بيحصل برضه — والـ_fire
+           محمي من التكرار فمفيش نداء مرتين. */
+        setTimeout(_fire, plan.length * 3000 + 1500);
+        return;
+      }
       if (Voice.play) { Voice.play('ui-wrong2', { onEnd: _fire }); setTimeout(_fire, 4000); return; }
     } catch (e) {}
     return null;

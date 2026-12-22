@@ -429,7 +429,14 @@ var Game = (function () {
               var _pk = (window.Voice && Voice.letterKey) ? Voice.letterKey(L.ch) : null;
               var _ck = (window.Voice && Voice.letterKey) ? Voice.letterKey(target.ch) : null;
               /* الجولة تتقدّم لما التسلسل يخلص — مش بمؤقت (المؤقت كان بيقطع الصوت) */
-              if (window.playWrong) window.playWrong(_pk, _ck, { letters: true, onEnd: function () { nextRound(0); } });
+              if (window.playWrong) {
+                /* التقدّم: أول ما التسلسل يخلص، أو بعد ٦ ثواني كحد أقصى (التسلسل
+                   الكامل ١٣ ثانية — طويل أوي على طفل، ومينفعش يفضل واقف). */
+                var _advDone = false;
+                var _adv = function () { if (_advDone) return; _advDone = true; try { nextRound(0); } catch (e) {} };
+                window.playWrong(_pk, _ck, { letters: true, onEnd: _adv });
+                setTimeout(_adv, 6000);
+              }
               else if (_pk && window.Voice) Voice.play(_pk, {});
               try { flash(host, 'غلط — ده حرف «' + L.ch + '»، وإحنا بندور على حرف «' + target.ch + '»', false); } catch (eF2) {}
             } catch (eW2) { try { Sound.sfx.softWrong(); } catch (eW3) {} }
