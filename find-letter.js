@@ -40,7 +40,9 @@
     } catch (e) {}
   }
   function praise() {
-    try { if (window.LevelKid) LevelKid.show({ n: 1, text: 'برافو! لقيت الحرف' }); } catch (e) {}
+    /* v881: شيلنا فقاعة المدح العايمة — سطر الردّ نفسه بيقول «برافو»، والفقاعة
+       كانت بتغطّي الكارت التالت في اللحظة اللي الطفل بيفرح فيها. */
+
     try { if (window.Voice && Voice.play) Voice.play('praise-generic-1', {}); } catch (e2) {}
   }
 
@@ -116,12 +118,13 @@
     try { _lname = (window.letterName && window.letterName(letter)) || ''; } catch (eLN) {}
     bar.appendChild(el('div', 'fl-title', 'مين بيبدأ بحرف ' + (_lname || letter) + '؟'));
     bar.appendChild(stars);
-    /* v869: هدف واحد بس في الشاشة → نجمة واحدة. (قبل كده ٣ نقط كانوا بيتعبّوا من دوسة واحدة) */
-    var dots = [ (function(){ var d = el('span', 'fl-dot'); stars.appendChild(d); return d; })() ];
+    /* v870: الهدف واحد — مفيش دواير تقدّم خالص (كانت دايرة واحدة غامضة) */
+    var dots = [];
     wrap.appendChild(bar);
-    var say = el('div', 'fl-say', 'دوس على حرف ' + letter + ' جوّه الكلمة');
+    /* v875: مكان الردّ محجوز من الأول — كان بيظهر بعد الإجابة فيضغط الكروت
+       (١٤٣ ← ١٠٨px) والصورة تغطي الكلمة. دلوقتي النص موجود من البداية والارتفاع ثابت. */
+    var say = el('div', 'fl-say', 'دوس على الصورة اللي كلمتها بتبدأ بحرف ' + (_lname || letter));
     wrap.appendChild(say);
-    try { say.style.display = 'none'; } catch (eSay) {}
     var cardsBox = el('div', 'fl-cards');
 
     /* v861: فيه إجابة واحدة صح بس — العدّاد عليها، مش على عدد الكروت */
@@ -131,6 +134,27 @@
         speak((_lname || letter) + '… ' + words.join('… '));
       }, 500);
     } catch (eSpk) {}
+    /* v870: «خلّص الدرس» مقفول لحد ما الطفل يدوس الصح */
+    var _footBtn = null;
+    var _lockFoot = function () {
+      try {
+        /* القفل يخصّ خطوة اللعبة بس — مش أي خطوة تانية في الدرس */
+        var _g = wrap;
+        if (!(_g && _g.offsetParent && _g.getBoundingClientRect().height > 20)) return;
+        /* v872: الزرار المقصود هو «خلّص الدرس» الدهبي — «اسمع تاني» يفضل شغال */
+        var all = Array.prototype.slice.call(document.querySelectorAll('.steps-foot button, .steps-foot .btn'));
+        all.forEach(function (b) {
+          var t = (b.textContent || '').trim();
+          if (/خلّص الدرس|^التالي/.test(t)) {
+            _footBtn = b;
+            if (!document.querySelector('.fl-card.is-solved')) { b.disabled = true; b.classList.add('is-locked'); }
+          }
+        });
+      } catch (eFB) {}
+    };
+    _lockFoot();
+    var _footIv = setInterval(_lockFoot, 200);
+    setTimeout(function () { try { clearInterval(_footIv); _lockFoot(); } catch (eIv) {} }, 8000);
     var left = 1, doneCount = 0;
     var placers = [];
 
@@ -217,6 +241,13 @@
         if (left <= 0) {
           var fin = document.querySelector('.steps-next');
           if (fin) { fin.disabled = false; fin.classList.add('is-ready'); }
+          try { clearInterval(_footIv); } catch (eIv2) {}
+          try {
+            if (_footBtn) {
+              _footBtn.disabled = false; _footBtn.classList.remove('is-locked');
+              if (/خلّص الدرس/.test(_footBtn.textContent || '')) _footBtn.textContent = 'التالي ←';
+            }
+          } catch (eFB2) {}
           try { if (opts.onDone) opts.onDone(); } catch (e3) {}
         }
       }
@@ -317,7 +348,7 @@
         try { _wln = (window.letterName && window.letterName(word.replace(/[\u064B-\u0652]/g, '').charAt(0))) || _wl; } catch (eWL) { _wln = _wl; }
         say.textContent = word + ' بتبدأ بحرف ' + _wln + '. جرّب تاني.';
         try { say.style.display = 'block'; say.classList.add('is-wrong'); } catch (eSw) {}
-        try { clearTimeout(window.__flSayT); window.__flSayT = setTimeout(function () { try { say.style.display = 'none'; say.classList.remove('is-wrong'); } catch (e) {} }, 2200); } catch (eT) {}
+        /* v875: الرسالة تفضل مكانها — مفيش إخفاء يهزّ التخطيط */
         try { if (window.__flWrong) window.__flWrong++; } catch (eW) {}
         speak(word + ' بتبدأ بحرف ' + _wln + '. جرّب تاني.');
         setTimeout(function () { card.classList.remove('is-shake'); }, 600);
@@ -352,21 +383,26 @@
         if (boxH < 120) boxH = avail;
         var h = Math.floor((boxH - gap * (n - 1)) / n);
         h = Math.max(78, Math.min(190, h));
+        /* لو الصورة ٨٠px مش داخلة، الكروت تكبر ويبقى فيه سكرول بسيط جوه الصندوق */
+        var _minCard = 80 + 26 + 20;
+        if (h < _minCard) { h = _minCard; try { cardsBox.style.overflowY = 'auto'; } catch (eOV) {} }
         _cards.forEach(function (c) {
-          c.style.height = h + 'px'; c.style.minHeight = h + 'px';
-          /* v866: الصورة والكلمة بيتقاسوا من ارتفاع الكارت الفعلي — ممنوع أي عنصر
-             يطلع بره الكارت (كانت الصورة تغطي الكلمة على ٦٤٠). */
+          /* v878: الارتفاع النهائي بيتحسب الأول (بما فيه حد الصورة ٨٠px) وبعدين يتكتب —
+             قبل كده كنا بنكتب الارتفاع القديم وبعدين نكبّر الصورة فتطلع بره الكارت. */
+          var ch = h;
           try {
             var wEl = c.querySelector('.fl-word'), pEl = c.querySelector('.fl-pic');
             if (wEl && pEl) {
               var wf = Math.max(17, Math.min(34, Math.round(h * 0.27)));
               var wordH = Math.round(wf * 1.32);
-              var pic = Math.max(30, h - wordH - 16 - 4);
+              var pic = Math.max(80, h - wordH - 20);
+              ch = Math.max(h, pic + wordH + 20);
               wEl.style.setProperty('font-size', wf + 'px', 'important');
               pEl.style.setProperty('width', pic + 'px', 'important');
               pEl.style.setProperty('height', pic + 'px', 'important');
             }
           } catch (eSz) {}
+          c.style.height = ch + 'px'; c.style.minHeight = ch + 'px';
         });
         try { wrap.style.setProperty('--flh', h + 'px'); } catch (eV) {}
         /* v857: الموضع بيتقاس بعد ما الخط والـlayout يستقروا — الخط (Tajawal) بيتحمّل

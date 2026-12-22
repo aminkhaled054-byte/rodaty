@@ -2436,3 +2436,30 @@ body.in-lesson .step-card.step-pos .fl-pic.fl-pic-empty{
 /* v869: علامة الصح = الكلمة نفسها تتلوّن تيل، مفيش pill جانبها */
 body.in-lesson .step-card.step-pos .fl-word.is-ok{ color:#0F766E !important }
 body.in-lesson .step-card.step-pos .fl-okcap{ display:none !important }
+
+/* v870: مفيش دواير تقدّم في اللعبة — الهدف واحد */
+body.in-lesson .step-card.step-pos .fl-prog:empty{ display:none !important }
+body.in-lesson .step-card.step-pos .steps-foot .btn.is-locked,
+body.in-lesson .step-card.step-pos .steps-next.is-locked{ background:#E8E1D4 !important; color:#9A8F7E !important; box-shadow:none !important }
+
+/* v875: منطقة الردّ محجوزة بارتفاع ثابت — الكروت متتحركش قبل/بعد الإجابة */
+body.in-lesson .step-card.step-pos .fl-say{
+  display:flex !important; align-items:center; justify-content:center;
+  min-height:54px !important; height:54px !important; margin:0 !important; padding:2px 6px !important;
+  line-height:1.25 !important; font-size:14px !important; overflow:hidden;
+}
+
+/* v879: علامة ✓ متاخدة من التخطيط — كانت بتزوّد ارتفاع المحتوى فالكروت تنضغط
+   بعد الإجابة (١٢١ → ٨٦px) والصورة تطلع بره الكارت. */
+body.in-lesson .step-card.step-pos .fl-okmark{
+  position:absolute !important; top:2px !important; inset-inline-start:6px !important;
+  font-size:22px !important; line-height:1 !important; margin:0 !important; padding:0 !important;
+}
+
+/* v880: فقاعة المدح كانت بتنزل جوه تخطيط الخطوة (٨٩px) فتضغط اللعبة من ٤٨٤ لـ٣٧٩
+   والكروت من ١٢١ لـ٨٦. بقت طبقة فوق مش عنصر في التخطيط. */
+body.in-lesson .step-card.step-pos{ position:relative !important }
+body.in-lesson .step-card.step-pos .lk-praise{
+  position:absolute !important; inset-inline:8px !important; bottom:6px !important;
+  z-index:6 !important; margin:0 !important; pointer-events:none !important;
+}
