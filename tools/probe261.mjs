@@ -1,0 +1,15 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10458';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1000);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:360,height:640,isMobile:true,hasTouch:true});
+const ok=await bootGuest(p,BASE); await sleep(1200);
+console.log('BOOT '+ok+' | '+JSON.stringify(await p.evaluate(()=>({hash:location.hash, body:(document.body.innerText||'').replace(/\s+/g,' ').slice(0,90)}))));
+await p.evaluate(()=>{location.hash='#/dars/pre-letters/0';}); await sleep(3000);
+console.log('LESSON '+JSON.stringify(await p.evaluate(()=>({hash:location.hash, cards:document.querySelectorAll('.step-card').length, body:(document.body.innerText||'').replace(/\s+/g,' ').slice(0,90)}))));
+await p.screenshot({path:'/tmp/boot360.png'});
+await br.close(); srv.kill(); process.exit(0);

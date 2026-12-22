@@ -39,6 +39,9 @@ const entry = w => {
 };
 /* صور وصلت باسم عربي word-<الحرف>.webp — بنستخدمها زي ما هي من غير تغيير اسم */
 const letterFile = ch => { const f = 'assets/img/words/word-' + ch + '.webp'; return fsExists(f) ? f : null; };
+/* ملفات وصلت باسم الكلمة نفسها (زي word-فأر.webp) — بتاخد الأولوية على المفتاح اللاتيني */
+const FILE_OVERRIDE = { 'فار': 'assets/img/words/word-فأر.webp' };
+const fileFor = w => { const o = FILE_OVERRIDE[bare(w)]; return o && fsExists(o) ? o : null; };
 const json = {
   note: 'بنك كلمات لعبة «دوّر على الحرف» — لكل حرف: الكلمة الصح + مشتّتين مفيهمش الحرف خالص.',
   image_rule: {
@@ -60,6 +63,7 @@ fs.writeFileSync('/tmp/wordbank.json', JSON.stringify(json, null, 2));
 const js = '/* مولَّد من tools/mkbank.mjs — بنك كلمات اللعبة وأسماء صورها. */\n'
   + 'window.WORD_BANK=' + JSON.stringify(bank) + ';\n'
   + 'window.WORD_IMG=' + JSON.stringify(Object.assign(
+      Object.fromEntries(Object.entries(FILE_OVERRIDE).filter(([k,v]) => fsExists(v)).map(([k,v]) => [k, v])),
       Object.fromEntries([...new Set(bank.flatMap(b => [b.answer, ...b.distractors]))].map(w => [bare(w), 'assets/img/words/' + keyOf(w) + '.webp'])),
       Object.fromEntries(bank.filter(b => letterFile(b.letter)).map(b => [bare(b.answer), letterFile(b.letter)]))
     )) + ';\n';
