@@ -154,7 +154,7 @@ html body.in-lesson #app > .screen.letter-page.writing-step .tp-box{
   --tpl-gap: 6px;
   --tpl-pad-t: 4px;
   --tpl-pad-x: 8px;
-  --tpl-pad-b: 8px;
+  --tpl-pad-b: 4px;
   --tpl-card-pad: 8px;
   --tpl-pic-max: 344px;
   --tpl-pic-radius: 16px;
@@ -451,3 +451,22 @@ html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along
     margin: 0 0 2px 0 !important;
   }
 }
+
+/* ---------- ١٤) v961: الحرف الكبير صورة — مفيش اعتماد على الخط ---------- */
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along img.sa-bigletter{
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: 50% 100% !important;
+  margin: 0 0 14px 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  background: transparent !important;
+}
+
+/* v961: الفراغ تحت الزرار ينزل لـ١٦px */
+html body.in-lesson #app > .screen.letter-page{ padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; }

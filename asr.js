@@ -126,7 +126,7 @@
       try { r = new R(); } catch (e) { return resolve(null); }
       r.lang = 'ar-EG';
       r.continuous = false;
-      r.interimResults = false;
+      r.interimResults = true;   /* v961: النص يظهر وهو بيتكلم */
       r.maxAlternatives = 1;
       var done = false, t0 = Date.now();
       function finish(res) {
@@ -139,8 +139,16 @@
         resolve(res);
       }
       r.onresult = function (ev) {
-        var t = '';
-        try { t = (ev.results[0][0].transcript || '').trim(); } catch (e4) {}
+        var t = '', fin = false;
+        try {
+          t = (ev.results[0][0].transcript || '').trim();
+          fin = !!ev.results[0].isFinal;
+        } catch (e4) {}
+        if (!fin) {
+          try { if (cb && cb.onHeard) cb.onHeard(t); } catch (eH) {}
+          try { window.__asrHeard = t; } catch (eH2) {}
+          return;
+        }
         finish({ ok: true, heard: t, text: t, ms: Date.now() - t0, engine: 'google' });
       };
       r.onerror = function (ev) {
@@ -162,8 +170,24 @@
       try { r.start(); } catch (e5) { return resolve(null); }
       setTimeout(function () {
         finish({ ok: false, error: 'timeout', heard: '', text: '', engine: 'google' });
-      }, 9000);
+      }, 6000);
     });
+  }
+
+  /* v961: تسخين المايك مرة واحدة عند فتح الدرس — الإذن والجهاز يجهزوا قبل أول دوسة */
+  var warmed = false;
+  function warm() {
+    if (warmed) return;
+    warmed = true;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+        try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (e0) {}
+        try { window.__micWarm = 'ok'; } catch (e1) {}
+      }).catch(function (e) {
+        try { window.__micWarm = 'blocked:' + ((e && e.name) || 'err'); } catch (e2) {}
+      });
+    } catch (e3) {}
   }
 
   function listen(targets, cb) {
@@ -357,5 +381,5 @@
     } catch (e) {}
   }
   try { setTimeout(beacon, 400); } catch (eB0) {}
-  window.Asr = { check: check, usable: usable, listen: listen, beacon: beacon, state: state };
+  window.Asr = { check: check, usable: usable, listen: listen, beacon: beacon, state: state, warm: warm, web: webAvailable };
 })();

@@ -1194,6 +1194,7 @@ const CURRICULUM = [
       'mic-blocked': 'المايك مقفول',
       unsupported: 'مفيش تعرّف', 'gum-failed': 'المايك ما فتحش', empty: 'مفيش صوت', busy: 'استنى شوية'
     };
+    var _heardLine = null;
     function setLast(code) {
       var c = String(code || '');
       try { last.textContent = 'آخر نتيجة: ' + (LAST_AR[c] || (c ? 'حاول تاني' : '—')); } catch (e) {}
@@ -1385,6 +1386,8 @@ const CURRICULUM = [
     /* سؤال واحد للسيرفر: عنده تفريغ صوت (whisper) ولا لأ؟ الرد بييجي في الخلفية،
        والقرار وقت الدوس — عشان الصفحة ماتستناش أي حاجة عند التحميل. */
     try { if (window.Asr && Asr.check) Asr.check(); } catch (eAsr0) {}
+    /* v961: سخّن المايك (إذن + جهاز) قبل أول دوسة */
+    try { if (window.Asr && Asr.warm) setTimeout(function () { try { Asr.warm(); } catch (eW) {} }, 600); } catch (eWarm) {}
     /* مسار السيرفر هو الافتراضي لما يكون فيه AudioRec — حتى لو /api/asr/health لسه ما ردّش
        أو قال false (كان بيرجع لـWeb Speech اللي مش شغال على موبايل أمين وبيعلّق للابد). */
     function srvAsr() { try { return !!(window.Asr && window.AudioRec); } catch (eAsr1) { return false; } }
@@ -1477,7 +1480,21 @@ const CURRICULUM = [
       }, 15000);
       function startListen() { listenFn(targets, {
         onLevel: function (v) { setLevel(v); liveDiag(v); },
-        onHeard: function (t) { setDiag('نتيجة: ' + String(t || '').trim().length + ' حرف'); },
+        /* v961: النص المؤقت يظهر للطفل على طول وهو بيتكلم */
+        onHeard: function (t) {
+          var _s = String(t || '').trim();
+          setDiag('نتيجة: ' + _s.length + ' حرف');
+          try {
+            if (!_heardLine) {
+              _heardLine = el('div', 'mic-heard');
+              _heardLine.setAttribute('dir', 'rtl');
+              if (last && last.parentNode) last.parentNode.insertBefore(_heardLine, last);
+              else if (hint && hint.parentNode) hint.parentNode.appendChild(_heardLine);
+            }
+            _heardLine.textContent = _s ? ('سمعتك: ' + _s) : 'سمعتك: …';
+            _heardLine.style.display = '';
+          } catch (eHL) {}
+        },
         onDiag: setDiag
       }).then(function (res) {
         closeMic();   /* المايك يقفل قبل ما «برافو» تظهر */
@@ -2457,7 +2474,22 @@ const CURRICULUM = [
     var _hasBigLetter = false;
     try {
       if (!/^pre-/.test(String(ls.id || '')) && ch) {
-        sayAlong.appendChild(el('div', 'sa-bigletter', String(ch)));
+        /* v961: الحرف الكبير بقى صورة PNG — مش عقدة نص.
+           السبب: مقاييس الخط مختلفة على كل جهاز، والحبر كان بيتقص على كروم أندرويد. */
+        var _ch = String(ch || '');
+        var _hex = [];
+        try { for (var _ci = 0; _ci < _ch.length; _ci++) { _hex.push(_ch.codePointAt(_ci).toString(16)); } } catch (eHex) {}
+        var _gimg = el('img', 'sa-bigletter sa-bigletter-img');
+        _gimg.alt = _ch;
+        _gimg.setAttribute('decoding', 'sync');
+        _gimg.src = 'assets/letters/glyph/' + _hex.join('-') + '.png';
+        _gimg.onerror = function () {
+          try {
+            var _d = el('div', 'sa-bigletter', _ch);
+            if (_gimg.parentNode) _gimg.parentNode.replaceChild(_d, _gimg);
+          } catch (eGf) {}
+        };
+        sayAlong.appendChild(_gimg);
         _hasBigLetter = true;
       }
     } catch (eBL) {}
