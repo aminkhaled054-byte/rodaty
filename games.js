@@ -201,7 +201,7 @@ var Game = (function () {
       if (life) setTimeout(function () { if (f.parentNode) f.remove(); }, life);
     } catch (e) {}
   }
-  function mark(btn, ok, host) {
+  function mark(btn, ok, host, wrongTxt) {
     btn.classList.add(ok ? 'correct' : 'wrong');
     /* نفس ستايل الغلط بالظبط زي شاشة الاختبار (كان ٢px وبلون تاني) */
     if (!ok) {
@@ -218,8 +218,9 @@ var Game = (function () {
       try { if (window.Celebrate) Celebrate.flyStar(btn); } catch (eFs2) {}
       if (window.Praise) Praise.show();
     } else {
-      /* مفيش «جرّب تاني» هنا — التسلسل الموحّد (playWrong) هو اللي بينطق الغلط كله */
-      flash(host, 'غلط', false);
+      /* مفيش «جرّب تاني» هنا — التسلسل الموحّد (playWrong) هو اللي بينطق الغلط كله.
+         والنص لازم يقول اللي الصوت بيقوله (كان «غلط» بس والصوت بيقول الجملة كاملة). */
+      flash(host, wrongTxt || 'غلط', false, wrongTxt ? 0 : undefined);
       try { if (window.Celebrate) Celebrate.miss(btn, 'جرّب تاني'); } catch (eM) {}
       try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
       try { if (btn.animate) btn.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 }); } catch (e2) {}
@@ -432,7 +433,7 @@ var Game = (function () {
         b.onclick = function () {
           if (b.disabled) return;
           var ok = L.ch === target.ch;
-          mark(b, ok, host);
+          mark(b, ok, host, ok ? null : (window.wrongStrip ? window.wrongStrip(L.ch, target.ch, true) : null));
           if (ok) { st.ok++; host.__ok = (host.__ok || 0) + 1; Sound.sfx.good(); }
           else {
             /* الطفل لازم يسمع الحرف اللي داس عليه الأول، وبعدها «جرّب تاني» —

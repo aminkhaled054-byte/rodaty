@@ -2274,11 +2274,25 @@ const CURRICULUM = [
       /* خطوة «شوف الحرف في الكلمات» بتنطق لوحدها أول ما تفتح — زي خطوة ١ (قرار المالك):
          الطفل في KG1 مش هيقرا «اسمع»، والزرار بيفضل موجود للتكرار. */
       try {
-        if (i === 3 && !s.__posSaid) {
-          s.__posSaid = true;
+        /* بنشغّل الكليب كل مرة الخطوة تبان (بفاصل ٣ ثواني) — العلم القديم كان بيتظبط
+           في أول رسم فالشاشة تفضل ساكتة لما الطفل يوصلها فعلًا. */
+        if (i === 3 && (!s.__posSaidAt || (Date.now() - s.__posSaidAt) > 3000)) {
+          s.__posSaidAt = Date.now();
+          /* الكليب المسجّل للخطوة: «الأَلِف أول حرف في حروفي. اسمه أَلِف، وصوته أَ.»
+             (٨ ثواني، موجود على السيرفر) — الخطوة كانت صامتة تمامًا لأنها مكانتش بتطلبه. */
+          var _pSay = null;
+          try { _pSay = (ls.game && ls.game.find && ls.game.find.say_key) || null; } catch (ePSay) {}
+          /* كائن الدرس اللي في goStep مش دايمًا شايل game — بنجيب الكليب من بيانات المنهج */
+          if (!_pSay) {
+            try {
+              var _rawArr = window.AR_LESSONS_KG1 || [];
+              var _rawL = (Array.isArray(_rawArr) ? _rawArr : []).filter(function (x) { return x && String(x.id) === String(ls.id); })[0];
+              if (_rawL && _rawL.game && _rawL.game.find && _rawL.game.find.say_key) _pSay = _rawL.game.find.say_key;
+            } catch (eRaw) {}
+          }
           var _pLk = null; try { var _pL = lessonLetterOf(ls); _pLk = (_pL && Voice.letterKey) ? Voice.letterKey(_pL) : null; } catch (ePL) {}
           var _pWk = null; try { if (W && W.w && Voice.wordKey) _pWk = Voice.wordKey(W.w); } catch (ePW2) {}
-          var _planP = [_pLk, _pWk].filter(Boolean);
+          var _planP = _pSay ? [_pSay] : [_pLk, _pWk].filter(Boolean);
           setTimeout(function () {
             try {
               if (_planP.length > 1 && Voice.seq) Voice.seq(_planP, {});
@@ -3586,6 +3600,30 @@ const CURRICULUM = [
           /* أي تنقّل: نقفل المايك فورًا */
           try { if (i !== 1 && micWrapL && micWrapL.__closeMic) micWrapL.__closeMic(); } catch (eCM) {}
           try { preStepAudio(i); } catch (ePA) {}
+          /* خطوة ٤ «شوف الحرف في الكلمات»: الكليب المسجّل بيتنطق لما تفتح —
+             كان في goStep وبيتخطى لأن التنقّل بيدخل من هنا مش من goStep. */
+          try {
+            /* مفيش رقم ثابت للخطوة: كارت «شوف الحرف في الكلمات» بيتضاف في الآخر،
+               فبنعرفها من إنها هي الظاهرة دلوقتي. */
+            if (window.__posCard && window.__posCard.style.display !== 'none') {
+              var _pk3 = null;
+              try { if (ls && ls.game && ls.game.find && ls.game.find.say_key) _pk3 = ls.game.find.say_key; } catch (e30) {}
+              if (!_pk3) {
+                try {
+                  var _arr3 = window.AR_LESSONS_KG1 || [];
+                  var _r3 = (Array.isArray(_arr3) ? _arr3 : []).filter(function (x) { return x && String(x.id) === String(ls.id); })[0];
+                  if (_r3 && _r3.game && _r3.game.find && _r3.game.find.say_key) _pk3 = _r3.game.find.say_key;
+                } catch (e31) {}
+              }
+              if (_pk3) {
+                var _n3 = Date.now();
+                if (!window.__posAt || (_n3 - window.__posAt) > 3000) {
+                  window.__posAt = _n3;
+                  setTimeout(function () { try { if (window.Voice && Voice.play) Voice.play(_pk3, {}); } catch (e32) {} }, 450);
+                }
+              }
+            }
+          } catch (ePos3) {}
           var _nodeNow = stepList[i] && stepList[i].node;
           window.__inTestStep = (_nodeNow === testBox);
           if (_nodeNow === testBox) { try { testBox.__mount(); } catch (e) {} }
@@ -3676,6 +3714,22 @@ const CURRICULUM = [
         if (_posBlocks.length && stepsWrap && stepsWrap.__addStep) {
           var _posCard = el('div', 'step-card step-pos');
           _posCard.appendChild(el('div', 'step-h', 'شوف الحرف في الكلمات'));
+          /* زرار «اسمع تاني» — الطفل في KG1 مش هيقرا، والخطوة كانت من غير أي زرار سماع */
+          try {
+            var _posSay = (ls.game && ls.game.find && ls.game.find.say_key) || null;
+            if (_posSay) {
+              var _hearPos = el('button', 'btn ghost wide step-hear', '🔊 اسمع تاني');
+              _hearPos.type = 'button';
+              try { _hearPos.setAttribute('data-say', String(_posSay)); } catch (eDS) {}
+              _hearPos.onclick = function (ev) {
+                try { ev.preventDefault(); } catch (e0) {}
+                try { if (window.Voice && Voice.play) Voice.play(_posSay, {}); } catch (e1) {}
+              };
+              _posCard.appendChild(_hearPos);
+          try { window.__posCard = _posCard; } catch (ePosRef) {}
+
+            }
+          } catch (eHearPos) {}
           _posBlocks.forEach(function (b) { try { _posCard.appendChild(blockEl(b)); } catch (eB) {} });
           stepsWrap.__addStep(_posCard);
           try {
