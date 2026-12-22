@@ -63,7 +63,6 @@ fs.writeFileSync('/tmp/wordbank.json', JSON.stringify(json, null, 2));
 const js = '/* مولَّد من tools/mkbank.mjs — بنك كلمات اللعبة وأسماء صورها. */\n'
   + 'window.WORD_BANK=' + JSON.stringify(bank) + ';\n'
   + 'window.WORD_IMG=' + JSON.stringify(Object.assign(
-      Object.fromEntries(Object.entries(FILE_OVERRIDE).filter(([k,v]) => fsExists(v)).map(([k,v]) => [k, v])),
       Object.fromEntries([...new Set(bank.flatMap(b => [b.answer, ...b.distractors]))].map(w => [bare(w), 'assets/img/words/' + keyOf(w) + '.webp'])),
       Object.fromEntries(bank.filter(b => letterFile(b.letter)).map(b => [bare(b.answer), letterFile(b.letter)]))
     )) + ';\n';
