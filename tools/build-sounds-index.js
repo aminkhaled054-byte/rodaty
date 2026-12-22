@@ -2,14 +2,19 @@
 /* يبني assets/sounds/index.json من الملفات الموجودة فعلًا.
    الفهرس = قايمة مفاتيح مرتّبة، والمفتاح = اسم الملف من غير .mp3.
    التشغيل: node tools/build-sounds-index.js [--dir .] [--check]
-   --check: ما بيكتبش، بيقارن بس ويطلع بكود 1 لو فيه فرق. */
-const fs = require('fs');
-const path = require('path');
+   --check: ما بيكتبش، بيقارن بس ويطلع بكود 1 لو فيه فرق.
 
-function arg(name, def) {
+   ملاحظة: الملف ده كان CommonJS وpackage.json فيه "type":"module" —
+   فكان بيرمي "require is not defined" ومكنش بيشتغل خالص. اتكتب ESM. */
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const arg = (name, def) => {
   const i = process.argv.indexOf('--' + name);
   return i >= 0 ? process.argv[i + 1] : def;
-}
+};
 
 const root = path.resolve(arg('dir', path.join(__dirname, '..')));
 const dir = path.join(root, 'assets', 'sounds');
@@ -22,13 +27,12 @@ const files = fs.readdirSync(dir)
   .sort();
 
 const uniq = Array.from(new Set(files));
-const prev = (() => {
-  try { return JSON.parse(fs.readFileSync(outFile, 'utf8')); } catch (e) { return null; }
-})();
+let prev = null;
+try { prev = JSON.parse(fs.readFileSync(outFile, 'utf8')); } catch (e) { prev = null; }
 
 if (check) {
-  const same = prev && prev.length === uniq.length && prev.every((k, i) => k === uniq[i]);
-  console.log(JSON.stringify({ files: files.length, keys: uniq.length, duplicates: files.length - uniq.length, matches: !!same }));
+  const same = !!prev && prev.length === uniq.length && prev.every((k, i) => k === uniq[i]);
+  console.log(JSON.stringify({ files: files.length, keys: uniq.length, duplicates: files.length - uniq.length, matches: same }));
   process.exit(same ? 0 : 1);
 }
 
