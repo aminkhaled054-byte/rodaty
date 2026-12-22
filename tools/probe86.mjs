@@ -9,6 +9,8 @@ const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScal
 p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,140)));
 const ok=await bootGuest(p,`http://127.0.0.1:${PORT}`); console.log('BOOT',ok);
 // افتح درس السين (12) وخلّصه
+// نفتح دروس ١..١١ كمتعلمة عشان السين يبقى مفتوح
+await p.evaluate(()=>{for(let i=1;i<=11;i++){const id='kg1-ar-let-'+String(i).padStart(2,'0');App.state.learned['dars_'+id]=true;}try{App.save&&App.save()}catch(e){}});
 await p.evaluate(()=>{location.hash='#/home';}); await sleep(500);
 await p.evaluate(()=>{location.hash='#/dars/kg1-ar-letters/11';}); await sleep(3000);
 const t1=await p.evaluate(()=>({h:(document.querySelector('.step-h')||{}).textContent||'',learned:!!(App.state.learned['dars_kg1-ar-let-12'])}));

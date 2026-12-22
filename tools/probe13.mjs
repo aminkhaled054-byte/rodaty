@@ -1,0 +1,22 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9431'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required']});
+const p=await br.newPage(); await p.setViewport({width:390,height:760,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+try{ await br.defaultBrowserContext().overridePermissions('http://127.0.0.1:9431',['audioCapture','microphone']); }catch(e){}
+const reqs=[];
+p.on('request',r=>{const u=r.url(); if(/\.mp3/.test(u)) reqs.push(u.split('/').pop());});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,140)));
+const clickOpt=async(t)=>await p.evaluate(tt=>{const b=[...document.querySelectorAll('.ts-opt')].find(x=>(x.textContent||'').includes(tt));if(b){b.click();return true;}return false;},t);
+await p.goto('http://127.0.0.1:9431/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2400);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف/.test(x.innerText||''));if(b)b.click();}); await sleep(1500);
+await p.evaluate(()=>{location.hash='#/test/kg1-ar-let-01';}); await sleep(2600);
+await clickOpt('أَسَد'); await sleep(2200);
+console.log('NOW', await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').slice(0,110)));
+reqs.length=0;
+await p.evaluate(()=>{try{if(window.Speak)window.Speak.arabic=function(){return false;};}catch(e){};});
+await p.evaluate(()=>{const b=document.querySelector('.ts-hear');if(b)b.click();}); await sleep(2500);
+console.log('MP3-AFTER-HEAR', JSON.stringify(reqs));
+console.log('LETTER-CLIP?', reqs.some(u=>/^letter-/.test(u)));
+await br.close(); srv.kill();

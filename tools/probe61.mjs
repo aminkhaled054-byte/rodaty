@@ -1,0 +1,17 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9535'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,140)));
+await p.goto('http://127.0.0.1:9535/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2800);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف/.test(x.innerText||''));if(b)b.click();}); await sleep(1600);
+await p.evaluate(()=>{try{App.state.learned['dars_kg1-ar-let-01']=true}catch(e){}; location.hash='#/test/kg1-ar-let-01';}); await sleep(2500);
+await p.evaluate(()=>{const o=document.querySelectorAll('.ts-opt');o[1].click();}); await sleep(1500);
+const d=await p.evaluate(()=>({txt:document.body.innerText.replace(/\n+/g,' | ').slice(0,300), btns:[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).slice(0,12), opts:[...document.querySelectorAll('.ts-opt')].map(o=>o.className+':'+o.textContent.trim())}));
+console.log('AFTER-WRONG',JSON.stringify(d));
+await p.evaluate(()=>{const o=[...document.querySelectorAll('.ts-opt')];const c=o.find(x=>/أَسَد/.test(x.textContent));if(c)c.click();}); await sleep(2000);
+const d2=await p.evaluate(()=>({txt:document.body.innerText.replace(/\n+/g,' | ').slice(0,220), btns:[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).slice(0,12)}));
+console.log('AFTER-RIGHT',JSON.stringify(d2));
+await br.close(); srv.kill();

@@ -8,13 +8,15 @@ p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,140)));
 await p.goto('http://127.0.0.1:9771/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2400);
 await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف/.test(x.innerText||''));if(b)b.click();}); await sleep(1400);
 await p.evaluate(()=>{try{App.state.learned['dars_kg1-ar-let-01']=true}catch(e){}; location.hash='#/dars/kg1-ar-letters/0';}); await sleep(2800);
+await p.evaluate(()=>{const w=document.querySelector('.steps');if(w&&w.__show)w.__show(3);}); await sleep(1600);
 const m=await p.evaluate(()=>{
+  const lines=[...document.querySelectorAll('.step-pos .bl-line')].map(e=>({t:e.textContent.trim().slice(0,8),fs:getComputedStyle(e).fontSize,h:Math.round(e.getBoundingClientRect().height)}));
   const card=document.querySelector('.steps-body > .step-card');
   const steps=document.querySelector('.steps');
   const body=document.querySelector('.steps-body');
   const scr=document.querySelector('.screen.letter-page');
   const g=e=>e?{w:Math.round(e.getBoundingClientRect().width),x:Math.round(e.getBoundingClientRect().x),pad:getComputedStyle(e).paddingLeft+'/'+getComputedStyle(e).paddingRight,al:getComputedStyle(e).alignSelf,mw:getComputedStyle(e).maxWidth}:null;
-  return {scr:g(scr),steps:g(steps),body:g(body),card:g(card)};
+  return {lines,scr:g(scr),steps:g(steps),body:g(body),card:g(card)};
 });
 console.log('M',JSON.stringify(m));
 await p.screenshot({path:'/tmp/w768.png'});

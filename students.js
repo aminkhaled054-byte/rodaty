@@ -152,7 +152,17 @@
       touch();
       if (window.App && App.toast) App.toast('أهلاً يا ' + v.split(' ')[0] + ' 👋');
     };
-    guest.onclick = function () { set(ASKED_KEY, '1'); close(); touch(); };
+    /* «كمّل كضيف» كان بيقفل النافذة وبس — مفيش بروفايل، فالتطبيق بيرجع لشاشة
+       «مين بيلعب؟» مع أي مسار (شل فاضي). دلوقتي الضيف بيبقى طفل حقيقي. */
+    guest.onclick = function () {
+      set(ASKED_KEY, '1');
+      try {
+        if (window.App && App.profiles && !App.profiles().length && App.addProfile) {
+          App.addProfile({ name: 'ضيف' });
+        }
+      } catch (eG) {}
+      close(); touch();
+    };
   }
 
   /* نافذة الاسم طبقة ثابتة z-index 9000: لو فضلت مفتوحة فوق درس بتمنع الطفل

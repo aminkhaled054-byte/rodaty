@@ -1,0 +1,14 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9392'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,200)));
+p.on('console',m=>{const t=m.text(); if(/error|Error|THREE|WebGL/.test(t)) console.log('CONSOLE',t.slice(0,160));});
+await p.evaluateOnNewDocument(()=>{try{localStorage.setItem('rodaty.srv.guest','1');}catch(e){}});
+await p.goto('http://127.0.0.1:9392/game-balloons.html?l=kg1-ar-let-02&u=kg1-ar-letters',{waitUntil:'load'}); await sleep(5000);
+const snd=await p.evaluate(()=>({ready:!!window.__ready, dbg:window.__dbg?window.__dbg():null}));
+console.log('SOUND', JSON.stringify(snd).slice(0,400));
+await p.screenshot({path:'/downloads/tour/v707-balloons.png'});
+await br.close(); srv.kill();

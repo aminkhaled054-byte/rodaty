@@ -1,0 +1,14 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9497'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await p.goto('http://127.0.0.1:9497/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2500);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف/.test(x.innerText||''));if(b)b.click();}); await sleep(1700);
+await p.evaluate(()=>{location.hash='#/dars/kg1-ar-letters';}); await sleep(2600);
+const r=await p.evaluate(()=>{const h=document.querySelector('.sec-h'); if(!h) return null; h.scrollIntoView({block:'center'}); const b=h.getBoundingClientRect(); return {y:Math.round(b.y)};});
+await sleep(700);
+await p.screenshot({path:'/tmp/list-sec.png'});
+console.log('SEC-Y', JSON.stringify(r));
+await br.close(); srv.kill();

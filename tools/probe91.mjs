@@ -1,0 +1,14 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='9861';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,120)));
+console.log('BOOT',await bootGuest(p,`http://127.0.0.1:${PORT}`));
+console.log('WHO',JSON.stringify(await p.evaluate(()=>({name:(App.state&&App.state.name)||'',pid:App.currentProfileId?App.currentProfileId():'',profiles:(App.profiles?App.profiles().length:0),hash:location.hash}))));
+await p.evaluate(()=>{location.hash='#/bridge/kg1-ar-let-01';}); await sleep(2500);
+console.log('BRIDGE',JSON.stringify(await p.evaluate(()=>({modal:!!document.getElementById('name-modal'),body:(document.body.innerText||'').replace(/\n+/g,' ').slice(0,60),btns:[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).slice(0,6)}))));
+await br.close(); srv.kill();

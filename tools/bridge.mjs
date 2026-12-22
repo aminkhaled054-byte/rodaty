@@ -1,0 +1,23 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9410'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:360,height:640,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,120)));
+await p.goto('http://127.0.0.1:9410/index.html#/dars/kg1-ar-letters/0',{waitUntil:'domcontentloaded'}); await sleep(3200);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف/.test(x.innerText||''));if(b)b.click();});
+await sleep(1500);
+await p.evaluate(()=>{location.hash='#/bridge/kg1-ar-let-01';}); await sleep(4500);
+const t1=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').slice(0,200));
+console.log('BRIDGE',t1);
+await p.screenshot({path:'/downloads/tour/v709-bridge.png'});
+// نجيب الجولة ٢: نضغط الإجابة الصح
+const r=await p.evaluate(()=>{const g=window.__lessonGame; if(!g) return 'no game';
+  const ans=(g.data&&g.data.answer)||''; const els=[...document.querySelectorAll('button,.balloon,.eng-balloon')].filter(x=>(x.textContent||'').trim()===ans);
+  if(els[0]){els[0].click(); return 'clicked '+ans;} return 'notfound '+ans+' :: '+[...document.querySelectorAll('button')].map(x=>x.textContent.trim()).slice(0,8).join('|');});
+console.log('CLICK',r);
+await sleep(3000);
+console.log('ROUND2', await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').slice(0,200)));
+await p.screenshot({path:'/downloads/tour/v709-bridge-round2.png'});
+await br.close(); srv.kill();

@@ -1,0 +1,16 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9631'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage();
+await p.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1');
+await p.setViewport({width:390,height:844,deviceScaleFactor:3,isMobile:true,hasTouch:true});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,140)));
+await p.goto('http://127.0.0.1:9631/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2500);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف/.test(x.innerText||''));if(b)b.click();}); await sleep(1400);
+await p.evaluate(()=>{try{App.state.learned['dars_kg1-ar-let-01']=true}catch(e){}; location.hash='#/dars/kg1-ar-letters/0';}); await sleep(2800);
+const r=await p.evaluate(async()=>{const v=await Voice.play('مفتاح-مش-موجود',{});return {ret:v, toast:(document.querySelector('.voice-toast')||{}).textContent||'', on:!!(document.querySelector('.voice-toast.is-on'))}});
+console.log('MISS',JSON.stringify(r)); await sleep(300);
+await p.screenshot({path:'/tmp/toast.png'});
+await br.close(); srv.kill();

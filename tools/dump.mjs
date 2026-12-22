@@ -1,0 +1,11 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9399'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:360,height:640,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await p.evaluateOnNewDocument(()=>{try{localStorage.setItem('rodaty.srv.guest','1');}catch(e){}});
+await p.goto('http://127.0.0.1:9399/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2800);
+const b=await p.evaluate(()=>[...document.querySelectorAll('button')].map(x=>(x.className||'')+' :: '+(x.textContent||'').trim().slice(0,24)).slice(0,14));
+console.log(JSON.stringify(b,null,0));
+await br.close(); srv.kill();

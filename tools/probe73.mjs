@@ -1,0 +1,16 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9661'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,140)));
+await p.goto('http://127.0.0.1:9661/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2500);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف/.test(x.innerText||''));if(b)b.click();}); await sleep(1400);
+await p.evaluate(()=>{try{App.state.learned['dars_kg1-ar-let-28']=true}catch(e){}; location.hash='#/dars/kg1-ar-letters/28';}); await sleep(3000);
+const d=await p.evaluate(()=>({title:(document.querySelector('.step-h')||{}).textContent||'', hasTest:!!document.querySelector('.letter-test, .dh-test'), body:document.body.innerText.replace(/\n+/g,' | ').slice(0,140)}));
+console.log('L29',JSON.stringify(d));
+await p.evaluate(()=>{location.hash='#/test/kg1-ar-let-29';}); await sleep(2200);
+const t=await p.evaluate(()=>({head:(document.querySelector('.ts-top')||{}).textContent||'', prompt:(document.querySelector('.ts-p')||{}).textContent||'', opts:[...document.querySelectorAll('.ts-opt')].map(o=>o.textContent.trim())}));
+console.log('T29',JSON.stringify(t));
+await br.close(); srv.kill();

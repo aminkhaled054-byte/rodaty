@@ -1,0 +1,12 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9396'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2});
+await p.evaluateOnNewDocument(()=>{try{localStorage.setItem('rodaty.srv.guest','1');}catch(e){}});
+await p.goto('http://127.0.0.1:9396/game-sound.html?l=kg1-ar-let-02&u=kg1-ar-letters',{waitUntil:'load'}); await sleep(4500);
+const d=await p.evaluate(()=>{const x=window.__dbg();return {target:x.target, fish:x.fish.filter(f=>!f.caught&&f.visible).map(f=>f.letter), ask:(document.getElementById('askCh')||{}).textContent, font:getComputedStyle(document.querySelector('#labels .lbl')).fontFamily};});
+console.log(JSON.stringify(d));
+await p.screenshot({path:'/downloads/tour/v708-hunt-fresh.png'});
+await br.close(); srv.kill();

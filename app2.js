@@ -68,13 +68,30 @@
         if (hintBox) { hintBox.classList.remove('is-lock'); hintBox.textContent = 'مش لازم تكون مثالي — جرّب براحتك'; }
       };
       /* «خلصت» ميقفلش الحرف غير لما كل الضربات تخلص — ويقول الناقص بالتحديد */
+      /* طفل مش عارف يرسم الحرف مايتحبسش للأبد: بعد ٣ محاولات يبان «عدّي الخطوة» */
+      var _tries = 0;
       done.onclick = function () {
         Sound.sfx.tap();
         var st = (_cur && _cur.__state) ? _cur.__state() : null;
         if (st && !st.won) {
+          _tries++;
           var miss = _names[st.si] || ('الضربة ' + (st.si + 1));
           if (hintBox) { hintBox.classList.add('is-lock'); hintBox.textContent = 'فاضل: ' + miss; }
           try { if (window.Celebrate) Celebrate.miss(_cur, 'لسه ' + miss); } catch (eM) {}
+          try { if (_tries >= 3 && !s.querySelector('.trace-skip')) {
+            var sk = el('button', 'btn ghost trace-skip', 'عدّي الخطوة ←');
+            sk.type = 'button';
+            sk.style.marginTop = '8px';
+            sk.onclick = function () {
+              try { if (window.Sound) Sound.sfx.tap(); } catch (e0) {}
+              /* نقفل الحرف كأنه اتكتب، عشان «التالي» يفتح والدرس يكمّل */
+              try { if (_cur && _cur.__reset) _cur.__reset(); } catch (e1) {}
+              try { if (hintBox) { hintBox.classList.remove('is-lock'); hintBox.textContent = 'بنكمّل — تقدر ترجع تكتبه بعدين'; } } catch (e2) {}
+              var nx = document.querySelector('.steps-next');
+              if (nx && !nx.disabled) { try { nx.click(); } catch (e3) {} }
+            };
+            s.appendChild(sk);
+          } } catch (eSK) {}
           return;
         }
         if (hintBox) { hintBox.classList.remove('is-lock'); hintBox.textContent = 'تمام! كتبت ' + glyph; }

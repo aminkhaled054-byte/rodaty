@@ -141,6 +141,25 @@ var App = (function () {
     }
     store.sound = store.sound !== false;
     if (store.currentId && profileById(store.currentId)) loadProfile(store.currentId);
+    /* مفيش أي طفل محفوظ (جهاز جديد/بروفايل متصفح فاضي): التطبيق كان بيرسم
+       شاشة «مين بيلعب؟» مكان أي مسار مباشر — بنعمل طفل ضيف صامت عشان
+       الدرس/الاختبار/اللعبة يفتحوا عادي. */
+    try {
+      if (!store.profiles.length) {
+        var _gp0 = mkProfile('ضيف', { name: 'ضيف' });
+        store.profiles.push(_gp0);
+        store.currentId = _gp0.id;
+        loadProfile(_gp0.id);
+        save();
+      }
+      /* الراوتر بيوقف عند شاشة «مين بيلعب؟» لحد ما تختار شخصية — المسار المباشر
+         لازم يشتغل، فبنختار شخصية افتراضية لو مفيش. */
+      if (window.KidProfile && KidProfile.has && !KidProfile.has()) {
+        var _ch0 = (KidProfile.CHARS && KidProfile.CHARS[0]) || null;
+        var _chId = _ch0 ? (typeof _ch0 === 'string' ? _ch0 : (_ch0.id || _ch0.key || _ch0.slug)) : null;
+        if (_chId) { try { KidProfile.set(_chId, ''); } catch (eKP) {} }
+      }
+    } catch (eGP0) {}
     /* لو الصف ضاع (grade = null) ناخده من آخر مزامنة ناجحة مع السيرفر
        — البيانات دي موجودة على الجهاز أصلاً (rodaty.srv.synced = "CODE|kg1") */
     try {

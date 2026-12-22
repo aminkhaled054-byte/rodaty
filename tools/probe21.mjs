@@ -1,0 +1,28 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server','9447'],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:390,height:760,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,140)));
+const clickOpt=async(t)=>await p.evaluate(tt=>{const b=[...document.querySelectorAll('.ts-opt')].find(x=>(x.textContent||'').includes(tt));if(b){b.click();return true;}return false;},t);
+const top=async()=>await p.evaluate(()=>{const t=document.querySelector('.ts-top');return t?t.textContent.trim():null;});
+await p.goto('http://127.0.0.1:9447/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2400);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف/.test(x.innerText||''));if(b)b.click();}); await sleep(1500);
+await p.evaluate(()=>{location.hash='#/test/kg1-ar-let-01';}); await sleep(2600);
+console.log('TOP-Q1', await top());
+await clickOpt('أَسَد'); await sleep(2100);
+console.log('TOP-Q2', await top());
+await clickOpt('في الأول'); await sleep(2100);
+console.log('TOP-Q3', await top());
+const g=await p.evaluate(()=>{const el=document.querySelector('.ts-glyph');if(!el)return null;const r=el.getBoundingClientRect();
+  const card=el.closest('.ts-card,.card,section'); const cr=card?card.getBoundingClientRect():null;
+  return {h:Math.round(r.height),sh:el.scrollHeight,ch:el.clientHeight,y:Math.round(r.y),cardTop:cr?Math.round(cr.y):null,
+    font:getComputedStyle(el).fontFamily, size:getComputedStyle(el).fontSize, lh:getComputedStyle(el).lineHeight, ov:getComputedStyle(el).overflow};});
+console.log('GLYPH', JSON.stringify(g));
+const clip=await p.evaluate(()=>{const el=document.querySelector('.ts-glyph');const r=el.getBoundingClientRect();
+  const card=el.closest('.ts-card,.card,section').getBoundingClientRect();
+  return {x:Math.round(Math.max(0,card.x-4)),y:Math.round(Math.max(0,r.y-16)),w:Math.round(Math.min(390,card.width+8)),h:Math.round(r.height+40)};});
+await p.screenshot({path:'/downloads/tour/glyph-clip.png',clip});
+console.log('CLIP', JSON.stringify(clip));
+await br.close(); srv.kill();
