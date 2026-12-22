@@ -205,6 +205,8 @@
         var left = Math.max(0, cards.length - done);
         var w = left === 0 ? 'خلصت!' : (left === 1 ? 'كلمة واحدة' : (left === 2 ? 'كلمتين' : left + ' كلمات'));
         if (lk.textContent !== 'فاضل: ' + w) lk.textContent = 'فاضل: ' + w;
+        var sc = wrap.closest ? wrap.closest('.step-card') : null;
+        if (sc && sc.dataset && sc.dataset.todo !== w) sc.dataset.todo = w;
       } catch (eLk) {}
     };
     try { _syncLock(); var _lkT = 0; var _lkI = setInterval(function () { _syncLock(); if (++_lkT > 40) clearInterval(_lkI); }, 400); } catch (eLk2) {}

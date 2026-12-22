@@ -2347,3 +2347,6 @@ body.in-lesson .steps-body{ flex-direction:column !important; justify-content:ce
 
 /* v850: البلوكين اللي فوق اللعبة (بلوك الفقرة + بلوك الحرف) بيتشالوا من شاشة اللعبة بس */
 .step-pos .blk-p, .step-pos .blk-lines{ display:none !important }
+
+/* v851: قاعدة responsive.css بتقول display:flex!important على .blk-lines — لازم أولوية أعلى */
+body.in-lesson .step-card.step-pos .blk-lines, body.in-lesson .step-card.step-pos .blk-p{ display:none !important }

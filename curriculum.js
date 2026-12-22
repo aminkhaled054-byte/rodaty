@@ -3794,6 +3794,7 @@ const CURRICULUM = [
               });
             }
             if (window.FindLetter) FindLetter.mount(_posCard, { letter: ls.letter, words: _words });
+            try { _posCard.dataset.todo = '٣ كلمات'; } catch (eTd) {}
             /* v847: اللعبة هي محتوى الخطوة — بلوك الحرف الكبير وشريط «كلمة الدرس»
                بيتشالوا من الشاشة دي بس (محتواهم موجود في خطوات الدرس التانية). */
             try {
