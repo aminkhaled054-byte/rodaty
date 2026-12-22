@@ -56,7 +56,10 @@
       return;
     }
     box.style.width = w + 'px'; box.style.height = h + 'px';
+    /* الترتيب: فوق الشريط السفلي في النص الأول (أقرب للكارت اللي اتحل)،
+       وبعدها الأركان. قبل كده كان الركن الشمال الأول فالبابل يبان بعيد عن الكلام. */
     var cands = [
+      { left: Math.max(8, Math.round((vw - w) / 2)), top: tabTop - h - 8 },
       { left: 10,           top: tabTop - h - 8 },
       { left: vw - w - 6,   top: tabTop - h - 8 },
       { left: 6,            top: headBottom + 6 },
