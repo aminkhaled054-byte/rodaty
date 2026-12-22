@@ -192,6 +192,10 @@
       }
 
       var place = function () {
+        /* v856: لازم نقيس الحرف من جديد كل مرة — قبل كده كنا بنستخدم مستطيلات
+           قديمة اتحسبت قبل ما fit() تغيّر ارتفاع الكارت، فالكبسولة كانت تنزلق
+           لتحت شويّة مع كل كارت (باين على ٦٤٠). */
+        try { if (card.getBoundingClientRect().height > 4) { var fresh = measureRects(); if (fresh.length) rects = fresh; } } catch (eFR) {}
         if (!rects.length) rects = measureRects();
         if (!rects.length) return;
         layer.innerHTML = '';
@@ -201,8 +205,16 @@
           try { b.setAttribute('data-letter', letter); b.setAttribute('data-word', word); } catch (eDL) {}
           b.type = 'button';
           var w = Math.max(48, rc.width + 14), h = Math.max(48, rc.height + 10);
-          b.style.left = Math.round(rc.left - cb.left - (w - rc.width) / 2) + 'px';
-          b.style.top = Math.round(rc.top - cb.top - (h - rc.height) / 2) + 'px';
+          /* v856: منطقة اللمس ٤٨px لازم تفضل جوه الكارت — قبل كده كانت بتطلع ١١px
+             فوق وتحت حدود الكارت فالكبسولة تبان مقطوعة من فوق. */
+          var _l = Math.round(rc.left - cb.left - (w - rc.width) / 2);
+          var _t = Math.round(rc.top - cb.top - (h - rc.height) / 2);
+          var _maxL = Math.max(2, Math.round(cb.width - w - 2));
+          var _maxT = Math.max(2, Math.round(cb.height - h - 2));
+          _l = Math.min(Math.max(2, _l), _maxL);
+          _t = Math.min(Math.max(2, _t), _maxT);
+          b.style.left = _l + 'px';
+          b.style.top = _t + 'px';
           b.style.width = Math.round(w) + 'px';
           b.style.height = Math.round(h) + 'px';
           b.onclick = solve;
@@ -268,8 +280,12 @@
         avail -= (bar.offsetHeight + 12);
         var n = _cards.length, gap = 12;
         var boxH = cardsBox.clientHeight || 0;
-        var h = boxH > 240 ? Math.floor((boxH - gap * (n - 1)) / n) : Math.floor((avail - gap * (n - 1)) / n);
-        h = Math.max(104, Math.min(190, h));
+        /* v856: على الشاشات القصيرة (٦٤٠/٧٢٠) الحشو الأدنى ١٠٤px كان بيكبّر الكروت
+           أكتر من المساحة فالكارت التالت بيتقصّ. الارتفاع بقى من المساحة الحقيقية
+           والأدنى ٧٨px، والصورة بتصغر معاه (--flh − ٢٤). */
+        if (boxH < 120) boxH = avail;
+        var h = Math.floor((boxH - gap * (n - 1)) / n);
+        h = Math.max(78, Math.min(190, h));
         _cards.forEach(function (c) { c.style.height = h + 'px'; c.style.minHeight = h + 'px'; });
         try { wrap.style.setProperty('--flh', h + 'px'); } catch (eV) {}
         placers.forEach(function (fn) { try { fn(); } catch (e) {} });

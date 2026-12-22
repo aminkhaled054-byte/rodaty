@@ -1,0 +1,47 @@
+/* هل الكروت التلاتة بتتقص على ارتفاع ٦٤٠/٧٢٠/٨٤٠؟ */
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10449';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1000);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const sizes=[[+process.argv[2],+process.argv[3],process.argv[4]]];
+for(const [W,H,TAG] of sizes){
+  const p=await br.newPage(); await p.setViewport({width:W,height:H,isMobile:true,hasTouch:true});
+  await bootGuest(p,BASE); await sleep(700);
+  await p.evaluate(()=>{location.hash='#/dars/kg1-ar-letters/28';}); await sleep(2600);
+  await p.evaluate(()=>{const g=[...document.querySelectorAll('.step-card .btn.teal')].find(b=>b.offsetParent&&b.getBoundingClientRect().height>10); if(g) g.click();});
+  await sleep(7500);
+  for(let i=0;i<4;i++){
+    const vis=await p.evaluate(()=>{const g=document.querySelector('.fl-game'); return !!(g&&g.offsetParent&&g.getBoundingClientRect().height>20);});
+    if(vis) break;
+    await p.evaluate(()=>{const n=document.querySelector('.steps-next'); if(n&&!n.disabled) n.click();}); await sleep(1300);
+    const cv=await p.evaluate(()=>{const c=[...document.querySelectorAll('.gt-canvas')].find(x=>x.offsetParent); if(!c) return null; const r=c.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height};});
+    if(cv){ try{ await p.mouse.move(cv.x+10,cv.y+10); await p.mouse.down();
+      for(let y=cv.y+10;y<cv.y+cv.h-10;y+=8){ for(let x=cv.x+10;x<cv.x+cv.w-10;x+=8){await p.mouse.move(x,y);} for(let x=cv.x+cv.w-10;x>cv.x+10;x-=8){await p.mouse.move(x,y);} }
+      await p.mouse.up(); }catch(eM){} await sleep(900); }
+  }
+  const st=await p.evaluate(()=>{
+    const g=document.querySelector('.fl-game'); if(!g) return {game:0};
+    const gr=g.getBoundingClientRect();
+    const cards=[...g.querySelectorAll('.fl-card')].map(c=>{
+      const q=c.getBoundingClientRect();
+      const kids=[...c.querySelectorAll('*')].map(k=>k.getBoundingClientRect());
+      const cb=Math.max(...kids.map(k=>k.bottom), q.bottom);
+      return {h:Math.round(q.height), top:Math.round(q.top), bottom:Math.round(q.bottom),
+        contentBottom:Math.round(cb), clipBottom:Math.round(cb-q.bottom), scrollOver:c.scrollHeight-c.clientHeight,
+        word:(c.querySelector('.fl-word')||{}).textContent};
+    });
+    const tab=document.getElementById('tabs'); const tabTop=tab&&tab.getBoundingClientRect().height>4?tab.getBoundingClientRect().top:innerHeight;
+    return {game:1, vh:innerHeight, gameTop:Math.round(gr.top), gameBottom:Math.round(gr.bottom), tabTop:Math.round(tabTop),
+      cards, fit:window.__flFit||null,
+      bodyH:document.querySelector('.steps-body')?.clientHeight, cardH:Math.round((g.closest('.step-card')||{getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height),
+      scrolls:[...document.querySelectorAll('.steps-body,.steps,.screen,main')].map(e=>e.scrollHeight-e.clientHeight).filter(x=>x>0)};
+  });
+  console.log(TAG+' '+JSON.stringify(st));
+  await p.screenshot({path:`/tmp/fl3-${TAG}.png`});
+  await p.close();
+}
+await br.close(); srv.kill(); process.exit(0);
