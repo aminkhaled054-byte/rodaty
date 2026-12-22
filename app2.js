@@ -660,8 +660,11 @@
   App.Screens.cert = function () {
     var s = el('section', 'screen');
     var st = App.state;
-    /* v968: ممنوع «بَطَل» كاسم — الشهادة بتاخد اسم الطفل من البروفايل، ولو مفيش اسم السطر يفضل فاضي */
-    var name = String(st.name || '').trim();
+    /* v970: الشهادة بتاخد اسم الطفل من البروفايل. «بطل»/«ضيف» اسم الضيف الافتراضي
+       (قرار أمين في app.js:95 إن الضيف اسمه «بطل» في التحية والشاشات) — لكن في شهادة
+       تقدير السطر ده بيتقري كإنه اسم الطفل، فالشهادة مابتكتبهوش: مفيش سطر اسم خالص. */
+    var _rawName = String(st.name || '').trim();
+    var name = (/^(بطل|بَطَل|ضيف)$/.test(_rawName)) ? '' : _rawName;
     var known = Object.keys(st.learned).length;
     var today = new Date();
     var dateStr = today.getDate() + ' / ' + (today.getMonth() + 1) + ' / ' + today.getFullYear();
@@ -676,24 +679,28 @@
     var cert = el('div', 'cert');
     cert.appendChild(el('div', null, '🌟 شهادة تقدير 🌟'));
     cert.appendChild(el('h2', null, 'عالم حمزة — ' + lvLabel));
-    cert.appendChild(el('div', 'name', name));
+    /* v970: مفيش سطر اسم خالص لو مفيش اسم — وممنوع «بطل» كسطر */
+    if (name) cert.appendChild(el('div', 'name', name));
+    /* v970: الشهادة والهيدر بيقروا من نفس المصدر (starsTotal) — مش من st.stars اللي ممكن تكون لسه صفر */
+    var _stN = +((App.stars && App.stars()) || 0);
     /* شهادة بحساب جديد ما تقولش «ولا نجمة» — بتقول لسه */
-    var line = (known > 0 || st.stars > 0)
-      ? (known > 0 ? 'خلّص ' + App.lettersAr(known) + ' وجمع ' + App.starsAr(st.stars)
-                   : 'جمع ' + App.starsAr(st.stars) + ' في اللعب والتعلم')
+    var line = (known > 0 || _stN > 0)
+      ? (known > 0 ? 'خلّص ' + App.lettersAr(known) + ' وجمع ' + App.starsAr(_stN)
+                   : 'جمع ' + App.starsAr(_stN) + ' في اللعب والتعلم')
       : 'لسه في أول الطريق — أول درس يبدأ الحكاية';
     cert.appendChild(el('div', null, line));
-    cert.appendChild(el('div', 'stars', st.stars > 0 ? '★ ' + App.arNum(st.stars) : '—'));
+    /* v970: دايرة «—» كانت بتبان عطل — سطر النجوم بالكلام، ولو صفر مايتكتبش خالص */
+    if (_stN > 0) cert.appendChild(el('div', 'stars', '★ ' + App.starsAr(_stN)));
     cert.appendChild(el('div', 'meta', 'التاريخ: ' + dateStr));
     s.appendChild(cert);
 
     var actions = el('div', 'actions');
     var dl = el('button', 'btn sun', '⬇️ حمّل الشهادة');
     dl.type = 'button';
-    dl.onclick = function () { downloadCert(name, known, st.stars, dateStr, lvLabel); };
+    dl.onclick = function () { downloadCert(name, known, _stN, dateStr, lvLabel); };
     var share = el('button', 'btn teal', '📣 شارك');
     share.type = 'button';
-    share.onclick = function () { shareCert(name, known, st.stars, dateStr, lvLabel); };
+    share.onclick = function () { shareCert(name, known, _stN, dateStr, lvLabel); };
     actions.appendChild(dl); actions.appendChild(share);
     s.appendChild(actions);
 
@@ -715,7 +722,7 @@
     back.type = 'button';
     back.onclick = function () { App.go('#/home'); };
     s.appendChild(back);
-    Sound.say([{ t: 'شَهَادَة تَقْدِير يَا ' + name, lang: 'ar' }]);
+    Sound.say([{ t: name ? ('شَهَادَة تَقْدِير يَا ' + name) : 'شَهَادَة تَقْدِير', lang: 'ar' }]);
     return s;
   };
 
@@ -745,7 +752,7 @@
     // الاسم
     x.fillStyle = '#1E8C81';
     x.font = '900 76px "Tajawal","Cairo",sans-serif';
-    x.fillText(name, W / 2, 430);
+    if (name) x.fillText(name, W / 2, 430);
     // نص
     x.fillStyle = '#4A3427';
     x.font = '700 34px "Tajawal","Cairo",sans-serif';

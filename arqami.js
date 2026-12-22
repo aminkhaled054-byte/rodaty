@@ -198,8 +198,8 @@ function arqBefore(host, onDone) {
     var sAfter = Game.el('div', 'slot', '؟');
     sBefore.style.width = '74px'; sBefore.style.height = '74px';
     sAfter.style.width = '74px'; sAfter.style.height = '74px';
-    var labB = Game.el('div', null, 'قَبْلُه');
-    var labA = Game.el('div', null, 'بَعْدُه');
+    var labB = Game.el('div', null, 'قَبْلَهُ');
+    var labA = Game.el('div', null, 'بَعْدَهُ');
     labB.style.cssText = 'font-size:13px;color:#8A7461;text-align:center;font-weight:800';
     labA.style.cssText = labB.style.cssText;
     var colB = Game.el('div'), colA = Game.el('div');
@@ -238,7 +238,7 @@ function arqBefore(host, onDone) {
       grid.appendChild(b);
     });
     host.appendChild(grid);
-    setTimeout(function () { sayText('الْعَدَد ' + arWords(n) + '، إِيه اللي قَبْلُه وَاللي بَعْدُه؟'); }, 320);
+    setTimeout(function () { sayText('الْعَدَد ' + arWords(n) + '، إِيه اللي قَبْلَهُ وَاللي بَعْدَهُ؟'); }, 320);
   }
   round();
 }
