@@ -7,7 +7,7 @@ const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ig
 await sleep(900);
 const BASE='http://127.0.0.1:'+PORT;
 const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required','--mute-audio']});
-for (const [IDX,TAG] of [[1,'let-baa'],[7,'let-seen']]) {
+for (const [IDX,TAG] of [[0,'let-alef']]) {
   const p=await br.newPage();
   await p.setViewport({width:360,height:791,deviceScaleFactor:3,isMobile:true,hasTouch:true});
   try{
@@ -23,6 +23,13 @@ for (const [IDX,TAG] of [[1,'let-baa'],[7,'let-seen']]) {
         glyphInCard: gi&&card ? (gi.getBoundingClientRect().bottom<=card.getBoundingClientRect().bottom+1):null,
         card:R(card), say:[...document.querySelectorAll('.say-again')].filter(x=>x.offsetParent).length};
     });
+    const dom=await p.evaluate(()=>{
+      const sa=document.querySelector('.say-along');
+      const dump=e=>[...e.children].map(c=>{const r=c.getBoundingClientRect();return (c.className||c.tagName)+'@'+Math.round(r.top)+'-'+Math.round(r.bottom);});
+      const card=document.querySelector('.sa-letter-card');
+      return {sa:sa?dump(sa):[], card:card?dump(card):[], cardCls:card?card.className:null};
+    });
+    console.log(TAG+' DOM '+JSON.stringify(dom));
     await p.screenshot({path:'/tmp/'+TAG+'-s1.png'});
     // لف على الخطوات
     const steps=[];

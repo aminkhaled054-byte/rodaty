@@ -2444,6 +2444,11 @@ const CURRICULUM = [
         };
         _letterEl = _gimg2;
         try { window.__bigLetter = 'img:' + _gimg2.src.split('/').pop(); } catch (eBL2) {}
+        /* v965: حرف واحد بس — نشيل النص من الكارت خالص لما الصورة موجودة */
+        try {
+          var _kill = saTxt.querySelectorAll('.sa-ch, .sa-h');
+          for (var _ki = 0; _ki < _kill.length; _ki++) { if (_kill[_ki].parentNode) _kill[_ki].parentNode.removeChild(_kill[_ki]); }
+        } catch (eKill) {}
       } catch (eGL) {}
       saTxt.insertBefore(_letterEl, saTxt.firstChild);
       sayAlong.insertBefore(saTxt, stamped);
@@ -2507,6 +2512,11 @@ const CURRICULUM = [
             if (_gimg.parentNode) _gimg.parentNode.replaceChild(_d, _gimg);
           } catch (eGf) {}
         };
+        /* v965: حرف واحد بس — لو الحرف الكبير اتعمل، نشيل كارت الحرف الصغير */
+        try {
+          var _lc = sayAlong.querySelector('.sa-letter-card');
+          if (_lc && _lc.parentNode) _lc.parentNode.removeChild(_lc);
+        } catch (eLC) {}
         sayAlong.appendChild(_gimg);
         _hasBigLetter = true;
       }

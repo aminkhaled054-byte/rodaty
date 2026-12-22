@@ -530,3 +530,14 @@ html body.in-lesson .letter-page.listen-step .say-along.is-merged .sa-letter-car
   margin: 0 auto !important;
   object-fit: contain !important;
 }
+
+/* ---------- ١٧) v965: حرف واحد بس على الشاشة — الصورة تلغي النص ---------- */
+html body.in-lesson .letter-page.listen-step .sa-letter-card:has(img.sa-letter-img) .sa-ch,
+html body.in-lesson .letter-page.listen-step .sa-letter-card:has(img.sa-letter-img) .sa-h,
+html body.in-lesson .letter-page.listen-step .sa-letter-card:has(img.sa-letter-img) div.sa-letter-over{
+  display: none !important;
+}
+html body.in-lesson .letter-page.listen-step .sa-letter-card img.sa-letter-img{
+  margin-bottom: 10px !important;
+  max-height: calc(100% - 10px) !important;
+}
