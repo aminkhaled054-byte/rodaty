@@ -365,7 +365,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
       : mistakes === 1 ? 'خلصت بمحاولة زيادة واحدة'
       : mistakes === 2 ? 'خلصت بمحاولتين زيادة'
       : (mistakes <= 10 ? 'خلصت بـ' + AR(mistakes) + ' محاولات زيادة' : 'خلصت بـ' + AR(mistakes) + ' محاولة زيادة');
-    document.getElementById('wp').textContent = 'جبت ' + AR(score) + ' من ' + AR(ROUNDS) + ' — ' + _mTxt;
+    /* نفس أرقام الهيدر بالظبط: العدّاد فوق بيتكتب من score برضه (سطر ٣٤٣)،
+       فالاتنين من نفس المتغير. ولو score صفر لأي سبب، ممنوع «٠ من ٠» في وش الطفل. */
+    document.getElementById('wp').textContent = (score > 0)
+      ? ('جبت ' + AR(score) + ' من ' + AR(ROUNDS) + ' — ' + _mTxt)
+      : 'خلصت اللعبة كلها';
     document.getElementById('win').classList.add('on');
     sayLine(mistakes === 0 ? 'allstars' : 'lessondone');
   }
