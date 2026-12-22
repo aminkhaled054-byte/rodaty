@@ -1533,6 +1533,18 @@ var App = (function () {
     } catch (eS4) {}
     registerSW();
     if (window.Mascot) Mascot.mountHeader();
+    /* «الشل الفاضي»: على بروفايل جديد نافذة «مين بيلعب؟» بتفضل مفتوحة فوق أي
+       مسار مباشر (#/dars، #/test…) فالمستخدم يشوف شاشة فاضية وراها.
+       أول ما المسار يبقى درس/اختبار/كتابة بنقفلها. */
+    try {
+      var _closePickerOnRoute = function () {
+        if (!/^#\/(dars|test|write|bridge)\//.test(String(location.hash || ''))) return;
+        var nm = document.getElementById('name-modal');
+        if (nm && nm.parentNode) { nm.classList.remove('show'); nm.parentNode.removeChild(nm); }
+      };
+      window.addEventListener('hashchange', _closePickerOnRoute);
+      setTimeout(_closePickerOnRoute, 600);
+    } catch (eNP) {}
     window.addEventListener('hashchange', function (e) {
       /* الرجوع من درس ممنوع يرمي الطفل على شاشة قفل الأبوين (#/parents). */
       var _from = ''; try { _from = e && e.oldURL ? new URL(e.oldURL).hash : ''; } catch (e9) {}
