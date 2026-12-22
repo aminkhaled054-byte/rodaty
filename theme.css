@@ -2260,3 +2260,45 @@ body.dars-mode .steps-body,
 body.in-lesson .steps-body{ flex-direction:column !important; justify-content:center !important }
 
 .pos3.is-off{ display:none !important }
+
+/* ===== لعبة «دوّر على الحرف» (v845) ===== */
+.fl-game{ display:flex; flex-direction:column; gap:10px; width:100% }
+.fl-bar{ display:flex; align-items:center; justify-content:space-between; gap:8px }
+.fl-title{ font:900 18px/1.3 Tajawal,system-ui,sans-serif; color:#3E2B1A }
+.fl-stars{ display:flex; gap:2px; font-size:18px }
+.fl-say{ font:800 15px/1.4 Tajawal,system-ui,sans-serif; color:#6B5A46; text-align:center }
+.fl-card{ background:#FFFDF8; border:1.5px solid #EFE6D6; border-radius:18px; padding:8px 10px; display:flex; align-items:center; gap:10px }
+.fl-pic{ flex:0 0 48px; width:48px; height:48px; display:grid; place-items:center; font-size:34px; line-height:1; background:#FFF3DC; border-radius:14px; overflow:hidden }
+.fl-pic svg{ width:38px; height:38px; display:block }
+.fl-word{ display:flex; flex-wrap:wrap; align-items:center; gap:2px; font:900 30px/1.2 Tajawal,system-ui,sans-serif; color:#2B2118 }
+.fl-l{ min-width:30px; min-height:48px; display:inline-flex; align-items:center; justify-content:center; padding:0 4px; background:transparent; border:0; font:inherit; color:inherit; border-radius:10px }
+.fl-l.is-t{ cursor:pointer; box-shadow:inset 0 0 0 2px rgba(20,184,166,.28) }
+.fl-l.is-t.is-ok{ color:#0F766E; background:#E6FFFA; box-shadow:inset 0 0 0 2px #14B8A6 }
+.fl-card.is-shake{ animation:flShake .5s ease }
+@keyframes flShake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+@media (min-width:600px){
+  .fl-pic{ flex-basis:56px; width:56px; height:56px; font-size:40px }
+  .fl-pic svg{ width:44px; height:44px }
+  .fl-word{ font-size:34px }
+  .fl-l{ min-width:34px; min-height:52px }
+}
+
+/* v845ب: مساحة دوس ٤٨px لكل حرف + اللعبة تاخد الارتفاع بدل الفراغ */
+.fl-l{ min-width:48px; min-height:48px; padding:0 6px }
+.fl-word{ gap:0 }
+.fl-card{ min-height:88px; flex:1 1 0; max-height:150px }
+.fl-pic{ flex:0 0 60px; width:60px; height:60px; font-size:42px }
+.fl-pic svg{ width:48px; height:48px }
+.step-pos{ display:flex; flex-direction:column }
+.step-pos .fl-game{ flex:1 1 auto; justify-content:center; gap:12px }
+@media (min-width:600px){
+  .fl-l{ min-width:52px; min-height:52px }
+  .fl-card{ max-height:170px }
+  .fl-pic{ flex-basis:68px; width:68px; height:68px }
+}
+
+/* v845ج: الكروت تاخد الارتفاع المتاح فعليًا (مفيش فراغ ٢٠٠px تحت) */
+.fl-card{ min-height:clamp(88px, 21vh, 180px); max-height:none }
+.fl-pic{ flex:0 0 clamp(60px, 8.5vh, 84px); width:clamp(60px, 8.5vh, 84px); height:clamp(60px, 8.5vh, 84px) }
+.fl-pic svg{ width:clamp(44px, 6.4vh, 62px); height:clamp(44px, 6.4vh, 62px) }
+.fl-word{ font-size:clamp(30px, 4vh, 40px) }

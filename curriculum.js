@@ -3752,7 +3752,43 @@ const CURRICULUM = [
           _posBlocks.forEach(function (b) {
             if (!_posWordsBlk && b && b.t === 'words' && /في\s*الأول\s*[:：]/.test(String((b.items || []).join('|')))) _posWordsBlk = b;
           });
-          if (_posWordsBlk) { try { _posCard.appendChild(posTilesEl(_posWordsBlk.items || [], ls.letter)); } catch (eT0) {} }
+          /* v845: خطوة «شوف الحرف» بقت لعبة «دوّر على الحرف» — كروت كلمات،
+             والطفل يدوس على الحرف جوّه الكلمة. مفيش بلاطات كلمات ولا كارت فاضي. */
+          try {
+            var _words = (window.LETTER_WORDS && window.LETTER_WORDS[ls.id]) || [];
+            /* الأهم: مطابقة بالحرف نفسه (المعرّف بيختلف بين كتاب الحروف وملف الإضافي) */
+            var _bare = function (x) {
+              return String(x || '').replace(/[\u064B-\u0652]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627');
+            };
+            if (!_words.length && window.LETTER_BY_LETTER) {
+              var _wantL = _bare(ls.letter);
+              Object.keys(window.LETTER_BY_LETTER).some(function (k) {
+                if (_bare(k) === _wantL) { _words = window.LETTER_BY_LETTER[k] || []; return true; }
+                return false;
+              });
+            }
+            if (!_words.length && ls.pos) {
+              _words = [ls.pos.first, ls.pos.middle, ls.pos.last].filter(Boolean);
+            }
+            if (!_words.length) {
+              var _f = [ls.first, ls.mid, ls.last].filter(Boolean);
+              if (_f.length) _words = _f;
+            }
+            if (!_words.length && window.LETTER_WORDS) {
+              var _want = String(ls.letter || '').replace(/[\u064B-\u0652]/g, '');
+              Object.keys(window.LETTER_WORDS).some(function (k) {
+                var arr = window.LETTER_WORDS[k] || [];
+                if (arr.some(function (w) { return String(w).replace(/[\u064B-\u0652]/g, '').indexOf(_want) >= 0; })) { _words = arr; return true; }
+                return false;
+              });
+            }
+            if (!_words.length && _posWordsBlk) {
+              _words = (_posWordsBlk.items || []).map(function (x) {
+                return String(x).replace(/^في\s*(الأول|الوسط|الآخر)\s*[:：]\s*/, '');
+              });
+            }
+            if (window.FindLetter) FindLetter.mount(_posCard, { letter: ls.letter, words: _words });
+          } catch (eFL) {}
           _posBlocks.forEach(function (b) {
             try {
               if (b === _posWordsBlk) return;
