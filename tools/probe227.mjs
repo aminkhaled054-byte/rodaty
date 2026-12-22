@@ -39,6 +39,13 @@ console.log('STATE '+JSON.stringify(st));
 await p.evaluate(()=>{ window.scrollTo(0,0); [...document.querySelectorAll('.steps-body,.steps,.screen,main')].forEach(e=>e.scrollTop=0); });
 await sleep(400);
 await p.screenshot({path:`/tmp/fl2-${TAG}-start.png`});
+// غلط: دوسة على جسم الكارت مش على الحرف
+const wr=await p.evaluate(()=>{const w=document.querySelector('.fl-card .fl-word'); if(!w) return 0; w.click(); return 1;});
+await sleep(900);
+const wrSt=await p.evaluate(()=>({say:document.querySelector('.fl-say')?.textContent.trim(),shake:document.querySelectorAll('.fl-card.is-shake').length}));
+console.log('WRONG '+JSON.stringify(wrSt));
+await p.evaluate(()=>{ window.scrollTo(0,0); [...document.querySelectorAll('.steps-body,.steps,.screen,main')].forEach(e=>e.scrollTop=0); }); await sleep(300);
+await p.screenshot({path:`/tmp/fl2-${TAG}-wrong.png`});
 // صح
 const ok=await p.evaluate(()=>{const h=document.querySelector('.fl-hit'); if(h){h.click(); return 1;} return 0;});
 await sleep(1000);

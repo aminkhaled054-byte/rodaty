@@ -3797,10 +3797,20 @@ const CURRICULUM = [
             /* v847: اللعبة هي محتوى الخطوة — بلوك الحرف الكبير وشريط «كلمة الدرس»
                بيتشالوا من الشاشة دي بس (محتواهم موجود في خطوات الدرس التانية). */
             try {
-              Array.prototype.slice.call(_posCard.children).forEach(function (ch) {
-                if (!ch || !ch.classList) return;
-                if (ch.classList.contains('fl-game') || ch.classList.contains('step-h') || ch.classList.contains('step-hear')) return;
-                ch.style.display = 'none';
+              var _root = _posCard.parentNode || _posCard;
+              var _hideThese = _root.querySelectorAll('.blk-lines, .blk-words');
+              Array.prototype.slice.call(_hideThese).forEach(function (b) {
+                var card = b.closest ? b.closest('.step-card') : null;
+                if (!card) { b.style.display = 'none'; return; }
+                if (card.querySelector('.fl-game')) { b.style.display = 'none'; return; }
+                var others = Array.prototype.slice.call(card.children).filter(function (ch) {
+                  if (!ch || !ch.classList) return false;
+                  if (ch.classList.contains('blk-lines') || ch.classList.contains('blk-words')) return false;
+                  if (ch.classList.contains('step-h')) return false;
+                  return (ch.textContent || '').trim().length > 0 || ch.querySelector('img,svg,button');
+                });
+                if (!others.length) card.style.display = 'none';
+                else b.style.display = 'none';
               });
             } catch (eHide) {}
           } catch (eFL) {}
