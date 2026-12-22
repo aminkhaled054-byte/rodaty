@@ -1437,6 +1437,8 @@ var App = (function () {
   };
 
   function render() {
+    /* أول رسم: نشيل سكيلتون الإقلاع (بيترسم قبل أي JS) */
+    try { var _bs = document.getElementById('boot-skel'); if (_bs && _bs.parentNode) _bs.parentNode.removeChild(_bs); } catch (eBS) {}
     /* أوفيرلاي الاحتفال بيتركّب على body ومابيتشالش لوحده — كان بيفضل عالق فوق
        صفحة الدروس بعد ما الطفل يرجع من اللعبة. أي تنقّل بينضّفه. */
     try {
