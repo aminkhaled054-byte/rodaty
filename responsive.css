@@ -1083,7 +1083,8 @@ body.in-lesson .letter-page .steps-foot{
   margin-bottom: 6px !important;
 }
 @media (max-height:620px){
-  body.in-lesson .letter-page .steps-body{ padding-bottom: calc(52px + 14px + env(safe-area-inset-bottom, 0px)) !important }
+  body.in-lesson .letter-page .steps-body,
+  body.dars-mode .letter-page .steps-body{ padding-bottom: calc(52px + 14px + env(safe-area-inset-bottom, 0px)) !important }
   body.in-lesson .letter-page .step-h{ margin-top:0 !important }
 }
 
@@ -2129,4 +2130,22 @@ body.in-lesson .letter-page.writing-step .steps-lock{
   .dars-list .section-title, .dars-list .sec-h,
   .dars-grid .section-title, .dars-grid .sec-h,
   .section-title.sec-h{ grid-column:1 / -1 !important; width:100% !important; max-width:none !important }
+}
+
+/* تابلت: كارت الخطوة كان بياخد عرض محتواه بس (٤٠٨px من ٧٠٧) فيبان كأنه عمود
+   صغير على الشمال. بيمتد لعرض الحاوية */
+@media (min-width:700px){
+  /* الكارت كان ٤٠٨px من ٧٠٧ لأن .steps-body نفسه كان بياخد عرض محتواه */
+  body.in-lesson .letter-page .steps,
+  body.dars-mode .letter-page .steps{
+    width:100% !important; max-width:100% !important; align-self:stretch !important;
+  }
+  body.in-lesson .letter-page .steps-body,
+  body.dars-mode .letter-page .steps-body{
+    width:100% !important; max-width:100% !important; flex:1 1 auto !important; align-items:stretch !important;
+  }
+  body.in-lesson .letter-page .steps-body > .step-card,
+  body.dars-mode .letter-page .steps-body > .step-card{
+    width:100% !important; max-width:100% !important; align-self:stretch !important;
+  }
 }
