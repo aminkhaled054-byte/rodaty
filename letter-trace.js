@@ -125,7 +125,13 @@
   (function () {
     Object.keys(AR_SHATER).forEach(function (k) { STROKES[k] = AR_SHATER[k]; });
     function shift(pts, dx, dy) { return pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); }
-    var ALEF = STROKES['أ'][0], HAMZA = STROKES['أ'][1];
+    /* ترتيب الرسم بقى يبدأ بالهمزة (كان بيبدأ بوصلة العمود) — فالمراجع بالشكل:
+       العمود هو الضربة التانية، والهمزة الأولى. */
+    var _isHamzaFirst = function (st) {
+      try { var p0 = st[0][0], p1 = st[0][st[0].length - 1]; return Math.abs(p0[0] - p1[0]) > 3; } catch (e) { return false; }
+    };
+    var ALEF = _isHamzaFirst(STROKES['أ']) ? STROKES['أ'][1] : STROKES['أ'][0];
+    var HAMZA = _isHamzaFirst(STROKES['أ']) ? STROKES['أ'][0] : STROKES['أ'][1];
     /* شاطر مفيهاش إ/آ/ؤ/ئ — بنبنيها بنفس منطقهم (الهمزة مسار واحد، والمدّة شرطة) */
     STROKES['إ'] = [ALEF, HAMZA];
     STROKES['آ'] = [ALEF, [[39, 19], [52, 17], [65, 19]]];
