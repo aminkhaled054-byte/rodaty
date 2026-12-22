@@ -31,8 +31,13 @@ let prev = null;
 try { prev = JSON.parse(fs.readFileSync(outFile, 'utf8')); } catch (e) { prev = null; }
 
 if (check) {
-  const same = !!prev && prev.length === uniq.length && prev.every((k, i) => k === uniq[i]);
-  console.log(JSON.stringify({ files: files.length, keys: uniq.length, duplicates: files.length - uniq.length, matches: same }));
+  /* المقارنة على المجموعة مش على الترتيب: الفهرس ملف بحث، الترتيب مش مهم.
+     (قبل كده كان بيقول «مش متطابق» لمجرد اختلاف الترتيب.) */
+  const pset = new Set(prev || []);
+  const missing = uniq.filter(k => !pset.has(k));
+  const extra = (prev || []).filter(k => !uniq.includes(k));
+  const same = !!prev && missing.length === 0 && extra.length === 0;
+  console.log(JSON.stringify({ files: files.length, keys: uniq.length, duplicates: files.length - uniq.length, missing: missing.length, extra: extra.length, orderSame: !!prev && prev.length === uniq.length && prev.every((k, i) => k === uniq[i]), matches: same }));
   process.exit(same ? 0 : 1);
 }
 
