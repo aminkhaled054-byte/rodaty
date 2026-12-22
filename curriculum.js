@@ -3790,9 +3790,7 @@ const CURRICULUM = [
         wEl.innerHTML = _posEsc(word.slice(0, i)) + '<b class="pos-hl">' + _posEsc(word.slice(i, j)) + '</b>' + _posEsc(word.slice(j));
       } else { wEl.textContent = word; }
       btn.appendChild(wEl);
-      var mark = el('span', 'pos-mark');
-      for (var k = 0; k < 3; k++) { var d = document.createElement('i'); if (k === pos) d.className = 'on'; mark.appendChild(d); }
-      btn.appendChild(mark);
+      /* النقط التلاتة اتشالت (قرار المالك ٢٢/١٢): لون الحرف هو دليل الموضع */
       btn.appendChild(el('span', 'pos-spk', '🔊'));
       btn.setAttribute('data-word', word);
       btn.onclick = function (ev) {
