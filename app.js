@@ -91,7 +91,9 @@ var App = (function () {
   function loadProfile(id) {
     var p = profileById(id);
     if (!p) return;
-    state.name = p.name;
+    /* «ضيف» اسم افتراضي مش اسم طفل — أمين ٢٢/١٢: الضيف اسمه «بطل» في كل مكان
+       (الشريحة + المدح + الشهادة). البروفايلات المسماة ما بتتغيّرش. */
+    state.name = (String(p.name || '').trim() === 'ضيف') ? 'بطل' : p.name;
     state.avatar = p.avatar;
     state.color = p.color;
     /* النجوم مصدرها مفتاح الطفل (rodaty_stars_<scope>) مش سجل البروفايل —
@@ -484,7 +486,7 @@ var App = (function () {
         return store.currentId;
       }
       var sc = rawScope();
-      var p = mkProfile(String(state.name || '').trim() || 'ضيف', state);
+      var p = mkProfile(String(state.name || '').trim() || 'بطل', state);
       if (sc) { try { p.scope = sc; } catch (eSc) {} }
       store.profiles.push(p);
       store.currentId = p.id;
