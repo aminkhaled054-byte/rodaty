@@ -15,12 +15,12 @@ const letters = ['ا','أ','إ','آ','ب','ت','ث','ج','ح','خ','د','ذ','ر
 const out = await p.evaluate(async (letters)=>{
   const res={};
   for(const L of letters){
-    const size=400;
+    const size=1200;   /* v962: ٣x عشان يبان حاد على DPR3 */
     const c=document.createElement('canvas'); c.width=size*2; c.height=size*2;
     const g=c.getContext('2d');
     g.clearRect(0,0,c.width,c.height);
     g.fillStyle='#0F4D34';
-    g.font='700 400px GL';
+    g.font='700 '+size+'px GL';
     g.textAlign='center'; g.textBaseline='middle';
     g.direction='rtl';
     g.fillText(L, c.width/2, c.height/2);
@@ -29,7 +29,7 @@ const out = await p.evaluate(async (letters)=>{
     let x0=c.width,y0=c.height,x1=0,y1=0,found=false;
     for(let y=0;y<c.height;y++){ for(let x=0;x<c.width;x++){ const a=d[(y*c.width+x)*4+3]; if(a>12){ found=true; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } } }
     if(!found){ res[L]=null; continue; }
-    const w=x1-x0+1, h=y1-y0+1, pad=8;
+    const w=x1-x0+1, h=y1-y0+1, pad=16;
     const c2=document.createElement('canvas'); c2.width=w+pad*2; c2.height=h+pad*2;
     const g2=c2.getContext('2d');
     g2.drawImage(c, x0,y0,w,h, pad,pad,w,h);
