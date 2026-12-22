@@ -255,6 +255,27 @@
     card.appendChild(bankRow);
   }
 
+  /* اسم الحرف → مفتاح كليب الاسم (name-<x>). الأسماء بتيجي بالتشكيل من البنك. */
+  var NAME2CLIP = {
+    'أَلِف': 'alef', 'بَاء': 'ba', 'تَاء': 'ta', 'ثَاء': 'tha', 'جِيم': 'jeem', 'حَاء': 'haa',
+    'خَاء': 'kha', 'دَال': 'dal', 'ذَال': 'dhal', 'رَاء': 'ra', 'زَاي': 'zay', 'سِين': 'seen',
+    'شِين': 'sheen', 'صَاد': 'sad', 'ضَاد': 'dad', 'طَاء': 'taa', 'ظَاء': 'zaa', 'عَيْن': 'ain',
+    'غَيْن': 'ghain', 'فَاء': 'fa', 'قَاف': 'qaf', 'كَاف': 'kaf', 'لَام': 'lam', 'مِيم': 'meem',
+    'نُون': 'noon', 'هَاء': 'ha', 'وَاو': 'waw', 'يَاء': 'ya', 'هَمْزَة': 'hamza',
+    'أَلِف مَدّ': 'alef-madda', 'وَاو بِهَمْزَة': 'waw-hamza', 'يَاء بِهَمْزَة': 'ya-hamza'
+  };
+  function nameClip(n) {
+    var b = String(n || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/^ال/, '').replace(/\s+/g, ' ').trim();
+    var k = NAME2CLIP[b];
+    if (k) return 'name-' + k;
+    /* مطابقة مرنة لو التشكيل مختلف */
+    var hit = null;
+    Object.keys(NAME2CLIP).forEach(function (kk) {
+      var bk = kk.replace(/[\u064B-\u0652\u0670]/g, '');
+      if (!hit && (bk === b || bk.indexOf(b) === 0 || b.indexOf(bk) === 0)) hit = NAME2CLIP[kk];
+    });
+    return hit ? 'name-' + hit : null;
+  }
   /* ---------- الصوت: كليبات الحروف الـ٢٨ + صوت الجهاز العربي ---------- */
   var LETTER_SND = { 'ا':'alef','أ':'alef','ب':'ba','ت':'ta','ث':'tha','ج':'jeem','ح':'hha','خ':'kha',
     'د':'dal','ذ':'thal','ر':'ra','ز':'zay','س':'seen','ش':'sheen','ص':'sad','ض':'dad','ط':'taa','ظ':'zaa',
@@ -472,7 +493,11 @@
         b.onclick = function () {
           /* الاختيار بيتنطق لما الطفل يدوس عليه — قبل الحكم */
           var _heardClip = false;
-          try { _heardClip = hear(label); } catch (eH) {}
+          /* سؤال اسم الحرف: التسلسل بيتكلم باسم الحرف نفسه، فمفيش داعي لكليب تاني
+             يشتغل ويقطع أول التسلسل (كان صوتين ورا بعض) */
+          if (!/اسم الحرف/.test(String(q.prompt || ''))) {
+            try { _heardClip = hear(label); } catch (eH) {}
+          }
           var right = (opt === q.answer) || (String(opt) === String(q.answer));
           if (right) {
             b.classList.add('ok');
@@ -488,13 +513,29 @@
             b.classList.add('try');
             b.disabled = true;
             fb.className = 'ts-fb';
-            fb.textContent = q.wrong_feedback || 'قربت، جرّب تاني';
+            /* سؤال اسم الحرف: الطفل لازم يسمع «غلط · ده حرف (اللي داس عليه) · وإحنا بندور
+               على حرف (الصح)» — والنص على الشاشة يقول نفس الكلام. */
+            var _isNameWrong = /اسم الحرف/.test(String(q.prompt || ''));
+            if (_isNameWrong) {
+              fb.textContent = 'غلط — ده حرف «' + String(label) + '»، وإحنا بندور على «' + String(q.answer) + '»';
+            } else {
+              fb.textContent = q.wrong_feedback || 'قربت، جرّب تاني';
+            }
             /* غلط ⇒ الأول كليب الحرف اللي الطفل داس عليه، وبعده «جرّب تاني».
                قبل كده ui-wrong كان بيشتغل فورًا فبيقطع نطق الحرف. */
             try {
               if (window.Voice) {
-                var _goWrong = function () { try { Voice.play('ui-wrong', {}); } catch (eWr2) {} };
-                if (_heardClip) setTimeout(_goWrong, 750); else _goWrong();
+                if (_isNameWrong) {
+                  /* التسلسل بصوت التطبيق: غلط · ده حرف · اسم الحرف اللي داس عليه ·
+                     وإحنا بندور على حرف · اسم الحرف الصح · جرّب تاني */
+                  var _seq = ['ui-wrong2', 'conn-deh-harf', nameClip(label), 'conn-bendawwar', nameClip(q.answer), 'game-try-again']
+                    .filter(function (k) { return k && (!Voice.has || Voice.has(k)); });
+                  if (Voice.seq && _seq.length) Voice.seq(_seq, {});
+                  else if (Voice.play) Voice.play('ui-wrong2', {});
+                } else {
+                  var _goWrong = function () { try { Voice.play('ui-wrong', {}); } catch (eWr2) {} };
+                  if (_heardClip) setTimeout(_goWrong, 750); else _goWrong();
+                }
               }
             } catch (eWr) {}
             tried = true;
