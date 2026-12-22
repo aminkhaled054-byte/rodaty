@@ -106,10 +106,11 @@
   function blockers() {
     var sel = ['.steps-next', '.mic-round', '.mic-skip', '#tabs', 'header', '.mic-card', '.blk-kid', '.sa-ch', '.tp-card', '.listen-big', '.lhero',
                /* اختيارات الاختبار واللعبة: المدح كان بيركب فوقها على ١٥١٢ */
-               '.ts-opt', '.ts-tiles', '.opt', '.opts', '.br-game-card', '.ts-q', '.balloon'];
+               '.ts-opt', '.ts-tiles', '.opt', '.opts', '.br-game-card', '.ts-q', '.balloon', '.ts-fb', '.lk-bubble'];
     var out = [];
     sel.forEach(function (q) {
       Array.prototype.forEach.call(document.querySelectorAll(q), function (e) {
+        if (e === bub) return;                       /* الفقاعة ما تعتبرش نفسها عقبة */
         if (!e.offsetParent && q !== 'header') return;
         var r = e.getBoundingClientRect();
         if (r.width > 4 && r.height > 4) out.push(r);
@@ -143,6 +144,33 @@
       { cls: 'on-top',    left: r.right - bw, top: r.top - bh - 10 },
       { cls: 'on-bottom', left: r.right - bw, top: r.bottom + 10 }
     ];
+    /* أول عمود اختيارات على الشاشة: الفقاعة ما تعدّيهوش ولا تركب عليه */
+    var optLeft = null, optTop = null;
+    try {
+      ['.ts-opt', '.opt', '.balloon'].forEach(function (q) {
+        Array.prototype.forEach.call(document.querySelectorAll(q), function (e) {
+          if (!e.offsetParent) return;
+          var rr = e.getBoundingClientRect();
+          if (rr.width < 8 || rr.height < 8) return;
+          if (optLeft === null || rr.left < optLeft) optLeft = rr.left;
+          if (optTop === null || rr.top < optTop) optTop = rr.top;
+        });
+      });
+    } catch (eOL) {}
+    if (optLeft !== null) {
+      var avail = Math.floor(optLeft - 12 - 8);          /* ١٢px فاصل + هامش ٨px */
+      if (avail >= 120) {
+        bub.style.maxWidth = avail + 'px';
+        if (bw > avail) { bw = avail; }
+      } else if (optTop !== null) {
+        /* مساحة أقل من ١٢٠px: فوق بلوك الاختيارات بدل ما تركب عليه */
+        bub.style.maxWidth = 'min(300px, calc(100vw - 24px))';
+        bub.classList.add('on-top');
+        bub.style.left = Math.round(Math.max(8, Math.min(r.left, vw - bw - 8))) + 'px';
+        bub.style.top = Math.round(Math.max(8, optTop - bh - 10)) + 'px';
+        return;
+      }
+    }
     function area(b) {
       var a = 0;
       for (var i = 0; i < list.length; i++) {
@@ -198,9 +226,12 @@
       var idx = (opts && opts.n) || 1;
       try { if (window.Voice) Voice.play('praise-' + idx + '-' + VOICE[lv]); } catch (e) {}
     }
-    if (bub) { bub.textContent = (opts && opts.text) || ''; bub.classList.add('is-on'); }
+    /* الترتيب مهم: نحدّد المكان الأول وبعدين نطلّعها — كانت بتظهر في مكان
+       وبعدين «تزحف» لمكانها النهائي، فبتعدّي على عمود الاختيارات. */
+    if (bub) { bub.classList.remove('is-on'); bub.textContent = (opts && opts.text) || ''; }
+    try { place(); if (bub) placeBubble(); } catch (ePB0) {}
     el.classList.add('is-on');
-    setTimeout(function () { place(); placeBubble(); }, 20);
+    try { requestAnimationFrame(function () { if (bub) bub.classList.add('is-on'); }); } catch (ePB1) { if (bub) bub.classList.add('is-on'); }
     clearTimeout(hideT);
     hideT = setTimeout(function () {
       el.classList.remove('is-on');
