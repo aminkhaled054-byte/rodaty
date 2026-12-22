@@ -110,20 +110,10 @@
 
     words.forEach(function (word) {
       var card = el('div', 'fl-card');
-      var p = pic(word);
-      var picEl = el('div', 'fl-pic');
-      var _src = imgFor(word);
-      if (_src) {
-        var im = document.createElement('img');
-        im.src = _src; im.alt = word;
-        im.onerror = function () {
-          try { picEl.removeChild(im); } catch (e) {}
-          try { picEl.innerHTML = (p && /^\s*</.test(p)) ? p : ''; } catch (e2) {}
-        };
-        picEl.appendChild(im);
-      } else if (p && /^\s*</.test(p)) { try { picEl.innerHTML = p; } catch (e) {} }
-      else picEl.textContent = p || '';
-      card.appendChild(picEl);
+      /* v862 — قرار المالك: مفيش إيموجي في اللعبة، ومفيش صورة على كارت واحد
+         (كانت بتفضح الإجابة). الكلمة هي بطل الكارت، والرسومات بترجع لما يبقى
+         لكل الكروت رسمة بنفس الأسلوب. */
+      var picEl = null;
 
       var wBox = el('div', 'fl-word');
       var txt = document.createTextNode(word);
@@ -340,9 +330,9 @@
       try {
         var lk = document.querySelector('.steps-lock');
         if (!lk) return;
+        /* v862: فيه إجابة واحدة صح — الشريط يقول كلمة واحدة مش عدد الكروت */
         var done = wrap.querySelectorAll('.fl-card.is-solved').length;
-        var left = Math.max(0, cards.length - done);
-        var w = left === 0 ? 'خلصت!' : (left === 1 ? 'كلمة واحدة' : (left === 2 ? 'كلمتين' : left + ' كلمات'));
+        var w = done ? 'خلصت!' : 'كلمة واحدة فيها الحرف';
         if (lk.textContent !== 'فاضل: ' + w) lk.textContent = 'فاضل: ' + w;
         var sc = wrap.closest ? wrap.closest('.step-card') : null;
         if (sc && sc.dataset && sc.dataset.todo !== w) sc.dataset.todo = w;
