@@ -862,6 +862,8 @@ body.in-lesson .letter-page.writing-step .steps-next{ display:flex !important }
   background:var(--card); color:var(--c-3b3226); font-family:inherit; font-size: var(--fs-2xl); font-weight:900; box-shadow:0 5px 0 var(--line-soft) }
 .rv-opt.is-ok{ background:var(--c-dcf3ea); border-color:var(--c-0f766e); color:var(--c-0f4d34); box-shadow:0 5px 0 var(--c-0f766e) }
 .rv-opt.is-try{ animation:hzShake .5s ease }
+.rv-opt.is-wrong{ background:var(--c-fde7e2,#FDE7E2); border-color:var(--c-e4572e,#E4572E); color:#8A2B12 }
+.rv-wrong{ width:100%; margin-top:8px; font-weight:800; color:#8A2B12; background:#FDE7E2; border:2px solid #E4572E; border-radius:12px; padding:8px 10px; text-align:center }
 .rv-ok{ font-size: var(--fs-sm); font-weight:900; color:var(--c-0f4d34) }
 .rv-stars{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; justify-content:center; margin-top:4px }
 .rv-star{ color:var(--c-e9a62b); font-size: var(--fs-base) }

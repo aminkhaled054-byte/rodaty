@@ -190,13 +190,15 @@ var Game = (function () {
     }
   }
 
-  function flash(host, text, ok) {
+  function flash(host, text, ok, ms) {
     try {
       var old = host.querySelector('.play-fb');
       if (old) old.remove();
       var f = el('div', 'play-fb' + (ok ? ' ok' : ''), text);
       host.appendChild(f);
-      setTimeout(function () { if (f.parentNode) f.remove(); }, 1600);
+      /* ms = 0 ⇒ الشريط يفضل لحد ما يتشال بنفسه (تغيير السؤال) */
+      var life = (ms === 0) ? 0 : (ms || 1600);
+      if (life) setTimeout(function () { if (f.parentNode) f.remove(); }, life);
     } catch (e) {}
   }
   function mark(btn, ok, host) {
@@ -208,7 +210,7 @@ var Game = (function () {
       if (window.Praise) Praise.show();
     } else {
       /* مفيش «جرّب تاني» هنا — التسلسل الموحّد (playWrong) هو اللي بينطق الغلط كله */
-      flash(host, 'جرّب تاني', false);
+      flash(host, 'غلط', false);
       try { if (window.Celebrate) Celebrate.miss(btn, 'جرّب تاني'); } catch (eM) {}
       try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
       try { if (btn.animate) btn.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 }); } catch (e2) {}
@@ -276,6 +278,8 @@ var Game = (function () {
     function round() {
       host.innerHTML = '';
       if (st.i >= TOTAL) return result(host, 'find', Math.max(st.ok, host.__ok || 0), onDone);
+      /* تسخين كليبات الغلط قبل ما الطفل يدوس: أول ضغطة غلط كانت بتتأخر ~٢ ثانية */
+      try { if (window.warmWrong) window.warmWrong([]); } catch (eWW) {}
       head(host, 'find', st.i + 1, st.ok);
       var LG = window.__lessonGame;
       /* كل جولات اللعبة عن حرف الدرس نفسه — مش جولة واحدة وبعدها حروف عشوائية */
@@ -438,7 +442,8 @@ var Game = (function () {
                 window.playWrong(_pk, _ck, { letters: true, onEnd: _adv });
               }
               else if (_pk && window.Voice) Voice.play(_pk, {});
-              try { flash(host, 'غلط — ده حرف «' + L.ch + '»، وإحنا بندور على حرف «' + target.ch + '»', false); } catch (eF2) {}
+              /* الشريط يفضل ظاهر لحد ما السؤال الجديد يبدأ (كان بيختفي بعد ١.٦ ثانية) */
+              try { flash(host, 'غلط — ده حرف «' + L.ch + '»، وإحنا بندور على حرف «' + target.ch + '»', false, 0); } catch (eF2) {}
             } catch (eW2) { try { Sound.sfx.softWrong(); } catch (eW3) {} }
           }
           Array.prototype.forEach.call(grid.children, function (c) { c.disabled = true; });

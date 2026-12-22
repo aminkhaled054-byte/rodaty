@@ -83,6 +83,8 @@
       '.ts-opt-pic .ts-opt-tx{font-size:20px;font-weight:800}',
       '.ts-opt.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}',
       '.ts-opt.try{background:#FEF3F2;border-color:#F5C2BC;color:#9B3B30}',
+      '.ts-opt.try:disabled,.ts-opt.is-wrong:disabled{opacity:1;border-color:#E4572E;border-width:2.5px;background:#FDE7E2;color:#8A2B12}',
+      '.ts-opt.is-wrong{background:#FDE7E2;border-color:#E4572E;border-width:2.5px;color:#8A2B12}',
       '.ts-fb{font-size:13.5px;font-weight:800;color:#9B3B30;text-align:center;min-height:18px}',
       '.ts-fb.ok{color:#166534}',
       '.ts-res{background:#FFFDF8;border:1.5px solid #EFE6D6;border-radius:16px;padding:16px;text-align:center}',
@@ -116,7 +118,8 @@
          التلاتة محايدين، واللون الأخضر يظهر بعد الإجابة الصح بس (.ok). */
       '.ts-tile.c0,.ts-tile.c1,.ts-tile.c2{background:#FFF9EE;border-color:#E4D8C3}',
       '.ts-tile.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}',
-      '.ts-tile.try{opacity:.45}',
+      '.ts-tile.try{opacity:1}',
+      '.ts-tile.try .ts-opt{border-color:#E4572E;border-width:2.5px;background:#FDE7E2}',
       '.ts-ospk{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;border:1px solid rgba(0,0,0,.07);opacity:.85}',
       '.ts-ospk svg{width:13px;height:13px}',
       '.ts-tile{padding-top:30px!important}',
@@ -311,14 +314,14 @@
     } catch (e) { window.__SMAP = {}; return Promise.resolve(window.__SMAP); }
   })();
 
-  function hear(text, fallbackLetter) {
+  function hear(text, fallbackLetter, opts) {
     var t = String(text == null ? '' : text).trim();
     /* كليب الكلمة المسجّل أولًا: أزرار الاختيار كانت بتدوس وتفضل ساكتة لأن
        كتلة الخريطة تحت بترجع قبل ما تحمّل، والـTTS مش مضمون. */
     try {
       if (window.Voice && Voice.wordKey && Voice.has) {
         var _wk0 = Voice.wordKey(t);
-        if (_wk0 && Voice.has(_wk0)) { Voice.play(_wk0); return true; }
+        if (_wk0 && Voice.has(_wk0)) { Voice.play(_wk0, { silent: !!(opts && opts.silent) }); return true; }
       }
     } catch (eWk0) {}
     /* سؤال «إيه اسم الحرف ده: «أ»؟» — الكليب المسجّل بيتكلم اسم الحرف جوّه السؤال نفسه،
@@ -448,7 +451,15 @@
          مفيش مفتاح للجملة ⇒ TTS، ولو مفيش TTS ⇒ سكوت. الصمت أهون من الإجابة. */
       hearBtn.onclick = function () { hear(q.prompt); };
       /* السؤال بيتقرا لما يفتح */
-      setTimeout(function () { try { hear(q.prompt); } catch (eP) {} }, 220);
+      /* الصوت في المسار العادي ساكت: مفيش توست على كل سؤال — التوست بس
+         لو الطفل دوس «اسمع السؤال» والتشغيل فشل فعلًا. */
+      try {
+        if (window.Voice && Voice.warm && Voice.wordKey) {
+          var _wq = Voice.wordKey(String(q.prompt || ''));
+          if (_wq) Voice.warm(_wq);
+        }
+      } catch (eWarm) {}
+      setTimeout(function () { try { hear(q.prompt, null, { silent: true }); } catch (eP) {} }, 220);
       if (kind === 'match') { card.appendChild(hearBtn); paintMatch(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       if (kind === 'order') { card.appendChild(hearBtn); paintOrder(card, q, fb, okAll, miss); host.appendChild(card); card.appendChild(fb); return; }
       card.appendChild(hearBtn);
@@ -516,11 +527,16 @@
             /* سؤال اسم الحرف: الطفل لازم يسمع «غلط · ده حرف (اللي داس عليه) · وإحنا بندور
                على حرف (الصح)» — والنص على الشاشة يقول نفس الكلام. */
             var _isNameWrong = /اسم الحرف/.test(String(q.prompt || ''));
-            if (_isNameWrong) {
-              fb.textContent = 'غلط — ده حرف «' + String(label) + '»، وإحنا بندور على «' + String(q.answer) + '»';
-            } else {
-              fb.textContent = q.wrong_feedback || 'قربت، جرّب تاني';
-            }
+            /* نص واحد لكل الشاشات — مفيش مدح على إجابة غلط، ومفيش wrong_feedback من البنك */
+            fb.textContent = (window.wrongStrip)
+              ? window.wrongStrip(label, q.answer, _isNameWrong)
+              : ('غلط — ده ' + (_isNameWrong ? 'حرف ' : '') + '«' + String(label) + '»، وإحنا بندور على ' + (_isNameWrong ? 'حرف ' : '') + '«' + String(q.answer) + '»');
+            /* الاختيار الغلط يبان غلط: أحمر + علامة ✗ + مش باهت */
+            try {
+              b.classList.add('is-wrong');
+              b.style.opacity = '1';
+              if (!/✗/.test(b.textContent)) b.textContent = '✗ ' + b.textContent;
+            } catch (eWS) {}
             /* غلط ⇒ الأول كليب الحرف اللي الطفل داس عليه، وبعده «جرّب تاني».
                قبل كده ui-wrong كان بيشتغل فورًا فبيقطع نطق الحرف. */
             try {
@@ -897,5 +913,5 @@
     return s;
   };
 
-  window.Tests = { has: function (id) { return byLesson(id).length > 0; }, byLesson: byLesson, counts: counts, results: results, lessons: lessons };
+  window.Tests = { has: function (id) { return byLesson(id).length > 0; }, byLesson: byLesson, counts: counts, results: results, lessons: lessons, nameClip: nameClip };
 })();

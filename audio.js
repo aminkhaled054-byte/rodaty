@@ -40,22 +40,11 @@ const Sound = (function () {
   var _tryAgain = null, _wrongAt = 0;
   function softTone() { tone(392, 0.12, 0, 'sine', 0.09); tone(330, 0.16, 0.1, 'sine', 0.08); }
   function wrongVoice() {
+    /* مفيش كليب هنا خالص: «جرّب تاني» المسجّل بيتنطق مرة واحدة بس من
+       playWrong (voice.js) في آخر التسلسل. هنا نغمة ناعمة + هزة بس،
+       عشان مايبقاش فيه مسار تاني بينطق نفس الجملة. */
     if (!enabled) return;
     try { if (window.Haptic && Haptic.soft) Haptic.soft(); } catch (eWV0) {}
-    var now = Date.now();
-    if (now - _wrongAt < 800) return;   /* ضغطتين ورا بعض = صوت واحد */
-    _wrongAt = now;
-    try {
-      if (!_tryAgain) {
-        _tryAgain = new Audio('assets/sounds/game-try-again.mp3?v=' + (window.ASSET_V || '1'));
-        _tryAgain.preload = 'auto';
-        _tryAgain.volume = 0.9;
-      }
-      try { _tryAgain.currentTime = 0; } catch (eWV1) {}
-      var p = _tryAgain.play();
-      if (p && p.catch) p.catch(function () { softTone(); });
-      return;
-    } catch (eWV2) {}
     softTone();
   }
 
@@ -64,8 +53,8 @@ const Sound = (function () {
     tick: function () { tone(880, 0.05, 0, 'square', 0.06); },
     star: function () { tone(1046, 0.07, 0, 'sine', 0.12); tone(1318, 0.09, 0.06, 'sine', 0.1); },
     correct: function () { tone(659, 0.09, 0, 'sine', 0.14); tone(880, 0.09, 0.08); tone(1174, 0.16, 0.16); },
-    /* «حاول تاني»: الصوت المسجّل game-try-again.mp3 (١٠٦٢ مللي) + هزة خفيفة.
-       لو الملف مش اشتغل (نت/فك ترميز) نرجع للنغمة الناعمة، مش لصوت عطل. */
+    /* نغمة ناعمة + هزة بس. كليب «جرّب تاني» المسجّل ممنوع يتشغّل من هنا —
+       مكانه الوحيد آخر تسلسل playWrong. */
     softWrong: wrongVoice,
     pop: function () { tone(660, 0.09, 0, 'triangle', 0.12); },
     /* نغمة النقطة في التتبع — نفس نغمة شاطر: 520Hz · 0.08s · triangle */

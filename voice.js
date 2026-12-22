@@ -70,6 +70,29 @@ const Voice = (function () {
   /* مصدر واحد لتسلسل «إجابة غلط» — يستخدمه الاختبار واللعبة مع بعض:
      غلط · ده حرف (اللي داس عليه) · وإحنا بندور على حرف (الصح) · جرّب تاني
      pressedKey/correctKey = مفاتيح كليبات (letter-* أو name-*). */
+  /* نص الشريط الموحّد للإجابة الغلط — نفس الصيغة في كل شاشة.
+     isLetter=false للأسئلة اللي إجابتها كلمة مش حرف. */
+  window.wrongStrip = function (pressedLabel, correctLabel, isLetter) {
+    var P = String(pressedLabel == null ? '' : pressedLabel).trim();
+    var C = String(correctLabel == null ? '' : correctLabel).trim();
+    var kind = isLetter === false ? '' : 'حرف ';
+    if (!P && !C) return 'غلط — جرّب تاني';
+    if (!P) return 'غلط — وإحنا بندور على ' + kind + '«' + C + '»';
+    if (!C) return 'غلط — ده ' + kind + '«' + P + '»';
+    return 'غلط — ده ' + kind + '«' + P + '»، وإحنا بندور على ' + kind + '«' + C + '»';
+  };
+
+  /* تحميل كليبات تسلسل الغلط مقدّمًا: أول ضغطة غلط كانت بتاخد ~٢ ثانية
+     قبل ما تسمع حاجة (الطفل بيفتكر البرنامج باظ). */
+  window.warmWrong = function (extra) {
+    try {
+      var ks = ['ui-wrong2', 'conn-deh-harf', 'conn-bendawwar', 'game-try-again'];
+      (extra || []).forEach(function (k) { if (k) ks.push(k); });
+      ks.forEach(function (k) { try { if (Voice.warm) Voice.warm(k); } catch (e) {} });
+      if (Voice.loadIndex) { try { Voice.loadIndex(); } catch (e2) {} }
+    } catch (e) {}
+  };
+
   window.playWrong = function (pressedKey, correctKey, o) {
     o = o || {};
     var _done = false;

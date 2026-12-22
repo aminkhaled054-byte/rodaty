@@ -2816,9 +2816,20 @@ const CURRICULUM = [
                 rv.appendChild(el('div', 'rv-ok', 'شاطر! الحرف ده هو ' + _rvName));
                 try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eC4) {}
               } else {
+                /* غلط: يبان غلط + الشريط يقول إيه اللي داس عليه وإيه الصح + التسلسل الصوتي */
                 ob.classList.add('is-try');
+                ob.classList.add('is-wrong');
+                try { if (!/✗/.test(ob.textContent)) ob.textContent = '✗ ' + ob.textContent; } catch (eW1) {}
+                try {
+                  var _st = rv.querySelector('.rv-wrong');
+                  if (!_st) { _st = el('div', 'rv-wrong'); rv.appendChild(_st); }
+                  _st.textContent = (window.wrongStrip) ? window.wrongStrip(o2, _rvCh, true)
+                    : ('غلط — ده حرف «' + o2 + '»، وإحنا بندور على حرف «' + _rvCh + '»');
+                } catch (eW2) {}
                 if (window.Sound) Sound.sfx.softWrong();
-                setTimeout(function () { ob.classList.remove('is-try'); }, 600);
+                try {
+                  if (window.playWrong) window.playWrong((window.Tests && Tests.nameClip) ? Tests.nameClip(o2) : null, (window.Tests && Tests.nameClip) ? Tests.nameClip(_rvCh) : null, { letters: true });
+                } catch (eW3) {}
               }
             };
             rvRow.appendChild(ob);
@@ -3729,28 +3740,9 @@ const CURRICULUM = [
       Array.prototype.slice.call(lp.childNodes).forEach(function (n) { s.appendChild(n); });
       s.classList.add('letter-page');   /* الكلاس لازم يكون على الشاشة نفسها */
       /* درس الحرف بيرجع هنا قبل الهيدر، فزرار الاختبار بيتحط هنا */
-      try {
-        if (window.Tests && Tests.has(ls.id)) {
-          var lpTest = el('button', 'btn teal dh-test letter-test', (window.SVGI ? SVGI('test', 17) : '') + 'اختبر نفسك');
-          lpTest.style.display = 'none';   /* بيظهر بعد ما يخلّص خطوات الدرس */
-          lpTest.type = 'button';
-          lpTest.setAttribute('aria-label', 'اختبر نفسك في الدرس');
-          lpTest.onclick = function () { window.__lastBook = bookId; window.__lastIdx = idx; window.__quickTest = 3; App.go('#/test/' + ls.id); };
-          /* مكانه في التدفق جوه كارت الخطوة اللي فيه «اسمع تاني» — مش فوق الرسم */
-          /* الليبل «قولها معايا» بره الكادر — عشان حرف زي «أ» ما يلمسوش */
-          try {
-            var tileEl = s.querySelector('.say-along');
-            var lblEl = tileEl ? tileEl.querySelector('.sa-h') : null;
-            if (lblEl && lblEl.parentNode) lblEl.parentNode.removeChild(lblEl);
-          } catch (e) {}
-          var nxb = s.querySelector('.steps-next');
-          if (nxb && nxb.parentNode) nxb.parentNode.insertBefore(lpTest, nxb);
-          else s.appendChild(lpTest);
-          lpTest.style.position = 'static';
-          lpTest.style.margin = '10px auto 4px';
-
-        }
-      } catch (e) {}
+      /* التدفق تلقائي: تعلّم ← العب ← اختبر. مفيش زرار تاني جنب «كمّل» —
+         كان فيه «اختبر نفسك» جانب «خلّص الدرس» والطفل يقف يسأل. الاختبار
+         واللعبة جوه خطوات الدرس نفسها. */
       /* شاشة الدرس ٣ حاجات بس: الحرف · المايك · زرار واحد. الألعاب مكانها تاب «ألعاب» */
       return s;
     }
