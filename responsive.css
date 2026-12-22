@@ -2390,3 +2390,16 @@ body.in-lesson .letter-page.listen-step .step-card .say-along .sa-pic img{
 body.in-lesson .letter-page.listen-step .step-card .say-again{
   position:absolute !important; inset-inline-end:12px !important; bottom:12px !important; z-index:6 !important;
 }
+
+/* v948: إطار الصورة يحبسها (overflow + نفس استدارة الكارت)، والتلميح العايم يتشال */
+body.in-lesson .letter-page.listen-step .step-card .say-along{ padding:0 !important }
+body.in-lesson .letter-page.listen-step .step-card .say-along .sa-pic{
+  border-radius:20px !important; overflow:hidden !important;
+}
+body.in-lesson .letter-page.listen-step .say-hint{ display:none !important }
+
+/* v949: الصورة كانت معمولها transform: scale(1.55) — فبتطلع بره إطارها مهما ظبطنا مقاسها */
+body.in-lesson .letter-page.listen-step .step-card .say-along .sa-pic img{
+  transform:none !important; -webkit-transform:none !important;
+}
+body.in-lesson .letter-page.listen-step .step-card .say-along .sa-pic{ padding:0 !important; border:0 !important }

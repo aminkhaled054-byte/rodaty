@@ -18,7 +18,7 @@ for (const W of [[390,844],[360,640],[768,1366],[1440,900]]) {
       const foot=document.querySelector('.steps-foot');
       const says=[...document.querySelectorAll('.say-again')].filter(x=>x.offsetParent).map(x=>R(x));
       return {vh:innerHeight, card:R(card), fig:R(fig), img:R(img), foot:R(foot),
-        imgInsideCard: (card&&img)? (img.getBoundingClientRect().top>=card.getBoundingClientRect().top-1 && img.getBoundingClientRect().bottom<=card.getBoundingClientRect().bottom+1):null,
+        imgInsideFig:(()=>{const i=document.querySelector('.sa-pic img'); const f=document.querySelector('.sa-pic'); if(!i||!f) return null; const a=i.getBoundingClientRect(), b=f.getBoundingClientRect(); return a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.left>=b.left-1&&a.right<=b.right+1;})(), hint:(()=>{const h=document.querySelector('.say-hint'); return h?(h.offsetParent?1:0):0;})(), imgInsideCard: (card&&img)? (img.getBoundingClientRect().top>=card.getBoundingClientRect().top-1 && img.getBoundingClientRect().bottom<=card.getBoundingClientRect().bottom+1):null,
         cardGapToFoot: (card&&foot)? Math.round(foot.getBoundingClientRect().top-card.getBoundingClientRect().bottom):null,
         says, footOut: foot?Math.round(foot.getBoundingClientRect().bottom-innerHeight):null};
     });

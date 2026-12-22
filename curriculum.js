@@ -2351,6 +2351,39 @@ const CURRICULUM = [
                 _mi.src = _mp; _mi.className = 'merged-img';
                 sayAlong.classList.add('is-merged');
                 sayAlong.setAttribute('data-merged', '1');
+                /* v948: الصورة تاخد مقاس إطارها بالبكسل صريح، وتتشال سمات width/height */
+                try {
+                  var _fitPic = function () {
+                    try {
+                      var _fig = sayAlong.querySelector('.sa-pic');
+                      var _im = _fig ? _fig.querySelector('img') : null;
+                      if (!_fig || !_im) return;
+                      var r = _fig.getBoundingClientRect();
+                      var cw = _fig.clientWidth || r.width, chh = _fig.clientHeight || r.height;
+                      if (!(cw > 20 && chh > 20)) return;
+                      _im.removeAttribute('width'); _im.removeAttribute('height');
+                      _im.style.setProperty('width', Math.round(cw) + 'px', 'important');
+                      _im.style.setProperty('height', Math.round(chh) + 'px', 'important');
+                      _im.style.setProperty('object-fit', 'cover', 'important');
+                      _im.style.setProperty('object-position', '50% 50%', 'important');
+                      try { window.__picFit = { w: Math.round(r.width), h: Math.round(r.height), rect: _im.getBoundingClientRect().height | 0 }; } catch (e0) {}
+                    } catch (e1) {}
+                  };
+                  _fitPic();
+                  setTimeout(_fitPic, 60); setTimeout(_fitPic, 300); setTimeout(_fitPic, 900); setTimeout(_fitPic, 1600);
+                  if (window.ResizeObserver && !sayAlong.__picRO) {
+                    sayAlong.__picRO = new ResizeObserver(function () { _fitPic(); });
+                    var _c9 = sayAlong.closest('.step-card');
+                    if (_c9) sayAlong.__picRO.observe(_c9);
+                    var _f9 = sayAlong.querySelector('.sa-pic');
+                    if (_f9) sayAlong.__picRO.observe(_f9);
+                  }
+                  if (!window.__picFitHooked) {
+                    window.__picFitHooked = 1;
+                    window.addEventListener('resize', function () { setTimeout(_fitPic, 60); });
+                    try { if (window.visualViewport) visualViewport.addEventListener('resize', function () { setTimeout(_fitPic, 60); }); } catch (e2) {}
+                  }
+                } catch (e3) {}
               } catch (eMg) {}
             };
             probe.src = _mp;
