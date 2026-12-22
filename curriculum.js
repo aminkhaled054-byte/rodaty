@@ -3794,6 +3794,15 @@ const CURRICULUM = [
               });
             }
             if (window.FindLetter) FindLetter.mount(_posCard, { letter: ls.letter, words: _words });
+            /* v847: اللعبة هي محتوى الخطوة — بلوك الحرف الكبير وشريط «كلمة الدرس»
+               بيتشالوا من الشاشة دي بس (محتواهم موجود في خطوات الدرس التانية). */
+            try {
+              Array.prototype.slice.call(_posCard.children).forEach(function (ch) {
+                if (!ch || !ch.classList) return;
+                if (ch.classList.contains('fl-game') || ch.classList.contains('step-h') || ch.classList.contains('step-hear')) return;
+                ch.style.display = 'none';
+              });
+            } catch (eHide) {}
           } catch (eFL) {}
           stepsWrap.__addStep(_posCard);
           try {

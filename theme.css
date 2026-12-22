@@ -2332,3 +2332,15 @@ body.in-lesson .steps-body{ flex-direction:column !important; justify-content:ce
   .fl-cards{ gap:14px }
   .fl-card{ min-height:96px !important }
 }
+
+/* v847: شاشة اللعبة تبان كاملة — الحرف يبقى شريط صغير، وكارت «كلمة الدرس» بيتشال
+   لأن اللعبة نفسها بتعرض ٣ كلمات مصوّرة، ووجوده بيضيّع مساحة ويكرر كلمة مالهاش علاقة باللعبة. */
+.step-pos .blk-lines{ max-height:104px !important; overflow:hidden !important; margin:0 !important; padding:4px 0 !important }
+.step-pos .blk-lines .big, .step-pos .blk-lines div{ font-size:44px !important; line-height:1 !important }
+.step-pos .blk-words, .step-pos .blk-lines{ display:none !important }
+.step-pos .fl-say{ margin:2px 0 4px !important; font-size:16px !important }
+.step-pos .fl-card{ min-height:104px !important; padding:6px 8px !important }
+.step-pos .fl-pic{ flex-basis:44px !important; width:44px !important; height:44px !important }
+.step-pos .fl-pic svg{ width:36px !important; height:36px !important }
+.step-pos .fl-word{ font-size:clamp(26px,7vw,32px) !important; line-height:1.35 !important }
+.step-pos .fl-cards{ gap:8px !important }
