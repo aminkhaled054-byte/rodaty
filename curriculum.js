@@ -3961,6 +3961,25 @@ const CURRICULUM = [
         stepListen.appendChild(el('div', 'step-pic-title', ls.title || ''));
       } catch (eBP) {}
     }
+    /* درس مفيهوش صورة: شخصية المرحلة هي البطل بدل الفراغ (ملاحظة المالك ٢٢/١٢) */
+    if (!lessonPic) {
+      try {
+        var _sp = (window.LevelKid && LevelKid.sprite) ? LevelKid.sprite() : '';
+        if (_sp) {
+          var kidPic = document.createElement('img');
+          kidPic.className = 'step-pic step-kid';
+          kidPic.alt = '';
+          kidPic.setAttribute('aria-hidden', 'true');
+          kidPic.src = _sp;
+          var _kz = (window.innerWidth >= 600) ? 240 : (window.innerWidth <= 430 ? 180 : 200);
+          kidPic.style.width = _kz + 'px';
+          kidPic.style.height = _kz + 'px';
+          kidPic.style.maxHeight = 'none';
+          stepListen.appendChild(kidPic);
+          stepListen.appendChild(el('div', 'step-pic-title', ls.title || ''));
+        }
+      } catch (eKP) {}
+    }
     var all = el('button', 'btn teal wide', '🔊 دوس واسمع');
     all.type = 'button';
     stepListen.appendChild(all);

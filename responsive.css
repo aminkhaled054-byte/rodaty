@@ -2204,7 +2204,7 @@ body.in-lesson .letter-page.listen-step .say-along .sa-pic img{
    القاعدة دي أخصّ فبتكسب. */
 body.in-lesson .step-node .step-pic{
   max-height: none !important; height: 200px !important; width: 200px !important;
-  object-fit: cover !important; border-radius: 24px;
+  object-fit: cover !important; border-radius: 24px; flex: 0 0 auto;
 }
 @media (min-width:600px){
   body.in-lesson .step-node .step-pic{ height: 240px !important; width: 240px !important; }
