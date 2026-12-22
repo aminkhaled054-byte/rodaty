@@ -3943,7 +3943,24 @@ const CURRICULUM = [
     var KEY_AR = ['\u0661', '\u0662', '\u0663', '\u0664', '\u0665'];
 
     /* ١) اسمع — بس لو فيه مقطع مسجّل للدرس */
-    var stepListen = el('div', 'step-card');
+    var stepListen = el('div', 'step-card step-listen');
+    /* الصورة بطل الخطوة: كبيرة في النص، وتحتها العنوان والزرار —
+       كانت الصورة ٧٤px في ركن الهيدر و٤٠٠px فراغ تحت (ملاحظة المالك ٢٢/١٢). */
+    if (lessonPic) {
+      try {
+        var bigPic = lessonPic.cloneNode();
+        bigPic.className = 'step-pic';
+        bigPic.removeAttribute('loading');
+        /* المقاس inline: فيه قاعدة قديمة بتقصّ ارتفاع الصور جوه الخطوات لـ١١٠px */
+        var _sz = (window.innerWidth >= 600) ? 240 : (window.innerWidth <= 430 ? 180 : 200);
+        bigPic.style.width = _sz + 'px';
+        bigPic.style.height = _sz + 'px';
+        bigPic.style.maxHeight = 'none';
+        bigPic.alt = '';
+        stepListen.appendChild(bigPic);
+        stepListen.appendChild(el('div', 'step-pic-title', ls.title || ''));
+      } catch (eBP) {}
+    }
     var all = el('button', 'btn teal wide', '🔊 دوس واسمع');
     all.type = 'button';
     stepListen.appendChild(all);

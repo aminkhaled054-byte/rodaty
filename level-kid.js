@@ -58,6 +58,31 @@
     return null;
   }
 
+  /* الشاشات اللي فيها مدح مكتوب (اختبار/لعبة/بطاقة): الأفاتار بيقعد جوّه
+     سطر المدح نفسه، جوّه الكارت — مش عنصر عايم ومش سطر جديد. */
+  function praiseHost() {
+    var sel = ['.ts-fb', '.ts-praise', '.br-praise', '.cel-praise'];
+    for (var i = 0; i < sel.length; i++) {
+      var e = document.querySelector(sel[i]);
+      if (e && e.offsetParent && String(e.textContent || '').trim().length > 2) return e;
+    }
+    return null;
+  }
+
+  function faceInto(host, lv) {
+    try {
+      Array.prototype.forEach.call(host.querySelectorAll('.lk-face'), function (x) {
+        if (x.parentNode) x.parentNode.removeChild(x);
+      });
+      var img = document.createElement('img');
+      img.className = 'lk-face'; img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.src = SPR[lv];
+      host.insertBefore(img, host.firstChild);
+      host.classList.add('has-face');
+    } catch (e) {}
+  }
+
   function clearRow() {
     try {
       Array.prototype.forEach.call(document.querySelectorAll('.lk-praise'), function (r) {
@@ -83,8 +108,19 @@
   }
 
   function show(opts) {
-    if (praiseAlreadyThere()) { clearRow(); return; }
     var lv = level();
+    var host = praiseHost();
+    if (host) {                                   /* سطر مدح مكتوب ⇒ الأفاتار جوّاه */
+      if (USE_CHARACTER_VOICE) {
+        var hi = (opts && opts.n) || 1;
+        try { if (window.Voice) Voice.play('praise-' + hi + '-' + VOICE[lv]); } catch (e) {}
+      }
+      faceInto(host, lv);
+      clearTimeout(hideT);
+      hideT = setTimeout(function () { faceInto(host, lv); }, 0);
+      return;
+    }
+    if (praiseAlreadyThere()) { clearRow(); return; }
     var card = visibleStepCard();
     if (!card) { clearRow(); return; }
     if (USE_CHARACTER_VOICE) {
@@ -112,7 +148,15 @@
     hideT = setTimeout(function () { row.classList.remove('is-on'); }, 3000);
   }
 
-  function hide() { clearRow(); }
+  function hide() {
+    clearRow();
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('.has-face .lk-face'), function (x) {
+        if (x.parentNode) x.parentNode.removeChild(x);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.has-face'), function (h) { h.classList.remove('has-face'); });
+    } catch (e) {}
+  }
   function park() { /* مفيش شخصية عايمة — الشخصية بتظهر في سطر المدح بس */ }
   function unpark() {}
   function syncMode() { /* مفيش وضع عايم */ }
@@ -120,6 +164,7 @@
   window.LevelKid = {
     show: show, hide: hide, park: park, unpark: unpark, syncMode: syncMode,
     level: level, voice: VOICE, characterKey: level,
+    sprite: function () { return SPR[level()]; },
     useCharacterVoice: function (v) { USE_CHARACTER_VOICE = !!v; }
   };
 })();

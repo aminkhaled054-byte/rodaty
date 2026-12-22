@@ -2197,3 +2197,25 @@ body.in-lesson .letter-page.listen-step .say-along .sa-pic{ overflow:hidden !imp
 body.in-lesson .letter-page.listen-step .say-along .sa-pic img{
   transform:scale(1.55) !important; transform-origin:100% 50% !important;
 }
+
+/* ---------- صورة الدرس بطل الخطوة (v838) ----------
+   كانت قاعدة عامة `body.in-lesson .step-node img{max-height:110px!important}`
+   بتقصّ كل صور الخطوات لـ١١٠px، فالصورة ٥١٢×٥١٢ كانت تبان أيقونة.
+   القاعدة دي أخصّ فبتكسب. */
+body.in-lesson .step-node .step-pic{
+  max-height: none !important; height: 200px !important; width: 200px !important;
+  object-fit: cover !important; border-radius: 24px;
+}
+@media (min-width:600px){
+  body.in-lesson .step-node .step-pic{ height: 240px !important; width: 240px !important; }
+}
+@media (max-width:430px){
+  body.in-lesson .step-node .step-pic{ height: 180px !important; width: 180px !important; }
+}
+
+/* ---------- جوّه الدرس: كارت الهيدر يبقى عنوان مضغوط (v838) ----------
+   الصورة الكبيرة بقت بطل الخطوة، فتكرار الصورة المصغّرة + زرار «اسمع الدرس»
+   (وزرار «دوس واسمع» تحته) كان بيعمل تكرار في نفس الشاشة. */
+body.in-lesson .dars-head .lesson-pic{ display: none !important; }
+body.in-lesson .dars-head .dh-listen{ display: none !important; }
+body.in-lesson .dars-head{ min-height: 0 !important; padding: 10px 12px !important; }

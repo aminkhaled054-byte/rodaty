@@ -82,9 +82,16 @@
       '.ts-top{background:linear-gradient(135deg,#0F766E,#14B8A6);color:#fff;border-radius:15px;padding:8px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}',
       '.ts-top b{font-size:16px}',
       '.ts-top span{font-size:12px;opacity:.92}',
-      '.ts-q{background:#FFFDF8;border:1.5px solid #EFE6D6;border-radius:15px;padding:9px 10px;margin-bottom:6px}',
+      '.ts-q{background:#FFFDF8;border:1.5px solid #EFE6D6;border-radius:15px;padding:11px 12px;margin-bottom:6px}',
+      /* شاشة الاختبار: عمود بيملأ الارتفاع المتاح، والشخصية بتاخد الفراغ الفاضل */
+      '.ts-screen{display:flex;flex-direction:column;justify-content:center}',
+      '.ts-screen > .ts-top, .ts-screen > div:not(.ts-kid){flex:0 0 auto}',
+      '.ts-kid{display:none;justify-content:center;align-items:flex-end;margin-top:10px}',
+      '.ts-kid.is-on{display:flex}',
+      '.ts-kid img{width:auto;max-width:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 14px rgba(120,70,20,.18))}',
+      '@media (min-height:900px){ .ts-opt{min-height:64px} .ts-q{padding:14px} }',
       '.ts-p{font-size:15.5px;font-weight:800;color:#243B34;line-height:1.45;margin-bottom:7px}',
-      '.ts-opt{width:100%;min-height:48px;border:1.5px solid #E4D8C3;background:#FFF9EE;border-radius:13px;font-family:inherit;font-size:20px;font-weight:800;color:#3A2E1E;margin-bottom:8px;padding:8px}',
+      '.ts-opt{width:100%;min-height:56px;border:1.5px solid #E4D8C3;background:#FFF9EE;border-radius:13px;font-family:inherit;font-size:20px;font-weight:800;color:#3A2E1E;margin-bottom:8px;padding:8px}',
       '.ts-opt-pic{display:flex;align-items:center;gap:10px;justify-content:center;min-height:64px}',
       '.ts-opt-pic .ts-opt-im{font-size:30px;line-height:1;display:inline-flex;align-items:center;justify-content:center}',
       '.ts-opt-pic .ts-opt-im svg{width:30px;height:30px;display:block}',
@@ -409,6 +416,13 @@
        («اختبار: حرف أ» فوقه) فالطفل بيقرا نفس الجملة مرتين. */
     var host = el('div');
     s.appendChild(host);
+    /* شخصية المرحلة تملأ الفراغ بشكل مفيد — عنصر في تدفّق الشاشة، مش عايم */
+    try {
+      var _sp = window.LevelKid && LevelKid.sprite ? LevelKid.sprite() : '';
+      if (_sp) { var _k = el('div', 'ts-kid'); var _ki = document.createElement('img'); _ki.alt = ''; _ki.setAttribute('aria-hidden','true'); _ki.src = _sp; _k.appendChild(_ki); s.appendChild(_k); }
+    } catch (e) {}
+    try { new MutationObserver(function () { fitKid(); }).observe(host, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+    try { fitKid(); setTimeout(fitKid, 120); } catch (e) {}
 
     function paintTop() {
       top.innerHTML = '';
@@ -419,6 +433,26 @@
       top.appendChild(el('b', null, _tt));
       top.appendChild(el('span', null, 'سؤال ' + bdi(Math.min(i + 1, qs.length)) + ' من ' + bdi(qs.length)));
     }
+    /* الشخصية بتاخد الفراغ الحقيقي بين آخر عنصر وشريط التابات — مقيس من الشاشة نفسها */
+    function fitKid() {
+      try {
+        var k = s.querySelector('.ts-kid'); if (!k) return;
+        var img = k.querySelector('img'); if (!img) return;
+        var tab = document.getElementById('tabs');
+        var tabTop = (tab && tab.getBoundingClientRect().height > 4) ? tab.getBoundingClientRect().top : window.innerHeight;
+        var hdr = document.querySelector('header, .app-head, #head, .topbar');
+        var hdrBot = hdr ? hdr.getBoundingClientRect().bottom : 0;
+        var sTop = s.getBoundingClientRect().top;
+        var padB = parseFloat(getComputedStyle(s).paddingBottom) || 0;
+        var others = 0;
+        Array.prototype.forEach.call(s.children, function (c) { if (c !== k) others += c.getBoundingClientRect().height; });
+        var room = Math.round(tabTop - sTop - others - padB - 8);
+        if (room >= 60) { k.classList.add('is-on'); img.style.height = Math.min(360, room) + 'px'; }
+        else { k.classList.remove('is-on'); img.style.height = '0px'; }
+      } catch (e) {}
+    }
+    try { window.addEventListener('resize', fitKid); } catch (e) {}
+
     function paint() {
       if (i >= qs.length) return done();
       /* شريط «المرحلة الجاية» اتشال من الشاشة خلاص — مفيش حاجة تتشال هنا */
