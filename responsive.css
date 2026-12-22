@@ -2122,3 +2122,11 @@ body.in-lesson .letter-page.writing-step .steps-lock{
 @media (max-width:430px){
   body.in-lesson .letter-page.writing-step .tp-box{ max-height:min(40vh,300px) !important; min-height:170px !important }
 }
+
+/* تابلت: عنوان القسم في قايمة الدروس كان محشور في عمود واحد (٣٣٣px) جنب كروت
+   بعرض عمودين (٦٧٥px) — بقى بعرض الشبكة كلها */
+@media (min-width:700px){
+  .dars-list .section-title, .dars-list .sec-h,
+  .dars-grid .section-title, .dars-grid .sec-h,
+  .section-title.sec-h{ grid-column:1 / -1 !important; width:100% !important; max-width:none !important }
+}
