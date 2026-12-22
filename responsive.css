@@ -2360,3 +2360,33 @@ html body[data-dars="pre-letters/0"] .letter-page .step-card .pre-ill{
 html body[data-dars="pre-letters/0"] .letter-page .say-along{
   height:auto !important; max-height:none !important;
 }
+
+/* v946: خطوة «اسمع» — الكارت ياخد المساحة كلها، والصورة تغطي إطاره (cover)،
+   وزرار «اسمع تاني» واحد جوه الكارت. قاعدة واحدة لكل المقاسات.
+   الحشو المطلق (absolute) بيفصل حساب الارتفاع عن سلسلة flex اللي كانت بتنهار. */
+body.in-lesson .letter-page.listen-step .steps-body{
+  height:calc(var(--vvh, 100dvh) - 4px) !important;
+  display:flex !important; flex-direction:column !important; min-height:0 !important; overflow:hidden !important;
+}
+body.in-lesson .letter-page.listen-step .step-card{
+  flex:1 1 auto !important; min-height:0 !important; height:auto !important; max-height:none !important;
+  position:relative !important; overflow:hidden !important;
+}
+body.in-lesson .letter-page.listen-step .step-card .say-along{
+  position:absolute !important; inset:0 !important; margin:0 !important;
+  display:flex !important; flex-direction:column !important; min-height:0 !important; overflow:hidden !important;
+}
+body.in-lesson .letter-page.listen-step .step-card .say-along .sa-pic{
+  position:absolute !important; inset:0 !important;
+  width:100% !important; height:100% !important; max-width:none !important; max-height:none !important;
+  min-width:0 !important; flex:none !important; margin:0 !important; overflow:hidden !important; border-radius:18px !important;
+}
+body.in-lesson .letter-page.listen-step .step-card .say-along .sa-pic img{
+  position:absolute !important; inset:0 !important;
+  width:100% !important; height:100% !important; max-width:none !important; max-height:none !important;
+  object-fit:cover !important; object-position:50% 50% !important;
+}
+/* v947: رجعت إظهار «اسمع تاني» — القاعدة اللي خفتها شالته خالص من الشاشة */
+body.in-lesson .letter-page.listen-step .step-card .say-again{
+  position:absolute !important; inset-inline-end:12px !important; bottom:12px !important; z-index:6 !important;
+}
