@@ -71,9 +71,19 @@
       if (r4.top < 8 || r4.bottom > vh - 8) continue;
       if (!hits(r4, list)) { pick = c; break; }
     }
-    if (!pick) pick = cands[0];
-    box.style.left = Math.round(pick.left) + 'px';
-    box.style.top = Math.round(pick.top) + 'px';
+    if (!pick) {
+      /* مفيش مكان فاضي: بدل ما نرميها في الركن (كانت بتطلع نصها بره الشاشة
+         وفوق الماسكوت)، بنوسّطها أفقيًا فوق الشريط السفلي. */
+      pick = {
+        left: Math.max(8, Math.round((vw - w) / 2)),
+        top: Math.max(8, Math.min(tabTop - h - 8, Math.round(headBottom + 10)))
+      };
+    }
+    /* حارس أخير: الفقاعة ما تطلعش بره الشاشة */
+    var _l = Math.max(8, Math.min(vw - w - 8, Math.round(pick.left)));
+    var _t = Math.max(8, Math.min(vh - h - 8, Math.round(pick.top)));
+    box.style.left = _l + 'px';
+    box.style.top = _t + 'px';
   }
   function ensure() {
     if (!bub) {
