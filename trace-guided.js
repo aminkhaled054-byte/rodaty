@@ -307,7 +307,7 @@
     function guideStep(p) {
       if (!gPath) buildGuide();
       if (!gPath) return false;
-      var tol = Math.max(14, S * 0.075), moved = false;
+      var tol = Math.max(16, S * 0.095), moved = false;
       while (gIdx < gPath.length) {
         var q = gPath[gIdx].p;
         if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol) {
@@ -614,7 +614,9 @@
           var doneC = 0; Object.keys(lastOf).forEach(function (cc) { if (gIdx > lastOf[cc]) doneC++; });
           if (doneC !== si) { si = doneC; try { if (typeof opts.onStroke === 'function') opts.onStroke(si); } catch (eOs) {} }
           var totalC = Object.keys(lastOf).length;
-          if (doneC >= totalC && !won) { try { finishLetter(); } catch (eFl) {} }
+          /* سحبة واحدة تخلّص: آخر ٨٪ من المسار كفاية */
+          var _nearEnd = gIdx >= (gPath.length - Math.max(2, Math.round(gPath.length * 0.08)));
+          if ((doneC >= totalC || _nearEnd) && !won) { try { finishLetter(); } catch (eFl) {} }
         }
       } catch (ePc) {}
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
@@ -793,6 +795,8 @@
     try {
       window.__gtPoint = function (u) { var p = u2p(u); var r = cv.getBoundingClientRect(); return [r.left + p[0], r.top + p[1]]; };
       window.__gtBox = function () { var r = cv.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+      window.__gtPath = function () { if (!gPath) buildGuide(); return gPath ? gPath.map(function (o) { var r = cv.getBoundingClientRect(); var kx = (r.width || S) / S, ky = (r.height || S) / S; return [r.left + o.p[0] * kx, r.top + o.p[1] * ky]; }) : null; };
+      window.__gtState = function () { return { src: window.__guideSrc || null, dots: gPath ? gPath.length : 0, S: S, dpr: dpr, kFit: +kFit.toFixed(3), B: B, cv: [cv.width, cv.height], css: [cv.style.width, cv.style.height], prog: cv.getAttribute('data-progress'), touch: window.__touch || null, inkV: window.__inkVerdict || null }; };
     } catch (eGP) {}
     cv.addEventListener('pointerdown', down, { passive: false });
     cv.addEventListener('pointermove', move, { passive: false });
