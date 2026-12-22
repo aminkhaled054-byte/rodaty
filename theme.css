@@ -2134,3 +2134,19 @@ body.in-lesson .writing-step .steps-body,
 }
 /* نفس ستايل الغلط في كل الشاشات: ٢٫٥px + أحمر واحد (الأسبقية على .opts .opt) */
 button.opt.wrong, .opt.wrong{ border-width:2.5px !important; border-color:#E4572E !important; color:#8A2B12 !important; opacity:1 !important }
+
+/* ===== شاشة الاختبار على شاشات قصيرة (١٠٢٤×٧٦٨ · ١٥١٢×٨٦٠) =====
+   آخر خيار + سطر المدح كانوا بينزلوا تحت شريط التنقل. بنقصّر الصفوف
+   ونحجز مساحة التاب بار، فالمحتوى كله يخلص فوقه من غير سكرول. */
+@media (min-width:600px) and (max-height:900px){
+  .ts-screen{ padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)) !important }
+  .ts-q{ padding:14px 16px !important }
+  .ts-q .ts-p{ font-size:22px !important; line-height:1.45 !important }
+  .ts-q .ts-glyph{ font-size:76px !important }
+  .ts-q .ts-opt, .ts-q .ts-opt-pic{ min-height:68px !important }
+  .ts-q .ts-opt-pic .ts-opt-im{ font-size:32px !important }
+  .ts-q .ts-opt-pic .ts-opt-im svg{ width:32px !important; height:32px !important }
+  .ts-q .ts-opt-pic .ts-opt-tx{ font-size:21px !important }
+  .ts-q .ts-fb{ font-size:17px !important; margin-top:4px !important }
+  .ts-q .ts-hear{ min-height:42px !important; font-size:17px !important }
+}
