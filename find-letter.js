@@ -127,15 +127,17 @@
       var card = el('div', 'fl-card');
       /* v863: صورة الكلمة فوق والكلمة تحتها — بس لما تكون الصورة موجودة فعلًا.
          مفيش إيموجي ومفيش صورة على كارت واحد بس (ده كان بيفضح الإجابة). */
+      /* v865: مكان الصورة محجوز بمقاسه النهائي دايمًا. لو الصورة لسه مش موجودة
+         يبان مستطيل فاضي — ممنوع إيموجي أو حرف بديل (قرار المالك). */
       var _src = imgFor(word);
+      var picEl = el('div', 'fl-pic' + (_src ? '' : ' fl-pic-empty'));
       if (_src) {
-        var picEl = el('div', 'fl-pic');
         var im = document.createElement('img');
         im.src = _src; im.alt = '';
-        im.onerror = function () { try { picEl.parentNode && picEl.parentNode.removeChild(picEl); } catch (e) {} };
+        im.onerror = function () { try { im.parentNode && im.parentNode.removeChild(im); picEl.className = 'fl-pic fl-pic-empty'; } catch (e) {} };
         picEl.appendChild(im);
-        card.appendChild(picEl);
       }
+      card.appendChild(picEl);
 
       var wBox = el('div', 'fl-word');
       var txt = document.createTextNode(word);
@@ -195,6 +197,8 @@
         try { var _d = dots[doneCount - 1]; if (_d) _d.classList.add('on'); } catch (eDot) {}
         try { var _bs = el('span', 'fl-bigstar', '⭐'); card.appendChild(_bs); setTimeout(function () { try { card.removeChild(_bs); } catch (e) {} }, 950); } catch (eBs) {}
         left--;
+        /* v866: الإجابة واحدة — لما تتحل الخطوة تخلص والنقط التلاتة تولّع */
+        if (left <= 0) { try { dots.forEach(function (d) { d.classList.add('on'); }); } catch (eDots) {} }
         say.textContent = 'برافو! ده حرف ' + letter;
         praise();
         if (left <= 0) {
@@ -323,7 +327,22 @@
         if (boxH < 120) boxH = avail;
         var h = Math.floor((boxH - gap * (n - 1)) / n);
         h = Math.max(78, Math.min(190, h));
-        _cards.forEach(function (c) { c.style.height = h + 'px'; c.style.minHeight = h + 'px'; });
+        _cards.forEach(function (c) {
+          c.style.height = h + 'px'; c.style.minHeight = h + 'px';
+          /* v866: الصورة والكلمة بيتقاسوا من ارتفاع الكارت الفعلي — ممنوع أي عنصر
+             يطلع بره الكارت (كانت الصورة تغطي الكلمة على ٦٤٠). */
+          try {
+            var wEl = c.querySelector('.fl-word'), pEl = c.querySelector('.fl-pic');
+            if (wEl && pEl) {
+              var wf = Math.max(17, Math.min(34, Math.round(h * 0.27)));
+              var wordH = Math.round(wf * 1.32);
+              var pic = Math.max(30, h - wordH - 16 - 4);
+              wEl.style.setProperty('font-size', wf + 'px', 'important');
+              pEl.style.setProperty('width', pic + 'px', 'important');
+              pEl.style.setProperty('height', pic + 'px', 'important');
+            }
+          } catch (eSz) {}
+        });
         try { wrap.style.setProperty('--flh', h + 'px'); } catch (eV) {}
         /* v857: الموضع بيتقاس بعد ما الخط والـlayout يستقروا — الخط (Tajawal) بيتحمّل
            بعد أول رندر، فالكبسولة كانت بتتحسب على عرض كلمة قديم وتنزلق. */

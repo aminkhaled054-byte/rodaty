@@ -2427,3 +2427,8 @@ html body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-pic{
 html body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-pic img{
   width:100% !important; height:100% !important; object-fit:contain !important; border-radius:14px !important;
 }
+
+/* v865: مستطيل فاضي بمقاس الصورة النهائي لما الصورة لسه مش موجودة — مفيش إيموجي */
+body.in-lesson .step-card.step-pos .fl-pic.fl-pic-empty{
+  background:#FFF6E6 !important; border:1.5px dashed #E7CFA6 !important; border-radius:16px !important;
+}
