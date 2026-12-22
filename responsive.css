@@ -2161,3 +2161,16 @@ body.in-lesson .letter-page.writing-step .steps-lock{
     margin-left:0 !important; margin-right:0 !important;
   }
 }
+
+/* طبقة الحرف الكبيرة في كارت «اسمع» — الحرف في الصورة مرسوم صغير ومش مقروء */
+body.in-lesson .letter-page.listen-step .say-along .sa-bigletter{
+  flex:0 0 auto !important; align-self:center !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  font-family:"AppArabic","HubPlex","Noto Naskh Arabic",serif !important;
+  font-weight:900 !important; color:var(--c-0f4d34) !important;
+  font-size:clamp(96px, 16vh, 132px) !important; line-height:1 !important;
+  padding:0 4px !important; direction:rtl !important;
+}
+@media (min-width:700px){
+  body.in-lesson .letter-page.listen-step .say-along .sa-bigletter{ font-size:clamp(120px, 15vh, 168px) !important }
+}

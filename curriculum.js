@@ -1683,10 +1683,16 @@ const CURRICULUM = [
       var sw = host.querySelector('.steps');
       if (sw && sw.__finish) sw.__finish();
     }
-    /* ممنوع نجمة قبل آخر خطوة: كانت بتتدي عند إتمام خطوة ١. */
+    /* ممنوع نجمة قبل آخر خطوة — بس الزرار مايعدّيش بصمت.
+       قبل كده لو مؤشر الخطوات مش على الأخيرة كان بيرجع من غير أي حاجة: الطفل
+       يخلّص الدرس، الدرس مايتسجلش «متعلّم»، والدرس اللي بعده يفضل مقفول
+       (البانر يفضل يقول «خلّص اللي قبله»). دلوقتي بنقفل الخطوات الناقصة ونكمّل. */
     try {
       var _swq = host && host.querySelector ? host.querySelector('.steps') : null;
-      if (_swq && _swq.__cur && _swq.__len && _swq.__cur() < _swq.__len() - 1) return;
+      if (_swq && _swq.__cur && _swq.__len && _swq.__cur() < _swq.__len() - 1) {
+        try { if (_swq.__finish) _swq.__finish(); } catch (eFin) {}
+        try { if (_swq.__complete) for (var _si = 0; _si < _swq.__len(); _si++) _swq.__complete(_si); } catch (eCmp) {}
+      }
     } catch (eSW) {}
     if (btn && btn.__done) return;      /* مرة واحدة بس لكل فتحة درس */
     if (btn) btn.__done = true;
@@ -2378,6 +2384,13 @@ const CURRICULUM = [
     var listenNote = el('div', 'step-note', 'اسمع من الكبير اللي جنبك');
     listenNote.style.display = 'none';
     /* في دروس الحروف الصورة المختومة بتقول كل حاجة — السطر التوضيحي كان بيتقطع تحت الزرار */
+    /* الحرف جوّه صورة «اسمع» مرسوم صغير (شرطة في الركن) — الطفل لازم يشوفه كبير.
+       طبقة حرف نصية كبيرة جنب الصورة، بنفس الحرف وبخط عربي واضح. */
+    try {
+      if (!/^pre-/.test(String(ls.id || '')) && ch) {
+        sayAlong.appendChild(el('div', 'sa-bigletter', String(ch)));
+      }
+    } catch (eBL) {}
     var hasStampedPic = !!(picId && sayAlong.querySelector('.pre-ill.has-letter-img'));
     if (hasStampedPic) { listenNote.style.display = 'none'; listenNote.setAttribute('aria-hidden', 'true'); }
     var hitKey = null, autoPlayed = false;
