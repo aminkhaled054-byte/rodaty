@@ -105,7 +105,7 @@
       '.ts-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:6px}',
       /* الهمزة بتطلع فوق الصندوق: ارتفاع السطر 1.05 (88px) والحبر محتاج 117px،
          فأعلى العنصر كان واقع على حد الكارت والهمزة بتتقص. سطر أطول + overflow ظاهر. */
-      '.ts-glyph{display:flex;align-items:center;justify-content:center;font-family:"LetterAmiri","HubAmiri",serif;font-weight:700;font-size:80px;line-height:1.5;color:#1F5D50;margin:2px 0 6px;overflow:visible;padding:2px 0 4px}',
+      '.ts-glyph{display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:900;font-size:76px;line-height:1.35;color:#1F5D50;margin:2px 0 6px;overflow:visible;padding:2px 0 4px}',
       '.ts-tile{position:relative;min-height:104px;border-radius:18px;border:2px solid #E4D8C3;background:#FFF9EE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-family:inherit;font-weight:800;color:#243B34;margin:0}',
       '.ts-tile .ts-tile-tx{font-size:34px;line-height:1.1;text-align:center}',
       '.ts-tile .ts-tile-tx.sm{font-size:17px;line-height:1.25}',

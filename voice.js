@@ -47,6 +47,26 @@ const Voice = (function () {
      متتاليين لنفس المفتاح (١٧ مللي بينهم) والطفل بيسمع أول مقطع مرتين. */
   var _lastStart = { key: '', t: 0, audio: null };
 
+  /* «الصوت مش جاهز» — قبل كده أي مفتاح ناقص أو خطأ تحميل كان بيسيب الطفل في صمت
+     تام: play() بترجع false ومفيش أي حاجة على الشاشة. دلوقتي الحالة بتبان. */
+  var _toastEl = null, _toastT = 0;
+  function notReady() {
+    try {
+      if (!_toastEl) {
+        _toastEl = document.createElement('div');
+        _toastEl.className = 'voice-toast';
+        _toastEl.setAttribute('role', 'status');
+        _toastEl.setAttribute('dir', 'rtl');
+        document.body.appendChild(_toastEl);
+      }
+      _toastEl.textContent = '🔇 الصوت مش جاهز — جرّب تاني';
+      _toastEl.classList.add('is-on');
+      clearTimeout(_toastT);
+      _toastT = setTimeout(function () { try { _toastEl.classList.remove('is-on'); } catch (e) {} }, 2600);
+    } catch (e) {}
+  }
+  window.__voiceNotReady = notReady;
+
   function play(key, opts) {
     opts = opts || {};
     try {
@@ -58,7 +78,7 @@ const Voice = (function () {
     } catch (eD) {}
     if (window.Sound && !Sound.isEnabled()) { if (opts.onEnd) opts.onEnd(); return Promise.resolve(false); }
     return loadIndex().then(function (ix) {
-      if (!ix[key]) { if (opts.onEnd) opts.onEnd(); return false; }
+      if (!ix[key]) { if (!opts.silent) notReady(); if (opts.onEnd) opts.onEnd(); return false; }
       return new Promise(function (res) {
         var done = false;
         function finish(ok) {
@@ -80,7 +100,7 @@ const Voice = (function () {
             if (opts.onStart) { try { opts.onStart(a); } catch (e) {} }
           }, { once: true });
           a.onended = function () { finish(true); };
-          a.onerror = function () { finish(false); };
+          a.onerror = function () { if (!opts.silent) notReady(); finish(false); };
           try { _lastStart = { key: key, t: performance.now(), audio: a }; } catch (eLS) {}
           var pr = a.play();
           /* لو التشغيل اتقطع (AbortError من stop() بتاع كليب تاني) السلسلة تكمّل مش تقف */

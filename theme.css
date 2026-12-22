@@ -2063,3 +2063,13 @@ body.in-lesson .writing-step .steps-body,
 .game-title{ font-size:var(--fs-md); font-weight:900; color:var(--ink) }
 .game-prompt{ font-size:var(--fs-base); font-weight:800; color:var(--ink) }
 .game-label{ font-size:var(--fs-sm); font-weight:700; color:var(--ink-soft) }
+
+/* «الصوت مش جاهز» — حالة مرئية بدل السكوت التام لما الكليب ناقص أو فشل تحميله */
+.voice-toast{
+  position:fixed; left:50%; bottom:calc(150px + env(safe-area-inset-bottom, 0px)); transform:translate(-50%, 12px);
+  background:#3a2b1c; color:#fff7ec; font-family:inherit; font-weight:800; font-size:15px;
+  padding:10px 16px; border-radius:999px; box-shadow:0 10px 26px rgba(0,0,0,.28);
+  opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:9999;
+  max-width:86vw; text-align:center;
+}
+.voice-toast.is-on{ opacity:1; transform:translate(-50%, 0) }
