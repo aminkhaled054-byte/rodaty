@@ -2592,7 +2592,7 @@ const CURRICULUM = [
           if (!t || _won895) return;
           if (!step2 || !step2.offsetParent || step2.getBoundingClientRect().height < 20) return;
           if (/اسمع/.test(t.textContent || '')) return;
-          if (_pct895() >= 40) {
+          if (_pct895() >= 90) {
             _fin895();
             setTimeout(function () { try { if (!t.disabled) t.click(); } catch (eC) {} }, 90);
           }
