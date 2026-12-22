@@ -2781,7 +2781,7 @@ const CURRICULUM = [
         try {
           var _gFind = ls.game && ls.game.find;
           if (_gFind && _gFind.answer) {
-            var _gq = 'فين حرف «' + _gFind.answer + '»؟';
+            var _gq = 'دوس على حرف «' + _gFind.answer + '»';
             var _gword = (window.LETTER_WORDS || {})[_gFind.answer];
             var _gq2 = _gword ? String(_gword.w) : '';
             var _kept = qs.filter(function (q) {
@@ -2908,7 +2908,7 @@ const CURRICULUM = [
                 host.innerHTML = '';
                 var sm = el('div', 'lesson-sum');
                 sm.appendChild(el('div', 'sum-letter', String(ch)));
-                sm.appendChild(el('div', 'sum-t', 'خلصت درس حرف ' + (({ 'أ': 'الألف' })[ch] || ch)));
+                sm.appendChild(el('div', 'sum-t', 'خلصت درس «' + (({ 'أ': 'الألف', 'ا': 'الألف' })[ch] || (window.letterName && window.letterName(ch)) || ch) + '»'));
                 sm.appendChild(el('div', 'sum-stars', 'نجومك: ' + arN(_tot)));
                 var goN = el('button', 'btn sun wide sum-go', 'كمّل للدرس اللي بعده');
                 goN.type = 'button';
@@ -3056,7 +3056,7 @@ const CURRICULUM = [
             head.classList.add('is-try');
             try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e1) {}
             setTimeout(function () {
-              try { if (head.textContent === HINT_TXT) { head.classList.remove('is-try'); head.textContent = 'فين حرف «' + ch + '»؟'; } } catch (e2) {}
+              try { if (head.textContent === HINT_TXT) { head.classList.remove('is-try'); head.textContent = 'دوس على حرف «' + ch + '»'; } } catch (e2) {}
             }, 2200);
           } catch (e0) {}
         });
@@ -3069,7 +3069,7 @@ const CURRICULUM = [
           opts = opts.slice().sort(function () { return Math.random() - 0.5; });
           field.innerHTML = '';
           try { head.classList.remove('is-try'); } catch (eHt) {}
-          head.textContent = 'فين حرف «' + ch + '»؟';
+          head.textContent = 'دوس على حرف «' + ch + '»';
           opts.forEach(function (L, k) {
             var b = el('button', 'balloon'); b.setAttribute('data-letter', String(L)); b.setAttribute('aria-label', String(L)); b.appendChild(letterGlyph(String(L)));
             b.type = 'button';

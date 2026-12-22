@@ -358,7 +358,7 @@ var Game = (function () {
         'غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء' };
       var nmL = ARNAME[baseLetter(target.ch)] || ('حرف ' + target.ch);
       p.appendChild(el('div', 'q', isNum ? 'اسمع الرقم واضغط عليه'
-        : (picRound ? String(tgtWord.w) : ('فين حرف «' + target.ch + '»؟'))));
+        : (picRound ? String(tgtWord.w) : ('دوس على حرف «' + target.ch + '»'))));
       /* سؤال حرف = حروف بس: مفيش صورة كلمة جوه سؤال الحرف */
       var W = (window.LETTER_WORDS || {})[target.ch];
       /* جولة الصور: الكارت بيوري الكلمة نص بس — لو حطّينا صورة الإجابة فوق
@@ -366,7 +366,7 @@ var Game = (function () {
 
       /* خريطة نص السؤال → مفتاح الكليب (assets/sounds/all-required.json) */
       function findQKey(ch, cb) {
-        var want = 'فين حرف «' + ch + '»؟';
+        var want = 'دوس على حرف «' + ch + '»';
         if (window.__FINDQ) return cb(window.__FINDQ[want] || null);
         var done = function (m) { window.__FINDQ = m || {}; cb(window.__FINDQ[want] || null); };
         try {
