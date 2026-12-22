@@ -136,7 +136,10 @@
     } catch (eSpk) {}
     /* v870: «خلّص الدرس» مقفول لحد ما الطفل يدوس الصح */
     var _footBtn = null;
+    /* v897: عدّادات تشخيصية — إثبات من الكود إن مفيش loop (مش من السحب) */
+    try { window.__lockDiag = window.__lockDiag || { mut: 0, calls: 0, long: 0, t0: Date.now() }; } catch (eDg0) {}
     var _lockFoot = function () {
+      try { window.__lockDiag.calls++; } catch (eDg1) {}
       try {
         /* القفل يخصّ خطوة اللعبة بس — مش أي خطوة تانية في الدرس */
         var _g = wrap;
@@ -173,6 +176,7 @@
     try {
       var _moBusy = false, _moTimer = null;
       var _mo = new MutationObserver(function () {
+        try { window.__lockDiag.mut++; } catch (eDg2) {}
         if (_moBusy) return;
         _moBusy = true;
         try { _mo.disconnect(); } catch (eD1) {}
@@ -185,6 +189,22 @@
       });
       _mo.observe(document.querySelector('.steps') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class'] });
       setTimeout(function () { try { _mo.disconnect(); } catch (eD3) {} }, 120000);
+      /* أطول مهمة على الـmain thread + طبع كل ثانية */
+      try {
+        if (window.PerformanceObserver) {
+          var _po = new PerformanceObserver(function (l) {
+            l.getEntries().forEach(function (e) { if (e.duration > window.__lockDiag.long) window.__lockDiag.long = Math.round(e.duration); });
+          });
+          try { _po.observe({ entryTypes: ['longtask'] }); } catch (ePo) {}
+        }
+      } catch (ePo2) {}
+      var _dgIv = setInterval(function () {
+        try {
+          var d = window.__lockDiag; var sec = ((Date.now() - d.t0) / 1000).toFixed(0);
+          console.log('[lockdiag] sec=' + sec + ' mut=' + d.mut + ' calls=' + d.calls + ' mutPerSec=' + (d.calls / Math.max(1, +sec)).toFixed(1) + ' longestTask=' + d.long + 'ms');
+          if (+sec > 120) clearInterval(_dgIv);
+        } catch (eDg3) { clearInterval(_dgIv); }
+      }, 1000);
     } catch (eMo) {}
     setTimeout(function () { try { clearInterval(_footIv); _lockFoot(); } catch (eIv) {} }, 20000);
     var left = 1, doneCount = 0;
