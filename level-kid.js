@@ -132,6 +132,30 @@
     }
     return false;
   }
+  /* كارت المحتوى اللي الفقاعة لازم تقعد جوّه (كارت السؤال في الاختبار).
+     أمين ٢٢/١٢: «جوّه الكارت بمسافة ١٢px من الحرف — مش طالعة بره». */
+  function cardBox() {
+    var qs = ['.ts-q', '.ts-cel', '.mic-card', '.tp-card'];
+    for (var i = 0; i < qs.length; i++) {
+      var e = document.querySelector(qs[i]);
+      if (!e) continue;
+      var rr = e.getBoundingClientRect();
+      if (rr.width > 80 && rr.height > 40) return rr;
+    }
+    return null;
+  }
+  function clampInCard(left, top, bw, bh) {
+    var c = cardBox();
+    if (!c) return left;
+    if (!(top + bh > c.top + 2 && top < c.bottom - 2)) return left;   /* مش في نفس الشريط الرأسي */
+    /* نصلّح بس لما الفقاعة بتعدّي حرف الكارت (داخل/خارج). لو هي أصلًا بره
+       الكارت خالص (شاشة عريضة والكارت في النص) تفضل جنب الشخصية زي ما هي. */
+    var straddle = (left < c.left && left + bw > c.left + 2) || (left < c.right - 2 && left + bw > c.right);
+    if (!straddle) return left;
+    var minL = c.left + 12, maxL = c.right - 12 - bw;
+    if (maxL < minL) return Math.round(minL);
+    return Math.round(Math.max(minL, Math.min(left, maxL)));
+  }
   function placeBubble() {
     if (!box || !bub) return;
     var r = box.getBoundingClientRect();
@@ -182,8 +206,10 @@
         /* مساحة أقل من ١٢٠px: فوق بلوك الاختيارات بدل ما تركب عليه */
         bub.style.maxWidth = 'min(300px, calc(100vw - 24px))';
         bub.classList.add('on-top');
-        bub.style.left = Math.round(Math.max(8, Math.min(r.left, vw - bw - 8))) + 'px';
-        bub.style.top = Math.round(Math.max(floorY, optTop - bh - 10)) + 'px';
+        var _t1 = Math.round(Math.max(floorY, optTop - bh - 10));
+        var _w1 = bub.offsetWidth || bw;
+        bub.style.left = clampInCard(Math.max(8, Math.min(r.left, vw - _w1 - 8)), _t1, _w1, bh) + 'px';
+        bub.style.top = _t1 + 'px';
         return;
       }
     }
@@ -235,7 +261,8 @@
       if (pick.top < floorY) pick.top = floorY;
     } catch (eGd) {}
     bub.classList.add(pick.cls);
-    bub.style.left = Math.round(pick.left) + 'px';
+    var _w2 = bub.offsetWidth || bw;
+    bub.style.left = clampInCard(Math.round(pick.left), Math.round(pick.top), _w2, bh) + 'px';
     bub.style.top = Math.round(pick.top) + 'px';
   }
   function show(opts) {
