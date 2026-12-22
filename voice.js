@@ -75,7 +75,9 @@ const Voice = (function () {
   window.wrongStrip = function (pressedLabel, correctLabel, isLetter) {
     var P = String(pressedLabel == null ? '' : pressedLabel).trim();
     var C = String(correctLabel == null ? '' : correctLabel).trim();
-    var kind = isLetter === false ? '' : 'حرف ';
+    /* مفيش كلمة «حرف»: الصوت المسجّل بيقول «وإحنا بندور على» + اسم الحرف،
+       فالنص لازم يقول نفس الكلام بالحرف. */
+    var kind = '';
     if (!P && !C) return 'غلط — جرّب تاني';
     if (!P) return 'غلط — وإحنا بندور على ' + kind + '«' + C + '»';
     if (!C) return 'غلط — ده ' + kind + '«' + P + '»';

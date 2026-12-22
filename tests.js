@@ -531,7 +531,7 @@
             /* نص واحد لكل الشاشات — مفيش مدح على إجابة غلط، ومفيش wrong_feedback من البنك */
             fb.textContent = (window.wrongStrip)
               ? window.wrongStrip(label, q.answer, _isNameWrong)
-              : ('غلط — ده ' + (_isNameWrong ? 'حرف ' : '') + '«' + String(label) + '»، وإحنا بندور على ' + (_isNameWrong ? 'حرف ' : '') + '«' + String(q.answer) + '»');
+              : ('غلط — ده «' + String(label) + '»، وإحنا بندور على «' + String(q.answer) + '»');
             /* الاختيار الغلط يبان غلط: أحمر + علامة ✗ + مش باهت */
             try {
               b.classList.add('is-wrong');

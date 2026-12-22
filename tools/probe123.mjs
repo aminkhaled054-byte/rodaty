@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer-core';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const BASE='https://hamza.187-127-85-232.sslip.io';
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:1,isMobile:true,hasTouch:true});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,120)));
+await p.goto(BASE+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(3000);
+// ضيف
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف/.test(x.innerText||''));if(b)b.click();}); await sleep(1500);
+await p.evaluate(()=>{try{App.state.learned['dars_kg1-ar-let-01']=true}catch(e){}; location.hash='#/bridge/kg1-ar-let-01';}); await sleep(3000);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/العب|اللعبة/.test(x.textContent||''));if(b)b.click();}); await sleep(3500);
+const ver=await p.evaluate(()=>({app:window.APP_VER||null,hash:location.hash,round:(document.body.innerText.match(/جولة\s*\S+\s*من\s*\S+/)||[''])[0]}));
+console.log('LIVE_VER',JSON.stringify(ver));
+await p.evaluate(()=>{const els=[...document.querySelectorAll('button,.opt,.tile')].filter(e=>/^[\u0621-\u064A]$/.test(e.textContent.trim()));const w=els.find(e=>e.textContent.trim()!=='أ');if(w)w.click();});
+await sleep(2500);
+const s=await p.evaluate(()=>{const f=document.querySelector('.play-fb');const r=f?f.getBoundingClientRect():null;
+  return {strip:(f&&f.textContent)||'',found:!!f,visible:!!(r&&r.width>0&&r.height>0),rect:r?[Math.round(r.width),Math.round(r.height),Math.round(r.top)]:null,app:window.APP_VER||null}});
+console.log('LIVE_GAME_STRIP',JSON.stringify(s));
+await p.screenshot({path:'/tmp/live-game-strip-390.png'});
+await br.close();

@@ -2824,7 +2824,7 @@ const CURRICULUM = [
                   var _st = rv.querySelector('.rv-wrong');
                   if (!_st) { _st = el('div', 'rv-wrong'); rv.appendChild(_st); }
                   _st.textContent = (window.wrongStrip) ? window.wrongStrip(o2, _rvCh, true)
-                    : ('غلط — ده حرف «' + o2 + '»، وإحنا بندور على حرف «' + _rvCh + '»');
+                    : ('غلط — ده «' + o2 + '»، وإحنا بندور على «' + _rvCh + '»');
                 } catch (eW2) {}
                 if (window.Sound) Sound.sfx.softWrong();
                 try {
