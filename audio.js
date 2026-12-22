@@ -19,6 +19,12 @@ const Sound = (function () {
 
   function tone(freq, dur, delay, type, vol) {
     if (!enabled) return;
+    /* v939: ممنوع أي نغمة مولّدة جوه الدرس — أمين: «أصوات غريبة مش أصواتنا».
+       كليبات assets/sfx و assets/sounds بتفضل شغالة. سطر واحد بيقفل الـ٣١ نداء. */
+    try {
+      var b = document.body;
+      if (b && (b.hasAttribute('data-dars') || b.classList.contains('dars-mode') || b.classList.contains('in-lesson'))) return;
+    } catch (e0) {}
     var c = ensureCtx(); if (!c) return;
     var t0 = c.currentTime + (delay || 0);
     var osc = c.createOscillator();
@@ -65,7 +71,9 @@ const Sound = (function () {
     /* bad = إجابة غلط (٣٥ موقع كلهم إجابات). بقت نفس «حاول تاني» الناعم —
        كانت موجة سنّ منشار حادة، والطفل بيسمعها كصوت عطل مش تشجيع. */
     bad: wrongVoice,
-    win: function () { tone(523, 0.12, 0); tone(659, 0.12, 0.1); tone(784, 0.12, 0.2); tone(1046, 0.3, 0.3); }
+    win: function () { tone(523, 0.12, 0); tone(659, 0.12, 0.1); tone(784, 0.12, 0.2); tone(1046, 0.3, 0.3); },
+    /* v939: كان مفيش lock في الكائن — النداء كان بياخد tap (نغمة) بدل ما يبقى ساكت */
+    lock: function () {}
   };
 
   /* ---- أصوات الواجهة (ملفات ogg مسجّلة، مفيش حقوق) ---- */
