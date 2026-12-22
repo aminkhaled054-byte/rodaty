@@ -4231,14 +4231,25 @@ const CURRICULUM = [
       } catch (eFC) {}
     }
 
-    if (Array.isArray(ls.games) && ls.games.length && window.startGame) {
-      ls.games.slice(0, 2).forEach(function (gm) {
+    /* مفاتيح اللعبة: من ls.games، ولو فاضي ومن ls.game (دروس الحروف كلها
+       عندها game:{trace,find,build} ومفيش games — فكانت بتطلع من غير لعبة). */
+    var _gameKeys = [], _gameDerived = false;
+    if (Array.isArray(ls.games) && ls.games.length) {
+      ls.games.slice(0, 2).forEach(function (gm) { if (gm && gm.key) _gameKeys.push(gm.key); });
+    } else if (ls.game && typeof ls.game === 'object') {
+      ['find', 'build'].forEach(function (k) { if (ls.game[k]) _gameKeys.push(k); });   /* trace مش لعبة startGame */
+      _gameDerived = true;
+    }
+    if (_gameKeys.length && window.startGame) {
+      _gameKeys.forEach(function (_gk) {
+        var gm = { key: _gk };
         if (!gm || !gm.key) return;
         if (gm.key === 'countTap') return;   /* لعبة العدّ ليها خطوتها الخاصة تحت */
         var box = el('div', 'step-card');
         var h = el('div', 'ge-host');
         box.appendChild(h);
         var mounted = false;
+        try { if (_gameDerived && !box.querySelector('.step-h')) { var _gh = el('div', 'step-h', 'العب'); box.insertBefore(_gh, box.firstChild); } } catch (eGH) {}
         box.__mount = function () {
           if (mounted) return;
           mounted = true;
@@ -4247,6 +4258,9 @@ const CURRICULUM = [
              كانت بترجع لكروت الحروف. بنحطها هنا قبل التشغيل. */
           try {
             if (gm.key === 'memWords' && ls.game && ls.game.verse) window.__lessonGame = { kind: 'verse', data: ls.game.verse };
+            /* لعبة الحرف: بياناتها من الدرس نفسه (حرفه/كلمته) مش حرف عشوائي */
+            if (gm.key === 'find' && ls.game && ls.game.find) window.__lessonGame = { kind: 'find', data: ls.game.find, back: null };
+            if (gm.key === 'build' && ls.game && ls.game.build) window.__lessonGame = { kind: 'build', data: ls.game.build };
           } catch (eLG) {}
           try { window.startGame(gm.key, h, function () { finishCard(box); }); } catch (e) {}
         };
