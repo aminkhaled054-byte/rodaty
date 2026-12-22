@@ -2105,9 +2105,10 @@ body.in-lesson .letter-page .step-node.step-card{ margin-top:0 !important; margi
    بين السطور (مش تصغير الخط) بيخلّيها تدخل من غير سكرول. */
 @media (max-width: 430px){
   body.in-lesson .letter-page .blk-lines .bl-line{ line-height:1.18 !important }
-  body.in-lesson .letter-page .blk-lines .bl-line:nth-child(1){ font-size:34px !important }
-  body.in-lesson .letter-page .blk-lines .bl-line:nth-child(2){ font-size:26px !important }
-  body.in-lesson .letter-page .blk-lines .bl-line:nth-child(3){ font-size:20px !important }
+  /* الحرف في خطوة «شوف الحرف في الكلمات» كان ٩×٤٠px جوّه كارت ٣٣٠ — مش بيتشاف */
+  body.in-lesson .letter-page .blk-lines .bl-line:nth-child(1){ font-size:76px !important; line-height:1.05 !important }
+  body.in-lesson .letter-page .blk-lines .bl-line:nth-child(2){ font-size:44px !important }
+  body.in-lesson .letter-page .blk-lines .bl-line:nth-child(3){ font-size:28px !important }
   body.in-lesson .letter-page .wchip{ font-size:14px !important; padding:6px 9px !important }
   body.in-lesson .letter-page .step-card > .blk{ margin-top:4px !important; margin-bottom:4px !important }
   body.in-lesson .letter-page .step-pos{ padding:6px 8px !important }
@@ -2118,10 +2119,15 @@ body.in-lesson .letter-page .step-node.step-card{ margin-top:0 !important; margi
 
 /* خطوة «اكتب»: سطر «فاضل: …» كان بيقع تحت الشريط السفلي (y≈750 في شاشة ٨٤٤،
    والشريط بيبدأ ٧٠٢) فكان مقطوع. بنطلّعه فوق اللوحة بـorder بدل ما نحرّكه بالماوس. */
+/* كان order:-1 (فوق اللوحة) وده طلّعه فوق شرايط «من الأول / حرف الألف / خطوة ٣ من ٤».
+   الترتيب الصح: شرايط ← «فاضل: …» ← اللوحة ← الشريط السفلي. */
+body.in-lesson .letter-page.writing-step .steps-dots{ order:0 !important }
 body.in-lesson .letter-page.writing-step .steps-lock{
-  order:-1 !important; position:static !important; flex:0 0 auto !important;
-  margin:0 0 4px !important; padding:0 10px !important;
+  order:1 !important; position:static !important; flex:0 0 auto !important;
+  margin:2px 0 4px !important; padding:0 10px !important;
 }
+body.in-lesson .letter-page.writing-step .steps-body{ order:2 !important }
+body.in-lesson .letter-page.writing-step .steps-foot{ order:3 !important }
 @media (max-width:430px){
   body.in-lesson .letter-page.writing-step .tp-box{ max-height:min(40vh,300px) !important; min-height:170px !important }
 }

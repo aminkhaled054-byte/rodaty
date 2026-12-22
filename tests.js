@@ -84,8 +84,9 @@
       '.ts-opt.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}',
       '.ts-opt.try{background:#FEF3F2;border-color:#F5C2BC;color:#9B3B30}',
       '.ts-opt.try:disabled,.ts-opt.is-wrong:disabled{opacity:1;border-color:#E4572E;border-width:2.5px;background:#FDE7E2;color:#8A2B12}',
-      '.ts-opt.is-wrong{background:#FDE7E2;border-color:#E4572E;border-width:2.5px;color:#8A2B12}',
-      '.ts-fb{font-size:13.5px;font-weight:800;color:#9B3B30;text-align:center;min-height:18px}',
+      '.ts-opt.is-wrong{background:#FDE7E2;border-color:#E4572E;border-width:2.5px;color:#8A2B12;position:relative}',
+      '.ts-x{position:absolute;top:2px;inset-inline-start:4px;width:18px;height:18px;border-radius:50%;background:#E4572E;color:#fff;font-size:12px;line-height:18px;text-align:center;font-weight:900}',
+      '.ts-fb{font-size:15.5px;font-weight:900;color:#8A2B12;text-align:center;min-height:20px;line-height:1.45;padding:6px 4px 0}',
       '.ts-fb.ok{color:#166534}',
       '.ts-res{background:#FFFDF8;border:1.5px solid #EFE6D6;border-radius:16px;padding:16px;text-align:center}',
       '.ts-res .big{font-size:34px;font-weight:800;color:#0F766E}',
@@ -535,7 +536,12 @@
             try {
               b.classList.add('is-wrong');
               b.style.opacity = '1';
-              if (!/✗/.test(b.textContent)) b.textContent = '✗ ' + b.textContent;
+              /* العلامة في ركن الكارت — مش جوه السطر (كانت بتقلب المحتوى أفقي) */
+              if (!b.querySelector('.ts-x')) {
+                var _x = el('span', 'ts-x', '✗');
+                _x.setAttribute('aria-hidden', 'true');
+                b.appendChild(_x);
+              }
             } catch (eWS) {}
             /* غلط ⇒ الأول كليب الحرف اللي الطفل داس عليه، وبعده «جرّب تاني».
                قبل كده ui-wrong كان بيشتغل فورًا فبيقطع نطق الحرف. */

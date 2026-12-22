@@ -254,6 +254,10 @@
     wrap.__extra = extra;
     wrap.__foot = foot;
     wrap.__done = function (i) { return !!done[i]; };
+    /* خطّاف اختبار داخلي: يفتح خطوة برقمها من غير المرور بالمايك/التتبع.
+       مش ميزة للمستخدم ومفيش أي زرار بيستخدمه. */
+    wrap.__show = function (i) { try { show(i); } catch (eSh) {} };
+    try { window.__lessonSteps = wrap; } catch (eLS2) {}
     wrap.__count = function () { return steps.length; };
     /* إضافة خطوة جديدة بعد البناء (بتستخدمها خطوات التمهيدي: كلمة+صورة وصفحة الكتاب)
        بتتسجّل جوه قايمة الخطوات نفسها، فبتتخفي/تظهر مع «التالي» زي أي خطوة، وبتاخد نقطة. */
