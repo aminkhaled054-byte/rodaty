@@ -1,0 +1,14 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10033';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+await bootGuest(p,BASE); await sleep(1500);
+await p.evaluate(()=>{ window.__log=[]; const o=window.Voice.play.bind(window.Voice); window.Voice.play=function(k,op){ window.__log.push(k); return o(k,op); }; });
+await p.evaluate(()=>{location.hash='#/bridge/kg1-ar-let-01';}); await sleep(3000);
+console.log('BRIDGE_LOG', JSON.stringify(await p.evaluate(()=>window.__log)));
+await br.close(); srv.kill();

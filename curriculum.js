@@ -2910,6 +2910,8 @@ const CURRICULUM = [
                 sm.appendChild(el('div', 'sum-letter', String(ch)));
                 sm.appendChild(el('div', 'sum-t', 'خلصت درس «' + (({ 'أ': 'الألف', 'ا': 'الألف' })[ch] || (window.letterName && window.letterName(ch)) || ch) + '»'));
                 sm.appendChild(el('div', 'sum-stars', 'نجومك: ' + arN(_tot)));
+                /* نهاية الدرس: كليب الانتقال المسجّل (كان موجود ومش مستخدم) */
+                try { if (window.Voice && Voice.has && Voice.has('line-lessondone')) Voice.play('line-lessondone'); } catch (eLD) {}
                 var goN = el('button', 'btn sun wide sum-go', 'كمّل للدرس اللي بعده');
                 goN.type = 'button';
                 goN.onclick = function (ev) {

@@ -235,6 +235,8 @@
     next.onclick = function (e) {
       e.preventDefault();
       if (!done[cur]) { refresh(); return; }        /* مفيش تخطي: لازم شرط الخطوة */
+      /* صوت الانتقال — كان ساكت تمامًا */
+      try { if (window.Voice && Voice.has && Voice.has('ui-next')) Voice.play('ui-next'); } catch (eNX) {}
       try { wrap.__touched = true; } catch (eT) {}
       if (cur < steps.length - 1) { show(cur + 1); return; }
       if (opts.onLast) opts.onLast();               /* آخر خطوة: الطفل هو اللي بيخلّص بنفسه */

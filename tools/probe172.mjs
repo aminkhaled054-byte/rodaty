@@ -1,0 +1,25 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10032';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,100)));
+await bootGuest(p,BASE); await sleep(1500);
+await p.evaluate(()=>{ window.__log=[]; const o=window.Voice.play.bind(window.Voice); window.Voice.play=function(k,op){ window.__log.push(k); return o(k,op); }; });
+await p.evaluate(()=>{location.hash='#/dars/kg1-ar-letters/0';}); await sleep(3500);
+await p.evaluate(()=>{ try{ const w=window.__lessonSteps; const n=w.__count(); for(let k=0;k<n;k++){ try{w.__complete(k);}catch(e){} } w.__show(n-1); }catch(e){} });
+await sleep(1500);
+const btns=await p.evaluate(()=>[...document.querySelectorAll('button')].map(b=>({t:b.textContent.trim().slice(0,18),d:b.disabled,cls:b.className.slice(0,20)})).filter(b=>b.t));
+console.log('BTNS', JSON.stringify(btns).slice(0,600));
+await p.evaluate(()=>{ window.__log=[]; const b=[...document.querySelectorAll('.steps-next')].find(x=>!x.disabled); if(b) b.click(); });
+await sleep(1200);
+console.log('NEXT_LOG', JSON.stringify(await p.evaluate(()=>window.__log)));
+// خلّص الدرس
+await p.evaluate(()=>{ window.__log=[]; const b=[...document.querySelectorAll('button')].find(x=>/خلّص الدرس|خلصت/.test(x.textContent)); if(b) b.click(); });
+await sleep(2000);
+console.log('DONE_LOG', JSON.stringify(await p.evaluate(()=>window.__log)));
+await br.close(); srv.kill();

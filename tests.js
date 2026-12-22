@@ -758,6 +758,8 @@
     lessons().forEach(function (L) { if (L.lesson_id === lessonId) t = L.title || lessonId; });
     var n = byLesson(lessonId).length;
     var s = el('div', 'screen br-screen');
+    /* وصلنا لآخر الدرس: كليب الانتقال المسجّل (كان موجود ومش مستخدم) */
+    try { if (window.Voice && Voice.has && Voice.has('line-lessondone')) setTimeout(function () { try { Voice.play('line-lessondone'); } catch (e0) {} }, 250); } catch (eLD2) {}
     var card = el('div', 'br-card');
     var m = el('div', 'br-mascot');
     try { if (window.Mascot && Mascot.big) m.appendChild(Mascot.big(96)); } catch (eM) {}
