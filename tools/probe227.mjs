@@ -33,7 +33,7 @@ const st=await p.evaluate(()=>{
   return {game:1,cards,targets:t.length,minTouch:Math.min(...t.map(x=>Math.min(x[0],x[1]))),
     gameTop:Math.round(r.top), gameH:Math.round(r.height), gameBottom:Math.round(r.bottom), tabTop:Math.round(tabTop),
     gapBelow:Math.round(tabTop-r.bottom), deadAbove:deadTop, scrollExtra:scrolls.length?Math.max(...scrolls):0,
-    vh:innerHeight, nextDisabled:document.querySelector('.steps-next')?.disabled};
+    vh:innerHeight, nextDisabled:document.querySelector('.steps-next')?.disabled, fit:window.__flFit||null, lock:document.querySelector('.steps-lock')?.textContent.trim()};
 });
 console.log('STATE '+JSON.stringify(st));
 await p.evaluate(()=>{ window.scrollTo(0,0); [...document.querySelectorAll('.steps-body,.steps,.screen,main')].forEach(e=>e.scrollTop=0); });

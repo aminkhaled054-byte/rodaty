@@ -19,6 +19,15 @@
     for (var k in M) { if (Object.prototype.hasOwnProperty.call(M, k) && bare(k) === b) return M[k]; }
     return '';
   }
+  var WORD_IMG = {      /* كلمة (بدون تشكيل) → رسمة مائية من أصولنا */
+    'اسد': 'assets/img/words/asad.webp',
+    'سال': 'assets/img/words/saal.webp',
+    'قرا': 'assets/img/words/qaraa.webp'
+  };
+  function imgFor(word) {
+    var b = bare(word);
+    return WORD_IMG[b] || '';
+  }
   function speak(text) {
     try {
       if (!window.speechSynthesis) return;
@@ -61,9 +70,10 @@
 
     var wrap = el('div', 'fl-game');
     var bar = el('div', 'fl-bar');
-    var stars = el('div', 'fl-stars');
+    var stars = el('div', 'fl-prog');
     bar.appendChild(el('div', 'fl-title', 'دوّر على حرف ' + letter));
     bar.appendChild(stars);
+    var dots = words.map(function () { var d = el('span', 'fl-dot'); stars.appendChild(d); return d; });
     wrap.appendChild(bar);
     var say = el('div', 'fl-say', 'دوس على حرف ' + letter + ' جوّه الكلمة');
     wrap.appendChild(say);
@@ -71,12 +81,22 @@
     var cardsBox = el('div', 'fl-cards');
 
     var left = words.length, doneCount = 0;
+    var placers = [];
 
     words.forEach(function (word) {
       var card = el('div', 'fl-card');
       var p = pic(word);
       var picEl = el('div', 'fl-pic');
-      if (p && /^\s*</.test(p)) { try { picEl.innerHTML = p; } catch (e) {} }
+      var _src = imgFor(word);
+      if (_src) {
+        var im = document.createElement('img');
+        im.src = _src; im.alt = word;
+        im.onerror = function () {
+          try { picEl.removeChild(im); } catch (e) {}
+          try { picEl.innerHTML = (p && /^\s*</.test(p)) ? p : ''; } catch (e2) {}
+        };
+        picEl.appendChild(im);
+      } else if (p && /^\s*</.test(p)) { try { picEl.innerHTML = p; } catch (e) {} }
       else picEl.textContent = p || '';
       card.appendChild(picEl);
 
@@ -87,9 +107,27 @@
       cardsBox.appendChild(card);
 
       var solved = false;
+      function insideLetter(ev) {
+        try {
+          if (!ev || typeof ev.clientX !== 'number') return true;
+          if (ev.clientX === 0 && ev.clientY === 0) return true;
+          if (!rects.length) return true;
+          for (var i = 0; i < rects.length; i++) {
+            var r = rects[i];
+            if (ev.clientX >= r.left - 2 && ev.clientX <= r.right + 2 &&
+                ev.clientY >= r.top - 2 && ev.clientY <= r.bottom + 2) return true;
+          }
+          return false;
+        } catch (e) { return true; }
+      }
       function solve(ev) {
         try { if (ev && ev.preventDefault) ev.preventDefault(); } catch (e0) {}
         if (solved) return;
+        try { var _rr = measureRects(); if (_rr.length) rects = _rr; } catch (eRR) {}
+        if (ev && ev.target && ev.target.classList && ev.target.classList.contains('fl-hit') && !insideLetter(ev)) {
+          wrongTap(ev);
+          return;
+        }
         solved = true;
         doneCount++;
         card.classList.add('is-solved');
@@ -111,7 +149,8 @@
             card.appendChild(c);
           });
         } catch (eCol) {}
-        stars.appendChild(el('span', 'fl-star', '⭐'));
+        try { var _d = dots[doneCount - 1]; if (_d) _d.classList.add('on'); } catch (eDot) {}
+        try { var _bs = el('span', 'fl-bigstar', '⭐'); card.appendChild(_bs); setTimeout(function () { try { card.removeChild(_bs); } catch (e) {} }, 950); } catch (eBs) {}
         left--;
         say.textContent = 'برافو! ده حرف ' + letter;
         praise();
@@ -155,12 +194,16 @@
           var b = el('button', 'fl-hit');
           try { b.setAttribute('data-letter', letter); b.setAttribute('data-word', word); } catch (eDL) {}
           b.type = 'button';
-          var w = Math.max(48, rc.width), h = Math.max(48, rc.height);
+          var w = Math.max(48, rc.width + 14), h = Math.max(48, rc.height + 10);
           b.style.left = Math.round(rc.left - cb.left - (w - rc.width) / 2) + 'px';
           b.style.top = Math.round(rc.top - cb.top - (h - rc.height) / 2) + 'px';
           b.style.width = Math.round(w) + 'px';
           b.style.height = Math.round(h) + 'px';
           b.onclick = solve;
+          var cap = el('span', 'fl-cap');
+          cap.style.width = Math.round(Math.max(30, rc.width + 10)) + 'px';
+          cap.style.height = Math.round(Math.max(30, rc.height + 8)) + 'px';
+          b.appendChild(cap);
           layer.appendChild(b);
           /* خط خفيف تحت الحرف قبل الدوس — إشارة بصرية مش تلوين */
           var u = el('span', 'fl-underline');
@@ -173,6 +216,7 @@
         try { window.__flhits = layer.querySelectorAll('.fl-hit').length; } catch (e) {}
       };
       place();
+      placers.push(place);
       try { window.addEventListener('resize', place); } catch (e) {}
       /* لحد ما الكارت يبان: نحاول تاني كل ٤٠٠ms (٢٠ محاولة) */
       (function retry(n) {
@@ -182,21 +226,57 @@
       })(20);
 
       /* غير الحرف الهدف: دوسة غلط */
-      card.addEventListener('click', function (ev) {
+      function wrongTap(ev) {
         if (solved) return;
-        if (ev.target && ev.target.classList && ev.target.classList.contains('fl-hit')) return;
         card.classList.remove('is-shake');
         void card.offsetWidth;
         card.classList.add('is-shake');
         say.textContent = 'ده مش الحرف، دوّر على ' + letter;
+        try { if (window.__flWrong) window.__flWrong++; } catch (eW) {}
         speak('ده مش الحرف، دوّر على ' + letter);
         setTimeout(function () { card.classList.remove('is-shake'); }, 600);
+      }
+      card.addEventListener('click', function (ev) {
+        if (solved) return;
+        if (ev.target && ev.target.classList && ev.target.classList.contains('fl-hit')) return;
+        wrongTap(ev);
       });
     });
 
     wrap.appendChild(cardsBox);
     host.appendChild(wrap);
+    /* v853: الكروت تاخد مساحة اللعب الحقيقية (body − foot − العنوان) */
+    var _cards = Array.prototype.slice.call(wrap.querySelectorAll('.fl-card'));
+    var fit = function () {
+      try {
+        var body = document.querySelector('.steps-body');
+        var card = wrap.closest('.step-card');
+        if (!body || !card) return;
+        var foot = document.querySelector('.steps-foot');
+        var avail = (body.clientHeight || 0) - (foot ? foot.offsetHeight : 0) - 14;
+        try { card.style.height = Math.max(320, (body.clientHeight || 0) - 16) + 'px'; } catch (eCH) {}
+        var headEl = card.querySelector('.step-h');
+        if (headEl) avail -= headEl.offsetHeight + 10;
+        avail -= (bar.offsetHeight + 12);
+        var n = _cards.length, gap = 12;
+        var boxH = cardsBox.clientHeight || 0;
+        var h = boxH > 240 ? Math.floor((boxH - gap * (n - 1)) / n) : Math.floor((avail - gap * (n - 1)) / n);
+        h = Math.max(104, Math.min(190, h));
+        _cards.forEach(function (c) { c.style.height = h + 'px'; c.style.minHeight = h + 'px'; });
+        try { wrap.style.setProperty('--flh', h + 'px'); } catch (eV) {}
+        placers.forEach(function (fn) { try { fn(); } catch (e) {} });
+        try {
+          Array.prototype.slice.call(document.querySelectorAll('.steps-lock, .steps-hint, .steps-foot *')).forEach(function (n) {
+            if (n && n.children.length === 0 && /^\s*فاضل/.test(n.textContent || '')) n.style.display = 'none';
+          });
+        } catch (eHd) {}
+        try { window.__flFit = { avail: avail, cardH: h, n: n, bodyH: body.clientHeight, footH: foot ? foot.offsetHeight : 0, barH: bar.offsetHeight, cardHNow: Math.round(card.getBoundingClientRect().height) }; } catch (e2) {}
+      } catch (eFit) {}
+    };
+    fit(); setTimeout(fit, 250); setTimeout(fit, 900);
+    try { window.addEventListener('resize', fit); } catch (eR) {}
     /* v850: شريط «فاضل: …» يقول عدد الكلمات الباقية ويقل مع كل صح */
+    var _syncLockRef = null;
     var _syncLock = function () {
       try {
         var lk = document.querySelector('.steps-lock');
@@ -209,7 +289,14 @@
         if (sc && sc.dataset && sc.dataset.todo !== w) sc.dataset.todo = w;
       } catch (eLk) {}
     };
-    try { _syncLock(); var _lkT = 0; var _lkI = setInterval(function () { _syncLock(); if (++_lkT > 40) clearInterval(_lkI); }, 400); } catch (eLk2) {}
+    _syncLockRef = _syncLock;
+    try {
+      Array.prototype.slice.call(document.querySelectorAll('.steps-lock, .steps-foot *, .steps-hint')).forEach(function (n) {
+        if (!n || !n.textContent) return;
+        if (/^\s*فاضل/.test(n.textContent) && n.children.length === 0) n.style.display = 'none';
+      });
+    } catch (eLk0) {}
+    try { _syncLock(); var _lkT = 0; var _lkI = setInterval(function () { _syncLock(); if (++_lkT > 300) clearInterval(_lkI); }, 400); } catch (eLk2) {}
     try { window.__fl = { words: words.length, letter: letter }; } catch (eF) {}
     return wrap;
   }
