@@ -2249,6 +2249,22 @@ const CURRICULUM = [
     try { if (window.Praise && Praise.warm) Praise.warm(); } catch (ePW) {}
     function goStep(i) {
       clearAudioTimers();
+      /* خطوة «شوف الحرف في الكلمات» بتنطق لوحدها أول ما تفتح — زي خطوة ١ (قرار المالك):
+         الطفل في KG1 مش هيقرا «اسمع»، والزرار بيفضل موجود للتكرار. */
+      try {
+        if (i === 3 && !s.__posSaid) {
+          s.__posSaid = true;
+          var _pLk = null; try { var _pL = lessonLetterOf(ls); _pLk = (_pL && Voice.letterKey) ? Voice.letterKey(_pL) : null; } catch (ePL) {}
+          var _pWk = null; try { if (W && W.w && Voice.wordKey) _pWk = Voice.wordKey(W.w); } catch (ePW2) {}
+          var _planP = [_pLk, _pWk].filter(Boolean);
+          setTimeout(function () {
+            try {
+              if (_planP.length > 1 && Voice.seq) Voice.seq(_planP, {});
+              else if (_planP.length) Voice.play(_planP[0], {});
+            } catch (ePS) {}
+          }, 450);
+        }
+      } catch (ePosSay) {}
       if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1);
       if (stepsWrap && stepsWrap.__show) stepsWrap.__show(i);
       /* لوحة الكتابة بتتركّب مخفية — أول ما خطوتها تبان بنعيد تهيئتها */

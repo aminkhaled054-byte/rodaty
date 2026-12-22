@@ -154,7 +154,24 @@
     }
     /* كل أسماء الحروف المتاحة للاختيارات — مش من حروف المستوى بس، عشان الاختيارات
        ما تبقاش عنصر واحد لما الحرف مش في الخريطة (زي ء ؤ ئ آ ا). */
-    var ALL_NAMES = Object.keys(AL);
+    /* أسماء بتشكيل للعرض — الأسماء الخام («الف» و«ألف») كانت بتطلع في نفس السؤال
+       كاختيارين صح، والطفل بيشوف إجابتين واحدة منهم مكتوبة غلط. */
+    var DISP = {
+      'ألف': 'أَلِف', 'الف': 'أَلِف', 'باء': 'بَاء', 'تاء': 'تَاء', 'ثاء': 'ثَاء', 'جيم': 'جِيم',
+      'حاء': 'حَاء', 'خاء': 'خَاء', 'دال': 'دَال', 'ذال': 'ذَال', 'راء': 'رَاء', 'زاي': 'زَاي',
+      'سين': 'سِين', 'شين': 'شِين', 'صاد': 'صَاد', 'ضاد': 'ضَاد', 'طاء': 'طَاء', 'ظاء': 'ظَاء',
+      'عين': 'عَيْن', 'غين': 'غَيْن', 'فاء': 'فَاء', 'قاف': 'قَاف', 'كاف': 'كَاف', 'لام': 'لَام',
+      'ميم': 'مِيم', 'نون': 'نُون', 'هاء': 'هَاء', 'واو': 'وَاو', 'ياء': 'يَاء',
+      'همزة': 'هَمْزَة', 'ألف مَدّ': 'أَلِف مَدّ', 'واو بهمزة': 'وَاو بِهَمْزَة', 'ياء بهمزة': 'يَاء بِهَمْزَة'
+    };
+    /* مفتاح مقارنة: من غير «ال» ومن غير فرق بين الهمزات — عشان «الف» و«ألف» يبقوا واحد */
+    function nameKey(n) {
+      return String(bare(n || '')).replace(/^ال/, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\s+/g, '');
+    }
+    var _seenName = {};
+    var ALL_NAMES = Object.keys(AL).filter(function (n) {
+      var k = nameKey(n); if (!k || _seenName[k]) return false; _seenName[k] = 1; return true;
+    });
     /* شكل الحرف من اسمه: «الدال» → «د» — الـitem.ch هنا اسم مش حرف */
     var GLYPH_OF = { 'ألف': 'أ', 'همزة': 'ء', 'واو': 'و', 'ياء': 'ي' };
     function glyphOfName(n) {
@@ -173,9 +190,10 @@
       ans = String(ans).replace(/^ال/, '');      /* الاسم من غير «ال» */
       var choices = [ans];
       var guard = 0;
+      var _ansKey = nameKey(ans);
       while (choices.length < 4 && guard++ < 400) {
         var cand = ALL_NAMES[Math.floor(rnd() * ALL_NAMES.length)];
-        if (cand && choices.indexOf(cand) < 0) choices.push(cand);
+        if (cand && choices.indexOf(cand) < 0 && nameKey(cand) !== _ansKey) choices.push(cand);
       }
       /* أسماء إضافية لو المستوى فيه حروف مش في AL */
       var extra = ['همزة', 'ألف مَدّ'];
@@ -184,7 +202,9 @@
       }
       choices.sort(function () { return rnd() - 0.5; });
       /* الجليف = حرف السؤال نفسه (مش مشتق من الاسم)، والاختيارات أسماء حروف */
-      return { prompt: 'مَا اسْمُ هَذَا الْحَرْف؟', show: glyphOfName(ans), answer: ans, choices: choices, lesson: item.lesson };
+      /* العرض بالتشكيل، والمقارنة بالمفتاح */
+      var choicesD = choices.map(function (c) { return DISP[c] || c; });
+      return { prompt: 'مَا اسْمُ هَذَا الْحَرْف؟', show: glyphOfName(ans), answer: (DISP[ans] || ans), choices: choicesD, lesson: item.lesson };
     });
   }
 
