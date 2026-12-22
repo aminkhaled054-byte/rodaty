@@ -2367,7 +2367,7 @@ const CURRICULUM = [
                       _im.style.setProperty('object-fit', 'cover', 'important');
                       /* v951: نوسّط الأسد في الإطار — مركزه في الصورة الأصلية ٠٫٦٦ */
                       try {
-                        var _SUBJ = 0.66;
+                        var _SUBJ = 0.70;
                         var _nw = _im.naturalWidth || 1200, _nh = _im.naturalHeight || 900;
                         var _sc = Math.max(cw / _nw, chh / _nh);
                         var _dw = _nw * _sc;
