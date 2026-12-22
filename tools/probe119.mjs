@@ -1,10 +1,12 @@
 import { spawn } from 'child_process';
 import puppeteer from 'puppeteer-core';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const PORT='9955';
+const PORT='9958';
 const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
 const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
-const p=await br.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+const p=await br.newPage();
+await p.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1');
+await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
 p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,140)));
 await p.goto(`http://127.0.0.1:${PORT}/index.html?t=`+Date.now(),{waitUntil:'domcontentloaded'});
 await p.evaluate(()=>{localStorage.clear();
