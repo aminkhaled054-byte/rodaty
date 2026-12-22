@@ -367,8 +367,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--rh-sky);font-fam
       : (mistakes <= 10 ? 'خلصت بـ' + AR(mistakes) + ' محاولات زيادة' : 'خلصت بـ' + AR(mistakes) + ' محاولة زيادة');
     /* نفس أرقام الهيدر بالظبط: العدّاد فوق بيتكتب من score برضه (سطر ٣٤٣)،
        فالاتنين من نفس المتغير. ولو score صفر لأي سبب، ممنوع «٠ من ٠» في وش الطفل. */
+    /* بالأرقام الهندية «٥» بتتقري «٠» على المقاس الصغير (حصلت قبل كده في عدّاد القاعات)،
+       فبنكتب النتيجة بالكلام — زي شاشة نتيجة الألعاب في التطبيق. */
+    var _W = ['صفر', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
+    var _w = function (n) { n = +n; return (n >= 0 && n <= 10) ? _W[n] : AR(n); };
     document.getElementById('wp').textContent = (score > 0)
-      ? ('جبت ' + AR(score) + ' من ' + AR(ROUNDS) + ' — ' + _mTxt)
+      ? ('جبت ' + _w(score) + ' من ' + _w(ROUNDS) + ' — ' + _mTxt)
       : 'خلصت اللعبة كلها';
     document.getElementById('win').classList.add('on');
     sayLine(mistakes === 0 ? 'allstars' : 'lessondone');
