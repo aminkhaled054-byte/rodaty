@@ -8,6 +8,27 @@
   IC['film'] = "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M7 3v18\"/> <path d=\"M3 7.5h4\"/> <path d=\"M3 12h18\"/> <path d=\"M3 16.5h4\"/> <path d=\"M17 3v18\"/> <path d=\"M17 7.5h4\"/> <path d=\"M17 16.5h4\"/>";
   MAP['\uD83C\uDFAC'] = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + IC['film'] + '</svg>';
 
+  /* v973: أيقونات كانت بتطلع حروف لاتينية (T / A) أو مربع فاضي.
+     اتغيّرت لأيقونات مش حروف: كتاب · كرة أرضية · معداد · كليب بورد. */
+  IC['globe'] = "<circle cx=\"12\" cy=\"12\" r=\"9\"/> <path d=\"M3 12h18\"/> <path d=\"M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18\"/>";
+  IC['abacus'] = "<rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2.5\"/> <path d=\"M3.5 10h17\"/> <path d=\"M3.5 14.5h17\"/> <circle cx=\"8\" cy=\"10\" r=\"1\"/> <circle cx=\"14\" cy=\"14.5\" r=\"1\"/>";
+  function _svgi(name) {
+    return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (IC[name] || '') + '</svg>';
+  }
+  MAP['\uD83D\uDD24'] = _svgi('book-open');   /* 🔤 كان T لاتيني */
+  MAP['\uD83D\uDD20'] = _svgi('globe');       /* 🔠 كان A لاتيني */
+  MAP['\uD83D\uDD21'] = _svgi('book-open');   /* 🔡 */
+  MAP['\uD83D\uDD1F'] = _svgi('abacus');      /* 🔟 كان مربع فاضي */
+  MAP['\uD83D\uDCDD'] = _svgi('clip');        /* 📝 تاب الامتحان كان مربع فاضي */
+  ['\uD83D\uDCD7','\uD83D\uDCD8','\uD83D\uDCD5','\uD83D\uDCD2','\uD83D\uDCD9','\uD83D\uDCD3','\uD83D\uDCD4'].forEach(function (k) { MAP[k] = _svgi('book-open'); });
+  MAP['\uD83E\uDDE9'] = _svgi('puzzle');      /* 🧩 */
+  /* v973: قفل و«شغّل» — كانوا إيموجي بيطلع مربع فاضي على أجهزة كتير */
+  IC['play'] = "<path d=\"M8 5.5v13l11-6.5Z\" fill=\"currentColor\" stroke=\"none\"/>";
+  IC['lock2'] = "<rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5\"/>";
+  MAP['\uD83D\uDD12'] = _svgi('lock2');
+  MAP['\u25B6\uFE0F'] = _svgi('play');
+  MAP['\u25B6'] = _svgi('play');
+
   window.Ic = function (name, extra) {
     var body = IC[name];
     if (!body) return '';

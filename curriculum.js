@@ -594,7 +594,19 @@ const CURRICULUM = [
       var a = el('a', 'dars-card ' + ls.color + (done ? ' done' : '') + (locked ? ' locked' : ''));
       a.setAttribute('data-ls-id', ls.id);
       a.href = locked ? '#/book/' + bk.id : '#/dars/' + bk.id + '/' + i;
-      a.innerHTML = '<span class="dc-e">' + (ls.emoji || ls.letter || '📘') + '</span>' +
+      /* v973: أيقونة الدرس = صورة كلمة الدرس نفسها (أَسَد · بَطَّة) بدل إيموجي،
+         ولو مفيش صورة: صورة الحرف. مفيش إيموجي ولا حرف لاتيني في البلاطة. */
+      var _dcIcon = '';
+      try {
+        var _pic = (window.IMG_IDS && IMG_IDS[ls.id]) ? ('assets/img/kg1/' + ls.id + '.webp') : '';
+        if (!_pic && ls.letter) {
+          var _cp = String(ls.letter).charCodeAt(0).toString(16);
+          _pic = 'assets/letters/glyph/' + _cp + '.png';
+        }
+        if (_pic) _dcIcon = '<img class="dc-img' + (/_glyph|letters\/glyph/.test(_pic) ? ' dc-glyph' : '') + '" src="' + _pic + '" alt="" loading="lazy">';
+      } catch (eDC) {}
+      if (!_dcIcon) _dcIcon = (window.SVGI ? SVGI('book', 24) : '');
+      a.innerHTML = '<span class="dc-e">' + _dcIcon + '</span>' +
         '<span class="dc-main"><span class="dc-t' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + ls.title + '</span>' +
         '<span class="dc-k' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + (locked ? 'بعد «' + prev.title + '»' : ls.kind) + '</span></span>' +
         '<span class="dc-n">' + (locked ? '🔒' : done ? '✅' : arNum(i + 1)) + '</span>';

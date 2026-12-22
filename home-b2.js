@@ -489,8 +489,10 @@
     /* ٤ خانات تعلّم */
     var cells = el('div', 'b2-cells');
     [
-      { href: '#/ar', cls: 'c-green', t: 'حروفي', svg: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M20 18.5H6.5A2.5 2.5 0 0 0 4 21"/>' },
-      { href: '#/num', cls: 'c-blue', t: 'أرقامي', svg: '<path d="M9 3 7.5 21M16.5 3 15 21M4 9h17M3 15h17"/>' },
+      /* v973: كانت رسمة مستطيل فاضي — بقت كتاب مفتوح واضح */
+      { href: '#/ar', cls: 'c-green', t: 'حروفي', svg: '<path d="M12 7v13"/><path d="M3 18.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1h4.5A3.5 3.5 0 0 1 11 7a3.5 3.5 0 0 1 3.5-3.5H19a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-5a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>' },
+      /* v973: كانت «#» — بقت معداد */
+      { href: '#/num', cls: 'c-blue', t: 'أرقامي', svg: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17"/><path d="M3.5 14.5h17"/><circle cx="8" cy="10" r="1"/><circle cx="14" cy="14.5" r="1"/>' },
       { href: '#/revision/quran', cls: 'c-teal', t: 'قرآن', svg: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M8 7.5h8M8 11h8M8 14.5h5"/>' },
       { href: '#/hikayat', cls: 'c-gold', t: 'أنشطة', svg: '<rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M7.5 9.5h3M9 8v3M14.5 9.5h3M7.5 15h3M14.5 15h3"/>' }
     ].forEach(function (c) {
