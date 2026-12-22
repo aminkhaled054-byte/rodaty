@@ -166,7 +166,12 @@
     };
     /* مفتاح مقارنة: من غير «ال» ومن غير فرق بين الهمزات — عشان «الف» و«ألف» يبقوا واحد */
     function nameKey(n) {
-      return String(bare(n || '')).replace(/^ال/, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\s+/g, '');
+      /* الترتيب مهم: توحيد الهمزة الأول بعدين شيل «ال» — العكس كان بيخلّي
+         «الف» تبقى «ف» و«ألف» تبقى «الف» فمابيتدمجوش. */
+      return String(bare(n || ''))
+        .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+        .replace(/^ال/, '')
+        .replace(/\s+/g, '');
     }
     var _seenName = {};
     var ALL_NAMES = Object.keys(AL).filter(function (n) {

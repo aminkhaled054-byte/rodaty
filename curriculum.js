@@ -2309,7 +2309,9 @@ const CURRICULUM = [
         var _scm = window.sceneImg ? window.sceneImg(ch) : '';
         /* الصور المدمجة موجودة في assets/letters/let-<name>-1200.webp
            — كان بيبني /letters/merged/let- والمجلد ده مش موجود خالص (404) */
-        var _mp = String(_scm || '').replace('/scenes/scene-', '/letters/let-');
+        /* لو فيه طبقة حرف نصية كبيرة، الصورة تفضل من غير الحرف المدمج —
+           وإلا الحرف يبان مرتين (عيب شاشة). */
+        var _mp = _hasBigLetter ? '' : String(_scm || '').replace('/scenes/scene-', '/letters/let-');
         if (_mp) {
           var _mi = pic.querySelector('img');
           if (_mi) {
@@ -2386,9 +2388,11 @@ const CURRICULUM = [
     /* في دروس الحروف الصورة المختومة بتقول كل حاجة — السطر التوضيحي كان بيتقطع تحت الزرار */
     /* الحرف جوّه صورة «اسمع» مرسوم صغير (شرطة في الركن) — الطفل لازم يشوفه كبير.
        طبقة حرف نصية كبيرة جنب الصورة، بنفس الحرف وبخط عربي واضح. */
+    var _hasBigLetter = false;
     try {
       if (!/^pre-/.test(String(ls.id || '')) && ch) {
         sayAlong.appendChild(el('div', 'sa-bigletter', String(ch)));
+        _hasBigLetter = true;
       }
     } catch (eBL) {}
     var hasStampedPic = !!(picId && sayAlong.querySelector('.pre-ill.has-letter-img'));

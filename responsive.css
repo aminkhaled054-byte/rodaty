@@ -2174,3 +2174,18 @@ body.in-lesson .letter-page.listen-step .say-along .sa-bigletter{
 @media (min-width:700px){
   body.in-lesson .letter-page.listen-step .say-along .sa-bigletter{ font-size:clamp(120px, 15vh, 168px) !important }
 }
+
+/* الحرف الكبير في «اسمع»: مايتقصّش من الحافة، ومسافة متساوية عن الصورة */
+body.in-lesson .letter-page.listen-step .say-along .sa-bigletter{
+  order:2 !important; margin-inline-start:14px !important; margin-inline-end:10px !important;
+  padding:0 8px !important;
+  overflow:visible !important; flex-shrink:0 !important;
+}
+body.in-lesson .letter-page.listen-step .say-along{ overflow:visible !important }
+
+/* الصورة فيها الحرف مرسوم جوّاها على الشمال — بنكبّرها ونثبّتها على اليمين
+   عشان الحرف يخرج بره الكادر، والطبقة النصية تفضل هي الحرف الوحيد */
+body.in-lesson .letter-page.listen-step .say-along .sa-pic{ overflow:hidden !important }
+body.in-lesson .letter-page.listen-step .say-along .sa-pic img{
+  transform:scale(1.55) !important; transform-origin:100% 50% !important;
+}
