@@ -72,6 +72,8 @@ const Voice = (function () {
      pressedKey/correctKey = مفاتيح كليبات (letter-* أو name-*). */
   window.playWrong = function (pressedKey, correctKey, o) {
     o = o || {};
+    var _done = false;
+    var _fire = function () { if (_done) return; _done = true; try { if (o.onEnd) o.onEnd(); } catch (e) {} };
     var seq = ['ui-wrong2'];
     if (o.letters) {
       seq.push('conn-deh-harf');
@@ -84,8 +86,8 @@ const Voice = (function () {
     seq.push('game-try-again');
     try {
       var plan = seq.filter(function (k) { return k && (!window.Voice || !Voice.has || Voice.has(k)); });
-      if (Voice.seq && plan.length) return Voice.seq(plan, {});
-      if (Voice.play) return Voice.play('ui-wrong2', {});
+      if (Voice.seq && plan.length) { Voice.seq(plan, { onEnd: _fire }); setTimeout(_fire, 12000); return; }
+      if (Voice.play) { Voice.play('ui-wrong2', { onEnd: _fire }); setTimeout(_fire, 4000); return; }
     } catch (e) {}
     return null;
   };

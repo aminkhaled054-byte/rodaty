@@ -428,7 +428,8 @@ var Game = (function () {
             try {
               var _pk = (window.Voice && Voice.letterKey) ? Voice.letterKey(L.ch) : null;
               var _ck = (window.Voice && Voice.letterKey) ? Voice.letterKey(target.ch) : null;
-              if (window.playWrong) window.playWrong(_pk, _ck, { letters: true });
+              /* الجولة تتقدّم لما التسلسل يخلص — مش بمؤقت (المؤقت كان بيقطع الصوت) */
+              if (window.playWrong) window.playWrong(_pk, _ck, { letters: true, onEnd: function () { nextRound(0); } });
               else if (_pk && window.Voice) Voice.play(_pk, {});
               try { flash(host, 'غلط — ده حرف «' + L.ch + '»، وإحنا بندور على حرف «' + target.ch + '»', false); } catch (eF2) {}
             } catch (eW2) { try { Sound.sfx.softWrong(); } catch (eW3) {} }
@@ -441,7 +442,7 @@ var Game = (function () {
               if (window.Voice && Voice.letterKey(target.ch)) Voice.play(Voice.letterKey(target.ch), { onEnd: end });
               else end();
             }, 2500, round);
-          } else nextRound(1500);
+          } /* الغلط: nextRound بتتنادى من onEnd بتاع التسلسل */
         };
         grid.appendChild(b);
       });
