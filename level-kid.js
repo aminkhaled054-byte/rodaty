@@ -111,7 +111,11 @@
     sel.forEach(function (q) {
       Array.prototype.forEach.call(document.querySelectorAll(q), function (e) {
         if (e === bub) return;                       /* الفقاعة ما تعتبرش نفسها عقبة */
-        if (!e.offsetParent && q !== 'header') return;
+        /* العناصر المثبّتة (position:fixed) زي شريط التنقل مالهاش offsetParent —
+           كانت بتتشال من القايمة، فالفقاعة كانت تقعد فوق التاب بار وتغطيه. */
+        if (!e.offsetParent && q !== 'header') {
+          try { if (getComputedStyle(e).position !== 'fixed') return; } catch (eFx) { return; }
+        }
         var r = e.getBoundingClientRect();
         if (r.width > 4 && r.height > 4) out.push(r);
       });
