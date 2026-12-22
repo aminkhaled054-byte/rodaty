@@ -2132,3 +2132,5 @@ body.in-lesson .writing-step .steps-body,
   /* على التابلت الخيارات تحت بعض: مساحة لمس أكبر والكارت يبقى أطول وأوضح */
   .ts-q .ts-tiles{ grid-template-columns:1fr !important }
 }
+/* نفس ستايل الغلط في كل الشاشات: ٢٫٥px + أحمر واحد (الأسبقية على .opts .opt) */
+button.opt.wrong, .opt.wrong{ border-width:2.5px !important; border-color:#E4572E !important; color:#8A2B12 !important; opacity:1 !important }

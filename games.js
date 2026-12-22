@@ -203,6 +203,15 @@ var Game = (function () {
   }
   function mark(btn, ok, host) {
     btn.classList.add(ok ? 'correct' : 'wrong');
+    /* نفس ستايل الغلط بالظبط زي شاشة الاختبار (كان ٢px وبلون تاني) */
+    if (!ok) {
+      try {
+        btn.style.setProperty('border-width', '2.5px', 'important');
+        btn.style.setProperty('border-color', '#E4572E', 'important');
+        btn.style.setProperty('color', '#8A2B12', 'important');
+        btn.style.setProperty('opacity', '1', 'important');
+      } catch (eWS2) {}
+    }
     if (ok) {
       Sound.sfx.good();
       flash(host, 'برافو!', true);

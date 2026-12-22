@@ -587,7 +587,7 @@ body.in-lesson .letter-page.writing-step .letter-test{ display:none !important }
   box-shadow:0 5px 0 var(--line-soft) !important; border-radius:20px !important }
 .opt:active{ box-shadow:0 2px 0 var(--line-soft) !important }
 .opt.correct{ background:var(--c-dcf3ea) !important; border-color:var(--c-0f766e) !important; box-shadow:0 5px 0 var(--c-0f766e) !important; color:var(--c-0f4d34) !important }
-.opt.wrong{ background:var(--err-bg) !important; border-color:var(--c-b55531) !important; box-shadow:0 5px 0 var(--c-b55531) !important; color:var(--c-b55531) !important }
+.opt.wrong{ background:var(--err-bg) !important; border-color:#E4572E !important; border-width:2.5px !important; box-shadow:0 5px 0 #C24A26 !important; color:#8A2B12 !important }
 /* زرار «خلّص الدرس» ميتشافش إلا بعد ما الجولة تخلص، وحجمه عادي مش ضخم */
 body.game-locked .steps-next{ display:none !important }
 body.in-lesson .steps-next{ height:48px !important; min-height:48px !important; font-size: var(--fs-sm) !important; width:auto !important; max-width:260px !important; margin:8px auto 0 !important; padding:0 18px !important }
@@ -1708,7 +1708,7 @@ body.in-lesson .letter-page .step-node .say-along .sa-letter-card .sa-letter-ove
 .opts .opt:nth-child(3n+2){ background:var(--bal-b-fill) !important; border-color:var(--bal-b-line) !important; color:var(--bal-b-ink) !important; box-shadow:0 4px 0 var(--bal-b-line) !important }
 .opts .opt:nth-child(3n+3){ background:var(--bal-c-fill) !important; border-color:var(--bal-c-line) !important; color:var(--bal-c-ink) !important; box-shadow:0 4px 0 var(--bal-c-line) !important }
 .opts .opt.correct{ background:var(--ok-bg) !important; border-color:var(--ok-line) !important; color:var(--ok-ink) !important; box-shadow:0 4px 0 var(--ok-line) !important }
-.opts .opt.wrong{ background:var(--err-bg) !important; border-color:var(--err-line) !important; color:var(--err-ink) !important; box-shadow:0 4px 0 var(--err-line) !important; animation:gfxShake var(--fx-shake) ease-in-out }
+.opts .opt.wrong{ background:#FDE7E2 !important; border-color:#E4572E !important; border-width:2.5px !important; color:#8A2B12 !important; box-shadow:0 4px 0 #C24A26 !important; animation:gfxShake var(--fx-shake) ease-in-out }
 .opts .opt{ border-radius:var(--opt-radius) !important; border-width:var(--ui-border-w) !important }
 
 /* ===== العقد على «ابني الكلمة» و«وصّل» ===== */
