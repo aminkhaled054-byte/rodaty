@@ -20,6 +20,10 @@
 
   function speak(text, opts) {
     opts = opts || {};
+    /* ممنوع النطق الآلي في التطبيق كله: صاحب التطبيق رافض الأصوات الصناعية
+       وبيسمع الفرق. لو الكليب المسجّل مش موجود، بنسكت — الصمت أهون من صوت آلي.
+       (المفتاح ده بيقفل كل مسارات Speak.arabic مرة واحدة.) */
+    try { if (window.__NO_TTS !== false) return false; } catch (eNT) { return false; }
     if (!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
     /* لو الصوت مقفول في الإعدادات، ماننطقش */
     try { if (window.Sound && Sound.isEnabled && !Sound.isEnabled()) return false; } catch (e) {}
