@@ -84,6 +84,17 @@
     /* فهرس الأصوات لازم يكون محمّل قبل القياس: Voice.bind بيخفي الزرار لحد
        ما يتأكد إن الكليب موجود، فبدون كده كل الأزرار تتحسب مقفولة. */
     try { if (w.Voice && w.Voice.loadIndex) await w.Voice.loadIndex(); } catch (eIX) {}
+    /* نسجّل كل مفتاح صوت التطبيق بيطلبه، ونقارنه بالفهرس ⇒ المفاتيح الناقصة بالاسم */
+    try {
+      w.__AUDIT_KEYS = [];
+      var _vb = w.Voice.bind;
+      w.Voice.bind = function (btn, key, after, onStart) {
+        (Object.prototype.toString.call(key) === '[object Array]' ? key : [key]).forEach(function (k) { if (k && w.__AUDIT_KEYS.indexOf(k) < 0) w.__AUDIT_KEYS.push(k); });
+        return _vb.call(w.Voice, btn, key, after, onStart);
+      };
+      var _vp2 = w.Voice.play;
+      w.Voice.play = function (k, o) { if (k && w.__AUDIT_KEYS.indexOf(k) < 0) w.__AUDIT_KEYS.push(k); return Promise.resolve(true); };
+    } catch (eVW) {}
     await sleep(900);
     /* CURRICULUM معرّفة بـ const في السكربتات ⇒ مش على window.
        لازم تتقرا من نطاق الإطار نفسه. */
@@ -145,6 +156,7 @@
     };
     try {
       host.innerHTML = '';
+      try { w.__AUDIT_KEYS = []; } catch (eK0) {}
       var sec = w.App && w.App.Screens && w.App.Screens.dars ? w.App.Screens.dars(job.book, job.idx) : null;
       if (!sec) { rec.err = 'no-screen'; return rec; }
       host.appendChild(sec);
@@ -194,6 +206,11 @@
         var h = (c.querySelector('.step-h') || {}).textContent || '';
         if (rec.starStep == null && (/اختبر|نجم|جرب/.test(h) || c.hasAttribute('data-noauto'))) rec.starStep = i;
       }
+      /* المفاتيح اللي التطبيق طلبها ومش موجودة في الفهرس */
+      try {
+        rec.keysTried = (w.__AUDIT_KEYS || []).slice(0, 40);
+        rec.missingKeys = rec.keysTried.filter(function (k) { return !(w.Voice && w.Voice.has && w.Voice.has(k)); });
+      } catch (eMK) {}
       /* اللعبة على شاشة البطاقة الفاصلة (#/bridge/<id>) — هي مكان اللعبة الفعلي */
       if (BRIDGE) {
         try {
