@@ -2570,7 +2570,7 @@ const CURRICULUM = [
        الطفل اللي رسم ≥٦٠٪ الخطوة تتعلّم مكتملة لوحدها، واللي داس «التالي»
        بعد ما رسم ≥٤٠٪ الخطوة تكمّل — مش يفضل واقف مكانه. */
     try {
-      var _cv895 = step2.querySelector('.tp-canvas');
+      var _cv895 = step2.querySelector('.tp-canvas, .gt-canvas, canvas');
       var _won895 = false;
       var _pct895 = function () { try { return +(_cv895 && _cv895.getAttribute('data-progress')) || 0; } catch (e) { return 0; } };
       var _fin895 = function () { if (_won895) return; _won895 = true; try { _wonWrite(); } catch (eF) {} };
