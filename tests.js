@@ -3,6 +3,14 @@
 (function () {
   if (!window.App || !App.Screens) return;
   var el = App.el;
+  /* عدّاد النجوم في الهيدر: مصدره نجوم الاختبار الحالية (مش صفر ثابت). */
+  function _setCounter(n) {
+    try {
+      window.__testStars = n;
+      var _sc = document.getElementById('star-count');
+      if (_sc) { _sc.setAttribute('dir', 'ltr'); _sc.textContent = String(n); }
+    } catch (eSC) {}
+  }
   function ar(n) { return (App.arNum ? App.arNum(n) : String(n)); }
   function bdi(n) { return '<bdi dir="ltr">' + String(n == null ? '' : n) + '</bdi>'; }
   function iso(s) { return (window.HW && HW.iso) ? HW.iso(s) : String(s == null ? '' : s); }
@@ -445,6 +453,14 @@
         fb.textContent = q.wrong_feedback || 'قربت، جرّب تاني';
         tried = true;
       };
+      /* تسخين كليبات الخيارات قبل عرضها: أول ضغطة كانت بتطلع توست «الصوت مش جاهز» */
+      try {
+        if (window.Voice && Voice.warm && Voice.wordKey) {
+          (q.options || []).forEach(function (o3) {
+            try { var k3 = Voice.wordKey(String(o3)); if (k3) Voice.warm(k3); } catch (e3) {}
+          });
+        }
+      } catch (eWarm3) {}
       var hearBtn = el('button', 'ts-hear', _svgSound(18) + '<span>اسمع السؤال</span>');
       hearBtn.type = 'button';
       /* ممنوع كليب الحرف كـfallback لصوت السؤال: كان بيقول الإجابة
@@ -509,7 +525,7 @@
           var _heardClip = false;
           /* صح: كليب الكلمة. غلط: مفيش كليب هنا — التسلسل بيتكلم (بيبدأ بـ«غلط») */
           if (right && !_isNameQ2) {
-            try { _heardClip = hear(label); } catch (eH) {}
+            try { _heardClip = hear(label, null, { silent: true }); } catch (eH) {}
           }
           if (right) {
             b.classList.add('ok');
@@ -517,7 +533,7 @@
             fb.textContent = 'برافو يا ' + ((window.KidName && window.KidName()) || 'بطل') + '! 💚';
             /* كان بيكتب «برافو» من غير أي كليب — المدح بقى صوت كمان */
             try { if (window.Praise && Praise.show) Praise.show(); } catch (eSp) {}
-            if (!tried) firstTry++;
+            if (!tried) { firstTry++; _setCounter(firstTry); }
             if (window.Sound && Sound.sfx && Sound.sfx.win) { try { Sound.sfx.win(); } catch (e) {} }
             Array.prototype.forEach.call(card.querySelectorAll('.ts-opt'), function (x) { x.disabled = true; });
             setTimeout(function () { i++; tried = false; paint(); }, 1500);   /* ثانية ونص: الطفل يشوف ويسمع التأكيد */
@@ -642,8 +658,12 @@
         cel.__awarded = true;
         /* العدّاد بيدي نجمة واحدة للدرس (قاعدة المالك)، والنتيجة كانت بتديه لحد ٥
            فالشاشة تقول ٥ والعدّاد يقول ١. الامتحان له حسابه. */
-        var _award = String(key || '').indexOf('E:') === 0 ? filled : 1;
+        /* رقم واحد للنجوم: اللي اتشال في العدّاد = اللي بيتكتب في السجل.
+           (كان الدرس بيدّي نجمة واحدة والنتيجة بتوري ٣ — رقمين في نفس الشاشة.) */
+        var _award = filled;
         try { if (filled > 0 && window.App && App.addStars) App.addStars(_award); } catch (e) {}
+        /* ممنوع نصفّر العدّاد هنا: الرقم اللي الطفل شافه وهو بيجاوب هو نفسه
+           اللي لازم يفضل في شاشة النتيجة. بيتشال لما يخرج من الاختبار. */
       }
       /* الرقم لازم يساوي النجوم المضيئة بالظبط، والاتنين يعبّروا عن الأداء (٣/٤ ≠ ٤/٤).
          قبل كده: الصف بيولّع filled (لحد ٥) والرقم مكتوب ١ — نجوم مضيئة ٥ والرقم ١.
@@ -656,12 +676,12 @@
       /* «نتيجتك: 5 من 5» على 4/4 كانت بتتلخبط (النتيجة 4 مش 5). الصف نجوم،
          فاللي بيتكتب جنبه نجوم كمان — والدرجة الحقيقية في السطر اللي فوقه
          («جبت 4 من 4 من أول مرة»). */
-      var starsLabel = isExam ? 'نجومك في الامتحان: ' : 'نجومك: ';
+      var starsLabel = isExam ? 'نجوم الامتحان: ' : 'نجوم الاختبار: ';
       cel.innerHTML =
         '<img src="' + pic + '" alt="">' +
         '<div class="h">' + head + '</div>' +
         '<div class="s">' + sub + '</div>' +
-        (lstars > 0 ? ('<div class="s ts-mystars">' + starsLabel + ar(lstars) + (isExam ? '' : (' من ' + ar(5))) + '</div>') : '') +
+        (lstars > 0 ? ('<div class="s ts-mystars">' + starsLabel + ar(lstars) + ' من ' + ar(5) + '</div>') : '') +
         (filled ? ('<div class="stars">' + starHtml + '</div>') : '');
       host.appendChild(cel);
       /* صوت الاحتفال: كليب جاهز لو موجود، وإلا صوت الجهاز */

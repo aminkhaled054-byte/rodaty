@@ -51,6 +51,9 @@ const Voice = (function () {
      تام: play() بترجع false ومفيش أي حاجة على الشاشة. دلوقتي الحالة بتبان. */
   var _toastEl = null, _toastT = 0;
   function notReady() {
+    /* مفيش توست تقني للطفل في المسار العادي: «الصوت مش جاهز» بيقوله إن التطبيق
+       باظ. بيظهر بس في وضع الفحص ?qa=1. */
+    try { if (!new URLSearchParams(location.search).has('qa')) return; } catch (eNR) { return; }
     try {
       if (!_toastEl) {
         _toastEl = document.createElement('div');
@@ -59,7 +62,8 @@ const Voice = (function () {
         _toastEl.setAttribute('dir', 'rtl');
         document.body.appendChild(_toastEl);
       }
-      _toastEl.textContent = '🔇 الصوت مش جاهز — جرّب تاني';
+      /* نص ودود مش تقني: الطفل مايقولوش «الصوت مش جاهز» كأن التطبيق باظ */
+      _toastEl.textContent = '🔇 استنى ثانية…';
       _toastEl.classList.add('is-on');
       clearTimeout(_toastT);
       _toastT = setTimeout(function () { try { _toastEl.classList.remove('is-on'); } catch (e) {} }, 2600);
@@ -80,9 +84,12 @@ const Voice = (function () {
        كلمة بكلمة. مسار الكلمات مابيقولش «ده حرف» أصلًا (isLetter === false). */
     var kind = (isLetter === false) ? '' : 'حرف ';
     if (!P && !C) return 'غلط — جرّب تاني';
+    /* مسار الكلمات: الأوديو بيقول «غلط» + الكلمة على طول (مفيش كليب «ده»)،
+       فالنص مايقولش «ده» عشان يطابق الصوت. */
+    var lead = (isLetter === false) ? '' : 'ده ';
     if (!P) return 'غلط — وإحنا بندور على «' + C + '»';
-    if (!C) return 'غلط — ده ' + kind + '«' + P + '»';
-    return 'غلط — ده ' + kind + '«' + P + '»، وإحنا بندور على «' + C + '»';
+    if (!C) return 'غلط — ' + lead + kind + '«' + P + '»';
+    return 'غلط — ' + lead + kind + '«' + P + '»، وإحنا بندور على «' + C + '»';
   };
 
   /* تحميل كليبات تسلسل الغلط مقدّمًا: أول ضغطة غلط كانت بتاخد ~٢ ثانية

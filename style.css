@@ -225,7 +225,8 @@ h2.section-title{font-size: var(--fs-md);margin:22px 0 16px;font-weight:800;disp
 }
 .opt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
 .opt.correct{background:var(--c-c8f2df);box-shadow:0 6px 0 var(--c-9bdcb8);animation:wiggle .4s}
-.opt.wrong{background:var(--c-ffd9d3);box-shadow:0 6px 0 var(--c-f3afa2);opacity:.85}
+.opt.wrong{background:var(--c-ffd9d3);box-shadow:0 6px 0 var(--c-f3afa2);opacity:1!important;border-color:#E4572E!important;border-width:2.5px!important;position:relative}
+.opt.wrong::after{content:'✗';position:absolute;top:2px;inset-inline-start:4px;width:18px;height:18px;border-radius:50%;background:#E4572E;color:#fff;font-size:12px;line-height:18px;text-align:center;font-weight:900}
 .opt.en{font-family:"Trebuchet MS",Verdana,sans-serif}
 
 /* ذاكرة */

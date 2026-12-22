@@ -1437,6 +1437,8 @@ var App = (function () {
   };
 
   function render() {
+    /* بره شاشة الاختبار: عدّاد النجوم بيرجع لإجمالي الطفل */
+    try { if (!/^#\/(test|bridge)\//.test(String(location.hash || ''))) window.__testStars = null; } catch (eTS0) {}
     /* أول رسم: نشيل سكيلتون الإقلاع (بيترسم قبل أي JS) */
     try { var _bs = document.getElementById('boot-skel'); if (_bs && _bs.parentNode) _bs.parentNode.removeChild(_bs); } catch (eBS) {}
     /* أوفيرلاي الاحتفال بيتركّب على body ومابيتشالش لوحده — كان بيفضل عالق فوق
@@ -1657,7 +1659,7 @@ var App = (function () {
       /* الرجوع من درس ممنوع يرمي الطفل على شاشة قفل الأبوين (#/parents). */
       var _from = ''; try { _from = e && e.oldURL ? new URL(e.oldURL).hash : ''; } catch (e9) {}
       var _to = location.hash || '';
-      if (/^#\/(dars|letter|game)\//.test(_from) && /^#\/parents\b/.test(_to)) {
+      if (/^#\/(dars|letter|game|test|bridge|write|sura)\//.test(_from) && /^#\/parents\b/.test(_to)) {
         try { location.replace(location.pathname + location.search + '#/lessons'); } catch (e8) { location.hash = '#/lessons'; }
         return;
       }
@@ -1704,7 +1706,12 @@ var App = (function () {
         } catch (eBk) {}
         go(_bk2 ? ('#/dars/' + _bk2) : '#/home'); return;
       }
-      if (history.length > 1) history.back(); else go('#/home');
+      /* ممنوع history.back(): كان بيرجّع الطفل لـ#/parents (بوابة الأهل بسؤال
+         رياضيات) لو دي كانت الشاشة اللي قبلها. الرجوع بقى ثابت لكل مسار. */
+      if (/^#\/game\//.test(_h) || /^#\/write\//.test(_h)) { go('#/lessons'); return; }
+      if (/^#\/lessons/.test(_h)) { go('#/home'); return; }
+      if (/^#\/parents/.test(_h)) { go('#/home'); return; }
+      go('#/home');
     });
     document.getElementById('btn-parents').addEventListener('click', function () {
       Sound.sfx.tap();
@@ -1726,7 +1733,14 @@ var App = (function () {
     settings: settings, save: save, state: state, markLearned: markLearned, awardDone: awardDone, numBdi: numBdi, stars: starsTotal,
     el: el, toast: toast, confetti: confetti, mascotSVG: mascotSVG, Screens: Screens, hydrateProgress: hydrateProgress,
     lettersAr: lettersAr, starsAr: starsAr, countAr: countAr,
-    refreshStars: function () { var e0 = document.getElementById('star-count'); if (e0) { e0.setAttribute('dir', 'ltr'); e0.textContent = String(state.stars || 0); } }
+    refreshStars: function () {
+      var e0 = document.getElementById('star-count'); if (!e0) return;
+      e0.setAttribute('dir', 'ltr');
+      /* في وسط الاختبار العدّاد بيعرض نجوم الاختبار (window.__testStars) —
+         إعادة رسم الهيدر كانت بترجّعه ٠ فبيبان واقف طول الأسئلة. */
+      var ov = window.__testStars;
+      e0.textContent = String((ov === null || ov === undefined) ? (state.stars || 0) : ov);
+    }
   };
 })();
 
