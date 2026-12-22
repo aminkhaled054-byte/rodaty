@@ -1,0 +1,17 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='9974';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(700);
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu']});
+const p=await br.newPage(); await p.setViewport({width:768,height:1366});
+await bootGuest(p,`http://127.0.0.1:${PORT}`);
+const dump=async()=>p.evaluate(()=>{const app=document.getElementById('app');const scr=app.querySelector('.screen')||app;
+  return {screenCls:scr.className,kids:[...scr.children].slice(0,6).map(c=>{const r=c.getBoundingClientRect();return c.className+' '+Math.round(r.width)+'x'+Math.round(r.height)+'@'+Math.round(r.top)})}});
+await p.evaluate(()=>{try{App.state.learned['dars_kg1-ar-let-01']=true}catch(e){}; location.hash='#/bridge/kg1-ar-let-01';}); await sleep(2400);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/العب|اللعبة/.test(x.textContent||''));if(b)b.click();}); await sleep(2600);
+console.log('GAME',JSON.stringify(await dump()));
+await p.evaluate(()=>{location.hash='#/home';}); await sleep(2400);
+console.log('HOME',JSON.stringify(await dump()));
+await br.close(); srv.kill();

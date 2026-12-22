@@ -573,6 +573,18 @@ const CURRICULUM = [
     /* الترتيب بيتطبّق على سلسلة الحروف وسلسلة الأرقام بس (Unlock)،
        وباقي المواد مفتوحة. ومفتاح الأهل بيفتح كل حاجة. */
     var guard = { lessons: bk.lessons, subjectId: subjectId || null };
+    /* الدرس اللي شارة «من هنا» بتتحط عليه: آخر درس واقف عنده، وإلا أول درس مفتوح
+       لسه مخلصش. حساب واحد قبل اللوب — عشان تبقى شارة واحدة بس على الشاشة. */
+    var _pinIdx = -1;
+    try {
+      var _last = (state && state.lastLesson && state.lastLesson.book === bk.id) ? +state.lastLesson.idx : -1;
+      if (_last >= 0 && _last < bk.lessons.length && !state.learned['dars_' + bk.lessons[_last].id]) _pinIdx = _last;
+      if (_pinIdx < 0) {
+        for (var _pi = 0; _pi < bk.lessons.length; _pi++) {
+          if (!state.learned['dars_' + bk.lessons[_pi].id]) { _pinIdx = _pi; break; }
+        }
+      }
+    } catch (ePin) {}
     bk.lessons.forEach(function (ls, i) {
       var done = !!state.learned['dars_' + ls.id];
       var prev = (window.Unlock ? Unlock.lessonLock(guard, i) : (i > 0 ? bk.lessons[i - 1] : null));
@@ -586,7 +598,9 @@ const CURRICULUM = [
         '<span class="dc-k' + (ls.kind === 'حرف' ? ' dc-letter' : '') + '">' + (locked ? 'بعد «' + prev.title + '»' : ls.kind) + '</span></span>' +
         '<span class="dc-n">' + (locked ? '🔒' : done ? '✅' : arNum(i + 1)) + '</span>';
       /* «من هنا»: بيحط الدرس ده بداية الطفل — الرئيسية بعدها بتقول «كمّل من حيث ما وقفت» عليه */
-      if (!locked) {
+      /* شارة «من هنا» على درس واحد بس: اللي الطفل واقف عنده، وإلا أول درس
+         لسه مخلصش. (كانت بتظهر على كل درس مفتوح = كارتين وأكتر.) */
+      if (!locked && i === _pinIdx) {
         var pin = el('span', 'dc-pin', 'من هنا');
         pin.setAttribute('role', 'button');
         pin.setAttribute('tabindex', '0');

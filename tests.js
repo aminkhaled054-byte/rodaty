@@ -111,6 +111,7 @@
       '.ts-slot.has{border-style:solid;border-color:#0F766E;background:#E6FFFA}',
       '.ts-bank{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}',
       '.ts-opt.ts-chip-l{width:52px;min-height:52px;font-size:22px;margin:0;padding:4px}',
+      '.ts-order-hint{font-size:15px;font-weight:900;color:#7A5C22;text-align:center;margin:2px 0 8px}',
       '.ts-chip{background:#E6FFFA;color:#0F766E;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800}',
       '.ts-hear{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:44px;border:1.5px solid #BFEDE6;background:#E6FFFA;color:#0F766E;border-radius:13px;font-family:inherit;font-weight:800;font-size:15px;margin-bottom:8px}',
       '.ts-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:6px}',
@@ -253,8 +254,9 @@
             if (ok) okAll();
             else {
               miss();
-              slots = [];
-              bank = shuffle((q.options || []).map(String));
+              /* تراجع خطوة واحدة: الغلط بيرجّع آخر حرف للبنك — مش بيمسح الترتيب كله */
+              var last = slots.pop();
+              for (var bk2 = 0; bk2 < bank.length; bk2++) { if (bank[bk2] === null) { bank[bk2] = last; break; } }
               paintSlots(); paintBank();
             }
           }
@@ -262,7 +264,11 @@
         bankRow.appendChild(b);
       });
     }
+    /* تعليمة واحدة واضحة: الطفل مش عارف إنه المفروض يرتّب */
+    var hint = el('div', 'ts-order-hint', 'رتّب الحروف: دوس على الحرف اللي بعده');
+    hint.setAttribute('dir', 'rtl');
     paintSlots(); paintBank();
+    card.appendChild(hint);
     card.appendChild(row);
     card.appendChild(bankRow);
   }
@@ -836,7 +842,11 @@
     try {
       var st = document.createElement('style');
       st.textContent = '.br-screen{display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(132px + env(safe-area-inset-bottom))}'
+        /* الاختبار على الشاشات الكبيرة: الكارت كان بيبدأ عند ٥٦٧ من ١٣٦٦ — نص الشاشة فاضي فوقه */
+        + '@media (min-width:600px){.ts-screen{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 150px)}.ts-screen .ts-q{max-width:min(92vw,760px);margin-left:auto;margin-right:auto;width:100%}}'
         + '.br-card{background:#FFFDF7;border:2px solid #EADFC8;border-radius:26px;padding:14px 14px 10px;text-align:center;width:100%;max-width:330px;box-shadow:0 8px 26px rgba(90,70,40,.10);max-height:calc(100dvh - 150px);overflow-y:auto}'
+      /* الشاشات الكبيرة: الكارت كان واقف ٣٣٠px في نص ١٤٤٠ وفراغ هائل حواليه */
+      + '@media (min-width:600px){.br-card{max-width:min(92vw,560px)!important;margin-left:auto!important;margin-right:auto!important}.br-card .br-t{font-size:26px}.br-card .btn{font-size:20px;min-height:56px}.br-screen{align-items:center!important}}'
         + '.br-mascot{display:flex;justify-content:center;margin-bottom:2px;transform:scale(.72);transform-origin:center}'
         + '.br-h{font-size:19px;font-weight:900;color:#2F6F63;margin:2px 0 2px}'
         + '.br-s{font-size:13px;color:#6B5B4B;margin-bottom:8px;line-height:1.5}'

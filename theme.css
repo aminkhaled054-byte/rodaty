@@ -2086,3 +2086,16 @@ body.in-lesson .writing-step .steps-body,
 @keyframes bskShine{ 0%{background-position:100% 0} 100%{background-position:0 0} }
 @keyframes bskSweep{ 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
 @media (prefers-reduced-motion: reduce){ #boot-skel .bsk-bar,#boot-skel .bsk-row:after{ animation:none } }
+
+/* ===== الشاشات الكبيرة (٧٦٨ / ١٤٤٠): الكونتنت يتوسّط وياخد عرض معقول ===== */
+@media (min-width:600px){
+  #app > .screen.ts-screen, .ts-screen{ display:flex !important; flex-direction:column !important; justify-content:center !important;
+    min-height:calc(100vh - 150px) !important; height:auto !important; }
+  .ts-screen .ts-q{ max-width:min(92vw,760px) !important; width:100% !important; margin-left:auto !important; margin-right:auto !important; }
+  .br-screen{ align-items:center !important; }
+  .br-card{ max-width:min(92vw,560px) !important; margin-left:auto !important; margin-right:auto !important; }
+}
+@media (min-width:600px){
+  .ts-screen > .ts-top{ flex:0 0 auto !important }
+  .ts-screen > div:not(.ts-top){ flex:1 1 auto !important; display:flex !important; align-items:center !important; justify-content:center !important }
+}
