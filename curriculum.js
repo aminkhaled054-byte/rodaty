@@ -1191,6 +1191,7 @@ const CURRICULUM = [
       ok: 'سمعتك', nomatch: 'قربت', 'no-speech': 'مش سامعك', timeout: 'لسه',
       engine: 'المحرّك مش جاهز', network: 'النت قطع', 'not-allowed': 'المايك مقفول',
       'no-device': 'مفيش مايك', 'busy-device': 'المايك مشغول', insecure: 'محتاج https',
+      'mic-blocked': 'المايك مقفول',
       unsupported: 'مفيش تعرّف', 'gum-failed': 'المايك ما فتحش', empty: 'مفيش صوت', busy: 'استنى شوية'
     };
     function setLast(code) {
@@ -1523,7 +1524,7 @@ const CURRICULUM = [
           retry.style.display = 'none';
           return;
         }
-        if (e2 === 'not-allowed') {
+        if (e2 === 'not-allowed' || e2 === 'mic-blocked') {
           window.__micBlocked = true;
           showErr('المايك مقفول. من إعدادات المتصفح اسمح للموقع بالمايك وبعدها دوس المايك تاني — أو دوس «قلتها ✓».');
           showSaid();
@@ -1598,7 +1599,7 @@ const CURRICULUM = [
           retry.style.display = '';
           return;
         }
-        if (e2 === 'engine' || e2 === 'network' || e2 === 'not-allowed' || e2 === 'no-device' || e2 === 'busy-device') {
+        if (e2 === 'engine' || e2 === 'network' || e2 === 'not-allowed' || e2 === 'mic-blocked' || e2 === 'no-device' || e2 === 'busy-device') {
           techFail(true);
         }
         /* التسجيل نفسه ما فتحش (جهاز/إذن): بنجرّب مسار المتصفح كملاذ أخير — وبيفشل بهدوء لو مش متاح */
@@ -1609,7 +1610,7 @@ const CURRICULUM = [
           return;
         }
         if (e2 === 'no-speech' || !heardTxt) {
-          showErr('مش سامعك — قرّب من المايك ودوس تاني.');
+          showErr('مجبتش صوت — دوس المايك وقول ' + labelText + ' تاني.');
           hint.textContent = 'دوس المايك وقول ' + labelText + ' بصوت واضح';
         } else {
           showErr('قربت! جرّب تاني — قول ' + labelText + ' بالراحة.');

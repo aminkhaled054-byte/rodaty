@@ -113,6 +113,59 @@
       .catch(function () { return null; });
   }
 
+  /* ---------- v959: تعرّف كروم مباشر (Google) أولًا، وwhisper fallback ---------- */
+  function webRec() {
+    try { return window.SpeechRecognition || window.webkitSpeechRecognition || null; } catch (e) { return null; }
+  }
+  function webAvailable() { return !!webRec() && !window.__ASR_NO_WEB; }
+  function webListen(cb) {
+    return new Promise(function (resolve) {
+      var R = webRec();
+      if (!R) return resolve(null);
+      var r;
+      try { r = new R(); } catch (e) { return resolve(null); }
+      r.lang = 'ar-EG';
+      r.continuous = false;
+      r.interimResults = false;
+      r.maxAlternatives = 1;
+      var done = false, t0 = Date.now();
+      function finish(res) {
+        if (done) return;
+        done = true;
+        try { r.onresult = r.onerror = r.onend = null; } catch (e0) {}
+        try { r.stop(); } catch (e1) {}
+        try { r.abort(); } catch (e2) {}
+        try { window.__asrEngine = 'google'; } catch (e3) {}
+        resolve(res);
+      }
+      r.onresult = function (ev) {
+        var t = '';
+        try { t = (ev.results[0][0].transcript || '').trim(); } catch (e4) {}
+        finish({ ok: true, heard: t, text: t, ms: Date.now() - t0, engine: 'google' });
+      };
+      r.onerror = function (ev) {
+        var e = (ev && ev.error) || 'error';
+        if (e === 'not-allowed' || e === 'service-not-allowed') {
+          return finish({ ok: false, error: 'mic-blocked', heard: '', text: '', engine: 'google' });
+        }
+        if (e === 'no-speech') {
+          return finish({ ok: false, error: 'no-speech', heard: '', text: '', engine: 'google' });
+        }
+        if (e === 'aborted') {
+          return finish({ ok: false, error: 'aborted', heard: '', text: '', engine: 'google' });
+        }
+        /* أي فشل تاني (شبكة/خدمة) = روحة لـwhisper */
+        finish({ ok: false, error: 'webfail:' + e, heard: '', text: '', engine: 'google', fallback: true });
+      };
+      r.onend = function () { finish({ ok: false, error: 'no-result', heard: '', text: '', engine: 'google' }); };
+      try { window.__asrEngine = 'google'; } catch (eEng) {}
+      try { r.start(); } catch (e5) { return resolve(null); }
+      setTimeout(function () {
+        finish({ ok: false, error: 'timeout', heard: '', text: '', engine: 'google' });
+      }, 9000);
+    });
+  }
+
   function listen(targets, cb) {
     cb = cb || {};
     if (typeof targets === 'string') targets = [targets];
@@ -125,6 +178,15 @@
     }
     var target = word;
     var accept = list.filter(function (x) { return x !== word; });
+    /* v959: كروم/أندرويد → تعرّف جوجل مباشر. لو مش موجود أو فشل فشل شبكة → whisper. */
+    if (webAvailable()) {
+      return webListen(cb).then(function (wr) {
+        if (wr && !wr.fallback) return wr;
+        window.__ASR_NO_WEB = 1;
+        try { window.__asrEngine = 'whisper'; } catch (eW2) {}
+        return listen(targets, cb);
+      });
+    }
     if (!window.AudioRec) return Promise.resolve({ ok: false, error: 'unsupported' });
     if (window.AudioRec.insecure()) return Promise.resolve({ ok: false, error: 'insecure' });
     window.__asrAttempts = (window.__asrAttempts || 0) + 1;
