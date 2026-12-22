@@ -63,10 +63,34 @@
     opts = opts || {};
     var letter = String(opts.letter || '');
     var want = bare(letter);
-    var words = (opts.words || []).filter(function (w) {
-      return w && bare(w).indexOf(want) >= 0 && !!pic(w);
-    }).slice(0, 3);
-    if (!words.length) return null;
+    /* v861 — قرار المالك: كلمة واحدة بس فيها الحرف المستهدف، والاتنين التانيين
+       مفيهمش الحرف خالص (كان التلاتة فيهم الألف فالطفل تايه). */
+    var _given = (opts.words || []).filter(function (w) { return w && !!pic(w); });
+    var answer = null;
+    for (var _gi = 0; _gi < _given.length; _gi++) {
+      if (bare(_given[_gi]).indexOf(want) >= 0) { answer = _given[_gi]; break; }
+    }
+    if (!answer) return null;
+    var _pool = [];
+    try { Object.keys(window.WORD_PIC || {}).forEach(function (k) { if (/[\u0621-\u064A]/.test(k)) _pool.push(k); }); } catch (eP1) {}
+    try {
+      var _LWm = window.LETTER_WORDS || {};
+      Object.keys(_LWm).forEach(function (k) { var v = _LWm[k]; if (v && v.w) _pool.push(v.w); });
+    } catch (eP2) {}
+    var _seen = {};
+    var _dis = _pool.filter(function (w) {
+      var b = bare(w);
+      if (!b || _seen[b] || b === bare(answer)) return false;
+      if (b.indexOf(want) >= 0) return false;     /* مشتّت فيه الحرف = مرفوض */
+      if (!pic(w)) return false;
+      _seen[b] = 1; return true;
+    });
+    if (_dis.length < 2) return null;
+    /* مكان الإجابة يتغيّر بالحرف، بس ثابت لنفس الحرف */
+    var _pos = want.charCodeAt(0) % 3;
+    var words = _dis.slice(0, 2);
+    words.splice(_pos, 0, answer);
+    try { window.__flPick = { answer: answer, distractors: words.filter(function (w) { return bare(w) !== bare(answer); }), pos: _pos }; } catch (ePk) {}
 
     var wrap = el('div', 'fl-game');
     var bar = el('div', 'fl-bar');
@@ -80,7 +104,8 @@
     try { say.style.display = 'none'; } catch (eSay) {}
     var cardsBox = el('div', 'fl-cards');
 
-    var left = words.length, doneCount = 0;
+    /* v861: فيه إجابة واحدة صح بس — العدّاد عليها، مش على عدد الكروت */
+    var left = 1, doneCount = 0;
     var placers = [];
 
     words.forEach(function (word) {
@@ -182,11 +207,11 @@
 
       if (!rects.length) {
         /* بديل مؤقت: الكارت كله دوسة واحدة لحد ما نقدر نقيس الحرف.
-           لو القياس نجح بعدين، طبقة اللمس بتتفعّل والكارت بيرجع عادي. */
+           v861: الكارت اللي مفيهوش الحرف (المشتّت) دوسه = غلط، مش صح. */
         card.classList.add('is-whole');
         card.onclick = function (ev) {
           if (layer.querySelector('.fl-hit')) return;   /* بقى فيه مناطق حرف */
-          solve(ev);
+          if (bare(word).indexOf(want) >= 0) solve(ev); else wrongTap(ev);
         };
         card.setAttribute('role', 'button');
       }
