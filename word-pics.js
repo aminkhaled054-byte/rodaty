@@ -3,6 +3,15 @@
    القيمة ممكن تكون إيموجي (بتتكتب كنص) أو <svg> (بيترسم).
    القاعدة: مفيش صورة إلا لو معناها مطابق للكلمة بالظبط — صورة غلط أسوأ من مفيش صورة. */
 window.WORD_PIC = {
+  /* ---------- عربي: كلمات درس الألف ---------- */
+  'قَرَأَ': '<svg viewBox="14 8 36 44" width="64" height="64" aria-hidden="true"><circle cx="32" cy="20" r="8" fill="#F0C9A4"/><path d="M24 17c1-6 5-9 8-9s7 3 8 9" fill="#4A3B2A"/><circle cx="29" cy="20" r="1.4" fill="#4A3B2A"/><circle cx="35" cy="20" r="1.4" fill="#4A3B2A"/><path d="M30 24c1.4 1.2 3.6 1.2 5 0" stroke="#C0392B" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M18 33h13l1 3-1 3H18z" fill="#E8F1FB" stroke="#2E6FA7" stroke-width="1.6"/><path d="M46 33H33l-1 3 1 3h13z" fill="#E8F1FB" stroke="#2E6FA7" stroke-width="1.6"/><path d="M32 33v6" stroke="#2E6FA7" stroke-width="1.6"/><path d="M20 37h9M35 37h9" stroke="#9DBEDC" stroke-width="1.2"/><rect x="18" y="45" width="28" height="5" rx="2.5" fill="#D9A05B"/></svg>',
+  'فَأْر': '🐭',
+  'مَوْز': '🍌',
+  'دَجَاجَة': '🐔',
+  'بَطَّة': '🦆',
+  'أَسَد': '🦁',
+  'زَهْرَة': '🌸',
+  'لَبَن': '🥛',
   'رُمَّان': '<img src="assets/img/opt-rumman.webp" alt="رمان" class="opt-img">',
 
   /* ---------- إنجليزي: كلمات الحروف (KG1 + KG2) ---------- */

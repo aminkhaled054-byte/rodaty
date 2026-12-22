@@ -20,8 +20,9 @@ const box=await p.evaluate(()=>{const c=document.querySelector('.gt-canvas'); if
 console.log('INKBOX', JSON.stringify(box));
 const path=await p.evaluate(()=>window.__gtPath?window.__gtPath():null);
 if(path&&path.length){
-  await p.touchscreen.touchStart(path[0][0],path[0][1]);
-  for(const q of path){ await p.touchscreen.touchMove(q[0],q[1]); }
+  const from=+(process.argv[4]||0);
+  await p.touchscreen.touchStart(path[from][0],path[from][1]);
+  for(const q of path.slice(from)){ await p.touchscreen.touchMove(q[0],q[1]); }
   await p.touchscreen.touchEnd();
   await sleep(600);
   console.log('AFTER', JSON.stringify(await p.evaluate(()=>window.__gtState())));
