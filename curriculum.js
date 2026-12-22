@@ -2365,7 +2365,21 @@ const CURRICULUM = [
                       _im.style.setProperty('width', Math.round(cw) + 'px', 'important');
                       _im.style.setProperty('height', Math.round(chh) + 'px', 'important');
                       _im.style.setProperty('object-fit', 'cover', 'important');
-                      _im.style.setProperty('object-position', '50% 50%', 'important');
+                      /* v951: نوسّط الأسد في الإطار — مركزه في الصورة الأصلية ٠٫٦٦ */
+                      try {
+                        var _SUBJ = 0.66;
+                        var _nw = _im.naturalWidth || 1200, _nh = _im.naturalHeight || 900;
+                        var _sc = Math.max(cw / _nw, chh / _nh);
+                        var _dw = _nw * _sc;
+                        if (_dw > cw + 1) {
+                          var _X = (cw / 2 - _SUBJ * _dw) / (cw - _dw);
+                          _X = Math.max(0, Math.min(1, _X));
+                          _im.style.setProperty('object-position', Math.round(_X * 100) + '% 50%', 'important');
+                          try { window.__picFit = { w: Math.round(cw), h: Math.round(chh), posX: Math.round(_X * 100) }; } catch (e00) {}
+                        } else {
+                          _im.style.setProperty('object-position', '50% 50%', 'important');
+                        }
+                      } catch (e01) {}
                       try { window.__picFit = { w: Math.round(r.width), h: Math.round(r.height), rect: _im.getBoundingClientRect().height | 0 }; } catch (e0) {}
                     } catch (e1) {}
                   };
