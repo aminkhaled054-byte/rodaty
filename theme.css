@@ -2417,5 +2417,13 @@ body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-pic{
 }
 body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-pic img{ height:100% !important; width:auto !important; object-fit:contain !important }
 body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-word{
-  font-size:clamp(22px, min(7vw, 5vh), 34px) !important; text-align:center !important; width:100% !important;
+  font-size:clamp(20px, min(6.5vw, 4.8vh), 34px) !important; text-align:center !important; width:100% !important;
+}
+/* v864: صورة الكارت مربّعة ومقاسها من ارتفاع الكارت — كانت بتتقصّ على ٦٤٠ */
+html body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-pic{
+  width:calc(var(--flh,104px) - 30px) !important; height:calc(var(--flh,104px) - 30px) !important;
+  aspect-ratio:1/1 !important; overflow:visible !important; margin:0 auto !important; flex:0 0 auto !important;
+}
+html body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-pic img{
+  width:100% !important; height:100% !important; object-fit:contain !important; border-radius:14px !important;
 }
