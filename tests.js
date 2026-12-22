@@ -759,10 +759,16 @@
     var m = el('div', 'br-mascot');
     try { if (window.Mascot && Mascot.big) m.appendChild(Mascot.big(96)); } catch (eM) {}
     card.appendChild(m);
-    card.appendChild(el('div', 'br-h', 'خلصت التعلّم يا ' + nm + '!'));
+    card.appendChild(el('div', 'br-h', 'خلصت الدرس يا ' + nm + '!'));
     /* رقم واحد بس في الشاشة: «٣ أسئلة» هنا كانت بتتعارض مع «جولة ١ من ٥» بتاعة اللعبة
        اللي بتشتغل في نفس الشاشة. اللعبة بتقول جولاتها، والاختبار بيقول سؤاله لما يبدأ. */
-    card.appendChild(el('div', 'br-s', (t ? ('درس ' + t + ' خلص') : 'الدرس خلص')));
+    /* اسم الحرف كامل: «حرف أ» كانت بتتقري ناقصة لطفل ٥ سنين */
+    var _lnm = '';
+    try {
+      var _Lt = String(t || '').replace(/^\s*حرف\s*/, '').trim();
+      _lnm = (_Lt && window.letterName) ? window.letterName(_Lt) : _Lt;
+    } catch (eLnm) {}
+    card.appendChild(el('div', 'br-s', _lnm ? ('درس «حرف ' + _lnm + '» خلص') : 'الدرس خلص'));
     var go = el('button', 'br-btn', 'ابدأ الاختبار');
     go.type = 'button';
     go.onclick = function () { App.go('#/test/' + lessonId); };
@@ -774,6 +780,17 @@
     var play = el('button', 'br-btn play', 'العب اللعبة');
     play.type = 'button';
     var gameHost = el('div', 'br-game');
+    /* اللعبة في كارت مستقل بشاشتها — مش جوه بطاقة «خلصت الدرس» (٣٣٠px بـoverflow
+       فكانت بتقصّ الاختيارات). كارت «خلصت الدرس» ما اتغيّرش، والتنقّل بينهم بالعرض. */
+    var gameCard = el('div', 'br-game-card');
+    gameCard.appendChild(gameHost);
+    try { gameCard.style.display = 'none'; } catch (eGC) {}
+    function showGame(on) {
+      try {
+        gameCard.style.display = on ? '' : 'none';
+        card.style.display = on ? 'none' : '';
+      } catch (eSG) {}
+    }
     function lessonGameData() {
       try {
         var L = null;
@@ -797,12 +814,12 @@
       var data = lessonGameData();
       if (!data || !window.startGame) { play.textContent = 'مفيش لعبة للدرس ده'; play.disabled = true; return; }
       play.style.display = 'none'; go.style.display = 'none'; back.style.display = 'none';
-      gameHost.style.display = '';
+      gameHost.style.display = ''; showGame(true);
       try { window.__lessonGame = { kind: 'find', data: { answer: data.answer, choices: data.choices }, back: null }; } catch (eG) {}
       var done = false;
       function finish() {
         if (done) return; done = true;
-        gameHost.style.display = 'none';
+        gameHost.style.display = 'none'; showGame(false);
         play.textContent = 'لعبت اللعبة ✓ العب تاني';
         play.style.display = ''; go.style.display = ''; back.style.display = '';
       }
@@ -815,9 +832,9 @@
     back.type = 'button';
     back.onclick = function () { App.go('#/dars/' + (window.__lastBook || 'pre-letters') + '/' + (window.__lastIdx || 0)); };
     card.appendChild(back);
-    card.appendChild(gameHost);
     try { gameHost.style.display = 'none'; } catch (eGH) {}
     s.appendChild(card);
+    s.appendChild(gameCard);
 
     /* ===== المسار التلقائي: تعلّم ← لعب ← اختبار =====
        أمين: «المفروض خلص التعلم يدخل على اللعب — ما يظهرلوش خيارين. هو لعب،
@@ -843,11 +860,11 @@
         autoNote.textContent = 'يلا الاختبار…';
         setTimeout(toTest, 500);
       } else {
-        gameHost.style.display = '';
+        gameHost.style.display = ''; showGame(true);
         var _done = false;
         var _finish = function () {
           if (_done) return; _done = true;
-          gameHost.style.display = 'none';
+          gameHost.style.display = 'none'; showGame(false);
           autoNote.textContent = 'خلصت اللعبة — يلا الاختبار!';
           setTimeout(toTest, 700);
         };
@@ -871,6 +888,9 @@
         + '.br-btn.alt{background:#FFF3D6;color:#8A5A0B;border:2px solid #F5D48A}'
         + '.br-btn.play{background:#FFC53D;color:#4A3427;border:2px solid #E0A200}'
         + '.br-game{margin-top:10px;text-align:right}'
+        + '.br-game-card{background:#FFFDF7;border:2px solid #EADFC8;border-radius:26px;padding:14px 14px 18px;width:100%;max-width:min(94vw,560px);margin:0 auto;box-shadow:0 8px 26px rgba(90,70,40,.10)}'
+        + '.br-game-card .br-game{margin-top:0;text-align:center}'
+        + '.br-game-card .eng-dots,.br-game-card .rounds{display:flex;flex-wrap:nowrap;justify-content:center;gap:6px}'
         + '.br-back-sm{width:auto;background:transparent;color:#8A7358;border:0;font-size:13px;font-weight:700;margin-top:10px;padding:6px 8px;text-decoration:underline;font-family:inherit}'
         + '.br-auto{font-weight:800;color:#2F6F63}';
       s.appendChild(st);

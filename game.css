@@ -61,7 +61,7 @@
   background:linear-gradient(180deg,var(--c-4fd1c5),var(--c-2fb3a6));
   box-shadow:0 3px 0 var(--c-1e8c81);
 }
-.dots{ align-items:center; align-content:center; display:grid; grid-template-columns:repeat(3,26px); grid-auto-rows:26px; justify-content:center; gap:8px }
+.dots{ align-items:center; display:flex; flex-wrap:nowrap; justify-content:center; gap:8px }
 .unit-dot{
   width:26px; height:26px; border-radius:50%;
   background:radial-gradient(circle at 32% 28%,var(--c-ff9e85),var(--c-f2704f));
@@ -126,7 +126,7 @@ body:not(.game-mode){ padding-bottom:170px }
   .tens-col-body{ min-height:108px; padding:8px; gap:5px }
   .rod, .rod-ghost{ height:78px; width:12px }
   .unit-dot, .unit-ghost{ width:22px; height:22px }
-  .dots{ grid-template-columns:repeat(3,22px); grid-auto-rows:22px; gap:6px }
+  .dots{ gap:6px }
   .opt{ min-height:62px; font-size: var(--fs-xl); padding:12px 8px }
   .opt-num{ font-size: var(--fs-xl) }
   .game-q{ font-size: var(--fs-base); padding:10px 14px }
