@@ -104,7 +104,9 @@
   }
   /* الفقاعة بتتحط جنب الشخصية في أول مكان فاضي فعلًا — مش توست عائم */
   function blockers() {
-    var sel = ['.steps-next', '.mic-round', '.mic-skip', '#tabs', 'header', '.mic-card', '.blk-kid', '.sa-ch', '.tp-card', '.listen-big', '.lhero'];
+    var sel = ['.steps-next', '.mic-round', '.mic-skip', '#tabs', 'header', '.mic-card', '.blk-kid', '.sa-ch', '.tp-card', '.listen-big', '.lhero',
+               /* اختيارات الاختبار واللعبة: المدح كان بيركب فوقها على ١٥١٢ */
+               '.ts-opt', '.ts-tiles', '.opt', '.opts', '.br-game-card', '.ts-q', '.balloon'];
     var out = [];
     sel.forEach(function (q) {
       Array.prototype.forEach.call(document.querySelectorAll(q), function (e) {
@@ -168,6 +170,22 @@
     }
     /* مفيش مكان نضيف: أقل تغطية ممكنة، ولو مفيش ولا مكان في الشاشة نحطها فوق الشخصية */
     var pick = best || { cls: 'on-top', left: Math.max(4, Math.min(r.left, vw - bw - 4)), top: Math.max(4, r.top - bh - 10) };
+    /* حارس التغطية: لو الكاندید الأخير لسه بيركب على اختيار، نرفعه فوق أعلى
+       عنصر متقاطع معاه — قاعدة واحدة تشتغل على أي مقاس بدل رقم لكل شاشة. */
+    try {
+      var b5 = { left: pick.left, top: pick.top, right: pick.left + bw, bottom: pick.top + bh };
+      var topMost = null;
+      for (var j = 0; j < list.length; j++) {
+        var ob = list[j];
+        var ox2 = Math.min(b5.right, ob.right) - Math.max(b5.left, ob.left);
+        var oy2 = Math.min(b5.bottom, ob.bottom) - Math.max(b5.top, ob.top);
+        if (ox2 > 2 && oy2 > 2) { if (topMost === null || ob.top < topMost) topMost = ob.top; }
+      }
+      if (topMost !== null) {
+        var nt = Math.max(8, Math.round(topMost - bh - 8));
+        pick.top = nt; pick.cls = 'on-top';
+      }
+    } catch (eGd) {}
     bub.classList.add(pick.cls);
     bub.style.left = Math.round(pick.left) + 'px';
     bub.style.top = Math.round(pick.top) + 'px';
