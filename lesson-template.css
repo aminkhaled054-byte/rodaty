@@ -371,3 +371,24 @@ html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along
   justify-content: center !important;
   margin: 0 !important;
 }
+
+/* ---------- ١١) v957: الحرف الكبير ينزل لتحت وياخد الفراغ — مفيش أبيض تحته ---------- */
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-bigletter{
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  font-size: clamp(140px, calc(var(--vvh, 100dvh) * 0.28), 320px) !important;
+  line-height: 0.78 !important;
+  padding: 0 !important;
+  margin: 0 0 -6px 0 !important;
+  overflow: visible !important;
+}
+
+@media (min-width:390px){
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-bigletter{
+    font-size: clamp(150px, calc(var(--vvh, 100dvh) * 0.30), 320px) !important;
+    margin: 0 0 -8px 0 !important;
+  }
+}
