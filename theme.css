@@ -2251,3 +2251,10 @@ body.dars-mode .steps-body,
 body.in-lesson .steps-body{ display:flex; flex-direction:column; justify-content:center; flex:1 1 auto; padding-bottom:10px }
 body.dars-mode .steps-next,
 body.in-lesson .steps-next{ position:static !important; margin-top:12px; flex:0 0 auto }
+
+/* v841: التوسيط الفعلي — الكارت الظاهر بياخد auto margins فبيتوسّط مهما كانت
+   إخوته المخفيّة، ومهما كانت الحاوية block مش flex. */
+body.dars-mode .steps-body > .step-card,
+body.in-lesson .steps-body > .step-card{ margin-top:auto; margin-bottom:auto }
+body.dars-mode .steps-body,
+body.in-lesson .steps-body{ flex-direction:column !important; justify-content:center !important }

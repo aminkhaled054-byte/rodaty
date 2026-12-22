@@ -1,0 +1,15 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+import { bootGuest } from './_boot.mjs';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT='10327';
+const srv=spawn('python3',['-m','http.server',PORT],{cwd:process.cwd(),stdio:'ignore'}); await sleep(1200);
+const BASE=`http://127.0.0.1:${PORT}`;
+const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
+const p=await br.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+await bootGuest(p,BASE); await sleep(1300);
+await p.evaluate(()=>{location.hash='#/dars/kg1-adab2/11';}); await sleep(2600);
+const kids=()=>{const b=document.querySelector('.steps-body'); if(!b) return null; return [...b.children].map(c=>{const r=c.getBoundingClientRect(); const s=getComputedStyle(c); return [c.tagName.toLowerCase()+'.'+String(c.className).split(' ').slice(0,2).join('.'), Math.round(r.height), Math.round(r.top), s.display, s.marginTop, s.marginBottom];});};
+console.log('BODY-KIDS', JSON.stringify(await p.evaluate(kids)));
+console.log('STEPS-KIDS', JSON.stringify(await p.evaluate(()=>{const b=document.querySelector('.steps'); return [...b.children].map(c=>{const r=c.getBoundingClientRect(); return [c.tagName.toLowerCase()+'.'+String(c.className).split(' ').slice(0,2).join('.'), Math.round(r.height), Math.round(r.top)];});})));
+await br.close(); srv.kill();
