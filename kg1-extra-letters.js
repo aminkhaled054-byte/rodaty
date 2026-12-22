@@ -3,19 +3,20 @@
 (function () {
   var EXTRA = [
     { id: 'kg1-ar-let-29', letter: 'ا', name: 'أَلِف', label: 'أَلِف (ا)', emoji: '🫖', color: 'coral', order: 29,
-      word: 'إِبْرِيق', wemoji: '🫖', intro: 'الأَلِف اسمه أَلِف، وصوته ا. بنسمعه في إِبْرِيق.',
-      first: 'إِبْرِيق', mid: 'كَاتِب', last: 'عَصَا', choices: ['ل', 'ب', 'ن'] },
-    { id: 'kg1-ar-let-30', letter: 'ء', name: 'هَمْزَة', label: 'هَمْزَة (ء)', emoji: '☁️', color: 'teal', order: 30,
+      /* v971: كانت «إِبْرِيق» — كلمة مش بادئة بالحرف. أمين: خد «أَسَد». */
+      word: 'أَسَد', wemoji: '🦁', intro: 'الأَلِف اسمه أَلِف، وصوته أَ. بنسمعه في أَوَّل أَسَد.',
+      first: 'أَسَد', mid: 'كَاتِب', last: 'عَصَا', choices: ['ل', 'ب', 'ن'] },
+    { id: 'kg1-ar-let-30', findQ: 'فين الحرف في الكلمة؟', letter: 'ء', name: 'هَمْزَة', label: 'هَمْزَة (ء)', emoji: '☁️', color: 'teal', order: 30,
       word: 'سَمَاء', wemoji: '☁️', intro: 'الهَمْزَة اسمه هَمْزَة، وصوته ء. بنسمعه في آخر سَمَاء.',
       /* «ءَاس» مش كلمة عربية — الهَمْزَة المفردة مابتبدأش كلمة في العربي الحديث،
          فبنعرض مواضعها الحقيقية: وسط (مُؤَذِّن) وآخر (سَمَاء · شَيْء). */
       pos: ['في الوسط: رَءُوف', 'في الآخر: سَمَاء', 'في الآخر: شَيْء'],
       mid: 'رَءُوف', last: 'سَمَاء', choices: ['س', 'م', 'ن'] },
-    { id: 'kg1-ar-let-31', letter: 'ؤ', name: 'وَاو بِهَمْزَة', label: 'وَاو بِهَمْزَة (ؤ)', emoji: '🔔', color: 'sun', order: 31,
+    { id: 'kg1-ar-let-31', findQ: 'فين الحرف في الكلمة؟', letter: 'ؤ', name: 'وَاو بِهَمْزَة', label: 'وَاو بِهَمْزَة (ؤ)', emoji: '🔔', color: 'sun', order: 31,
       word: 'مُؤَذِّن', wemoji: '🔔', intro: 'الوَاو بِهَمْزَة صورته واو وفوقها همزة. بنسمعه في مُؤَذِّن.',
       pos: ['في الوسط: مُؤْمِن', 'في الوسط: مُؤَذِّن', 'في الوسط: مَسْؤُول'],
       mid: 'مُؤَذِّن', last: 'مُؤْمِن', choices: ['م', 'ن', 'س'] },
-    { id: 'kg1-ar-let-32', letter: 'ئ', name: 'يَاء بِهَمْزَة', label: 'يَاء بِهَمْزَة (ئ)', emoji: '🍽️', color: 'purple', order: 32,
+    { id: 'kg1-ar-let-32', findQ: 'فين الحرف في الكلمة؟', letter: 'ئ', name: 'يَاء بِهَمْزَة', label: 'يَاء بِهَمْزَة (ئ)', emoji: '🍽️', color: 'purple', order: 32,
       word: 'مَائِدَة', wemoji: '🍽️', intro: 'اليَاء بِهَمْزَة صورته ياء وفوقها همزة. بنسمعه في مَائِدَة.',
       pos: ['في الوسط: مَائِدَة', 'في الوسط: بَائِع', 'في الآخر: شَاطِئ'],
       mid: 'مَائِدَة', last: 'شَاطِئ', choices: ['ن', 'س', 'ص'] },
@@ -29,14 +30,16 @@
     return {
       id: s.id, kind: 'حرف', title: 'حرف ' + (s.label || s.name), emoji: s.emoji, color: s.color,
       section: 'الهمزات وألف المد',
-      letter: s.letter, order: s.order,
+      letter: s.letter, order: s.order, findQ: s.findQ || null,
       game: { trace: s.letter, find: { answer: s.letter, choices: s.choices }, build: { word: s.word, emoji: s.wemoji } },
       image: '',
       blocks: [
         { t: 'p', x: s.intro },
         { t: 'lines', x: [s.letter, s.letter + ' ' + s.letter + ' ' + s.letter, s.name] },
         { t: 'p', x: 'كلمة الدرس: ' + s.word },
-        { t: 'words', title: 'تدرّب معايا', items: ['توصيل: وصّل ' + s.name + ' بكلمة ' + s.word, 'تتبع: اكتب ' + s.letter + ' بإصبعك على الشاشة'] },
+        { t: 'words', title: 'تدرّب معايا', items: (s.findQ
+            ? ['توصيل: وصّل ' + s.name + ' بكلمة ' + s.word, 'اختيار: ' + s.findQ, 'تتبع: اكتب ' + s.letter + ' بإصبعك على الشاشة']
+            : ['توصيل: وصّل ' + s.name + ' بكلمة ' + s.word, 'تتبع: اكتب ' + s.letter + ' بإصبعك على الشاشة']) },
         { t: 'tip', x: 'قول ' + s.word + ' تلات مرات، وكل مرة دوس على ' + s.name + '.' }
       ]
     };
