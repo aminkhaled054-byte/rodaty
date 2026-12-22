@@ -168,9 +168,23 @@
     _lockFoot();
     var _footIv = setInterval(_lockFoot, 150);
     /* v888: القفل يتعاد على أي تغيير في الشجرة (الخطوات بتتبني من جديد) */
+    /* v896: الأوبزرفر بيكتب في الشجرة اللي بيراقبها ⇒ loop بيقفل الـmain thread.
+       بنفصل الأوبزرفر قبل أي كتابة، وبنعمل throttle، وبنمنع إعادة الدخول. */
     try {
-      var _mo = new MutationObserver(function () { _lockFoot(); });
+      var _moBusy = false, _moTimer = null;
+      var _mo = new MutationObserver(function () {
+        if (_moBusy) return;
+        _moBusy = true;
+        try { _mo.disconnect(); } catch (eD1) {}
+        _lockFoot();
+        if (_moTimer) clearTimeout(_moTimer);
+        _moTimer = setTimeout(function () {
+          _moBusy = false;
+          try { _mo.observe(document.querySelector('.steps') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class'] }); } catch (eD2) {}
+        }, 200);
+      });
       _mo.observe(document.querySelector('.steps') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class'] });
+      setTimeout(function () { try { _mo.disconnect(); } catch (eD3) {} }, 120000);
     } catch (eMo) {}
     setTimeout(function () { try { clearInterval(_footIv); _lockFoot(); } catch (eIv) {} }, 20000);
     var left = 1, doneCount = 0;
