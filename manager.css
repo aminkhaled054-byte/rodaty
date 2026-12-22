@@ -450,3 +450,10 @@ select.m-input{ padding-inline-end:8px; }
 .m-sub-steps{ margin:6px 0 8px; padding-inline-start:20px; font-size:14px; line-height:1.9; color:#3E2B1A; }
 .m-sub-price{ font-size:15px; margin:6px 0 10px; color:#2E2417; }
 .m-sub-form{ margin-top:6px; }
+
+/* فورم الاشتراك: خانة عادية بارتفاع ٤٦px والليبل فوقها (كانت بتتمدد لـ٢٥٠px) */
+.m-sub-form{ display:flex; flex-direction:column; gap:10px; margin-top:6px; }
+.m-sub-form .m-field{ margin-bottom:0; }
+.m-sub-form .m-input{ height:46px; min-height:46px; flex:none; }
+.m-sub-form .m-form{ display:flex; }
+.m-sub-pending-pay{ color:#B23A1E; font-weight:700; }

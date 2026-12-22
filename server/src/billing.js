@@ -389,7 +389,15 @@ function mount(app, ctx) {
       plan: p.plan, price: p.price, child_limit: p.child_limit,
       prices: PRICES, trial_days: TRIAL_DAYS, launch_slots: LAUNCH_SLOTS,
       launch_left: Math.max(0, LAUNCH_SLOTS - used),
-      referrals_enabled: REFERRALS_ENABLED
+      referrals_enabled: REFERRALS_ENABLED,
+      /* بيانات الدفع: من إعداد السيرفر مش من الكود — العنوان يتغيّر من غير build.
+         INSTAPAY_HANDLE مثال: amin@instapay — لو مش متظبط بيرجع null
+         واللوحة بتقول «العنوان بيتأكد» بدل ما تعرض عنوان مخمّن. */
+      pay_info: {
+        instapay: String(process.env.INSTAPAY_HANDLE || '').trim() || null,
+        whatsapp: String(process.env.PAY_WHATSAPP || '').trim() || null,
+        note: String(process.env.PAY_NOTE || '').trim() || null
+      }
     });
   });
 

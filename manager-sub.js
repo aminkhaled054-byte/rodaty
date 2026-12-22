@@ -13,7 +13,9 @@
   M.screens = M.screens || {};
   var h = M.h, btn = M.btn, ar = M.ar;
 
-  var INSTAPAY = 'amin@instapay';       /* عنوان التحويل — يتغيّر من هنا لو اتغيّر */
+  /* عنوان التحويل **من السيرفر** (`/api/public/price` → pay_info) — ممنوع
+     يبقى رقم مخمّن في الكود: الشاشة دي بتقول لناس تحوّل فلوس. */
+  var PAY = { instapay: null, whatsapp: null, note: null, known: false };
 
   var STATUS = {
     none:       { t: 'مفيش اشتراك مسجّل', e: '⚪️', c: 'grey',  d: 'لسه مفيش اشتراك على الحضانة دي.' },
@@ -130,9 +132,21 @@
       payCard.innerHTML = '';
       payCard.appendChild(h('h2', 'm-h2', 'إزاي تدفعي'));
       var p = price || {};
+      if (p.pay_info) {
+        PAY.instapay = p.pay_info.instapay || null;
+        PAY.whatsapp = p.pay_info.whatsapp || null;
+        PAY.note = p.pay_info.note || null;
+        PAY.known = !!(PAY.instapay || PAY.whatsapp);
+      }
       var amount = p.price != null ? p.price : null;
       var ol = h('ol', 'm-sub-steps');
-      ol.appendChild(h('li', null, 'حوّلي المبلغ على إنستاباي: <b dir="ltr">' + INSTAPAY + '</b>'));
+      if (PAY.instapay) {
+        ol.appendChild(h('li', null, 'حوّلي المبلغ على إنستاباي: <b dir="ltr">' + PAY.instapay + '</b>'));
+      } else if (PAY.whatsapp) {
+        ol.appendChild(h('li', null, 'كلّمي الإدارة على واتساب <b dir="ltr">' + PAY.whatsapp + '</b> وهي بتقولك تحوّلي فين.'));
+      } else {
+        ol.appendChild(h('li', 'm-sub-pending-pay', 'عنوان التحويل بيتأكد من الإدارة — كلّمي الحضانة قبل ما تحوّلي.'));
+      }
       ol.appendChild(h('li', null, 'ابعتيلنا رقم عملية التحويل أو صورة الإيصال من الفورم تحت.'));
       ol.appendChild(h('li', null, 'الإدارة بتفعّل الاشتراك يدويًا خلال يوم عمل.'));
       payCard.appendChild(ol);
@@ -143,7 +157,7 @@
         payCard.appendChild(h('p', 'm-sub', 'قيمة الاشتراك بتتحدد من السيرفر — مش قادرة أقراها دلوقتي.'));
       }
 
-      var form = h('div', 'm-form m-sub-form');
+      var form = h('div', 'm-sub-form');
       var fAmount = M.input({ placeholder: 'المبلغ المحوّل', inputmode: 'numeric' });
       if (amount != null) fAmount.value = String(amount);
       var fMonths = M.input({ placeholder: 'عدد الشهور', inputmode: 'numeric' });
@@ -172,7 +186,9 @@
           M.toast('مش قادرة أسجّل الدفعة — جرّبي تاني');
         }).then(function () { send.disabled = false; });
       });
-      form.appendChild(send);
+      var sendRow = h('div', 'm-form');
+      sendRow.appendChild(send);
+      form.appendChild(sendRow);
       payCard.appendChild(form);
     }
 

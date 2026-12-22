@@ -18,7 +18,7 @@ await sleep(2500);
 // حالة تجربة فاضل ٣ أيام + سعر من الـAPI (مُحاكى)
 await p.evaluate(()=>{
   window.Mgr.db.subscription=function(){ return Promise.resolve({status:'trial', plan:'launch', price:199, child_limit:40, days_left:3, trial_ends_at:'2026-12-25', paid_until:null}); };
-  window.Mgr.db.price=function(){ return Promise.resolve({plan:'launch', price:199, child_limit:40, trial_days:14}); };
+  window.Mgr.db.price=function(){ return Promise.resolve({plan:'launch', price:199, child_limit:40, trial_days:14, pay_info:{instapay:null, whatsapp:null, note:null}}); };
   window.Mgr.db.payments=function(){ return Promise.resolve([{id:'p1', amount:199, months:1, ref:'IP-9931', status:'pending', created_at:'2026-12-22'}][0]?[{id:'p1', amount:199, months:1, ref:'IP-9931', status:'pending', created_at:'2026-12-22'}]:[]); };
   window.Mgr.subCache=null; window.Mgr.subLoaded=false; window.Mgr.subPrice=null;
   location.hash='#/rooms';
@@ -30,4 +30,6 @@ await p.evaluate(()=>{location.hash='#/sub';}); await sleep(1800);
 const txt=await p.evaluate(()=>(document.getElementById('m-main')||{}).innerText?.replace(/\n+/g,' | ').slice(0,700));
 console.log('SCREEN', JSON.stringify(txt));
 await p.screenshot({path:'/tmp/sub-stub-1024.png'});
+const geo=await p.evaluate(()=>[...document.querySelectorAll('.m-sub-form .m-input')].map(i=>{const r=i.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)];}));
+console.log('INPUT-SIZES', JSON.stringify(geo));
 await br.close(); srv.kill();
