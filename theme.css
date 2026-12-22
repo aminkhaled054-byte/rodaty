@@ -2184,3 +2184,17 @@ button.opt.wrong, .opt.wrong{ border-width:2.5px !important; border-color:#E4572
   .pos-pic{ flex-basis:46px; width:46px; height:46px; }
   .pos-pic svg{ width:46px; height:46px; }
 }
+
+/* ---------- سطر المدح المحجوز (v832) ----------
+   الشخصية الصغيرة + النص، جوّه الكارت، في التدفّق العادي.
+   مفيش position:absolute ولا fixed هنا — عشان مستحيل يتداخل مع أي حاجة. */
+.lk-praise{
+  display:flex; align-items:center; gap:10px; margin:12px 0 2px;
+  background:#FFF9EC; border:2px solid #F3E3C8; border-radius:16px;
+  padding:8px 12px; box-shadow:0 2px 0 rgba(190,160,110,.14);
+  opacity:0; transform:translateY(4px); transition:opacity .22s ease, transform .22s ease;
+}
+.lk-praise.is-on{ opacity:1; transform:none; }
+.lk-face{ width:40px; height:40px; border-radius:50%; object-fit:cover; object-position:50% 18%; flex:0 0 40px; background:#FFF3DC; }
+.lk-say{ font-size:16px; font-weight:800; color:#3E2B1A; line-height:1.45; }
+@media (max-width:400px){ .lk-say{ font-size:15px; } .lk-face{ width:36px; height:36px; flex-basis:36px; } }
