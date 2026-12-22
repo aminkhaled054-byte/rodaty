@@ -2574,18 +2574,30 @@ const CURRICULUM = [
       var _won895 = false;
       var _pct895 = function () { try { return +(_cv895 && _cv895.getAttribute('data-progress')) || 0; } catch (e) { return 0; } };
       var _fin895 = function () { if (_won895) return; _won895 = true; try { _wonWrite(); } catch (eF) {} };
-      if (_cv895 && window.MutationObserver) {
-        var _mo895 = new MutationObserver(function () { if (_pct895() >= 60) _fin895(); });
-        _mo895.observe(_cv895, { attributes: true, attributeFilter: ['data-progress'] });
-        setTimeout(function () { try { _mo895.disconnect(); } catch (eM) {} }, 180000);
-      }
-      var _nb895 = stepsWrap && stepsWrap.querySelector ? stepsWrap.querySelector('.steps-next') : null;
-      if (_nb895) {
-        _nb895.addEventListener('click', function () {
-          if (_won895) return;
-          if (_pct895() >= 40) { _fin895(); setTimeout(function () { try { if (_nb895 && !_nb895.disabled) _nb895.click(); } catch (eC) {} }, 90); }
-        }, true);
-      }
+      /* v902: الكانفس بيتعمل/بيتبدّل بعد الماونت، فبنستقصي كل ٣٠٠ms بدل الأوبزرفر */
+      var _poll895 = setInterval(function () {
+        try {
+          if (_won895) { clearInterval(_poll895); return; }
+          if (!step2 || !step2.offsetParent || step2.getBoundingClientRect().height < 20) return;
+          var c = step2.querySelector('.tp-canvas, .gt-canvas, canvas');
+          var p = c ? (+c.getAttribute('data-progress') || 0) : 0;
+          if (p >= 40) _fin895();
+        } catch (eP) {}
+      }, 300);
+      setTimeout(function () { try { clearInterval(_poll895); } catch (eP2) {} }, 300000);
+      /* الزرار ممكن يتعمل بعد الماونت، فبنسمع على المستند (capture) مش على عنصر بعينه */
+      document.addEventListener('click', function (ev) {
+        try {
+          var t = ev.target && ev.target.closest ? ev.target.closest('.steps-foot button, .steps-foot .btn') : null;
+          if (!t || _won895) return;
+          if (!step2 || !step2.offsetParent || step2.getBoundingClientRect().height < 20) return;
+          if (/اسمع/.test(t.textContent || '')) return;
+          if (_pct895() >= 40) {
+            _fin895();
+            setTimeout(function () { try { if (!t.disabled) t.click(); } catch (eC) {} }, 90);
+          }
+        } catch (eCl) {}
+      }, true);
     } catch (e895) {}
     var _hasGuided = false;
     try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); var _tk = (window.LetterTrace && LetterTrace.keyOf) ? LetterTrace.keyOf(ch) : ch; _hasGuided = !!_tb[_tk] || !!_tb[ch]; } catch (eHG) {}

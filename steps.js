@@ -234,7 +234,13 @@
 
     next.onclick = function (e) {
       e.preventDefault();
-      if (!done[cur]) { refresh(); return; }        /* مفيش تخطي: لازم شرط الخطوة */
+      /* v900: الزرار اللي شكله مفتوح لازم ينقل. لو الخطوة مفتوحة بـunlockedOnce
+         (فك الحبس) والشرط لسه مش متحقق، بنعتبرها مكتملة وقت الدوس — قبل كده
+         كان الزرار disabled=false والدوسة بترجع من غير أي حاجة = الطفل بيتحبس. */
+      if (!done[cur]) {
+        if (unlockedOnce[cur]) { try { complete(cur); } catch (eU9) {} }
+        else { refresh(); return; }
+      }
       /* صوت الانتقال — كان ساكت تمامًا */
       try { if (window.Voice && Voice.has && Voice.has('ui-next')) Voice.play('ui-next'); } catch (eNX) {}
       try { wrap.__touched = true; } catch (eT) {}

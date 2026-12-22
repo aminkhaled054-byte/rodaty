@@ -146,16 +146,10 @@
         /* v893: القفل بتاع خطوة اللعبة بس. لو اللعبة مش ظاهرة (خطوة تانية شغّالة)
            الزرار لازم يرجع مفتوح — كان بيفضل مقفول فالطفل بيتحبس في «اكتب». */
         var _on = !!(_g && _g.offsetParent && _g.getBoundingClientRect().height > 20);
-        if (!_on) {
-          var _fb0 = document.querySelectorAll('.steps-foot button, .steps-foot .btn');
-          for (var _i0 = 0; _i0 < _fb0.length; _i0++) {
-            var _b0 = _fb0[_i0];
-            if (!/اسمع/.test((_b0.textContent || '').trim()) && _b0.classList.contains('is-locked')) {
-              _b0.disabled = false; _b0.classList.remove('is-locked');
-            }
-          }
-          return;
-        }
+        /* v901: لما اللعبة مش ظاهرة منلمسش الزرار خالص — القفل والحالة ملك
+           مكوّن الخطوات نفسه. الكتابة اليدوية هنا كانت بتخلي الزرار شكله مفتوح
+           والدوسة ميّتة (done[] لسه false) = الطفل بيتحبس. */
+        if (!_on) return;
         /* v872: الزرار المقصود هو «خلّص الدرس» الدهبي — «اسمع تاني» يفضل شغال */
         var all = Array.prototype.slice.call(document.querySelectorAll('.steps-foot button, .steps-foot .btn'));
         all.forEach(function (b) {
