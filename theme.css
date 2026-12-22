@@ -2432,3 +2432,7 @@ html body.in-lesson .step-card.step-pos .fl-card:has(.fl-pic) .fl-pic img{
 body.in-lesson .step-card.step-pos .fl-pic.fl-pic-empty{
   background:#FFF6E6 !important; border:1.5px dashed #E7CFA6 !important; border-radius:16px !important;
 }
+
+/* v869: علامة الصح = الكلمة نفسها تتلوّن تيل، مفيش pill جانبها */
+body.in-lesson .step-card.step-pos .fl-word.is-ok{ color:#0F766E !important }
+body.in-lesson .step-card.step-pos .fl-okcap{ display:none !important }

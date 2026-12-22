@@ -110,9 +110,14 @@
     var wrap = el('div', 'fl-game');
     var bar = el('div', 'fl-bar');
     var stars = el('div', 'fl-prog');
-    bar.appendChild(el('div', 'fl-title', 'دوّر على حرف ' + letter));
+    /* v867 — قرار المالك: الطفل في KG1 مايعرفش يقرا، فالسؤال عن الكلمة اللي
+       بتبدأ بالحرف، والدوس على الصورة (الكارت كله) مش على حرف مكتوب. */
+    var _lname = '';
+    try { _lname = (window.letterName && window.letterName(letter)) || ''; } catch (eLN) {}
+    bar.appendChild(el('div', 'fl-title', 'مين بيبدأ بحرف ' + (_lname || letter) + '؟'));
     bar.appendChild(stars);
-    var dots = words.map(function () { var d = el('span', 'fl-dot'); stars.appendChild(d); return d; });
+    /* v869: هدف واحد بس في الشاشة → نجمة واحدة. (قبل كده ٣ نقط كانوا بيتعبّوا من دوسة واحدة) */
+    var dots = [ (function(){ var d = el('span', 'fl-dot'); stars.appendChild(d); return d; })() ];
     wrap.appendChild(bar);
     var say = el('div', 'fl-say', 'دوس على حرف ' + letter + ' جوّه الكلمة');
     wrap.appendChild(say);
@@ -120,6 +125,12 @@
     var cardsBox = el('div', 'fl-cards');
 
     /* v861: فيه إجابة واحدة صح بس — العدّاد عليها، مش على عدد الكروت */
+    /* v867: ينطق الحرف بعدين التلات كلمات بالترتيب */
+    try {
+      setTimeout(function () {
+        speak((_lname || letter) + '… ' + words.join('… '));
+      }, 500);
+    } catch (eSpk) {}
     var left = 1, doneCount = 0;
     var placers = [];
 
@@ -174,9 +185,11 @@
         card.appendChild(ok);
         /* تلوين الحرف نفسه من غير ما نفكّ الكلمة: نسخة من الكلمة بنفس الخط،
            مقصوصة على مستطيل الحرف (clip-path) — التشكيل بيفضل متصل. */
+        /* v869: مفيش pill جانب الكلمة — الكلمة كلها بتلوّن تيل (الحرف جوّه الكلمة زي ما هو) */
+        try { wBox.classList.add('is-ok'); } catch (eOkw) {}
         try {
           var cb = card.getBoundingClientRect(), wb = wBox.getBoundingClientRect();
-          rects.forEach(function (rc) {
+          rects.slice(0, 0).forEach(function (rc) {
             var capOk = el('span', 'fl-okcap');
             capOk.style.left = Math.round(rc.left - cb.left - 5) + 'px';
             capOk.style.top = Math.round(rc.top - cb.top - 3) + 'px';
@@ -198,8 +211,8 @@
         try { var _bs = el('span', 'fl-bigstar', '⭐'); card.appendChild(_bs); setTimeout(function () { try { card.removeChild(_bs); } catch (e) {} }, 950); } catch (eBs) {}
         left--;
         /* v866: الإجابة واحدة — لما تتحل الخطوة تخلص والنقط التلاتة تولّع */
-        if (left <= 0) { try { dots.forEach(function (d) { d.classList.add('on'); }); } catch (eDots) {} }
-        say.textContent = 'برافو! ده حرف ' + letter;
+        /* النجمة الوحيدة اتلوّنت فوق من doneCount — مفيش توليع جماعي */
+        say.textContent = word + ' بتبدأ بحرف ' + (_lname || letter) + '. برافو!';
         praise();
         if (left <= 0) {
           var fin = document.querySelector('.steps-next');
@@ -211,6 +224,15 @@
       /* طبقة اللمس: مستطيل شفاف لكل جزء من الحرف (سطر واحد أو أكتر) */
       var layer = el('div', 'fl-hits');
       card.appendChild(layer);
+      /* v867: الكارت كله دوسة واحدة — الصح لو كلمته بتبدأ بالحرف، غير كده غلط */
+      try {
+        card.classList.add('is-whole');
+        card.setAttribute('role', 'button');
+        card.onclick = function (ev) {
+          if (solved) return;
+          if (bare(word).charAt(0) === want) solve(ev); else wrongTap(ev);
+        };
+      } catch (eCT) {}
       /* الكارت بيتركّب وهو مخفي (مقاسات صفر) — بنقيس أول ما يبان فعلًا */
       function measureRects() {
         var out = [];
@@ -233,6 +255,7 @@
       }
 
       var place = function () {
+        return;   /* v867: مفيش مناطق لمس على الحرف — الدوس على الكارت كله (قرار المالك) */
         /* v856: لازم نقيس الحرف من جديد كل مرة — قبل كده كنا بنستخدم مستطيلات
            قديمة اتحسبت قبل ما fit() تغيّر ارتفاع الكارت، فالكبسولة كانت تنزلق
            لتحت شويّة مع كل كارت (باين على ٦٤٠). */
@@ -290,11 +313,13 @@
         card.classList.remove('is-shake');
         void card.offsetWidth;
         card.classList.add('is-shake');
-        say.textContent = 'ده مش الحرف، دوّر على ' + letter;
+        var _wl = bare(word).charAt(0), _wln = '';
+        try { _wln = (window.letterName && window.letterName(word.replace(/[\u064B-\u0652]/g, '').charAt(0))) || _wl; } catch (eWL) { _wln = _wl; }
+        say.textContent = word + ' بتبدأ بحرف ' + _wln + '. جرّب تاني.';
         try { say.style.display = 'block'; say.classList.add('is-wrong'); } catch (eSw) {}
         try { clearTimeout(window.__flSayT); window.__flSayT = setTimeout(function () { try { say.style.display = 'none'; say.classList.remove('is-wrong'); } catch (e) {} }, 2200); } catch (eT) {}
         try { if (window.__flWrong) window.__flWrong++; } catch (eW) {}
-        speak('ده مش الحرف، دوّر على ' + letter);
+        speak(word + ' بتبدأ بحرف ' + _wln + '. جرّب تاني.');
         setTimeout(function () { card.classList.remove('is-shake'); }, 600);
       }
       card.addEventListener('click', function (ev) {

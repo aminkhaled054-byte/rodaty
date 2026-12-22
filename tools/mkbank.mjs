@@ -31,7 +31,14 @@ letters.forEach(({ ch, w }) => {
   bank.push({ letter: ch, answer: w, distractors: dis });
 });
 if (missingKey.length) { console.error('كلمات من غير مفتاح لاتيني:', [...new Set(missingKey)].join(' | ')); process.exit(1); }
-const entry = w => ({ word: w, key: keyOf(w), file: 'assets/img/words/' + keyOf(w) + '.webp', alt_file: 'assets/img/words/word-' + keyOf(w) + '.webp' });
+const fsExists = f => { try { return fs.existsSync(f); } catch (e) { return false; } };
+const entry = w => {
+  const f = 'assets/img/words/' + keyOf(w) + '.webp';
+  const alt = 'assets/img/words/word-' + keyOf(w) + '.webp';
+  return { word: w, key: keyOf(w), file: f, alt_file: alt };
+};
+/* صور وصلت باسم عربي word-<الحرف>.webp — بنستخدمها زي ما هي من غير تغيير اسم */
+const letterFile = ch => { const f = 'assets/img/words/word-' + ch + '.webp'; return fsExists(f) ? f : null; };
 const json = {
   note: 'بنك كلمات لعبة «دوّر على الحرف» — لكل حرف: الكلمة الصح + مشتّتين مفيهمش الحرف خالص.',
   image_rule: {
@@ -43,12 +50,19 @@ const json = {
     style: 'نفس أسلوب رسومات التطبيق (ألوان مائية، بوش طفل بسيط لو فيه شخصية)',
     existing_examples: ['assets/img/words/asad.webp', 'assets/img/words/qaraa.webp']
   },
-  letters: bank.map(b => ({ letter: b.letter, letter_bare: bare(b.letter), answer: entry(b.answer), distractors: b.distractors.map(entry) }))
+  letters: bank.map(b => {
+    const a = entry(b.answer); const lf = letterFile(b.letter);
+    if (lf) { a.file = lf; a.note = 'صورة الحرف وصلت باسم عربي'; }
+    return { letter: b.letter, letter_bare: bare(b.letter), answer: a, distractors: b.distractors.map(entry) };
+  })
 };
 fs.writeFileSync('/tmp/wordbank.json', JSON.stringify(json, null, 2));
 const js = '/* مولَّد من tools/mkbank.mjs — بنك كلمات اللعبة وأسماء صورها. */\n'
   + 'window.WORD_BANK=' + JSON.stringify(bank) + ';\n'
-  + 'window.WORD_IMG=' + JSON.stringify(Object.fromEntries([...new Set(bank.flatMap(b => [b.answer, ...b.distractors]))].map(w => [bare(w), 'assets/img/words/' + keyOf(w) + '.webp']))) + ';\n';
+  + 'window.WORD_IMG=' + JSON.stringify(Object.assign(
+      Object.fromEntries([...new Set(bank.flatMap(b => [b.answer, ...b.distractors]))].map(w => [bare(w), 'assets/img/words/' + keyOf(w) + '.webp'])),
+      Object.fromEntries(bank.filter(b => letterFile(b.letter)).map(b => [bare(b.answer), letterFile(b.letter)]))
+    )) + ';\n';
 fs.writeFileSync('word-bank.js', js);
 const words = [...new Set(bank.flatMap(b => [b.answer, ...b.distractors]))];
 console.log('حروف:', bank.length, '| كلمات مميزة:', words.length);
