@@ -35,9 +35,6 @@
       blocks: [
         { t: 'p', x: s.intro },
         { t: 'lines', x: [s.letter, s.letter + ' ' + s.letter + ' ' + s.letter, s.name] },
-        { t: 'words', title: s.name + ' في الكلمة',
-          items: s.pos || ['في الأول: ' + s.first, 'في الوسط: ' + s.mid, 'في الآخر: ' + s.last],
-          say: (s.pos ? s.pos.map(function (x) { return x.split(': ')[1]; }) : [s.first, s.mid, s.last]).join('. ') + '.' },
         { t: 'p', x: 'كلمة الدرس: ' + s.word },
         { t: 'words', title: 'تدرّب معايا', items: ['توصيل: وصّل ' + s.name + ' بكلمة ' + s.word, 'تتبع: اكتب ' + s.letter + ' بإصبعك على الشاشة'] },
         { t: 'tip', x: 'قول ' + s.word + ' تلات مرات، وكل مرة دوس على ' + s.name + '.' }
