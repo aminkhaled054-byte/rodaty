@@ -67,7 +67,9 @@ body{
   overflow:visible;
 }
 #star-counter svg{display:block;width:18px;height:18px;flex:0 0 auto}
-#star-count{line-height:1;font-size: var(--fs-md);font-weight:900;min-width:26px;text-align:center;display:inline-block;letter-spacing:0;background:var(--c-fff7ec);color:var(--c-5c3d00);border-radius:999px;padding:3px 7px}
+/* العدّاد بقى بالكلام («نجمة واحدة») — خط أصغر شوية + اللوجو بيتقصّ بدل ما يتغطى */
+#star-count{line-height:1;font-size:13px;font-weight:900;min-width:26px;text-align:center;display:inline-block;letter-spacing:0;background:var(--c-fff7ec);color:var(--c-5c3d00);border-radius:999px;padding:3px 8px;white-space:nowrap}
+#logo{overflow:hidden}
 .icon-btn{
   border:none;background:var(--card);color:var(--ink);
   width:44px;height:44px;border-radius:16px;font-size: var(--fs-md);

@@ -8,7 +8,7 @@
     try {
       window.__testStars = n;
       var _sc = document.getElementById('star-count');
-      if (_sc) { _sc.setAttribute('dir', 'ltr'); _sc.textContent = String(n); }
+      if (_sc) { _sc.textContent = (window.App && App.starsAr) ? App.starsAr(n) : String(n); }
     } catch (eSC) {}
   }
   function ar(n) { return (App.arNum ? App.arNum(n) : String(n)); }
@@ -704,7 +704,8 @@
         '<img src="' + pic + '" alt="">' +
         '<div class="h">' + head + '</div>' +
         '<div class="s">' + sub + '</div>' +
-        (lstars > 0 ? ('<div class="s ts-mystars">' + starsLabel + ar(lstars) + ' من ' + ar(5) + '</div>') : '') +
+        /* الطفل بيقرا دي — بالكلام مش أرقام: «٥» الصغيرة بتتقري «٠» */
+        (lstars > 0 ? ('<div class="s ts-mystars">' + starsLabel + (window.App && App.starsAr ? App.starsAr(lstars) : ar(lstars)) + ' من خمسة</div>') : '') +
         (filled ? ('<div class="stars">' + starHtml + '</div>') : '');
       host.appendChild(cel);
       /* صوت الاحتفال: كليب جاهز لو موجود، وإلا صوت الجهاز */
