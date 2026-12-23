@@ -51,7 +51,7 @@
 
     var lbl = el('span', 'steps-lbl', '');
     /* الأيقونة الصغيرة كانت بتتقري كحرف عربي («س»/«د») — شيلناها، الزر نص واضح */
-    var restart = el('button', 'steps-restart', 'من الأول');
+    var restart = el('button', 'steps-restart', 'ابدأ من جديد');
     restart.type = 'button';
     restart.setAttribute('aria-label', 'ابدأ الدرس من مرحلة ١');
     restart.onclick = function (e) {
