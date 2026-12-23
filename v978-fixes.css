@@ -72,3 +72,9 @@ body.in-lesson .screen.letter-page > nav.crumbs .crumb.is-current,
 .screen.letter-page > nav.crumbs .crumb{
   display:inline !important; visibility:visible !important; opacity:1 !important;
 }
+/* الشكل: سطر رمادي هادي — مش بلاطة سودة فوق الدرس */
+body.in-lesson .screen.letter-page > nav.crumbs .crumb,
+body.in-lesson .screen.letter-page > nav.crumbs .crumb.is-current{
+  background:transparent !important; box-shadow:none !important; border-radius:0 !important;
+  padding:0 !important; color:#8A7F6B !important;
+}
