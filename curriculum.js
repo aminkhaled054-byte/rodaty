@@ -2638,7 +2638,7 @@ const CURRICULUM = [
         onWin: _wonWrite, onDone: function () {
           var wi = -1;
           try { var _a2 = stepsWrap ? stepsWrap.querySelectorAll('.step-card') : []; wi = Array.prototype.indexOf.call(_a2, step2); } catch (eI2) {}
-          goStep(wi >= 0 ? wi + 1 : 3);
+          goStep(wi >= 0 ? wi + 1 : ((stepsWrap && stepsWrap.__cur) ? stepsWrap.__cur() + 1 : 1));
         } }));
     }
     /* أسماء ضربات الحرف: النص بيقول الضربة الناقصة بالتحديد («فاضل الهمزة») */
@@ -2669,7 +2669,7 @@ const CURRICULUM = [
                عشان onLast يشتغل ويودّي للبطاقة الفاصلة، بدل goStep لخطوة مش موجودة. */
             try {
               var _len = (stepsWrap && stepsWrap.__len) ? stepsWrap.__len() : 3;
-              var _want = (wi >= 0 ? wi + 1 : 3);
+              var _want = (wi >= 0 ? wi + 1 : ((stepsWrap && stepsWrap.__cur) ? stepsWrap.__cur() + 1 : 1));
               if (_want >= _len) {
                 var _nb = stepsWrap ? stepsWrap.querySelector('.steps-next') : null;
                 if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(_len - 1);
@@ -3767,7 +3767,7 @@ const CURRICULUM = [
              فأول مرة الطفل يسمع الحرف كانت لازم يدوس «اسمع تاني» — وزرار بيقول
              «تاني» قبل ما يسمّع حاجة. بنسمّع مرة واحدة عند فتح الخطوة، من غير نجمة. */
           try {
-            if (i === 0 && typeof playLetter === 'function') {
+            if (_nodeNow0 === step1 && typeof playLetter === 'function') {
               var _asNow = Date.now();
               if (!window.__autoSayAt || (_asNow - window.__autoSayAt) > 2500) {
                 window.__autoSayAt = _asNow;
@@ -4503,7 +4503,7 @@ const CURRICULUM = [
       /* مدح قبل الانتقال: كان بيعدّي على طول لخطوة اللعب فالطفل مايشوفش
          «برافو». بنشغّل نفس مدح دروس الحروف (Praise الموجود) ونستنى لحظة. */
       /* الانتقال بيستنى نهاية صوت المدح الفعلية — كان مؤقّت ١١٠٠ms بيقطع «برافو» */
-      var _goNext = function () { goStep(i >= 0 ? i + 1 : 3); };
+      var _goNext = function () { goStep(i >= 0 ? i + 1 : ((stepsWrap && stepsWrap.__cur) ? stepsWrap.__cur() + 1 : 1)); };
       try {
         if (window.Praise && Praise.after) { Praise.after(_goNext); }
         else { if (window.Praise && Praise.show) Praise.show(); setTimeout(_goNext, 1100); }

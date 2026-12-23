@@ -9,7 +9,7 @@ await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); a
 for(let g=0;g<4;g++){const c=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف|كمّل|تخطى|من غير/.test((x.textContent||'').trim())&&x.offsetParent); if(b){b.click();return 1;} return 0;}); if(!c)break; await sleep(600);}
 await page.evaluate(()=>{location.hash='#/dars/kg1-ar-letters/0';}); await sleep(2500);
 const head=async()=>page.evaluate(()=>{const c=[...document.querySelectorAll('.step-card')].find(x=>x.offsetParent); return c?(c.querySelector('.step-h')||{}).textContent:'';});
-for(let i=0;i<4;i++){ if(/اكتب/.test(await head())) break; await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/التالي/.test(x.textContent||'')&&x.offsetParent); if(b)b.click();}); await sleep(1500); }
+for(let i=0;i<8;i++){ if(/اكتب/.test(await head())) break; await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/التالي/.test(x.textContent||'')&&x.offsetParent); if(b)b.click();}); await sleep(1500); }
 const seg=await page.evaluate(()=>{const gp=window.__guidePath(), flat=window.__gtPath(); const counts=Object.keys(gp).map(k=>gp[k].length); const out=[]; let i=0; for(const c of counts){ out.push(flat.slice(i,i+c)); i+=c; } return out;});
 for(const s of seg){ await page.mouse.move(s[0][0],s[0][1]); await page.mouse.down(); for(const [x,y] of s){ await page.mouse.move(x,y,{steps:2}); await sleep(10);} await page.mouse.up(); await sleep(350);}
 await sleep(700);
