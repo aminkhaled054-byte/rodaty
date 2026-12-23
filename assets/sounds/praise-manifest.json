@@ -241,6 +241,13 @@
    "kind": "praise",
    "file": "praise-8-sagda.mp3",
    "text": "كده يا سجدة، كمّل!"
+  },
+  {
+   "key": "praise-generic-7b",
+   "kind": "praise",
+   "file": "praise-generic-7b.mp3",
+   "text": "أنت بطل!",
+   "note": "بديل الجملة ٧ للأطفال من غير اسم — بدل «أنت بطل يا بطل»"
   }
  ]
 }
