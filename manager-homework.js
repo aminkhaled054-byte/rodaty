@@ -51,8 +51,15 @@
         clsSel.innerHTML = '';
         var all = h('option', null, 'كل القاعات'); all.value = ''; clsSel.appendChild(all);
         classes.forEach(function (c) { var o = h('option', null, c.name); o.value = c.id; clsSel.appendChild(o); });
-        return db.assignments({ class_id: clsSel.value || null });
-      }).then(function (asg) {
+        return Promise.all([
+          db.assignments({ class_id: clsSel.value || null }),
+          /* v986: مستوى كل درس — عشان نعلّم الواجبات اللي مستواها مش مستوى القاعة */
+          db.lessons({}).catch(function () { return []; })
+        ]);
+      }).then(function (both) {
+        var asg = both && both[0];
+        var lessonById = {};
+        ((both && both[1]) || []).forEach(function (l) { if (l && l.id) lessonById[l.id] = l; });
         list.innerHTML = '';
         count.textContent = ar((asg || []).length) + ' واجب';
         if (!asg || !asg.length) { list.appendChild(h('div', 'm-empty', 'مفيش واجب متعيّن لسه')); return; }
@@ -66,6 +73,15 @@
             var row = h('div', 'm-row');
             row.appendChild(h('div', 'm-row-main',
               '<b>درس ' + ar((a.lesson_id ? 1 : 1)) + '</b><span>تسليم ' + fmtDay(a.due_date) + ' · ' + (ACT[a.activity] || 'قراءة') + '</span>'));
+            /* v986: واجب مستواه مختلف عن مستوى القاعة = مش بيوصل للطفل خالص */
+            try {
+              var _l = lessonById[a.lesson_id];
+              if (_l && c && c.level && _l.level && _l.level !== c.level) {
+                var _warn = h('div', 'm-empty sm', '⚠️ مستوى الدرس مختلف عن القاعة — الطفل مش هيشوف الواجب ده');
+                _warn.style.cssText = 'font-size:12px;font-weight:800;color:#B3261E;margin:4px 0 2px';
+                row.appendChild(_warn);
+              }
+            } catch (eW) {}
             row.appendChild(btn('مين خلّص', 'ghost sm', function () {
               Promise.resolve(db.assignmentDone(a.id)).then(function (r) {
                 var box = h('div', 'm-card m-done-box');

@@ -362,14 +362,35 @@
         arow.appendChild(btn('تعيين كواجب', 'teal sm', function () {
           var box = h('div', 'm-form m-assign-box');
           var clsSel = M.select([{ id: '', name: 'اختاري القاعة' }], '');
+          /* v986: مستوى كل قاعة — الواجب اللي مستوى درسه مختلف عن مستوى القاعة
+             مش بيوصل للطفل خالص (/api/kid/home بيفلتر على مستوى الطفل)،
+             وكانت المديرة بتعيّنه من غير أي تحذير ويختفي في صمت. */
+          var clsLevel = {};
+          var lvlNote = h('div', 'm-empty sm');
+          lvlNote.style.cssText = 'font-size:12px;font-weight:800;color:#B3261E;margin:-2px 0 8px;display:none';
+          function checkLevel() {
+            var want = clsLevel[clsSel.value] || '';
+            if (want && l.level && want !== l.level) {
+              lvlNote.style.display = '';
+              lvlNote.textContent = 'الدرس ده مستوى ' + M.levelName(l.level) + ' والقاعة ' + M.levelName(want) +
+                ' — لازم درس من نفس المستوى، وإلا الطفل مش هيشوف الواجب';
+              return false;
+            }
+            lvlNote.style.display = 'none';
+            lvlNote.textContent = '';
+            return true;
+          }
           Promise.resolve(db.classes()).then(function (list) {
             clsSel.innerHTML = '';
             var ph = h('option', null, 'اختاري القاعة'); ph.value = ''; clsSel.appendChild(ph);
             (list || []).forEach(function (c) {
               var o = h('option', null, c.name); o.value = c.id; clsSel.appendChild(o);
+              if (c.level) clsLevel[c.id] = c.level;
             });
             if (list && list.length === 1) clsSel.value = list[0].id;
+            checkLevel();
           });
+          clsSel.addEventListener('change', checkLevel);
           var due = h('input', 'm-input');
           due.type = 'date';
           due.lang = 'ar-EG'; due.dir = 'rtl';
@@ -382,6 +403,7 @@
           ], l.activity || 'read');
           var msg2 = h('div', 'm-auth-msg');
           box.appendChild(field('القاعة', clsSel));
+          box.appendChild(lvlNote);
           box.appendChild(field('تاريخ التسليم', due));
           /* حقل التاريخ بيبان بصيغة المتصفح (12/19/2026) — بنكتب التاريخ بالعربي تحته */
           var dueNote = h('div', 'm-empty sm');
@@ -401,6 +423,8 @@
           box.appendChild(btn('عيّني الواجب', 'teal sm', function () {
             if (!clsSel.value) { msg2.textContent = 'اختاري القاعة'; return; }
             if (!/^\d{4}-\d{2}-\d{2}$/.test(due.value)) { msg2.textContent = 'اختاري تاريخ التسليم'; return; }
+            /* v986: ممنوع تعيين درس مستوى تاني لقاعة — كان بيختفي من الطفل في صمت */
+            if (!checkLevel()) { msg2.textContent = lvlNote.textContent; return; }
             db.assign({ lesson_id: l.id, class_id: clsSel.value, due_date: due.value, activity: act.value })
               .then(function () {
                 M.toast('اتعيّن الواجب');
