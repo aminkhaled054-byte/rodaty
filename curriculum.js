@@ -2308,8 +2308,12 @@ const CURRICULUM = [
         return Array.prototype.indexOf.call(all, node);
       } catch (e) { return -1; }
     }
-    function _doneNode(node) {
-      try { var i = _idxOf(node); if (i >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i); } catch (e) {}
+    function _doneNode(node, auto) {
+      try { var i = _idxOf(node); if (i >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i, auto); } catch (e) {}
+    }
+    /* للكروت اللي مش متاح فيها مرجع للكارت: الخطوة المعروضة حاليًا */
+    function _doneCur(auto) {
+      try { var c = (stepsWrap && stepsWrap.__cur) ? stepsWrap.__cur() : -1; if (c >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(c, auto); } catch (e) {}
     }
     try { window.__lessonId = ls.id; } catch (e0) {}
     lessonStarsSnapshot();   /* نقطة البداية للمقارنة في شاشة النهاية */
@@ -2566,7 +2570,7 @@ const CURRICULUM = [
         listen.disabled = false;
         listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
         if (!letterRetried) { letterRetried = true; playLetter(auto); return; }
-        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);
+        _doneNode(step1, auto);
       }, 6000);
       /* قناة واحدة: نسكّت أي صوت شغّال، وبعدها نداء واحد للحرف (نفسه فيه الكلمة) */
       var _played = false;
@@ -2576,7 +2580,7 @@ const CURRICULUM = [
             audioDone = true; clearTimeout(guard);
             listen.disabled = false;
             listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
-            if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);
+            _doneNode(step1, auto);
             sayAlong.classList.add('is-now');
           } });
         }, { force: true }) : false;
@@ -2585,7 +2589,7 @@ const CURRICULUM = [
         audioDone = true; clearTimeout(guard);
         listen.disabled = false;
         listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
-        if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0, auto);   /* نجمة لو الطفل هو اللي داس */
+        _doneNode(step1, auto);   /* نجمة لو الطفل هو اللي داس */
         sayAlong.classList.add('is-now');
       } });
     }
@@ -2618,7 +2622,7 @@ const CURRICULUM = [
           e.preventDefault();
           playLetter(false);
           /* الدوسة نفسها فعل الطفل — النجمة عليها، مش على انتهاء الصوت */
-          try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(0); } catch (e2) {}
+          try { _doneNode(step1); } catch (e2) {}
         };
         /* النطق التلقائي: الحرف بيتقال لوحده أول ما الخطوة تفتح (من غير نجمة)،
            والنجمة على فعل الطفل لما يدوس «اسمع الحرف» */
@@ -2892,7 +2896,7 @@ const CURRICULUM = [
         if (mounted) return;
         mounted = true;
         try { window.__lessonGame = { data: { start: ls.id } }; } catch (e) {}
-        var finishAll = function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); };
+        var finishAll = function () { _doneNode(stepGame); };
         try {
           window.GameEngine.listenTarget(gameHost, function () {
             /* بعد جولة الحروف: جولة الصور في نفس المكان */
@@ -2917,7 +2921,7 @@ const CURRICULUM = [
           try {
             /* بيانات اللعبة من الدرس نفسه: عشان اللعبة تبقى عن حرف الدرس مش حرف عشوائي */
             if (k === 'find' && ls.game && ls.game.find) window.__lessonGame = { kind: 'find', data: ls.game.find, back: null };
-            window.startGame(k, h, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3 + preLetGames.indexOf(box)); });
+            window.startGame(k, h, function () { _doneNode(box); });
           } catch (e) {}
         };
         preLetGames.push(box);
@@ -3000,7 +3004,7 @@ const CURRICULUM = [
                 try { if (window.App && App.addStars) App.addStars(1); } catch (eCl2) {}
                 if (window.Praise) Praise.show();
                 rv.appendChild(el('div', 'rv-ok', 'شاطر! الحرف ده هو ' + _rvName));
-                try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eC4) {}
+                try { _doneCur(); } catch (eC4) {}
               } else {
                 /* غلط: يبان غلط + الشريط يقول إيه اللي داس عليه وإيه الصح + التسلسل الصوتي */
                 ob.classList.add('is-try');
@@ -3053,8 +3057,8 @@ const CURRICULUM = [
               _setCounter(_tStars);
               var _sum = function () {
                 /* كارت فاضي بعد «كمّل» = فراغ ميت. ملخص الدرس: الحرف + النجوم + فعل واحد */
-                try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eC4b) {}
-                try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3); } catch (eC3b) {}
+                try { _doneCur(); } catch (eC4b) {}
+                try { _doneNode(stepGame); } catch (eC3b) {}
                 try { var _ft = stepsWrap && stepsWrap.__foot; if (_ft) _ft.style.display = 'none'; } catch (eFt) {}
                 /* كارت الاحتفال بيرجّع زرار الفوتر عند القفل — نأكّد الإخفاء بعده */
                 setTimeout(function () {
@@ -3099,7 +3103,7 @@ const CURRICULUM = [
           host.appendChild(fin);
           try { if (navigator.vibrate) navigator.vibrate(30); } catch (e1) {}
           try { if (window.Sound && Sound.sfx && Sound.sfx.good) Sound.sfx.good(); } catch (e2) {}
-          if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
+          _doneCur();
         }
         function showQ(i) {
           host.innerHTML = '';
@@ -3135,7 +3139,7 @@ const CURRICULUM = [
                 /* «خلّص الدرس» ميفتحش غير بعد آخر سؤال — الطفل مايتخطاش الاختبار */
                 setTimeout(function () {
                   if (i + 1 < qs.length) { showQ(i + 1); }
-                  else { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(4); } catch (eQ4) {} doneAll(); }
+                  else { try { _doneCur(); } catch (eQ4) {} doneAll(); }
                 }, 620);
               } else {
                 b.classList.add('is-try');
@@ -3541,7 +3545,7 @@ const CURRICULUM = [
                       (function(){ var _n=(window.App && App.stars ? App.stars() : ((window.App && App.state && App.state.stars)||0)); return _n>0 ? ('<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_n) : _n) + '</div>') : ''; })();
                     starRow.style.display = '';
                   } catch (eFill) {}
-                  if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
+                  _doneCur();
                 } });
                 window.__playSeq = false;
                 return;
@@ -3553,7 +3557,7 @@ const CURRICULUM = [
               (function(){ var _n=(window.App && App.stars ? App.stars() : ((window.App && App.state && App.state.stars)||0)); return _n>0 ? ('<div class="play-star-n">نجومك: ' + ((window.App && App.arNum) ? App.arNum(_n) : _n) + '</div>') : ''; })();
             try { var _sw = playBox.closest ? playBox.closest('.steps') : null; if (_sw) _sw.classList.add('is-starred'); } catch (eSt) {}
             window.__playSeq = false;
-            if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(3);
+            _doneCur();
             return;
           }
           var key = preSeq[idxG];
@@ -3651,7 +3655,7 @@ const CURRICULUM = [
         var _sayDone = false;
         var _sayUnlock = function (why) {
           if (_sayDone) return; _sayDone = true;
-          try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); } catch (eSU) {}
+          try { _doneCur(); } catch (eSU) {}
           try { console.log('[mic] step unlocked: ' + why); } catch (eSU2) {}
         };
         var _sayWatch = setInterval(function () {
@@ -4308,6 +4312,16 @@ const CURRICULUM = [
     s.classList.add('dars-num');   /* درس رقم/حكاية: تخطيط مضغوط، صفر سكرول */
     /* ---------- خطوات الدرس: ١ اسمع · ٢ افهم · ٣ اكتب · ٤ العب واتكلم ---------- */
     var stepsWrap = null;
+    /* v1021: نفس مساعدات المسار التاني — مفيش __complete برقم في أي مكان */
+    function _idxOf(node) {
+      try { if (!stepsWrap || !node) return -1; var all = stepsWrap.querySelectorAll('.step-card'); return Array.prototype.indexOf.call(all, node); } catch (e) { return -1; }
+    }
+    function _doneNode(node, auto) {
+      try { var i = _idxOf(node); if (i >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i, auto); } catch (e) {}
+    }
+    function _doneCur(auto) {
+      try { var c = (stepsWrap && stepsWrap.__cur) ? stepsWrap.__cur() : -1; if (c >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(c, auto); } catch (e) {}
+    }
     function goStep(i) {
       clearAudioTimers();
       if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i - 1);
@@ -4414,7 +4428,7 @@ const CURRICULUM = [
         /* بنفتح «التالي» بس — ممنوع نقدّم الخطوة لوحدنا. قبل كده كان
            goStep(1) بينقل الطفل لخطوة ٢ من غير ما يسمع حاجة. */
         try {
-          if (stepsWrap && stepsWrap.__complete) { stepsWrap.__complete(0, true); return; }
+          if (stepsWrap && stepsWrap.__complete) { _doneNode(step1, true); return; }
         } catch (eLC) {}
         goStep(1);
       }
@@ -4563,7 +4577,7 @@ const CURRICULUM = [
            ومينفعش تعلّق الطفل: «كمّل من غير مايك» بيعتبر شرط الكلام متحقق،
            واللون لسه مطلوب. */
         playGate.mic = true;
-        if (stepsWrap && stepsWrap.__complete) { try { stepsWrap.__complete(1); } catch (eMS) {} }
+        try { _doneCur(); } catch (eMS) {}
         gateTry();
       });
       stepPlay.appendChild(skipWrapG);
