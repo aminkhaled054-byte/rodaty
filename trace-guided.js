@@ -307,6 +307,11 @@
     function guideStep(p) {
       if (!gPath) buildGuide();
       if (!gPath) return false;
+      /* v989: التقدّم مينفعش يتقدّم والصباع بره حبر الحرف. قبل كده خط أفقي مستقيم
+         في نص المربع (والألف عمود) وصّل التقدّم ٧٧٪ — الطفل كان بياخد تقدّم على الغلط. */
+      try {
+        if (glyphMask && window.TraceInk && TraceInk.hitAt && !TraceInk.hitAt(glyphMask, p[0], p[1])) return false;
+      } catch (eHit) {}
       var tol = Math.max(16, S * 0.095), moved = false;
       while (gIdx < gPath.length) {
         var q = gPath[gIdx].p;
@@ -323,7 +328,8 @@
           var gp = gPath[gi].p, gd = Math.hypot(gp[0] - p[0], gp[1] - p[1]);
           if (gd < bd) { bd = gd; bi = gi; }
         }
-        if (bi > gIdx && bd <= tol) { gIdx = bi + 1; gPassed.push(gPath[bi].p); moved = true; }
+        /* القفزة للأمام محدودة بـ٣ نقط — قبل كده كانت بتقفز لبعيد وتوهم بتقدّم */
+        if (bi > gIdx && bi - gIdx <= 3 && bd <= tol) { gIdx = bi + 1; gPassed.push(gPath[bi].p); moved = true; }
       }
       return moved;
     }            /* نقاط إصبع الطفل بنفس إحداثيات الكانفس */

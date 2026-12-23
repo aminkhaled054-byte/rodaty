@@ -109,11 +109,27 @@
     return { m: m, size: size, ink: n, x0: x0, y0: y0, x1: x1, y1: y1 };
   }
 
+  /* خريطة التسامح حول الحبر — بتتحسب مرة واحدة للقناع */
+  function tolMap(mask) {
+    if (mask.__tol) return mask.__tol;
+    mask.__tol = dilated(mask, 0.65 * thickness(mask));
+    return mask.__tol;
+  }
+  /* v989: هل النقطة دي جوّه حبر الحرف (بتسامح)؟ — التقدّم في خطوة الكتابة
+     كان بيتقدّم والصباع بره الحرف خالص (خط مستقيم أفقي وصّل ٧٧٪). */
+  function hitAt(mask, x, y) {
+    if (!mask || !mask.ink) return true;
+    var t = tolMap(mask), size = mask.size;
+    var xi = Math.round(x), yi = Math.round(y);
+    if (!(xi >= 0 && yi >= 0 && xi < size && yi < size)) return false;
+    return !!t[yi * size + xi];
+  }
+
   /* الحكم الأساسي: قناع جاهز + نقاط بكسل من نفس الكانفس */
   function judge(mask, pix) {
     var size = mask.size;
     if (!mask.ink) return { ok: false, why: 'no-ink', inside: 0 };
-    var th = thickness(mask), tol = dilated(mask, 0.65 * th);
+    var th = thickness(mask), tol = tolMap(mask);
     var ps = parts(mask), big = ps[0] || null;
     ps.forEach(function (p) { if (!big || p.area > big.area) big = p; });
 
@@ -163,5 +179,5 @@
   /* الحكم من قناع الشاشة: نقاط بكسل زي ما هي */
   function scoreMask(mask, pix) { return judge(mask, pix); }
 
-  window.TraceInk = { score: score, scoreMask: scoreMask, maskFromCanvas: maskFromCanvas, judge: judge, inkMask: inkMask, parts: parts, isDot: isDot, thickness: thickness };
+  window.TraceInk = { score: score, scoreMask: scoreMask, maskFromCanvas: maskFromCanvas, judge: judge, inkMask: inkMask, parts: parts, isDot: isDot, thickness: thickness, hitAt: hitAt };
 })();
