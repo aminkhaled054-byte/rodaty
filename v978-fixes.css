@@ -78,3 +78,10 @@ body.in-lesson .screen.letter-page > nav.crumbs .crumb.is-current{
   background:transparent !important; box-shadow:none !important; border-radius:0 !important;
   padding:0 !important; color:#8A7F6B !important;
 }
+
+/* v993: خطوة «شوف الحرف في الكلمات» كانت بتطلع فاضية بيضاء —
+   theme.css:2351/2354/2379 كانوا مخفيين العنوان والتعليمات بـ!important،
+   فماكانش فاضل غير زرار «اسمع تاني». القرار: التعليمات + العنوان يبانوا. */
+body.in-lesson .step-card.step-pos .step-h{ display:block !important; }
+body.in-lesson .step-card.step-pos .blk-p{ display:block !important; }
+body.in-lesson .step-card.step-pos .blk-lines{ display:flex !important; flex-direction:column !important; align-items:center !important; gap:2px !important; }
