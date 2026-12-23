@@ -4098,8 +4098,10 @@ const CURRICULUM = [
     window.__lsKeys = [ls.id, 'dars-' + ls.id];
     App.save();
 
-    /* مسار واحد بس — الطفل مش محتاج شجرة تنقّل */
-    s.appendChild(crumbs([{ label: f.subject.name }]));
+    /* مسار واحد بس — الطفل مش محتاج شجرة تنقّل.
+       v974: اسم الكتاب مش اسم المادة — الطفل جوه الدرس محتاج يعرف هو في أنهي
+       كتاب، والمستوى جزء من اسم الكتاب («حروفي الجميلة — المستوى الأول»). */
+    s.appendChild(crumbs([{ label: (f.book && f.book.name) || f.subject.name }]));
 
     /* صورة الدرس التمهيدي: بتظهر مع درسها بالظبط، فوق الشرح */
     if (/^pre-/.test(ls.id) && !lessonLetter(ls)) s.appendChild(preIll(ls));   /* دروس الحروف: الصورة جوه خطوة اسمع */
