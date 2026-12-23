@@ -2473,3 +2473,8 @@ body.in-lesson .step-card.step-pos .fl-bigstar{ display:none !important }
 /* v885: لو الكروت أكبر من الصندوق (صورة ٨٠px حد أدنى) الصندوق ياخد سكرول بسيط
    بدل ما الصورة تطلع بره الكارت */
 body.in-lesson .step-card.step-pos .fl-cards{ overflow-y:auto !important; -webkit-overflow-scrolling:touch }
+
+/* v977: «الحروف والحركات» جوه الشل — الإطار بيملا الشاشة بين الهيدر والفوتر */
+.hub-screen{display:flex;flex-direction:column;height:100%;padding:0}
+.hub-head{padding:10px 14px 6px;flex:0 0 auto}
+.hub-frame{flex:1 1 auto;min-height:0;width:100%;border:0;display:block;background:#FFF9EE;border-radius:14px}

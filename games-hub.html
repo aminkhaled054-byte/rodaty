@@ -21,6 +21,23 @@
 </header>
 
 <main id="ghApp"></main>
+<script>
+/* v977: جوّه التطبيق — الهيدر والعدّاد بتاع التطبيق بس */
+try {
+  if (new URLSearchParams(location.search).has('embed')) {
+    var st = document.createElement('style');
+    st.textContent = '.gh-top{display:none !important}body{padding-top:0 !important;background:transparent !important}#ghToast{bottom:8px}';
+    document.head.appendChild(st);
+    /* أي لينك بيطلّع بره الإطار (index.html) يتحوّل لرسالة رجوع للتطبيق */
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var h = a.getAttribute('href') || '';
+      if (/index\.html/.test(h)) { e.preventDefault(); try { parent.postMessage({ hub: 'back' }, '*'); } catch (e2) {} }
+    }, true);
+  }
+} catch (e) {}
+</script>
 
 <div id="ghToast" class="gh-toast" role="status" aria-live="polite"></div>
 

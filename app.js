@@ -1255,6 +1255,46 @@ var App = (function () {
     return g;
   }
 
+  /* v977: «الحروف والحركات» جوه التطبيق — مش صفحة مستقلة.
+     الهيدر والفوتر وعدّاد النجوم بتاع التطبيق هما اللي بيبانوا، والمحتوى
+     بيتحمّل في إطار جوه الشاشة (نفس ملف games-hub لكن من غير هيدره). */
+  Screens.hub = function () {
+    var s = el('section', 'screen hub-screen');
+    var head = el('div', 'hub-head');
+    head.appendChild(el('h1', 'page-title', 'الحروف والحركات'));
+    head.appendChild(el('p', 'sub', '٧ وحدات · ١٦ درس · بالونات وصيد وذاكرة'));
+    s.appendChild(head);
+    var frame = document.createElement('iframe');
+    frame.className = 'hub-frame';
+    frame.setAttribute('title', 'الحروف والحركات');
+    frame.setAttribute('loading', 'eager');
+    frame.src = 'games-hub.html?embed=1&v=' + ((window.APP_VER || '') + '').replace(/[^0-9a-z]/gi, '');
+    s.appendChild(frame);
+    /* الإطار بياخد المساحة الحقيقية بين الهيدر والتابس — القياس بالبكسل بعد الرسم */
+    var fit = function () {
+      try {
+        var app = document.getElementById('app');
+        if (!app || !frame.isConnected) return;
+        var top = app.getBoundingClientRect().top;
+        var tabs = document.getElementById('tabs');
+        var bot = tabs ? tabs.getBoundingClientRect().top : (window.innerHeight || 0);
+        var head = s.querySelector('.hub-head');
+        var hh = head ? head.getBoundingClientRect().height : 0;
+        var h = Math.max(240, Math.round(bot - top - hh - 22));
+        frame.style.height = h + 'px';
+      } catch (e) {}
+    };
+    setTimeout(fit, 80); setTimeout(fit, 500);
+    window.addEventListener('resize', fit);
+    /* رجوع من جوّه الإطار (زرار الهب) بيرجع في التطبيق نفسه — مش بيحمّل index جوه الإطار */
+    try {
+      window.addEventListener('message', function (e) {
+        if (e && e.data && e.data.hub === 'back') { try { if (window.Nav && Nav.back) Nav.back(); } catch (e2) {} }
+      });
+    } catch (e3) {}
+    return s;
+  };
+
   Screens.games = function () {
     var s = el('section', 'screen');
     var lvName = (typeof CURRICULUM !== 'undefined' && state.curLevel)
@@ -1265,7 +1305,7 @@ var App = (function () {
     /* قسم الحروف والحركات — الألعاب التعليمية الجديدة (games-hub) */
     var hubCard = document.createElement('a');
     hubCard.className = 'hub-card';
-    hubCard.href = 'games-hub.html';
+    hubCard.href = '#/hub';   /* v977: جوه الشل مش صفحة مستقلة */
     /* الأرقام بالحساب مش باللاتيني: ٧ وحدات · ١٦ درسًا (٦ حروف + ٣ حركات + ٢ مدود + ١ سكون + ٢ تنوين + ١ شدة + ١ وصل) */
     var hubSub = '٧ وحدات · ١٦ درسًا · بالونات وصيد وذاكرة';
     hubCard.innerHTML = '<span class="hub-card-emoji">' + (window.SVGI ? SVGI('balloon', 26) : '') + '</span><span class="hub-card-txt"><b>الحروف والحركات</b><small></small></span><span class="hub-card-go">ابدأ ➜</span>';
@@ -1506,6 +1546,7 @@ var App = (function () {
       case 'sections': view = Screens.sections ? Screens.sections() : Screens.games(); currentTab = 'games'; break;
       case 'section': view = Screens.section ? Screens.section(p[1]) : Screens.games(); currentTab = 'games'; break;
       case 'games': view = Screens.games(); currentTab = 'games'; break;
+      case 'hub': view = Screens.hub(); currentTab = 'games'; break;
       case 'welcome': view = (window.KidProfile ? KidProfile.screen(p[1] === 'edit') : Screens.home()); currentTab = 'home'; break;
       case 'duel': view = Screens.duel ? Screens.duel() : Screens.home(); currentTab = 'games'; break;
       case 'quiz': view = Screens.quiz ? Screens.quiz() : Screens.home(); currentTab = 'games'; break;
