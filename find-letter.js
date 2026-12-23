@@ -106,8 +106,21 @@
       try { window.__flPick = { answer: _ansB, distractors: _dsB, pos: _posB, from: _lwOk ? 'lesson-word' : 'bank' }; } catch (eBk2) {}
     }
     /* v1026: كلمة الدرس إجابة حتى لو مفيش صف بنك للحرف (آ · ا) */
-    if (_lwOk && !_bankRow) {
+    if (_lwOk) {
       var _others = (opts.words || []).filter(function (w) { return bare(w) !== bare(_lw) && !!_imgOf(w) && bare(w).indexOf(want) < 0; });
+      /* v1027: لو كلمات الدرس ملهاش صور، المشتّتين من بنك صور الكلمات */
+      if (_others.length < 2) {
+        try {
+          Object.keys(window.WORD_PIC || {}).forEach(function (k) {
+            if (_others.length >= 2) return;
+            var b = bare(k);
+            if (!/^[\u0621-\u064A]/.test(k) || b === bare(_lw) || b.indexOf(want) >= 0) return;
+            if (!imgFor(k)) return;
+            if (_others.indexOf(k) >= 0) return;
+            _others.push(k);
+          });
+        } catch (eP3) {}
+      }
       if (_others.length >= 2) {
         var _posL2 = want.charCodeAt(0) % 3;
         var _wL2 = [_others[0], _others[1]];

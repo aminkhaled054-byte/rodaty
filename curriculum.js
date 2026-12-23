@@ -3664,7 +3664,10 @@ const CURRICULUM = [
         var _sayDone = false;
         var _sayUnlock = function (why) {
           if (_sayDone) return; _sayDone = true;
-          try { _doneCur(); } catch (eSU) {}
+          /* v1027: كان بيعلّم «الخطوة المعروضة» — وإشارة المايك بتوصل متأخرة
+             أحيانًا بعد ما الطفل يكون في خطوة الكتابة، فبتعلّم الكتابة بدل النطق
+             (ح: الكتابة تتقفل من غير مدح ولا انتقال). بقى بيعلم كارت النطق نفسه. */
+          try { _doneNode(step3); } catch (eSU) {}
           try { console.log('[mic] step unlocked: ' + why); } catch (eSU2) {}
         };
         var _sayWatch = setInterval(function () {
