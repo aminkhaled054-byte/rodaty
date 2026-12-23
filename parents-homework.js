@@ -145,3 +145,24 @@
     return s;
   };
 })();
+
+/* v978: صندوق «واجب النهاردة» فوق لوحة الأهل — كان على بُعد ٤٧١١px (٥ شاشات تحت) */
+(function () {
+  function hoist() {
+    try {
+      var box = document.querySelector('.hw-box');
+      var scr = document.querySelector('.screen');
+      if (!box || !scr) return;
+      if (scr.children[1] && scr.children[1] === box) return;
+      scr.insertBefore(box, scr.children[1] || null);
+    } catch (e) {}
+  }
+  function hook() {
+    var app = document.getElementById('app');
+    if (!app || !window.MutationObserver) return;
+    new MutationObserver(function () { hoist(); }).observe(app, { childList: true, subtree: true });
+    hoist();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
+  else hook();
+})();

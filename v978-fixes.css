@@ -1,0 +1,34 @@
+/* v978 — إصلاحات واجهة مقاسة على ٤٣٠×٩٣٢ (١٠ عيوب من قياس مستقل).
+   بيتحمّل بعد lesson-template.css عشان يكسب من غير !important. */
+
+/* ١) بوابة الأهل: المعادلة كانت بتتّرسم «؟ = 3 × 8» — اتجاه لاتيني معزول */
+.gate-q{direction:ltr;unicode-bidi:isolate;text-align:center}
+/* ٢) عنوان البوابة */
+.gate-title{font-weight:900;font-size:15px;margin:0 0 8px;text-align:center;color:#4A3427}
+
+/* ٣) الواجب: مدخل ثابت على الرئيسية + صندوق الواجب فوق لوحة الأهل */
+.b2-cell.c-gold{border-color:#E0A100}
+.hw-box{margin:0 0 12px}
+
+/* ٤) كارت «واجب الحضانة»: الزرار ميت وهو فاضي */
+#childCode:invalid + .btn{opacity:.5;pointer-events:none}
+.hw-hint{color:#B3261E;font-size:12px}
+
+/* ٥) الرئيسية ٤٣٠: ٢٩٠px فراغ ميت */
+.screen:has(.b2-banner),.screen:has(.b2-cells){justify-content:flex-start !important;gap:14px}
+
+/* ٦) بوابة الأهل: ٣٤٣px فوق و٣٤٣ تحت */
+main{justify-content:flex-start}
+
+/* ٧) الشريط السفلي: ٣٤px أقل من ٤٤ للمس */
+nav a{min-height:44px !important;padding:6px 2px !important}
+main{padding-bottom:69px}
+
+/* ٨) شرائح #/tests */
+.t-chip{font-size:12px;padding:4px 8px}
+
+/* ٩) رقم النسخة ممنوع يبان للأب */
+.ver-line{display:none}
+
+/* ١٠) «ارجع للبيت» يبان زرار تاني مش نسخة من «دخول» */
+.btn.ghost{background:#fff;color:#0F6B5C;border:1.5px solid #0F6B5C}

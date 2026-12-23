@@ -51,6 +51,7 @@
     var box = App.el('div', 'gate-box');
     var a = ri(3, 9), b = ri(3, 9), ans = a * b;
 
+    box.appendChild(App.el('div', 'gate-title', 'للوالدين فقط'));
     box.appendChild(App.el('div', 'gate-q', App.arNum(a) + ' × ' + App.arNum(b) + ' = ؟'));
     if (noteText) box.appendChild(App.el('p', 'sub small', noteText));
 
