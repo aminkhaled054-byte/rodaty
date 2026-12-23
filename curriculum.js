@@ -3675,7 +3675,10 @@ const CURRICULUM = [
         preLetGames.forEach(function (b) { stepList.push({ node: b, done: true }); });
       }
       if (isPre) {
-        window.__preFiveSteps = true;
+        /* v1017: العلم ده معناه «التمهيدي ٥ خطوات معتمدة، مفيش خطوات زيادة».
+           كان بيتحط لدروس KG1 كمان (isPre بتشمل kg1/kg2-ar-let-NN)، فـpre-bookpage
+           كانت بتوقف عند الـguard وماتضيفش صفحة الكتاب لـKG1. */
+        window.__preFiveSteps = /^pre-/.test(String(ls.id || ''));
         /* ترقيم وعناوين الخطوات بالترتيب الجديد */
         var _h3 = step3.querySelector('.step-h'); if (_h3) _h3.textContent = '٢) انطق الحرف';
         var _h2 = step2.querySelector('.step-h'); if (_h2) _h2.textContent = '٣) اكتب';
@@ -3800,7 +3803,20 @@ const CURRICULUM = [
           /* آخر خطوة (اللعب والكلام): نخفي صورة الدرس الكبيرة عشان المايك والتخطي يبانوا فوق الزرار */
           try {
             var _ill = (hostSection && hostSection.querySelector) ? hostSection.querySelector('.pre-ill') : null;
-            if (_ill) _ill.style.display = (i === 1 || _nodeNow === testBox) ? 'none' : '';
+            /* v1017: كان مربوط برقم الخطوة (i === 1) — أول ما اتضافت خطوتين قبله
+               (كلمة + صفحة كتاب) رقمه بقى ٢، فالصورة الكبيرة فضلت ظاهرة والكارت
+               طلع ٣٥٣px تحت الشاشة. بندوّر على المايك نفسه مش على الرقم. */
+            var _isMicCard = !!(_nodeNow && _nodeNow.querySelector && _nodeNow.querySelector('.mic-wrap'));
+            if (_ill) _ill.style.display = (_isMicCard || _nodeNow === testBox) ? 'none' : '';
+            /* v1017: لما الصورة الكبيرة اتخفت، زرار «المايك مش مسموح» كان بيتمدّد
+               لـ٤٦١px وبيطلع ٣٥٣px تحت الشاشة (flex:1 جوّه كارت بقى فيه فراغ).
+               مقاسه يتثبّت — زرار مش لوحة. */
+            try {
+              if (_isMicCard) {
+                var _sk = _nodeNow.querySelector('.mic-skip');
+                if (_sk) { _sk.style.setProperty('max-height','48px','important'); _sk.style.setProperty('flex','0 0 auto','important'); _sk.style.setProperty('min-height','0','important'); }
+              }
+            } catch (eSk) {}
             /* خطوة الكتابة: صورة أصغر + زرار تحت الكانفس مش فوقه */
             if (hostSection && hostSection.classList) {
               hostSection.classList.toggle('writing-step', i === 2);

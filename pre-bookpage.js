@@ -60,7 +60,12 @@
 
     var pic = document.createElement('img');
     pic.alt = '';
-    pic.style.cssText = 'display:block;width:100%;max-width:230px;margin:0 auto 6px;border-radius:14px;background:#FFFDF8';
+    /* v1017: الصورة كانت بتتسحق (٧٥٠×١٠٠٠ بتتعرض ٢٣٠×١١٠) لأن الارتفاع مكانش auto.
+       النسبة محفوظة: max-width + height:auto. */
+    pic.style.cssText = 'display:block;width:100%;max-width:230px;height:auto;max-height:300px;object-fit:contain;margin:0 auto 6px;border-radius:14px;background:#FFFDF8';
+    /* v1017: قاعدة الشاشة العامة (`.screen img{max-width:100%;height:auto}`) كانت
+       بتسحق الصفحة ٧٥٠×١٠٠٠ لـ٢٣٠×١١٠ — المقاس المقصود لازم !important. */
+    try { pic.style.setProperty('height','auto','important'); pic.style.setProperty('max-width','230px','important'); pic.style.setProperty('max-height','196px','important'); pic.style.setProperty('object-fit','contain','important'); pic.style.setProperty('flex','0 0 auto','important'); pic.style.setProperty('align-self','center','important'); } catch (eImp) {}
     tryImg(pic, ['assets/img/book/' + ls.id + '.webp', 'assets/img/kg1/' + ls.id + '.webp'], 0);
     c.appendChild(pic);
 
@@ -109,7 +114,12 @@
     var pic = document.createElement('img');
     pic.alt = '';
     pic.style.cssText = 'display:block;width:100%;max-width:220px;margin:4px auto 8px;border-radius:16px;background:#FFFDF8';
-    tryImg(pic, ['assets/img/kg1/' + ls.id + '.webp', 'assets/img/book/' + ls.id + '.webp'], 0);
+    /* v1017: KG1 — صورة الكلمة هي صورة الحرف نفسها اللي في خطوة ١ (let-*)،
+       وإلا صفحة الكتاب، وإلا صورة الحرف من assets/img/kg1 */
+    var _list = [];
+    try { var _li = window.letterImg ? window.letterImg(String(ls.letter || '').trim()) : null; if (_li) _list.push(_li); } catch (eLI) {}
+    _list.push('assets/img/kg1/' + ls.id + '.webp', 'assets/img/book/' + ls.id + '.webp');
+    tryImg(pic, _list, 0);
     c.appendChild(pic);
 
     var word = document.createElement('div');
@@ -297,9 +307,10 @@
     if (!ls) return;
     var body = document.querySelector('.steps-body');
     if (!body) return;
-    /* v1016: KG1/KG2 — الخطوتين الإضافيتين (كلمة+صورة، صفحة كتاب) لسه مش موجودة
-       ليهم (صفحة الكتاب محتاجة ٣٣ صورة). بنضيف سطر الهدف بس ومنخرجش. */
-    if (/^kg[12]-/.test(String(ls.id || ''))) { try { goalLine(ls); } catch (eG) {} return; }
+    /* v1017: KG1 بقى ليه صفحة كتاب زي التمهيدي — بنضيف خطوتَي «شوف الكلمة وقولها»
+       و«صفحة الكتاب» بنفس الكود. KG2 لسه من غير صفحات (مستنية قرار). */
+    var isKg1 = /^kg1-/.test(String(ls.id || ''));
+    if (/^kg2-/.test(String(ls.id || ''))) { try { goalLine(ls); } catch (eG) {} return; }
     if (body.querySelector('[data-book-page="' + ls.id + '"]')) return;
     /* R8: هدف الدرس مكتوب قبل ما يبدأ */
     try { goalLine(ls); } catch (e) {}
@@ -314,7 +325,18 @@
       /* رقم الصفحة كان ثابت «صفحة ١» في كل الدروس — بياخد رقم الدرس في كتابه من الـid */
       var bpNum = (function () {
         var m = /^pre-[a-z]+-(\d+)$/.exec(String(ls.id || ''));
-        return m ? (+m[1] + 1) : 1;
+        if (m) return +m[1] + 1;
+        /* v1017: KG1 — الرقم من ترتيب الدرس في كتابه، مش من الـid (الـid مش متسلسل) */
+        try {
+          var _lv = CURRICULUM.filter(function (l) { return l.id === 'kg1'; })[0];
+          var _n = 0;
+          (_lv.subjects || []).forEach(function (su) {
+            (su.books || []).forEach(function (bk) {
+              (bk.lessons || []).forEach(function (l2, k2) { if (l2.id === ls.id) _n = k2 + 1; });
+            });
+          });
+          return _n || 1;
+        } catch (eN) { return 1; }
       })();
       var bpCard = card(ls, bpNum);
       /* الدوس على صفحة الكتاب = فعل الطفل اللي بياخد النجمة (مش إتمام تلقائي) */

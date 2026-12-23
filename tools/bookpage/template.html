@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Plex;src:url(/assets/fonts/IBMPlexSansArabic-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Plex;src:url(/assets/fonts/IBMPlexSansArabic-600.woff2) format('woff2');font-weight:600}
+@font-face{font-family:AmiriB;src:url(/assets/fonts/Amiri-700.woff2) format('woff2');font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:750px;height:1000px;overflow:hidden}
+body{background:#FBF3E4;font-family:Plex,sans-serif;color:#3B3226;position:relative}
+.wrap{width:750px;height:1000px;padding:34px 40px 26px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between}
+.pill{background:#E8705A;color:#fff;font-size:26px;font-weight:700;padding:10px 26px;border-radius:22px}
+.pnum{font-size:24px;font-weight:600;color:#9C8F79}
+.title{font-size:50px;font-weight:700;text-align:center;margin:26px 0 18px}
+.card{background:#fff;border-radius:30px;box-shadow:0 6px 22px rgba(120,95,55,.10);padding:14px;display:flex;align-items:center;justify-content:center;height:520px}
+.card img{max-width:100%;max-height:100%;object-fit:contain;border-radius:22px}
+.card .bigletter{font-family:AmiriB;font-size:330px;line-height:1;color:#0F6E66}
+.card .word{font-size:44px;font-weight:700;color:#3B3226;margin-top:6px}
+.card .col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%}
+.guide{margin-top:18px;background:#FFFDF8;border-radius:20px;padding:6px 10px}
+.guide svg{display:block;width:100%;height:150px}
+.foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stars{display:flex;gap:10px}
+.stars i{width:22px;height:22px;background:#F5C24B;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.brand{font-size:22px;font-weight:600;color:#A2967F}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><div class="pill" id="book">حروفي الأولى</div><div class="pnum" id="pnum">صفحة ١</div></div>
+  <div class="title" id="title">حرف الألف</div>
+  <div class="card" id="card"></div>
+  <div class="guide" id="guide"></div>
+  <div class="foot"><div class="stars"><i></i><i></i><i></i></div><div class="brand">عالم حمزة، تعلّم والعب</div></div>
+</div>
+<script>
+var Q = new URLSearchParams(location.search);
+var mode = Q.get('mode') || 'img';
+var card = document.getElementById('card');
+document.getElementById('title').textContent = Q.get('title') || '';
+document.getElementById('pnum').textContent = 'صفحة ' + (Q.get('num') || '١');
+document.getElementById('book').textContent = Q.get('book') || 'حروفي الأولى';
+if (mode === 'img') {
+  var im = document.createElement('img'); im.src = Q.get('img'); card.appendChild(im);
+} else {
+  var col = document.createElement('div'); col.className = 'col';
+  if (Q.get('wordimg')) { var wm = document.createElement('img'); wm.src = Q.get('wordimg'); wm.style.maxHeight = '360px'; col.appendChild(wm); }
+  else {
+    var bl = document.createElement('div'); bl.className = 'bigletter'; bl.textContent = Q.get('letter') || ''; col.appendChild(bl);
+    var wd = document.createElement('div'); wd.className = 'word'; wd.textContent = Q.get('word') || ''; col.appendChild(wd);
+  }
+  card.appendChild(col);
+}
+var g = document.getElementById('guide');
+var letter = Q.get('letter') || '';
+var glyphImg = Q.get('glyph');
+var ghost = glyphImg
+  ? '<image href="' + glyphImg + '" x="105" y="6" width="80" height="80" opacity="0.18"/>'
+  : '<text x="145" y="86" text-anchor="middle" font-family="AmiriB" font-size="76" fill="#EFE6D6">' + letter + '</text>';
+g.innerHTML = '<svg viewBox="0 0 290 150" preserveAspectRatio="xMidYMid meet">' +
+  ghost +
+  '<path d="M20 124 H270" stroke="#C9B99A" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 11"/>' +
+  '<circle cx="20" cy="124" r="8" fill="#0F6E66"/></svg>';
+document.fonts.ready.then(function(){ document.title = 'ready'; });
+</script></body></html>
