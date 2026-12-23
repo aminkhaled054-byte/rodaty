@@ -2299,6 +2299,18 @@ const CURRICULUM = [
       }
     } catch (eW3) {}
     var stepsWrap = null;
+    /* v1020: مكان الكارت في الـDOM — مش رقم ثابت. كل __complete(رقم) كانت
+       بتعلّم الخطوة الغلط أول ما ترتيب الخطوات يتغير. */
+    function _idxOf(node) {
+      try {
+        if (!stepsWrap || !node) return -1;
+        var all = stepsWrap.querySelectorAll('.step-card');
+        return Array.prototype.indexOf.call(all, node);
+      } catch (e) { return -1; }
+    }
+    function _doneNode(node) {
+      try { var i = _idxOf(node); if (i >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(i); } catch (e) {}
+    }
     try { window.__lessonId = ls.id; } catch (e0) {}
     lessonStarsSnapshot();   /* نقطة البداية للمقارنة في شاشة النهاية */
     try { if (window.Praise && Praise.warm) Praise.warm(); } catch (ePW) {}
@@ -2730,7 +2742,7 @@ const CURRICULUM = [
         _tpCv.addEventListener('pointerup', function () {
           /* في الوضع المُوجَّه «التالي» ميقفلش غير لما كل الضربات تخلص —
              الحركة لوحدها مش إتمام (كان بيدي طريق للهروب من الهمزة عند ٥٠٪) */
-          if (!_hasGuided && _moved > 40) { try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(2); } catch (e1) {} }
+          if (!_hasGuided && _moved > 40) { try { _doneNode(step2); } catch (e1) {} }
         }, { passive: true });
       }
     } catch (eTp) {}
@@ -2790,13 +2802,13 @@ const CURRICULUM = [
       } catch (eBw) {}
     } catch (eMW) {}
     var _mLabel = micTargets.length > 1 ? micTargets[1] : 'الحرف';
-    var micWrapL = micCard(micTargets, _mLabel, 'قول ' + _mLabel, function () { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(1); },
+    var micWrapL = micCard(micTargets, _mLabel, 'قول ' + _mLabel, function () { _doneNode(step3); },
       { say: function () { try { playLetter(true); } catch (eS0) {} } });
     step3.appendChild(micWrapL);
     var skipWrapL = micSkipBtn(function () {
       /* «كمّل من غير مايك» بتعدّي خطوة النطق بس — قبل كده كانت بتنهي الدرس
          كله وتدّي نجمة، فالطفل يخلص وهو ماعملش التلوين ولا اللعب. */
-      if (stepsWrap && stepsWrap.__complete) { try { stepsWrap.__complete(1); } catch (eSC) {} }
+      try { _doneNode(step3); } catch (eSC) {}
     });
     /* التخطي مخفي لحد ٣ محاولات مايك */
     skipWrapL.classList.add('mic-skip-sm');
