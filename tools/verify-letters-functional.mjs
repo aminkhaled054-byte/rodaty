@@ -19,7 +19,13 @@ for(let i=from;i<Math.min(to,33);i++){
     Voice.seq=function(l,o){window.__au.push('seq:'+JSON.stringify(l)); return os(l,o);};});
   await page.evaluate(i=>{location.hash='#/dars/kg1-ar-letters/'+i;},i); await sleep(3000);
   const R={i, id:null, letter:null, word:null, page:i+1, step1Audio:null, step2Next:null, step3Next:null, book:null, writeNext:null, praise:null, choice:null, step6Next:null, errs};
-  const info=await page.evaluate(()=>{const lv=CURRICULUM.find(l=>l.id==='kg1').subjects[0].books[0]; const L=lv.lessons[+location.hash.split('/').pop()]; return {id:L.id, title:L.title, letter:L.letter, word:(L.game&&L.game.build&&L.game.build.word)||null};});
+  let info=null;
+  for(let t=0;t<8;t++){
+    try { info=await page.evaluate(()=>{const lv=(window.CURRICULUM||[]).find(l=>l.id==='kg1'); const bk=lv&&lv.subjects&&lv.subjects[0]&&lv.subjects[0].books&&lv.subjects[0].books[0]; const L=bk&&bk.lessons&&bk.lessons[+location.hash.split('/').pop()]; return L?{id:L.id,title:L.title,letter:L.letter,word:(L.game&&L.game.build&&L.game.build.word)||null}:null;}); } catch(e){ info=null; }
+    if(info) break;
+    await sleep(800);
+  }
+  if(!info){ console.log('SKIP', i, 'curriculum not ready'); await page.close(); continue; }
   R.id=info.id; R.letter=info.letter; R.word=info.word;
   const head=async()=>{ try{ return await page.evaluate(()=>{const c=[...document.querySelectorAll('.step-card')].find(x=>x.offsetParent); return c?(c.querySelector('.step-h')||{}).textContent:null;}); }catch(e){ return '(gone)'; } };
   const nx=async()=>{ try{ return await page.evaluate(()=>{const n=document.querySelector('.steps-next'); return n?!n.disabled:null;}); }catch(e){ return null; } };
