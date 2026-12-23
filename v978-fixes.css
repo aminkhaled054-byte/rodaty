@@ -145,3 +145,14 @@ body.in-lesson .step-card.step-pos .fl-game{ justify-content:flex-start !importa
 html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ height:360px !important; max-height:360px !important; }
 
 html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ height:420px !important; max-height:420px !important; }
+
+/* v1005: لعبة الحرف المصغّرة — دروس وصلت لخطوة «شوف الحرف» من غير أي لعبة */
+.pos-mini{margin:10px 0 4px;text-align:center}
+.pos-mini-q{font-size:15px;font-weight:900;color:#3B3226;margin-bottom:8px}
+.pos-mini-tiles{display:flex;gap:10px;justify-content:center;direction:rtl}
+.pos-mini-tile{flex:0 0 72px;height:72px;border-radius:18px;border:2.5px solid #E4D8C3;background:#FFFDF8;
+  font-family:inherit;font-size:32px;font-weight:900;color:#3B3226;line-height:1;cursor:pointer}
+.pos-mini-tile.is-ok{border-color:#0F766E;background:#E8F5F1;color:#0F766E}
+.pos-mini-tile.is-no{border-color:#D97757;background:#FBEDE7}
+.pos-mini-ok{font-size:30px;font-weight:900;color:#0F766E;margin-top:6px}
+.pos-mini.is-done .pos-mini-tile{opacity:.75}

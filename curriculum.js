@@ -3992,6 +3992,64 @@ const CURRICULUM = [
     } else {
       s.appendChild(step1); s.appendChild(step2); s.appendChild(step3);
     }
+    /* v1005: بعد ما كل الكروت اتبنت — لو الدرس مطلعش أي كارت لعبة، خطوة
+       «شوف الحرف في الكلمات» بتاخد لعبة مصغّرة (٣ مربعات حروف + سؤال + ✓). */
+    try {
+      if (stepsWrap && !stepsWrap.querySelector('.ge-host') && !stepsWrap.querySelector('.fl-cards') && !stepsWrap.querySelector('.fl-game')) {
+        var _posEl = (typeof _posCard !== 'undefined' && _posCard) ? _posCard : document.querySelector('.step-card.step-pos');
+        if (_posEl && !_posEl.querySelector('.pos-mini')) {
+          var _L = null;
+          try { _L = lessonLetterOf(ls); } catch (eL0) {}
+          if (_L) {
+            var _mini = el('div', 'pos-mini');
+            _mini.appendChild(el('div', 'pos-mini-q', 'فين حرف «' + _L + '»؟'));
+            var _tiles = el('div', 'pos-mini-tiles');
+            var _pool = [];
+            try {
+              (window.AR_LESSONS_KG1 || []).forEach(function (L2) {
+                var ch = L2 && L2.letter ? String(L2.letter) : '';
+                if (ch && ch !== _L && _pool.indexOf(ch) < 0) _pool.push(ch);
+              });
+            } catch (ePool) {}
+            var _opts = [_L];
+            for (var _pi = 0; _pi < _pool.length && _opts.length < 3; _pi++) _opts.push(_pool[_pi]);
+            for (var _sj = _opts.length - 1; _sj > 0; _sj--) {
+              var _kk = Math.floor(Math.random() * (_sj + 1));
+              var _tp = _opts[_sj]; _opts[_sj] = _opts[_kk]; _opts[_kk] = _tp;
+            }
+            _opts.forEach(function (ch2) {
+              var b2 = el('button', 'pos-mini-tile', ch2);
+              b2.type = 'button';
+              b2.onclick = function (ev) {
+                try { ev.preventDefault(); } catch (e00) {}
+                if (ch2 === _L) {
+                  b2.classList.add('is-ok');
+                  var okEl = _mini.querySelector('.pos-mini-ok');
+                  if (okEl) okEl.style.display = 'block';
+                  _mini.classList.add('is-done');
+                  try { if (window.Voice && Voice.play) Voice.play('ui-correct', {}); } catch (eOK) {}
+                  try {
+                    var _cardsX = [].slice.call(document.querySelectorAll('.step-card'));
+                    var _ixX = _cardsX.indexOf(_posEl);
+                    if (_ixX >= 0 && stepsWrap && stepsWrap.__complete) stepsWrap.__complete(_ixX);
+                  } catch (eCX) {}
+                } else {
+                  b2.classList.add('is-no');
+                  try { if (window.Voice && Voice.play) Voice.play('ui-wrong', {}); } catch (eNO) {}
+                  setTimeout(function () { b2.classList.remove('is-no'); }, 700);
+                }
+              };
+              _tiles.appendChild(b2);
+            });
+            _mini.appendChild(_tiles);
+            var _okMark = el('div', 'pos-mini-ok', '✓');
+            _okMark.style.display = 'none';
+            _mini.appendChild(_okMark);
+            _posEl.appendChild(_mini);
+          }
+        }
+      }
+    } catch (eMini) {}
     return s;
   }
 
