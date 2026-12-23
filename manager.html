@@ -23,7 +23,14 @@ window.MGR_SUPABASE = { url: 'https://xxxx.supabase.co', key: 'sb_publishable_..
 <script>window.MGR_SUPABASE = null;</script>
 <!-- سيرفر الحضانة الحقيقي. اللوحة بتفحص /api/health الأول: لو مش متاح بترجع
      للوضع المحلي وبتقول ده في الهيدر (مش بتوهم إنها متصلة). -->
-<script>window.MGR_API = { url: '' };</script>
+<script>
+/* v983: اللوحة على السيرفر — مصدر واحد للعنوان.
+   ?api= للتجربة على سيرفر وهمي محلي، وإلا دومين التطبيق. */
+window.MGR_API = { url: (function () {
+  try { var q = new URLSearchParams(location.search).get('api'); if (q !== null) return q; } catch (e) {}
+  return 'https://hamza.mofawadpro.tech';
+})() };
+</script>
 
 <!-- محتوى المنهج: نفس الملفات اللي التطبيق بيقرا منها، عشان الخطة تبقى من نفس المكتبة -->
 <script src="data.js?v=024bb65b"></script>
