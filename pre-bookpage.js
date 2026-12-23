@@ -218,15 +218,53 @@
       }
       /* العدد الحقيقي دلوقتي — count بيتقرا عند الـmount و__addStep بتضيف
          خطوات بعده، فكان الاحتفال بيظهر عند ٥ من ٧ والدرس يقفل بدري. */
-      var live = (wrap.__count ? wrap.__count() : count);
-      if (i >= live - 1) finish(wrap, bookId, idx, Object.keys(earned).length);
+      /* v1024: مفيش شرط على رقم هنا. finish بتترسم وبعدين بتتخفي/تظهر
+         حسب الخطوة المعروضة — قبل كده كانت بتظهر عند «٤ من ٥» لأن
+         __count وقت النداء مكانش العدد النهائي. */
+      finish(wrap, bookId, idx, Object.keys(earned).length);
     };
   }
 
+  /* v1024: الصندوق بيتعرض بس لما تكون الخطوة المعروضة هي الأخيرة فعلًا.
+     العدد والنقاط بيتقرأوا لحظة العرض — مش لحظة الإنشاء. */
+  function syncFinish(wrap) {
+    try {
+      var box = wrap.querySelector('[data-finish]');
+      if (!box) return;
+      var total = (wrap.__count ? wrap.__count() : wrap.querySelectorAll('.step-card').length) || 0;
+      var cur = (wrap.__cur ? wrap.__cur() : -1);
+      var last = total - 1;
+      if (cur < 0 || cur < last) { box.style.display = 'none'; return; }
+      var doneN = box.getAttribute('data-done') || '0';
+      var tEl = box.querySelector('[data-finish-t]');
+      if (tEl) {
+        tEl.textContent = total > 0
+          ? ('خلّصت ' + ar(+doneN) + ' خطوة من ' + ar(total))
+          : ('خلّصت ' + ar(+doneN) + ' خطوة');
+      }
+      var dots = box.querySelector('[data-finish-dots]');
+      if (dots) {
+        dots.innerHTML = '';
+        for (var di = 0; di < (+doneN); di++) {
+          var d0 = document.createElement('span');
+          d0.style.cssText = 'width:10px;height:10px;border-radius:50%;background:#E8C15A;display:inline-block';
+          dots.appendChild(d0);
+        }
+      }
+      box.style.display = '';
+    } catch (eSF) {}
+  }
+
   function finish(wrap, bookId, idx, n) {
-    if (wrap.querySelector('[data-finish]')) return;
+    if (wrap.querySelector('[data-finish]')) {
+      try { wrap.querySelector('[data-finish]').setAttribute('data-done', String(n)); } catch (eD) {}
+      syncFinish(wrap);
+      return;
+    }
     var box = document.createElement('div');
     box.setAttribute('data-finish', '1');
+    box.setAttribute('data-done', String(n || 0));
+    box.style.display = 'none';   /* v1024: بيتعرض بس عند آخر خطوة */
     box.style.cssText = 'margin:10px 0 4px;padding:12px;border-radius:16px;background:#FFFDF8;border:1.5px solid #E8C15A;text-align:center';
     var t = document.createElement('div');
     /* n = نجوم الكلمات اللي كسبها في صفحة الكتاب. الكارت كان بيقول «خطوة»
@@ -242,10 +280,12 @@
     t.textContent = _totalSteps > 0
       ? ('خلّصت ' + ar(n) + ' خطوة من ' + ar(_totalSteps))
       : ('خلّصت ' + ar(n) + ' خطوة');
+    t.setAttribute('data-finish-t', '1');
     t.style.cssText = 'font-size:15px;font-weight:900;color:#3B3226;margin-bottom:6px';
     box.appendChild(t);
     /* نقط الخطوات — مش نجوم. النجمة الحقيقية سطر لوحدها وبتظهر بس لو اتاخدت. */
     var st = document.createElement('div');
+    st.setAttribute('data-finish-dots', '1');
     st.style.cssText = 'display:flex;gap:6px;justify-content:center;margin-bottom:8px;min-height:12px';
     for (var di = 0; di < Math.max(n, 0); di++) {
       var d0 = document.createElement('span');
@@ -268,6 +308,19 @@
     nx.onclick = function () { location.hash = '#/dars/' + bookId + '/' + (idx + 1); };
     box.appendChild(nx);
     wrap.appendChild(box);
+    /* نراقب الخطوة المعروضة: الصندوق يظهر عند آخر خطوة بس */
+    try {
+      if (wrap.__show && !wrap.__finishHooked) {
+        wrap.__finishHooked = true;
+        var _os = wrap.__show;
+        wrap.__show = function () {
+          var r = _os.apply(this, arguments);
+          try { syncFinish(wrap); } catch (eSF2) {}
+          return r;
+        };
+      }
+    } catch (eFH) {}
+    syncFinish(wrap);
   }
 
   function renumber(body) {
