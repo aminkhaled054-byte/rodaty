@@ -118,5 +118,12 @@ body.in-lesson .step-card.step-pos .fl-card{ grid-column:auto !important; }
 /* كلمة من غير صورة: بلاش مربع متقطّع فاضي */
 body.in-lesson .step-card.step-pos .fl-pic.fl-pic-empty{ display:none !important; }
 
-/* v998: الفراغ تحت كروت الإجابة — الكارت بيتوزّع رأسيًا بدل ما يتكدّس فوق. */
-body.in-lesson .step-card.step-pos{ justify-content:space-evenly !important; }
+/* v999: الفراغ تحت الكروت — الكروت تاخد المساحة والصورة والكلمة يكبّروا معاها
+   (قرار المالك: كبّر المحتوى مع الحاوية، مش الحاوية لوحدها). */
+body.in-lesson .step-card.step-pos .fl-game{ flex:1 1 auto !important; }
+body.in-lesson .step-card.step-pos .fl-cards{ flex:1 1 auto !important; grid-auto-rows:1fr !important; }
+body.in-lesson .step-card.step-pos .fl-card{ height:auto !important; min-height:0 !important; justify-content:center !important; }
+body.in-lesson .step-card.step-pos .fl-card .fl-pic{ width:96px !important; height:96px !important; }
+body.in-lesson .step-card.step-pos .fl-card .fl-word{ flex:0 0 auto !important; }
+body.in-lesson .step-card.step-pos .fl-card .fl-pic img{ width:auto !important; height:auto !important; max-width:96px !important; max-height:96px !important; }
+body.in-lesson .step-card.step-pos .fl-card .fl-word{ font-size:20px !important; }

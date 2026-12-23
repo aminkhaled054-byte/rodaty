@@ -26,6 +26,10 @@
   };
   function imgFor(word) {
     var b = bare(word);
+    /* v999: الصورة لازم تكون ملف موجود فعلًا — «فار» كان في الخريطة والملف
+       مش موجود، فالكارت كان بيطلع مربع متقطّع فاضي والطفل يدوس على فراغ. */
+    var okMap = window.WORD_IMG_OK;
+    if (okMap && !okMap[b]) return '';
     /* v863: بنك الصور المولَّد (word-bank.js) الأول — أي كلمة لها مفتاح لاتيني
        بترجع مسار صورتها، ولو الملف مش موجود الصورة بتتشال والكارت يفضل نص. */
     try { if (window.WORD_IMG && window.WORD_IMG[b]) return window.WORD_IMG[b]; } catch (eW) {}
@@ -80,7 +84,7 @@
       opts = Object.assign({}, opts, { words: _w3 });
       try { window.__flPick = { answer: _bankRow.answer, distractors: _bankRow.distractors, pos: _posB, from: 'bank' }; } catch (eBk2) {}
     }
-    var _given = (opts.words || []).filter(function (w) { return w && !!pic(w); });
+    var _given = (opts.words || []).filter(function (w) { return w && !!imgFor(w); });
     var answer = null;
     for (var _gi = 0; _gi < _given.length; _gi++) {
       if (bare(_given[_gi]).indexOf(want) >= 0) { answer = _given[_gi]; break; }
@@ -113,7 +117,7 @@
       var b = bare(w);
       if (!b || _seen[b] || b === bare(answer)) return false;
       if (b.indexOf(want) >= 0) return false;     /* مشتّت فيه الحرف = مرفوض */
-      if (!pic(w)) return false;
+      if (!imgFor(w)) return false;   /* v999: لازم صورة ملفها موجود */
       _seen[b] = 1; return true;
     });
     if (_dis.length < 2) return null;
