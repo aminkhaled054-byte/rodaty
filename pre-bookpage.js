@@ -65,7 +65,19 @@
     pic.style.cssText = 'display:block;width:100%;max-width:230px;height:auto;max-height:300px;object-fit:contain;margin:0 auto 6px;border-radius:14px;background:#FFFDF8';
     /* v1017: قاعدة الشاشة العامة (`.screen img{max-width:100%;height:auto}`) كانت
        بتسحق الصفحة ٧٥٠×١٠٠٠ لـ٢٣٠×١١٠ — المقاس المقصود لازم !important. */
-    try { pic.style.setProperty('height','auto','important'); pic.style.setProperty('max-width','250px','important'); pic.style.setProperty('max-height','370px','important'); pic.style.setProperty('object-fit','contain','important'); pic.style.setProperty('flex','0 0 auto','important'); pic.style.setProperty('align-self','center','important'); } catch (eImp) {}
+    /* v1022: الصورة عنصر مرن جوه الكارت (flex:1) والتلميح تحتها ثابت —
+       قبل كده الصورة كانت بتاخد كل المساحة فالتلميح بيتزحلق برّه الكارت على
+       ٣٦٠ ويفضل ظاهر على ٤١٢ (نفس الخطوة محتوى مختلف حسب المقاس). */
+    try {
+      pic.style.setProperty('height','auto','important');
+      pic.style.setProperty('width','auto','important');
+      pic.style.setProperty('max-width','250px','important');
+      pic.style.setProperty('max-height','340px','important');
+      pic.style.setProperty('object-fit','contain','important');
+      pic.style.setProperty('flex','1 1 auto','important');
+      pic.style.setProperty('min-height','0','important');
+      pic.style.setProperty('align-self','center','important');
+    } catch (eImp) {}
     tryImg(pic, ['assets/img/book/' + ls.id + '.webp', 'assets/img/kg1/' + ls.id + '.webp'], 0);
     c.appendChild(pic);
 
@@ -74,13 +86,11 @@
        نفس الحاجة وياخد ٣ أضعاف مساحة الصفحة اللي هي الفكرة. */
     var hint = document.createElement('div');
     hint.textContent = 'دي صفحة الكتاب — شوف الحرف في الصورة';
-    hint.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B;text-align:center';
+    hint.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B;text-align:center;flex:0 0 auto;margin-top:4px';
     c.appendChild(hint);
 
-    var page = document.createElement('div');
-    page.textContent = 'صفحة ' + ar(num);
-    page.style.cssText = 'font-size:12px;font-weight:800;color:#B9AA8E;text-align:center;margin-top:6px';
-    c.appendChild(page);
+    /* v1022: «صفحة N» كانت مكتوبة مرتين — جوّه صورة الكتاب وتحت الكارت.
+       الرقم موجود في الصورة نفسها، فالسطر المكرر اتشال. */
     return c;
   }
 
@@ -306,8 +316,11 @@
     try { goalLine(ls); } catch (e) {}
     var wrap = document.querySelector('.steps');
     if (!wrap || !wrap.__addStep) return;
-    if (window.__preFiveSteps) return;   /* التمهيدي بقى ٥ خطوات معتمدة — مفيش خطوات زيادة */
-    if (!body.querySelector('[data-word-pic="' + ls.id + '"]')) {
+    /* v1023: التمهيدي ٥ خطوات — كارت الكلمة الزيادة مبيتضافش، لكن صفحة الكتاب
+       بترجع. قبل كده الـguard كان بيوقف الاتنين، فالـ٣٨ صفحة كانت موجودة ومش
+       بتترندر في أي درس. */
+    var skipWord = !!window.__preFiveSteps;
+    if (!skipWord && !body.querySelector('[data-word-pic="' + ls.id + '"]')) {
       wrap.__addStep(wordCard(ls), 1);
     }
     if (!body.querySelector('[data-book-page="' + ls.id + '"]')) {
