@@ -508,6 +508,43 @@
     });
     s.appendChild(cells);
 
+    /* v981: شريط التقدّم — «حروفي: ٣ من ٢٨» + «تابع من حيث وقفت».
+       كل رقم من حالة الطفل الحقيقية: learned['ar_<حرف>'] وعدد حروف المستوى. */
+    (function progressCard() {
+      try {
+        var lv = levelById(state.curLevel);
+        var book = null;
+        if (lv) {
+          (lv.subjects || []).forEach(function (su) {
+            (su.books || []).forEach(function (bk) { if (!book && /letters$/.test(bk.id) && bk.lessons && bk.lessons.length) book = bk; });
+          });
+        }
+        if (!book) return;
+        var letters = book.lessons.filter(function (L) { return L && L.letter; });
+        if (!letters.length) return;
+        var learned = 0;
+        letters.forEach(function (L) { if (state.learned && state.learned['ar_' + L.letter]) learned++; });
+        var total = letters.length;
+        var pct = Math.max(0, Math.min(100, Math.round(learned * 100 / total)));
+
+        /* آخر درس مفتوح: آخر درس اتفتح، وإلا أول حرف لسه مااتعلمش، وإلا الأول */
+        var idx = 0;
+        if (state.lastLesson && state.lastLesson.book === book.id && typeof state.lastLesson.idx === 'number') idx = state.lastLesson.idx;
+        else {
+          for (var i = 0; i < book.lessons.length; i++) { if (!(state.learned && state.learned['ar_' + (book.lessons[i].letter || '')])) { idx = i; break; } }
+        }
+        var started = learned > 0 || !!(state.lastLesson && state.lastLesson.book);
+
+        var card = el('a', 'hw-progress');
+        card.href = '#/dars/' + book.id + '/' + idx;
+        card.innerHTML =
+          '<span class="hwp-top"><span class="hwp-l">حروفي: <b>' + txt(learned) + ' من ' + txt(total) + '</b></span>' +
+          '<span class="hwp-cta">' + (started ? 'تابع من حيث وقفت' : 'ابدأ أول درس') + '</span></span>' +
+          '<span class="hwp-bar"><span class="hwp-fill" style="width:' + pct + '%"></span></span>';
+        s.appendChild(card);
+      } catch (e) {}
+    })();
+
     /* النجوم: نقراها من مفتاح الطفل المحفوظ قبل الرسم (نفس مصدر الهيدر) */
     try { if (window.starsSync) { starsSync(); stars = Number((window.App && App.state && App.state.stars) || stars || 0); } } catch (eSt) {}
     /* شريطين: النجوم والإنجازات — أي خانة صفر بتختفي */

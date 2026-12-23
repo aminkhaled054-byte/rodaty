@@ -47,3 +47,11 @@ main{padding-bottom:69px}
 /* v980: البوابة كانت متمركزة لأن .screen عليها margin رأسي تلقائي (242px فوق وتحت)
    جوه #app الـflex — مش justify-content. تصفير الـmargin هو الحل الصح. */
 .screen:has(.gate-box){margin-top:0 !important;margin-bottom:0 !important}
+
+/* v981: شريط تقدّم «حروفي: ٣ من ٢٨» تحت الخلايا */
+.hw-progress{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;padding:12px 14px;border-radius:18px;
+  background:var(--c-ffffff,#fff);box-shadow:0 4px 0 var(--c-f3e0c8,#f3e0c8);text-decoration:none;color:inherit}
+.hwp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:900;font-size:14px;color:#3b3226}
+.hwp-cta{font-size:12.5px;font-weight:900;color:#0F6B5C}
+.hwp-bar{display:block;height:10px;border-radius:99px;background:#f1e7d6;overflow:hidden}
+.hwp-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2FBF9B,#0F6B5C)}
