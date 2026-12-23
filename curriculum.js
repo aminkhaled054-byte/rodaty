@@ -3934,6 +3934,10 @@ const CURRICULUM = [
               var _want = String(ls.letter || '').replace(/[\u064B-\u0652]/g, '');
               Object.keys(window.LETTER_WORDS).some(function (k) {
                 var arr = window.LETTER_WORDS[k] || [];
+                /* v1006: بعض المفاتيح في LETTER_WORDS مش مصفوفة (نص/كائن)، وarr.some
+                   كانت بترمي استثناء بيوقف بناء خطوة «شوف الحرف» كلها قبل FindLetter.mount
+                   — فالدروس دي كانت بتطلع من غير لعبة خالص (ذ · ز · ر). */
+                if (!Array.isArray(arr)) return false;
                 if (arr.some(function (w) { return String(w).replace(/[\u064B-\u0652]/g, '').indexOf(_want) >= 0; })) { _words = arr; return true; }
                 return false;
               });
