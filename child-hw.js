@@ -3,7 +3,9 @@
 (function () {
   if (!window.App || !App.Screens) return;
   var el = App.el;
-  var BASE = window.HW_API_BASE || 'https://hamza.187-127-85-232.sslip.io';
+  /* v982: السيرفر على الدومين مش على IP — نفس السيرفر (Caddy) و/api/health بيرجع 200
+     من الاتنين، والـIP بيتغيّر ويكسر التطبيق. */
+  var BASE = window.HW_API_BASE || 'https://hamza.mofawadpro.tech';
   var CFG = 'rodaty.srv.cfg', TOK = 'rodaty.srv.tok', CACHE = 'rodaty.srv.hw', VAC = 'rodaty.srv.vac';
   /* R12: كل كاش الطفل مفتاحه كود الطفل — مفيش بيانات طفل تتنقل لطفل تاني على نفس الجهاز */
   function codeNow() { var c = cfg(); return (c && c.kid) ? String(c.kid).toUpperCase() : ''; }
