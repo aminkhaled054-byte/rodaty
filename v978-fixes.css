@@ -43,3 +43,7 @@ main{padding-bottom:69px}
 .screen:has(.gate-box){justify-content:flex-start !important;gap:10px}
 /* لون خلية الواجب زي باقي الخلايا (الرابط كان بياخد أزرق المتصفح) */
 .b2-cells .b2-cell.span-all,.b2-cells .b2-cell.span-all:visited{color:inherit;text-decoration:none}
+
+/* v980: البوابة كانت متمركزة لأن .screen عليها margin رأسي تلقائي (242px فوق وتحت)
+   جوه #app الـflex — مش justify-content. تصفير الـmargin هو الحل الصح. */
+.screen:has(.gate-box){margin-top:0 !important;margin-bottom:0 !important}
