@@ -3880,6 +3880,18 @@ const CURRICULUM = [
           /* زرار «اسمع تاني» — الطفل في KG1 مش هيقرا، والخطوة كانت من غير أي زرار سماع */
           try {
             var _posSay = (ls.game && ls.game.find && ls.game.find.say_key) || null;
+            /* v1008: دروس التمهيدي مالهاش say_key، فخطوة «شوف الحرف في الكلمات» كانت
+               من غير أي زرار إعادة (الصوت بينطق مرة واحدة وخلاص). بناخد كليب الدرس نفسه. */
+            if (!_posSay) {
+              try {
+                var _cand = [String(ls.id || '')];
+                var _lkl = (window.Voice && Voice.letterKey) ? Voice.letterKey(ls.letter) : null;
+                if (_lkl) _cand.push(_lkl);
+                for (var _ci2 = 0; _ci2 < _cand.length; _ci2++) {
+                  if (_cand[_ci2] && window.Voice && Voice.has && Voice.has(_cand[_ci2])) { _posSay = _cand[_ci2]; break; }
+                }
+              } catch (ePS2) {}
+            }
             if (_posSay) {
               var _hearPos = el('button', 'btn ghost wide step-hear', '🔊 اسمع تاني');
               _hearPos.type = 'button';
