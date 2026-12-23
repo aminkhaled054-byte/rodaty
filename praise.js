@@ -39,6 +39,27 @@ const Praise = (function () {
   var last = -1;
   var host = null;
 
+  /* v1011: «بطل» اسم احتياطي مش اسم طفل. الجملة ٧ («أنت بطل يا {name}») بتطلع
+     «أنت بطل يا بطل» لكل ضيف. الحل: كليب مسجّل «أنت بطل!» (praise-generic-7b)
+     بيتستخدم لما مفيش اسم حقيقي — والنص بيتغيّر معاه في نفس اللحظة عشان
+     النص والصوت ما يفترقوش أبدًا. لو الكليب لسه مش موجود، كل حاجة زي ما هي. */
+  function hasRealName() {
+    try {
+      if (window.KidName) { var k = String(window.KidName() || '').trim(); if (k && k !== 'ضيف' && k !== 'بطل') return true; }
+      var st = (window.App && App.state) || {};
+      var n = String(st.name || '').trim();
+      return !!(n && n !== 'ضيف' && n !== 'بطل');
+    } catch (e) { return false; }
+  }
+  function hasClip(key) {
+    try { if (window.Voice && Voice.has) return !!Voice.has(key); } catch (e) {}
+    return false;
+  }
+  function genericKey(i, anon) {
+    if (anon && i === 6 && hasClip('praise-generic-7b')) return 'praise-generic-7b';
+    return 'praise-generic-' + (i + 1);
+  }
+
   function childName() {
     try {
       /* بروفايل الزائر اسمه «ضيف» — والطفل مش ضيف، فبنرجّع «بطل» */
@@ -112,7 +133,7 @@ const Praise = (function () {
         /* الملف مش راضي يشتغل: نجرّب صوت الجهاز، وأقل مدة ١٥٠٠ */
         /* مفيش نطق آلي في المدح: لو الكليب المسجّل مش موجود، نسكت.
            أمين رافض الأصوات الصناعية وبيسمع الفرق. */
-        if (window.Voice) { try { Voice.play('praise-generic-' + (i + 1)); } catch (e) {} }
+        if (window.Voice) { try { Voice.play(genericKey(i, !hasRealName())); } catch (e) {} }
         ms = 0;
       }
       var wait = Math.max(ms || 0, 1500) + 300;
@@ -145,7 +166,9 @@ const Praise = (function () {
     _lastAt = now;
     var name = childName();
     var i = pick();
+    var anon = !hasRealName();
     var text = praiseSet()[i].replace('{name}', name || 'بَطَل');
+    if (anon && i === 6 && hasClip('praise-generic-7b')) text = 'أنت بطل!';
     /* الصوت: كليب بالاسم لو موجود، وإلا صوت الجهاز العربي، وإلا الكليب العام */
     var key = clipKey(i, name);
     /* قرار المالك ٢٢/١٢: سطر مدح محجوز **جوّه الكارت** في كل الشاشات،

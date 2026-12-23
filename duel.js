@@ -99,7 +99,8 @@
     box.appendChild(el('div', 'dt-av', p ? p.avatar : '🙂'));
     box.appendChild(el('div', 'dt-h', 'دور ' + (p ? p.name : '')));
     box.appendChild(el('div', 'dt-sub', 'الجهاز يروح لـ' + (p ? p.name : '') + ' — واللي بعده ' + (player(ST.turn === 'a' ? 'b' : 'a') || {}).name));
-    var b = el('button', 'btn teal wide', 'ابدأ يا ' + (p ? p.name : '') + ' ▶️');
+    var _dn = String((p && p.name) || '').trim();
+    var b = el('button', 'btn teal wide', (_dn ? ('ابدأ يا ' + _dn) : 'ابدأ') + ' ▶️');
     b.type = 'button';
     b.onclick = function () { startRound(); };
     box.appendChild(b);

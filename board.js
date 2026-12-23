@@ -115,7 +115,9 @@
       var idx = list.indexOf(me);
       var box = el('div', 'board-tip');
       if (idx === 0) {
-        box.innerHTML = '<b>أنت الأول يا ' + (me.name || '') + '! 🎉</b><span>خلّيها كده — كل درس جديد بيزوّد نجمة.</span>';
+        /* v1011: لو مفيش اسم، «يا » بتفضل معلقة — نفس نمط app.js:842 */
+        var _nm1 = String(me.name || '').trim();
+        box.innerHTML = '<b>' + (_nm1 ? ('أنت الأول يا ' + _nm1 + '!') : 'أنت الأول!') + ' 🎉</b><span>خلّيها كده — كل درس جديد بيزوّد نجمة.</span>';
       } else {
         var above = list[idx - 1];
         var need = Math.max(1, (above.stars || 0) - (me.stars || 0) + 1);
