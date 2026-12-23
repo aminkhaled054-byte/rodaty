@@ -65,25 +65,15 @@
     pic.style.cssText = 'display:block;width:100%;max-width:230px;height:auto;max-height:300px;object-fit:contain;margin:0 auto 6px;border-radius:14px;background:#FFFDF8';
     /* v1017: قاعدة الشاشة العامة (`.screen img{max-width:100%;height:auto}`) كانت
        بتسحق الصفحة ٧٥٠×١٠٠٠ لـ٢٣٠×١١٠ — المقاس المقصود لازم !important. */
-    try { pic.style.setProperty('height','auto','important'); pic.style.setProperty('max-width','230px','important'); pic.style.setProperty('max-height','196px','important'); pic.style.setProperty('object-fit','contain','important'); pic.style.setProperty('flex','0 0 auto','important'); pic.style.setProperty('align-self','center','important'); } catch (eImp) {}
+    try { pic.style.setProperty('height','auto','important'); pic.style.setProperty('max-width','250px','important'); pic.style.setProperty('max-height','370px','important'); pic.style.setProperty('object-fit','contain','important'); pic.style.setProperty('flex','0 0 auto','important'); pic.style.setProperty('align-self','center','important'); } catch (eImp) {}
     tryImg(pic, ['assets/img/book/' + ls.id + '.webp', 'assets/img/kg1/' + ls.id + '.webp'], 0);
     c.appendChild(pic);
 
-    /* سطر تتبّع واضح: الحرف/الكلمة بشكل باهت فوق، وتحته سطر متقطع سميك نمشي عليه */
-    var guide = document.createElement('div');
-    guide.style.cssText = 'margin:4px 0 6px;background:#FFFDF8;border-radius:12px;padding:6px 4px';
-    var glyph = pbPlainTitle(ls.title).replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
-    var safe = glyph.replace(/[<>&]/g, '');
-    var svg = '<svg viewBox="0 0 260 96" width="100%" height="96" aria-hidden="true" style="display:block">' +
-      '<text x="130" y="56" text-anchor="middle" font-size="46" font-weight="900" fill="#EFE6D6">' + safe + '</text>' +
-      '<path d="M18 80 H242" stroke="#C9B99A" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 10"/>' +
-      '<circle cx="18" cy="80" r="7" fill="#0F766E"/>' +
-      '</svg>';
-    guide.innerHTML = svg;
-    c.appendChild(guide);
-
+    /* v1018: قرار أمين — صفحة الكتاب بطل الخطوة. سطر التتبّع اتشال من هنا:
+       التتبّع له خطوته («اكتب»)، ووجود حرف كبير + سطر متقطع هنا كان بيكرّر
+       نفس الحاجة وياخد ٣ أضعاف مساحة الصفحة اللي هي الفكرة. */
     var hint = document.createElement('div');
-    hint.textContent = 'امشي بإصبعك على السطر وانت بتقول الكلمة';
+    hint.textContent = 'دي صفحة الكتاب — شوف الحرف في الصورة';
     hint.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B;text-align:center';
     c.appendChild(hint);
 

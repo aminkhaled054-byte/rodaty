@@ -2309,7 +2309,8 @@ const CURRICULUM = [
       try {
         /* بنشغّل الكليب كل مرة الخطوة تبان (بفاصل ٣ ثواني) — العلم القديم كان بيتظبط
            في أول رسم فالشاشة تفضل ساكتة لما الطفل يوصلها فعلًا. */
-        if (i === 3 && (!s.__posSaidAt || (Date.now() - s.__posSaidAt) > 3000)) {
+        var _posShown = !!(window.__posCard && window.__posCard.style.display !== 'none' && window.__posCard.offsetParent);
+        if (_posShown && (!s.__posSaidAt || (Date.now() - s.__posSaidAt) > 3000)) {
           s.__posSaidAt = Date.now();
           /* الكليب المسجّل للخطوة: «الأَلِف أول حرف في حروفي. اسمه أَلِف، وصوته أَ.»
              (٨ ثواني، موجود على السيرفر) — الخطوة كانت صامتة تمامًا لأنها مكانتش بتطلبه. */
@@ -3700,7 +3701,7 @@ const CURRICULUM = [
          النطق  = pre-mic-guide ثم كليب الحرف (letter-*) — الطفل يسمع التعليمات والحرف اللي هيقوله.
          الكتابة = pre-trace-letter ثم كليب الحرف — يسمع إزاي يكتب الحرف. */
       var _paLast = { i: -1, t: 0 };
-      function preStepAudio(i) {
+      function preStepAudio(i, isMicCard, isWriteCard) {
         if (!isPre || !window.Voice || !Voice.seq) return;
         var now = Date.now();
         if (_paLast.i === i && (now - _paLast.t) < 6000) return;   /* نفس الخطوة اتعاد رسمها */
@@ -3717,8 +3718,9 @@ const CURRICULUM = [
         var plan = null;
         /* الحرف الأول في الترتيب: أهم حاجة الطفل يسمعها. التعليمات بعدها —
            ولو كليب التعليمات اتقطع مفيش خسارة في الحرف. */
-        if (i === 1) plan = [lkey, wkey];
-        else if (i === 2) plan = [lkey, wkey, 'pre-trace-letter'];
+        /* v1018: بالنوع مش بالرقم — كان بيموت أول ما ترتيب الخطوات يتغير */
+        if (isMicCard) plan = [lkey, wkey];
+        else if (isWriteCard) plan = [lkey, wkey, 'pre-trace-letter'];
         if (!plan) return;
         _paLast.i = i; _paLast.t = now;
         try { Voice.seq(plan, {}); } catch (eSeq) {}
@@ -3744,6 +3746,16 @@ const CURRICULUM = [
         storeKey: (window.stepsKey ? window.stepsKey(ls.id) : ('rodaty_steps_' + ls.id)),
         doneUpTo: (function () { try { return +((window.stepsGet ? window.stepsGet(ls.id) : localStorage.getItem('rodaty_steps_' + ls.id)) || 0); } catch (e) { return 0; } })(),
         onStep: function (i) {
+          /* v1018: نوع الخطوة بيتعرف من الكارت نفسه، مش من رقمها.
+             كل العيوب اللي طلعت من إضافة خطوتين كانت من أرقام ثابتة (i === 1/2/3). */
+          /* v1018: الكارت رقم i في الـDOM هو اللي __show بيعرضه — مش stepList[i]
+             (stepList اتبنى قبل ما __addStep تضيف خطوات، فالترتيبين مختلفين). */
+          var _nodeNow0 = (function () {
+            try { var _c = document.querySelectorAll('.steps-body .step-card'); if (_c && _c[i]) return _c[i]; } catch (e0) {}
+            return stepList[i] && stepList[i].node;
+          })();
+          var _isMicCard0 = !!(_nodeNow0 && _nodeNow0.querySelector && _nodeNow0.querySelector('.mic-wrap'));
+          var _isWriteCard0 = !!(_nodeNow0 && _nodeNow0.querySelector && _nodeNow0.querySelector('.gt-canvas, .tp-canvas, .write-wrap'));
           /* تلميح «دوس تاني عشان تسمع» لخطوة السماع بس — أي خطوة تانية بتشيله فورًا */
           try {
             if (i !== 0) {
@@ -3764,10 +3776,10 @@ const CURRICULUM = [
             }
           } catch (eAS0) {}
           /* خطوة المايك مابتنطقش حاجة خالص — التسجيل هو الفعل */
-          try { if (i === 1 && window.SayNow) SayNow.stopAll(); } catch (eHS) {}
+          try { if (_isMicCard0 && window.SayNow) SayNow.stopAll(); } catch (eHS) {}
           /* أي تنقّل: نقفل المايك فورًا */
           try { if (i !== 1 && micWrapL && micWrapL.__closeMic) micWrapL.__closeMic(); } catch (eCM) {}
-          try { preStepAudio(i); } catch (ePA) {}
+          try { preStepAudio(i, _isMicCard0, _isWriteCard0); } catch (ePA) {}
           /* خطوة ٤ «شوف الحرف في الكلمات»: الكليب المسجّل بيتنطق لما تفتح —
              كان في goStep وبيتخطى لأن التنقّل بيدخل من هنا مش من goStep. */
           try {
@@ -3819,8 +3831,8 @@ const CURRICULUM = [
             } catch (eSk) {}
             /* خطوة الكتابة: صورة أصغر + زرار تحت الكانفس مش فوقه */
             if (hostSection && hostSection.classList) {
-              hostSection.classList.toggle('writing-step', i === 2);
-              hostSection.classList.toggle('listen-step', i === 0);
+              hostSection.classList.toggle('writing-step', _isWriteCard0);
+              hostSection.classList.toggle('listen-step', _nodeNow0 === step1);
               /* «اسمع تاني» و«التالي» في شريط واحد تحت — مفيش تراكب */
               try {
                 /* v1009: المراجع كان على window — بيفضل من الدرس اللي قبله، فزرار
@@ -3830,15 +3842,15 @@ const CURRICULUM = [
                 var saB = _saRef;
                 var slotB = stepsWrap && stepsWrap.__extra;
                 if (saB && slotB) {
-                  if (i === 0) { if (saB.parentNode !== slotB) slotB.appendChild(saB); }
+                  if (_nodeNow0 === step1) { if (saB.parentNode !== slotB) slotB.appendChild(saB); }
                   else if (saB.parentNode !== step1) step1.appendChild(saB);
                 }
               } catch (eSaB) {}
-              hostSection.classList.toggle('mic-step', i === 1);
+              hostSection.classList.toggle('mic-step', _isMicCard0);
               hostSection.classList.toggle('play-step', _nodeNow === stepGame);
-              if (i === 1) setTimeout(function () { pinNext(hostSection, 5); }, 80);
+              if (_isMicCard0) setTimeout(function () { pinNext(hostSection, 5); }, 80);
           /* خطوة الكتابة: الكانفس لازم يتقاس بعد ما يبقى ظاهر (وإلا ارتفاعه صفر) */
-          if (i === 2) {
+          if (_isWriteCard0) {
             var _fit = function () { try { var tp = step2.querySelector('.tp-card'); if (tp && tp.__fit) tp.__fit(); } catch (eFit) {} };
             requestAnimationFrame(_fit); setTimeout(_fit, 120); setTimeout(_fit, 420);
           }
