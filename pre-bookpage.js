@@ -95,7 +95,14 @@
     c.setAttribute('data-word-pic', ls.id);
     var h = document.createElement('div');
     h.className = 'step-h';
-    h.textContent = '٢) شوف الكلمة وقولها';
+    /* v1002: عنوان خطوة الكلمة حسب فئة الدرس — سورة/مهارة مالهاش «كلمة» تتقال */
+    var _bid = String(ls.id || '');
+    var _bh = /^pre-sur-/.test(_bid) ? '٢) ردد معايا' :
+              /^pre-skl-/.test(_bid) ? '٢) جرّبها بإيدك' :
+              /^pre-num-/.test(_bid) ? '٢) شوف الرقم وقوله' :
+              /^pre-col-/.test(_bid) ? '٢) سمّي اللون' :
+              /^pre-shp-/.test(_bid) ? '٢) سمّي الشكل' : '٢) شوف الكلمة وقولها';
+    h.textContent = _bh;
     c.appendChild(h);
 
     var pic = document.createElement('img');

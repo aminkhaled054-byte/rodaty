@@ -4179,7 +4179,23 @@ const CURRICULUM = [
       /* لوحة الكتابة بتتركّب مخفية — أول ما خطوتها تبان بنعيد تهيئتها */
       try { var _pc = document.querySelector('.step-card .tp-canvas'); if (_pc && _pc.__tpSetup) _pc.__tpSetup(); } catch (ePC) {}
     }
-    var KEY_AR = ['\u0661', '\u0662', '\u0663', '\u0664', '\u0665'];
+    /* v1002: KEY_AR كان ٥ عناصر بس، فأي درس أكتر من ٥ خطوات كان رقمه بيطلع
+       لاتيني («6) اتكلم» في دروس المهارات) لأن App.arNum بتحوّل عربي←لاتيني مش العكس. */
+    var KEY_AR = ['\u0661', '\u0662', '\u0663', '\u0664', '\u0665', '\u0666', '\u0667', '\u0668', '\u0669', '\u0661\u0660'];
+    /* أسماء الخطوات حسب فئة الدرس — «شوف الكلمة وقولها» مش منطقية في درس سورة أو مهارة */
+    var _catId = String(ls.id || '');
+    var _cat = /^pre-num-/.test(_catId) ? 'num' : /^pre-col-/.test(_catId) ? 'col' :
+               /^pre-shp-/.test(_catId) ? 'shp' : /^pre-skl-/.test(_catId) ? 'skl' :
+               /^pre-sur-/.test(_catId) ? 'sur' : '';
+    var _LBL = {
+      num: { 'اسمع': 'اسمع الرقم', 'افهم': 'عُدّ معايا', 'اكتب': 'اكتبه' },
+      col: { 'اسمع': 'شوف اللون', 'افهم': 'افهم اللون', 'اكتب': 'اكتبه' },
+      shp: { 'اسمع': 'شوف الشكل', 'افهم': 'افهم الشكل', 'اكتب': 'اكتبه' },
+      skl: { 'اسمع': 'شوف الحركة', 'افهم': 'افهم الحركة' },
+      sur: { 'اسمع': 'اسمع السورة', 'افهم': 'افهم معناها' }
+    };
+    function _lbl(nm) { try { var m = _LBL[_cat]; if (m && m[nm]) return m[nm]; } catch (eL) {} return nm; }
+    try { window.__preCat = _cat; } catch (ePC2) {}
 
     /* ١) اسمع — بس لو فيه مقطع مسجّل للدرس */
     var stepListen = el('div', 'step-card step-listen');
@@ -4487,10 +4503,10 @@ const CURRICULUM = [
     /* تركيب الخطوات وترقيمها بالترتيب الحقيقي */
     var plan = [];
     if (verseSteps.length && s.classList) s.classList.add('has-verse');
-    if (hasAudio) plan.push(['اسمع', stepListen]);
-    verseSteps.forEach(function (vc) { plan.push(['افهم', vc]); });
-    if (stepUnderstand) plan.push(['افهم', stepUnderstand]);
-    if (stepWrite) plan.push(['اكتب', stepWrite]);
+    if (hasAudio) plan.push([_lbl('اسمع'), stepListen]);
+    verseSteps.forEach(function (vc) { plan.push([_lbl('افهم'), vc]); });
+    if (stepUnderstand) plan.push([_lbl('افهم'), stepUnderstand]);
+    if (stepWrite) plan.push([_lbl('اكتب'), stepWrite]);
     /* خطوتين لعب لدروس التمهيدي — من نفس محرك الألعاب المسجّل (startGame) */
     var preGames = [];
     /* إتمام خطوة اللعبة: بنقرا حاوية الخطوات الحالية من الـDOM وقت الإتمام.
@@ -4562,7 +4578,7 @@ const CURRICULUM = [
     preGames.forEach(function (box) { plan.push(['العب', box]); });
     plan.push([(numGame || preGames.length) ? 'اتكلم' : 'العب واتكلم', stepPlay]);
     plan.forEach(function (pp, i) {
-      var kn = KEY_AR[i] || (window.App && App.arNum ? App.arNum(i + 1) : String(i + 1));
+      var kn = KEY_AR[i] || String(i + 1);
       pp[1].insertBefore(el('div', 'step-h', kn + ') ' + pp[0]), pp[1].firstChild);
     });
     /* اللعبة بتبني أول ما خطوتها تبان — مش بالاعتماد على نداء الخطوة */
