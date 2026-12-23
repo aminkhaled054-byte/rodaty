@@ -287,7 +287,7 @@ const CURRICULUM = [
       if (alt) target = chosen;
       var gcount = gamesInSubject(useSu) + subjectLevelGames(target, useSu).length, l = lessonsInSubject(useSu);
       var scount = surahsInSubject(useSu), n = gcount + l + scount;
-      var label = gcount ? plays(n) : (l ? arNum(l) + ' درس' : (scount ? arNum(scount) + ' سورة' : 'قريبًا'));
+      var label = gcount ? plays(n) : (l ? (window.App && App.lessonCount ? App.lessonCount(l) : arNum(l) + ' درس') : (scount ? arNum(scount) + ' سورة' : 'قريبًا'));
       var a = el('a', 'subj-card ' + su.color,
         '<span class="sc-e">' + su.emoji + '</span>' +
         '<span class="sc-t">' + su.name + '</span>' +
@@ -314,7 +314,7 @@ const CURRICULUM = [
     /* كتاب فيه ألعاب بس (زي «أرقامي ٢») = كتاب أنشطة — يتكتب عليه كده بدل ما يبان فاضي */
     a.appendChild(el('div', 'bc-count' + (n || surahs || les ? '' : ' soon'),
       surahs ? arNum(surahs) + ' سورة'
-        : (les ? arNum(les) + ' درس' : (n ? 'أنشطة · ' + plays(n) : 'قريبًا'))));
+        : (les ? (window.App && App.lessonCount ? App.lessonCount(les) : arNum(les) + ' درس') : (n ? 'أنشطة · ' + plays(n) : 'قريبًا'))));
     return a;
   }
 
@@ -351,7 +351,7 @@ const CURRICULUM = [
       main.appendChild(el('div', 'bc-meta', bk.author + ' · ' + bk.term));
       a.appendChild(main);
       a.appendChild(el('div', 'bc-count' + (n || les ? '' : ' soon'),
-        les ? arNum(les) + ' درس' : (n ? plays(n) : 'قريبًا')));
+        les ? (window.App && App.lessonCount ? App.lessonCount(les) : arNum(les) + ' درس') : (n ? plays(n) : 'قريبًا')));
       list.appendChild(a);
     });
     wrap.appendChild(list);
@@ -5060,7 +5060,7 @@ const CURRICULUM = [
     var les = (bk.lessons || []).length;
     head.appendChild(el('div', 'bh-badge',
       (bk.surahs && bk.surahs.length) ? arNum(bk.surahs.length) + ' سورة'
-        : (les ? arNum(les) + ' درس' : (games.length ? 'أنشطة · ' + plays(games.length) : 'قريبًا'))));
+        : (les ? (window.App && App.lessonCount ? App.lessonCount(les) : arNum(les) + ' درس') : (games.length ? 'أنشطة · ' + plays(games.length) : 'قريبًا'))));
     s.appendChild(head);
 
     if (bk.surahs && bk.surahs.length) {

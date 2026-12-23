@@ -361,6 +361,25 @@ var App = (function () {
     /* أي رقم عربي-هندي جاي من المحتوى بيتحوّل لاتيني — اللاتيني هو المعتمد */
     return String(n == null ? '' : n).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
   }
+  /* v1007: عدد الدروس بالكلام — قرار المالك: الأصل كلام مش أرقام.
+     فصحى مش عامية («ثلاثة» مش «تلاتة»): ده تطبيق منهج والطفل هيتعلم الأرقام في المدرسة بالفصحى. */
+  function lessonCount(n) {
+    var x = Math.abs(+n || 0);
+    var one = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
+    var teen = ['عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+    var tens = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+    if (!x) return 'مفيش دروس';
+    if (x === 1) return 'درس واحد';
+    if (x === 2) return 'درسان';
+    if (x <= 10) return one[x] + ' دروس';
+    if (x < 20) return teen[x - 10] + ' درسًا';
+    var w = tens[Math.floor(x / 10)];
+    var r = x % 10;
+    if (r === 1) w = 'واحد و' + w;
+    else if (r === 2) w = 'اثنان و' + w;
+    else if (r) w = one[r] + ' و' + w;
+    return w + ' درسًا';
+  }
   /* نسخة آمنة للـinnerHTML: bdi عشان الرقم مايتقلبش جوّه نص عربي */
   function numBdi(n) {
     return '<bdi dir="ltr">' + String(n == null ? '' : n) + '</bdi>';
@@ -1792,7 +1811,7 @@ var App = (function () {
   }
 
   return {
-    init: init, go: go, render: render, addStars: addStars, switchChild: switchChild, arNum: arNum, checkLevelUp: checkLevelUp,
+    init: init, go: go, render: render, addStars: addStars, switchChild: switchChild, arNum: arNum, lessonCount: lessonCount, checkLevelUp: checkLevelUp,
     profiles: profiles, fullProfiles: fullProfiles, addProfile: addProfile, switchProfile: switchProfile, clearBoardFlags: clearBoardFlags,
     deleteProfile: deleteProfile, currentProfileId: currentProfileId,
     exportProfile: exportProfile, importProfile: importProfile,
