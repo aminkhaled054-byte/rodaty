@@ -446,7 +446,9 @@
         if (!body || !card) return;
         var foot = document.querySelector('.steps-foot');
         var avail = (body.clientHeight || 0) - (foot ? foot.offsetHeight : 0) - 14;
-        try { card.style.height = Math.max(320, (body.clientHeight || 0) - 16) + 'px'; } catch (eCH) {}
+        /* v1000: كارت الخطوة على مقاس محتواه — كان بيتفرض عليه ارتفاع الشاشة
+           فالكروت تتمدّد ويبان فراغ جوّاها. */
+        try { card.style.height = ''; } catch (eCH) {}
         var headEl = card.querySelector('.step-h');
         if (headEl) avail -= headEl.offsetHeight + 10;
         avail -= (bar.offsetHeight + 12);
@@ -455,7 +457,9 @@
         /* v856: على الشاشات القصيرة (٦٤٠/٧٢٠) الحشو الأدنى ١٠٤px كان بيكبّر الكروت
            أكتر من المساحة فالكارت التالت بيتقصّ. الارتفاع بقى من المساحة الحقيقية
            والأدنى ٧٨px، والصورة بتصغر معاه (--flh − ٢٤). */
-        if (boxH < 120) boxH = avail;
+        /* v1000: الارتفاع المرجعي للكروت بقى ثابت معقول بدل «كل المساحة المتاحة» —
+           الكارت مبقاش بيمتدّ، فالمتاح مش معنى ليه. */
+        if (boxH < 120) boxH = 384;
         /* v945: في وضع الصف (شاشات ≥٧٠٠) الكروت جنب بعض — القسمة على عدد الكروت
            كانت بتعمل ٧٨px على ٧٦٨ و١٣٦ على ١٤٤٠. في الصف الارتفاع = ارتفاع الصندوق. */
         var _rowMode = false;

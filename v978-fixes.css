@@ -127,3 +127,21 @@ body.in-lesson .step-card.step-pos .fl-card .fl-pic{ width:96px !important; heig
 body.in-lesson .step-card.step-pos .fl-card .fl-word{ flex:0 0 auto !important; }
 body.in-lesson .step-card.step-pos .fl-card .fl-pic img{ width:auto !important; height:auto !important; max-width:96px !important; max-height:96px !important; }
 body.in-lesson .step-card.step-pos .fl-card .fl-word{ font-size:20px !important; }
+
+/* v1000: كارت خطوة «شوف الحرف» على مقاس محتواه. القاعدة اللي كانت بتمدّه:
+   html body.in-lesson #app > .screen.letter-page .step-card{flex-grow:1 !important}
+   (اتلقيت بـCDP). الفوتر بره الكارت أصلًا. */
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ flex-grow:0 !important; flex-basis:auto !important; height:auto !important; max-height:none !important; }
+body.in-lesson .step-card.step-pos .fl-game{ flex:0 0 auto !important; }
+body.in-lesson .step-card.step-pos .fl-cards{ flex:0 0 auto !important; }
+
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ overflow:visible !important; }
+
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ height:420px !important; max-height:420px !important; overflow:hidden !important; }
+
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ height:auto !important; max-height:none !important; }
+body.in-lesson .step-card.step-pos .fl-game{ justify-content:flex-start !important; }
+
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ height:360px !important; max-height:360px !important; }
+
+html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ height:420px !important; max-height:420px !important; }
