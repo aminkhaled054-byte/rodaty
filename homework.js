@@ -500,11 +500,11 @@
           try {
             sessionStorage.setItem('rodaty.mgr.ok', '1');
             sessionStorage.setItem('rodaty.mgr.tok', o.j.token || '');
-            /* N2: نفس مفتاح اللوحة — الجلسة مشتركة، مفيش دخول تاني */
-            var exp = Date.now() + 8 * 3600 * 1000;
-            var rec = JSON.stringify({ t: o.j.token || '', exp: exp });
-            localStorage.setItem('rodaty.mgr.token', rec);
-            sessionStorage.setItem('rodaty.mgr.token', rec);
+            /* v987: مفتاح واحد، شكل واحد، sessionStorage بس — نفس اللي manager-api.js
+               بيكتبه (string خام). قبل كده كان بيتكتب هنا JSON {t,exp} في localStorage،
+               واللوحة بتقراه string من sessionStorage → شكلين لمفتاح واحد. */
+            sessionStorage.setItem('rodaty.mgr.token', o.j.token || '');
+            try { localStorage.removeItem('rodaty.mgr.token'); } catch (eRm) {}
             /* N2: جلسة اللوحة نفسها — manager-data.js بيقرا rodaty.mgr.session */
             var sess = { role: o.j.role, name: o.j.name || '', nursery: o.j.nursery || null,
                          class_id: o.j.class_id || null, staff_id: o.j.staff_id || null };
@@ -520,7 +520,12 @@
     return s;
   }
 
-  App.Screens.homeworkManager = function () {
+  /* v987: مفيش لوحة مديرة تانية جوه التطبيق. الشاشة دي كانت لوحة موازية
+     بفصول ثابتة في الكود (أ · ب · ج · د · هـ) ومش شايفة قاعات السيرفر خالص،
+     فالمديرة تكتب واجب في الفراغ. بقت تحويل للوحة الحقيقية (manager.html)
+     بنفس الـapi اللي التطبيق شغال عليه. النسخة القديمة محفوظة تحت
+     homeworkManagerLegacy — مش بتستخدم ومش بتتمسح. */
+  var legacyHomeworkManager = function () {
     if (!mgrOK()) return mgrLogin();
     if (window.HWmgrChrome) HWmgrChrome('hw');
     var st = HW.settings();
@@ -727,6 +732,35 @@
       document.body.appendChild(out);
     }
 
+    return s;
+  };
+
+  App.Screens.homeworkManagerLegacy = legacyHomeworkManager;
+
+  /* لوحة المديرة الحقيقية — تحويل مباشر، من غير أي فصول ثابتة في الكود */
+  App.Screens.homeworkManager = function () {
+    var s = el('section', 'screen hw-screen');
+    var head = el('div', 'hw-top');
+    head.appendChild(el('b', null, '📋 لوحة الحضانة'));
+    head.appendChild(el('span', null, 'الواجبات والقاعات والدروس كلها في لوحة المديرة'));
+    s.appendChild(head);
+    var target = '';
+    try {
+      var u = new URL('manager.html', location.href);
+      var q = new URLSearchParams(location.search || '');
+      if (q.get('api') !== null) u.searchParams.set('api', q.get('api'));
+      u.hash = '#/hw';
+      target = u.href;
+    } catch (e) { target = 'manager.html#/hw'; }
+    var go = el('button', 'btn primary wide', 'افتح لوحة الحضانة');
+    go.type = 'button';
+    go.onclick = function () { try { location.href = target; } catch (e2) { location.replace(target); } };
+    s.appendChild(go);
+    var back = el('button', 'btn wide', 'ارجع للبيت');
+    back.type = 'button'; back.onclick = function () { App.go('#/home'); };
+    s.appendChild(back);
+    /* تحويل تلقائي — الشاشة دي مش مكان كتابة واجب */
+    setTimeout(function () { try { location.replace(target); } catch (e3) {} }, 700);
     return s;
   };
 
