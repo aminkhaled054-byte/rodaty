@@ -9,8 +9,17 @@ const br=await puppeteer.launch({executablePath:'/opt/google/chrome/chrome',args
 const p=await br.newPage();
 await p.goto('http://127.0.0.1:'+PORT+'/index.html',{waitUntil:'domcontentloaded'});
 await p.addStyleTag({content:"@font-face{font-family:GL;src:url('/assets/fonts/Amiri-700.woff2') format('woff2');font-weight:700}"});
-await p.evaluate(()=>document.fonts.load('700 400px GL'));
-await sleep(800);
+/* v975: لازم نتأكد إن الخط اتحمّل فعلاً قبل الرسم — قبل كده كان بيرسم بخط
+   النظام (Plex) فالنقطة بتطلع مربّع والهمزة بتلتحم بالألف. */
+const fontOk = await p.evaluate(async()=>{
+  try {
+    await document.fonts.load('700 400px GL', 'أبس');
+    await document.fonts.ready;
+    return document.fonts.check('700 400px GL');
+  } catch(e){ return false; }
+});
+console.log('FONT_OK', fontOk);
+if (!fontOk) { console.log('ABORT: الخط مامتحمّلش'); srv.kill(); await br.close(); process.exit(2); }
 const letters = ['ا','أ','إ','آ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي','ة','ى','ء'];
 const out = await p.evaluate(async (letters)=>{
   const res={};
