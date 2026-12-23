@@ -511,7 +511,9 @@
                 if (_cw > 0) {
                   var _fs = wf, _g2 = 0;
                   /* النص أوسع من صندوقه (scrollWidth) — مش الصندوق نفسه */
-                  while (wEl.scrollWidth > wEl.clientWidth + 1 && _fs > 13 && _g2++ < 18) {
+                  /* v1004: كان فيه سماحية +1px، فـ«دَجَاجَة» و«حِصَان» فضلوا 78 مقابل 77
+                     (١px بره الصندوق). سماحية صفر: بنصغّر لحد ما scrollWidth ≤ clientWidth. */
+                  while (wEl.scrollWidth > wEl.clientWidth && _fs > 13 && _g2++ < 18) {
                     _fs -= 1;
                     wEl.style.setProperty('font-size', _fs + 'px', 'important');
                   }

@@ -364,7 +364,8 @@
       var ARN = ['\u0661', '\u0662', '\u0663', '\u0664', '\u0665'];
       steps.forEach(function (st, k) {
         var h = st.node.querySelector('.step-h');
-        if (h) h.textContent = h.textContent.replace(/^[\u0661-\u0669]\)\s*/, ARN[k] + ') ');
+        /* v1004: نفس عيب __addStep — رقم واحد بس كان بيتمسح، فـ«١٠)» كانت تسيب «٠)». */
+        if (h) h.textContent = h.textContent.replace(/^[\u0660-\u0669]+\s*\)?\s*/, ARN[k] + ') ');
       });
       show(0);
     };
