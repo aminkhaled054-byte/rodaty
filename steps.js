@@ -126,11 +126,17 @@
       /* أرقام عربية-هندية (قاعدة المحتوى: أي رقم بيشوفه الطفل = ١٢٣).
          الـbdi + dir=ltr بيتحفظوا عشان ترتيب «١ / ٥» مايتقلبش. */
       var _an = function (v) { try { return (window.App && App.arNum) ? App.arNum(v) : String(v); } catch (e) { return String(v); } };
+      /* v997: قرار المالك — «خطوة ٤ / ٤» بأرقام لاتينية وشرطة مايلة مش مقبول.
+         بنكتبها كلام: «خطوة أربعة من أربعة». */
+      var _wNum = function (n) {
+        var w = ['', 'واحدة', 'اثنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
+        return w[n] || _an(n);
+      };
       /* الخطوات الديناميكية بتتضاف بعد الـmount، فالعدد الكلي كان بيظهر ٥
          وبعد لحظة ٧. بنخفي الكلي لحد ما القايمة تستقر، وبعدها بنرسمه مرة واحدة. */
       var _settled = (Date.now() - mountedAt) > 1200;
-      lbl.innerHTML = 'خطوة <bdi class="stp-n" dir="ltr">' + _an(Math.min(cur + 1, steps.length)) +
-        (_settled ? (' / ' + _an(steps.length)) : '') + '</bdi>';
+      lbl.innerHTML = 'خطوة <bdi class="stp-n" dir="rtl">' + _wNum(Math.min(cur + 1, steps.length)) +
+        (_settled ? (' من ' + _wNum(steps.length)) : '') + '</bdi>';
       if (!_settled && !wrap.__settleT) {
         /* إعادة الرسم (show) كانت بتعيد بناء DOM الخطوة، والصوت اللي جوّاها بيتقطع
            (مقيس: pre-let-0.mp3 اتقطع عند ٠٫٥٤ و٠٫٦٨ و٢٫٥٢ث). تحديث العدد محتاج refresh بس. */

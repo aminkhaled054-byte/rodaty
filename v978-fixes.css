@@ -83,5 +83,17 @@ body.in-lesson .screen.letter-page > nav.crumbs .crumb.is-current{
    theme.css:2351/2354/2379 كانوا مخفيين العنوان والتعليمات بـ!important،
    فماكانش فاضل غير زرار «اسمع تاني». القرار: التعليمات + العنوان يبانوا. */
 body.in-lesson .step-card.step-pos .step-h{ display:block !important; }
-body.in-lesson .step-card.step-pos .blk-p{ display:block !important; }
-body.in-lesson .step-card.step-pos .blk-lines{ display:flex !important; flex-direction:column !important; align-items:center !important; gap:2px !important; }
+/* v997: الشرح لو ظهر بيزقّ اللعبة لتحت والكارت بيقصّها (overflow:hidden) —
+   الكروت التانية كانت بتختفي والطفل مش قادر يجاوب. الأولوية للعبة. */
+body.in-lesson .step-card.step-pos .blk-p{ display:none !important; }
+/* v997: سطور الحرف (س · س س س · سِين) مكرّرة مع اللعبة والحرف الكبير، ومكانها
+   كان بيبان كارت أبيض فاضي. تتشال بالكامل — قرار المالك: التعليمات + الحرف. */
+body.in-lesson .step-card.step-pos .blk-lines{ display:none !important; }
+
+/* v997: سطور الحرف في خطوة «شوف الحرف في الكلمات» كانت بتتسحق لـ١٢px
+   (flex-shrink جوه كارت مقاسه ثابت) فالكارت كان بيبان فاضي أبيض. */
+
+/* v997: «كلمة الدرس» مكرّرة مع كروت اللعبة (نفس الكلمة ظاهرة في الكارت) —
+   وبكده المحتوى كان بيزيد عن الكارت والكارت التالت بيتقص. بنسيب الشرح بس. */
+
+
