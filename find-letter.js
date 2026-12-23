@@ -83,6 +83,7 @@
     /* v1026: كلمة الدرس هي الإجابة حتى لو ملهاش صورة — بنعرض لها صورة الحرف
        (مفيش بايبلاين لصور الكلمات، فالقرار: صورة الحرف للكارت الصح). */
     var _lwOk = !!(_lw && bare(_lw).indexOf(want) >= 0);
+    var _forcedWords = null;   /* v1028: مجموعة الكروت المفروضة (كلمة الدرس أولًا) */
     var _imgOf = function (w) {
       var v = imgFor(w);
       if (!v && _lwOk && bare(w) === bare(_lw) && opts.wordPic) v = String(opts.wordPic);
@@ -93,6 +94,7 @@
       var _wL = [_bankRow.distractors[0], _bankRow.distractors[1]];
       _wL.splice(_posL, 0, _lw);
       opts = Object.assign({}, opts, { words: _wL });
+      _forcedWords = _wL.slice();
       try { window.__flPick = { answer: _lw, distractors: _bankRow.distractors, pos: _posL, from: 'lesson-word' }; } catch (eLw2) {}
       _bankRow = null;
     }
@@ -126,6 +128,7 @@
         var _wL2 = [_others[0], _others[1]];
         _wL2.splice(_posL2, 0, _lw);
         opts = Object.assign({}, opts, { words: _wL2 });
+        _forcedWords = _wL2.slice();
         try { window.__flPick = { answer: _lw, distractors: _others.slice(0, 2), pos: _posL2, from: 'lesson-word' }; } catch (eLw3) {}
       }
     }
@@ -150,7 +153,7 @@
         }
       } catch (eAns2) {}
     }
-    if (!answer) return null;
+    if (!answer && !_forcedWords) return null;
     var _pool = [];
     try { Object.keys(window.WORD_PIC || {}).forEach(function (k) { if (/[\u0621-\u064A]/.test(k)) _pool.push(k); }); } catch (eP1) {}
     try {
@@ -165,11 +168,13 @@
       if (!imgFor(w)) return false;   /* v999: لازم صورة ملفها موجود */
       _seen[b] = 1; return true;
     });
-    if (_dis.length < 2) return null;
+    if (_dis.length < 2 && !_forcedWords) return null;
     /* مكان الإجابة يتغيّر بالحرف، بس ثابت لنفس الحرف */
     var _pos = want.charCodeAt(0) % 3;
     var words = _dis.slice(0, 2);
     words.splice(_pos, 0, answer);
+    /* v1028: المجموعة المفروضة بتغلب إعادة الحساب — كانت بتضيع (آ) */
+    if (_forcedWords) { words = _forcedWords.slice(); answer = _lw; }
     try { window.__flPick = { answer: answer, distractors: words.filter(function (w) { return bare(w) !== bare(answer); }), pos: _pos }; } catch (ePk) {}
 
     var wrap = el('div', 'fl-game');
