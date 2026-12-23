@@ -304,15 +304,15 @@
       gPath = flat; gIdx = 0; gPassed = []; window.__guide = flat;
       return flat;
     }
+    var _lastGuideP = null;
     function guideStep(p) {
       if (!gPath) buildGuide();
       if (!gPath) return false;
-      /* v989: التقدّم مينفعش يتقدّم والصباع بره حبر الحرف. قبل كده خط أفقي مستقيم
-         في نص المربع (والألف عمود) وصّل التقدّم ٧٧٪ — الطفل كان بياخد تقدّم على الغلط. */
-      try {
-        if (glyphMask && window.TraceInk && TraceInk.hitAt && !TraceInk.hitAt(glyphMask, p[0], p[1])) return false;
-      } catch (eHit) {}
+      /* v990: التقدّم بقى بالتسلسل بس — الصباع لازم يعدّي على النقط بالترتيب.
+         «التقاط أقرب نقطة قدّام» كان بيخلي خط أفقي مستقيم (والألف عمود) يوصّل
+         التقدّم ٧٧٪: النقطة الأقرب قدّامه كانت بعيدة في ترتيب المسار. */
       var tol = Math.max(16, S * 0.095), moved = false;
+      var lastGp = _lastGuideP; _lastGuideP = p;
       while (gIdx < gPath.length) {
         var q = gPath[gIdx].p;
         if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol) {
@@ -322,14 +322,20 @@
       }
       /* لو الصباع بعيد عن النقطة الحالية: بنلقط أقرب نقطة قدامه جوه التسامح
          (الدوسة اللي بتبدأ في نص العمود كانت بتسيب التقدّم صفر) */
+      /* v990: الالتقاط بيقفز على نقطة قدّام بس لو القفزة في حدود حركة الصباع
+         (٢٫٥×). قبل كده كان بيلقط أي نقطة قدّامه جوه التسامح: خط أفقي مستقيم
+         (والألف عمود) وصّل التقدّم ٨٥٪ من غير ما الطفل يرسم الحرف. */
       if (!moved && gIdx < gPath.length) {
         var bi = -1, bd = 1e9;
         for (var gi = gIdx; gi < gPath.length; gi++) {
           var gp = gPath[gi].p, gd = Math.hypot(gp[0] - p[0], gp[1] - p[1]);
           if (gd < bd) { bd = gd; bi = gi; }
         }
-        /* القفزة للأمام محدودة بـ٣ نقط — قبل كده كانت بتقفز لبعيد وتوهم بتقدّم */
-        if (bi > gIdx && bi - gIdx <= 3 && bd <= tol) { gIdx = bi + 1; gPassed.push(gPath[bi].p); moved = true; }
+        if (bi > gIdx && bd <= tol) {
+          var mv = lastGp ? Math.hypot(p[0] - lastGp[0], p[1] - lastGp[1]) : 1e9;
+          var jl = Math.hypot(gPath[bi].p[0] - gPath[gIdx].p[0], gPath[bi].p[1] - gPath[gIdx].p[1]);
+          if (jl <= Math.max(12, mv * 2.5)) { gIdx = bi + 1; gPassed.push(gPath[bi].p); moved = true; }
+        }
       }
       return moved;
     }            /* نقاط إصبع الطفل بنفس إحداثيات الكانفس */
