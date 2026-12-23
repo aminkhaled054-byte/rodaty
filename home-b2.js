@@ -522,8 +522,29 @@
         if (!book) return;
         var letters = book.lessons.filter(function (L) { return L && L.letter; });
         if (!letters.length) return;
+        /* v985: العدّاد كان بيقرا state.learned['ar_<حرف>'] بس، والدرس بيكتب
+           state.learned['dars_<معرّف الدرس>'] + rodaty_done_<طفل>__<معرّف>.
+           فالمفتاحين ماكانوش بيتقابلوا والشريط بيفضل «٠ من ٨» بعد درس كامل (مقيس). */
+        var _doneIds = {};
+        try {
+          Object.keys(state.learned || {}).forEach(function (k) {
+            if (k.indexOf('dars_') === 0) _doneIds[k.slice(5)] = 1; else _doneIds[k] = 1;
+          });
+        } catch (eDl) {}
+        try {
+          for (var _di = 0; _di < localStorage.length; _di++) {
+            var _dk = localStorage.key(_di) || '';
+            var _dm = /^rodaty_done_.*?__(.+)$/.exec(_dk);
+            if (_dm) _doneIds[_dm[1]] = 1;
+          }
+        } catch (eDs) {}
+        var _isLearned = function (L) {
+          if (!L) return false;
+          if (state.learned && state.learned['ar_' + L.letter]) return true;
+          return !!(L.id && _doneIds[L.id]);
+        };
         var learned = 0;
-        letters.forEach(function (L) { if (state.learned && state.learned['ar_' + L.letter]) learned++; });
+        letters.forEach(function (L) { if (_isLearned(L)) learned++; });
         var total = letters.length;
         var pct = Math.max(0, Math.min(100, Math.round(learned * 100 / total)));
 
@@ -531,7 +552,7 @@
         var idx = 0;
         if (state.lastLesson && state.lastLesson.book === book.id && typeof state.lastLesson.idx === 'number') idx = state.lastLesson.idx;
         else {
-          for (var i = 0; i < book.lessons.length; i++) { if (!(state.learned && state.learned['ar_' + (book.lessons[i].letter || '')])) { idx = i; break; } }
+          for (var i = 0; i < book.lessons.length; i++) { if (!_isLearned(book.lessons[i])) { idx = i; break; } }
         }
         var started = learned > 0 || !!(state.lastLesson && state.lastLesson.book);
 

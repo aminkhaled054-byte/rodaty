@@ -694,15 +694,22 @@
       var st = strokes[si];
       if (!st || st.dot) return null;
       var cum = st.cum, lim = cum[idx] + tolLook(st);
-      var bi = idx, bd = 1e9;
-      for (var i = idx; i < st.pts.length; i++) {
+      /* v985: idx ممكن يعدي آخر نقطة (بعد completeStroke أو بعد إعادة بناء الشوط)،
+         فـ st.pts[bi] يبقى undefined وu2p تقرأ p[0] من undefined → TypeError
+         في كل حركة إصبع (١٠ أخطاء في الكونسول). بنحصر bi جوّه النقط. */
+      if (!st.pts || !st.pts.length) return null;
+      var bi = Math.max(0, Math.min(st.pts.length - 1, idx)), bd = 1e9;
+      for (var i = Math.max(0, Math.min(st.pts.length - 1, idx)); i < st.pts.length; i++) {
         /* بنسمح دايمًا بالنقط الـ٨ اللي بعدنا حتى لو المسافة كبيرة (حروف شاطر متباعدة النقط) */
         if (cum[i] > lim && i > idx + 8) break;
         var p = u2p(st.pts[i]);
         var dd = Math.abs(p[0] - qx) + Math.abs(p[1] - qy);
         if (dd < bd) { bd = dd; bi = i; }
       }
-      return { i: bi, dist: unit(Math.sqrt(Math.pow(u2p(st.pts[bi])[0] - qx, 2) + Math.pow(u2p(st.pts[bi])[1] - qy, 2))) };
+      var bp = st.pts[bi];
+      if (!bp) return null;
+      var bpp = u2p(bp);
+      return { i: bi, dist: unit(Math.sqrt(Math.pow(bpp[0] - qx, 2) + Math.pow(bpp[1] - qy, 2))) };
     }
 
     window.__tgVer = 'pos-scaled-1';
