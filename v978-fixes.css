@@ -55,3 +55,20 @@ main{padding-bottom:69px}
 .hwp-cta{font-size:12.5px;font-weight:900;color:#0F6B5C}
 .hwp-bar{display:block;height:10px;border-radius:99px;background:#f1e7d6;overflow:hidden}
 .hwp-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2FBF9B,#0F6B5C)}
+
+/* v990: breadcrumb «حروفي الجميلة — المستوى الأول» جوه درس الحرف.
+   كان مخفي بـ!important (responsive.css:304 · theme.css:1482)، والطفل جوه الدرس
+   ماكانش شايف هو في أنهي كتاب. سطر صغير فوق شريط الخطوات. */
+body.in-lesson .screen.letter-page > nav.crumbs,
+.screen.letter-page > nav.crumbs{
+  display:flex !important;
+  margin:0 2px 6px; padding:0;
+  font-size:11px; font-weight:800; color:#8A7F6B; line-height:1.2;
+  max-height:16px; overflow:hidden;
+}
+/* العنصر نفسه (.crumb) هو اللي كان مخفي — الناف كانت ظاهرة بارتفاع صفر */
+body.in-lesson .screen.letter-page > nav.crumbs .crumb,
+body.in-lesson .screen.letter-page > nav.crumbs .crumb.is-current,
+.screen.letter-page > nav.crumbs .crumb{
+  display:inline !important; visibility:visible !important; opacity:1 !important;
+}
