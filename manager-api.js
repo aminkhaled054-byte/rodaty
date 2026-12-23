@@ -101,7 +101,9 @@
           try { json = txt ? JSON.parse(txt) : null; } catch (e) { json = null; }
           if (!res.ok) {
             /* الأخطاء: كود الحضانة غلط / الرمز غلط / السيرفر مش متاح — كل واحدة برسالة */
-            var code = (json && (json.why || json.error)) || ('http_' + res.status);
+            /* v984: بنقرا error بس — لو السيرفر رجّع why بالغلط مش بنفرّق الحالات،
+               عشان الرسالة تفضل موحّدة ومفيش أي تفريق بين كود موجود ومش موجود. */
+            var code = (json && json.error) || ('http_' + res.status);
             if (res.status === 401 && token) { setToken(null); M.sessionWrite(null); M.expired = true; }
             throw fail(code);
           }
