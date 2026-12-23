@@ -3748,6 +3748,18 @@ const CURRICULUM = [
               for (var _hk = 0; _hk < _hh.length; _hk++) { if (_hh[_hk].parentNode) _hh[_hk].parentNode.removeChild(_hh[_hk]); }
             }
           } catch (eHint2) {}
+          /* v1016: «١) اسمع» لازم تسمّع. قبل كده كان ممنوع نطق تلقائي عند فتح الخطوة،
+             فأول مرة الطفل يسمع الحرف كانت لازم يدوس «اسمع تاني» — وزرار بيقول
+             «تاني» قبل ما يسمّع حاجة. بنسمّع مرة واحدة عند فتح الخطوة، من غير نجمة. */
+          try {
+            if (i === 0 && typeof playLetter === 'function') {
+              var _asNow = Date.now();
+              if (!window.__autoSayAt || (_asNow - window.__autoSayAt) > 2500) {
+                window.__autoSayAt = _asNow;
+                setTimeout(function () { try { playLetter(true); } catch (eAS) {} }, 420);
+              }
+            }
+          } catch (eAS0) {}
           /* خطوة المايك مابتنطقش حاجة خالص — التسجيل هو الفعل */
           try { if (i === 1 && window.SayNow) SayNow.stopAll(); } catch (eHS) {}
           /* أي تنقّل: نقفل المايك فورًا */

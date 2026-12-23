@@ -13,13 +13,14 @@
 
   function lessonAt(bookId, idx) {
     if (typeof CURRICULUM === 'undefined') return null;
-    var pre = CURRICULUM.filter(function (l) { return l.id === 'pre'; })[0];
-    if (!pre) return null;
+    /* v1016: كان بيدوّر في «التمهيدي» بس — فـKG1/KG2 الدرس ماكانش بيتلاقى خالص. */
     var found = null;
-    (pre.subjects || []).forEach(function (su) {
-      (su.books || []).forEach(function (bk) {
-        if (bk.id !== bookId) return;
-        found = (bk.lessons || [])[+idx] || null;
+    CURRICULUM.forEach(function (lv) {
+      (lv.subjects || []).forEach(function (su) {
+        (su.books || []).forEach(function (bk) {
+          if (bk.id !== bookId) return;
+          found = (bk.lessons || [])[+idx] || null;
+        });
       });
     });
     return found;
@@ -269,27 +270,39 @@
     });
   }
 
+  /* سطر «هيتعلم إيه» — عنصر واحد، مش بيتكرر، وبيتشال لما الدرس يتغيّر */
+  function goalLine(ls) {
+    try {
+      /* دروس الحروف التمهيدية: كارت «هيتعلم إيه» بياخد ٦٠px وبيغطي زرار السماع،
+         فمش بنعرضه في شاشة الحرف (الهدف مكتوب في تقرير الأهل).
+         KG1/KG2: السطر بيتعرض — الهدف هو اللي بيقول للطفل هو بيتعلم إيه. */
+      if (/^pre-(let|letters)/.test(String(ls.id || ''))) return;
+      if (!ls.goal) return;
+      var old = document.querySelector('[data-goal]');
+      if (old && old.getAttribute('data-goal') === ls.id) return;
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var g = document.createElement('div');
+      g.setAttribute('data-goal', ls.id);
+      g.style.cssText = 'margin:6px 0 4px;padding:7px 12px;border-radius:14px;background:#FFFDF8;border:1.5px dashed #E4D8C3;font-size:13px;font-weight:800;color:#3B3226;text-align:right;line-height:1.45';
+      g.innerHTML = '<span style="color:#0F766E">هيتعلم إيه: </span>' + ls.goal;
+      var host = document.querySelector('.steps');
+      if (host && host.parentNode) host.parentNode.insertBefore(g, host);
+    } catch (e) {}
+  }
+
   function run() {
-    var m = /^#\/dars\/(pre-[a-z]+)\/(\d+)$/.exec(location.hash || '');
+    var m = /^#\/dars\/((?:pre|kg1|kg2)-[a-z0-9-]+)\/(\d+)$/.exec(location.hash || '');
     if (!m) return;
     var ls = lessonAt(m[1], m[2]);
     if (!ls) return;
     var body = document.querySelector('.steps-body');
     if (!body) return;
+    /* v1016: KG1/KG2 — الخطوتين الإضافيتين (كلمة+صورة، صفحة كتاب) لسه مش موجودة
+       ليهم (صفحة الكتاب محتاجة ٣٣ صورة). بنضيف سطر الهدف بس ومنخرجش. */
+    if (/^kg[12]-/.test(String(ls.id || ''))) { try { goalLine(ls); } catch (eG) {} return; }
     if (body.querySelector('[data-book-page="' + ls.id + '"]')) return;
     /* R8: هدف الدرس مكتوب قبل ما يبدأ */
-    try {
-      /* دروس الحروف: كارت «هيتعلم إيه» بياخد ٦٠px من الشاشة وبيغطي زرار السماع،
-         فمش بنعرضه في شاشة الحرف (الهدف مكتوب في تقرير الأهل) */
-      if (ls.goal && !document.querySelector('[data-goal]') && !/^pre-(let|letters)/.test(String(ls.id || ''))) {
-        var g = document.createElement('div');
-        g.setAttribute('data-goal', ls.id);
-        g.style.cssText = 'margin:8px 0 6px;padding:8px 12px;border-radius:14px;background:#FFFDF8;border:1.5px dashed #E4D8C3;font-size:13px;font-weight:800;color:#3B3226;text-align:right;line-height:1.5';
-        g.innerHTML = '<span style="color:#0F766E">هيتعلم إيه: </span>' + ls.goal;
-        var host = document.querySelector('.steps');
-        if (host && host.parentNode) host.parentNode.insertBefore(g, host);
-      }
-    } catch (e) {}
+    try { goalLine(ls); } catch (e) {}
     var wrap = document.querySelector('.steps');
     if (!wrap || !wrap.__addStep) return;
     if (window.__preFiveSteps) return;   /* التمهيدي بقى ٥ خطوات معتمدة — مفيش خطوات زيادة */
