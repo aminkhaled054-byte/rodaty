@@ -504,6 +504,19 @@
               wEl.style.setProperty('font-size', wf + 'px', 'important');
               pEl.style.setProperty('width', pic + 'px', 'important');
               pEl.style.setProperty('height', pic + 'px', 'important');
+              /* v1001: الكلمة تتقاس على عرض الكارت — «سَمَكَة» كانت بتعدّي حافة
+                 الكارت أفقيًا وهي بنفس حجم «مَوْز». نصغّر الخط لحد ما تدخل (بحد أدنى). */
+              try {
+                var _cw = c.clientWidth || 0;
+                if (_cw > 0) {
+                  var _fs = wf, _g2 = 0;
+                  /* النص أوسع من صندوقه (scrollWidth) — مش الصندوق نفسه */
+                  while (wEl.scrollWidth > wEl.clientWidth + 1 && _fs > 13 && _g2++ < 18) {
+                    _fs -= 1;
+                    wEl.style.setProperty('font-size', _fs + 'px', 'important');
+                  }
+                }
+              } catch (eFitW) {}
             }
           } catch (eSz) {}
           /* v886: flex-basis:0 من CSS كان بيتغلّب على height — الكارت كان بيفضل ٧٨px
