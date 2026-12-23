@@ -97,3 +97,26 @@ body.in-lesson .step-card.step-pos .blk-lines{ display:none !important; }
    وبكده المحتوى كان بيزيد عن الكارت والكارت التالت بيتقص. بنسيب الشرح بس. */
 
 
+
+/* v998: كارتين من تلاتة كانوا مقصوصين في خطوة «شوف الحرف» (overflow:hidden).
+   التلات إجابات لازم يبانوا كاملين من غير سكرول على ٣٦٠px. */
+body.in-lesson .step-card.step-pos .fl-cards{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:8px !important;
+  align-items:stretch !important;
+}
+body.in-lesson .step-card.step-pos .fl-card{
+  min-height:0 !important; max-height:none !important;
+  padding:6px 4px !important; gap:4px !important;
+  flex-direction:column !important; align-items:center !important; justify-content:center !important;
+}
+body.in-lesson .step-card.step-pos .fl-card img{ width:54px !important; height:54px !important; object-fit:contain !important; }
+body.in-lesson .step-card.step-pos .fl-card{ width:auto !important; max-width:100% !important; }
+/* الكارت التالت كان بياخد الصف كله (JS بيحط grid-column:1/-1 لوضع العمودين) */
+body.in-lesson .step-card.step-pos .fl-card{ grid-column:auto !important; }
+/* كلمة من غير صورة: بلاش مربع متقطّع فاضي */
+body.in-lesson .step-card.step-pos .fl-pic.fl-pic-empty{ display:none !important; }
+
+/* v998: الفراغ تحت كروت الإجابة — الكارت بيتوزّع رأسيًا بدل ما يتكدّس فوق. */
+body.in-lesson .step-card.step-pos{ justify-content:space-evenly !important; }

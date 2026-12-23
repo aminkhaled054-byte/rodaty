@@ -3902,6 +3902,9 @@ const CURRICULUM = [
           _posBlocks.forEach(function (b) {
             try {
               if (b === _posWordsBlk) return;
+              /* v998: الشرح المكتوب مش جزء من الخطوة دي — الصوت والحرف الكبير
+                 بيغطّوه، وهو اللي كان بيزقّ اللعبة لتحت فالكارت بيقصّها. */
+              if (b && b.t === 'p') return;
               _posCard.appendChild(blockEl(b));
             } catch (eB) {}
           });
