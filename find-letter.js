@@ -130,14 +130,23 @@
        بتبدأ بالحرف، والدوس على الصورة (الكارت كله) مش على حرف مكتوب. */
     var _lname = '';
     try { _lname = (window.letterName && window.letterName(letter)) || ''; } catch (eLN) {}
-    bar.appendChild(el('div', 'fl-title', 'مين بيبدأ بحرف ' + (_lname || letter) + '؟'));
+    /* v996: الكلام لازم يوصف مكان الحرف في الكلمة المختارة فعلًا.
+       كان مكتوب «بيبدأ» على طول، والسين إجابتها أَسَد (السين في وسطها) —
+       يعني كنا بنقول للطفل معلومة غلط. */
+    var _posIn = -1;
+    try { _posIn = bare(answer).indexOf(want); } catch (ePI) {}
+    var _first = (_posIn === 0);
+    var _qTitle = _first ? ('مين بيبدأ بحرف ' + (_lname || letter) + '؟') : ('مين فيه حرف ' + (_lname || letter) + '؟');
+    var _qSay = _first ? ('دوس على الصورة اللي كلمتها بتبدأ بحرف ' + (_lname || letter)) : ('دوس على الصورة اللي كلمتها فيها حرف ' + (_lname || letter));
+    var _okSay = function (w) { return w + (_first ? ' بتبدأ بحرف ' : ' فيها حرف ') + (_lname || letter) + '. برافو!'; };
+    bar.appendChild(el('div', 'fl-title', _qTitle));
     bar.appendChild(stars);
     /* v870: الهدف واحد — مفيش دواير تقدّم خالص (كانت دايرة واحدة غامضة) */
     var dots = [];
     wrap.appendChild(bar);
     /* v875: مكان الردّ محجوز من الأول — كان بيظهر بعد الإجابة فيضغط الكروت
        (١٤٣ ← ١٠٨px) والصورة تغطي الكلمة. دلوقتي النص موجود من البداية والارتفاع ثابت. */
-    var say = el('div', 'fl-say', 'دوس على الصورة اللي كلمتها بتبدأ بحرف ' + (_lname || letter));
+    var say = el('div', 'fl-say', _qSay);
     wrap.appendChild(say);
     var cardsBox = el('div', 'fl-cards');
 
@@ -296,7 +305,7 @@
         left--;
         /* v866: الإجابة واحدة — لما تتحل الخطوة تخلص والنقط التلاتة تولّع */
         /* النجمة الوحيدة اتلوّنت فوق من doneCount — مفيش توليع جماعي */
-        say.textContent = word + ' بتبدأ بحرف ' + (_lname || letter) + '. برافو!';
+        say.textContent = _okSay(word);
         praise();
         if (left <= 0) {
           var fin = document.querySelector('.steps-next');
