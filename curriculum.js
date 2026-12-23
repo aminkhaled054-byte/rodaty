@@ -2498,6 +2498,7 @@ const CURRICULUM = [
     /* صورة الدرس بتظهر مرة واحدة بس في رأس الشاشة (الهيرو) — كارت «اسمع» بيعرض
        الحرف/الرقم الكبير، عشان الصورة ما تتكررش مرتين على نفس الشاشة. */
 
+    var _saRef = null;
     var listen = el('button', 'btn ghost sm say-again'); listen.innerHTML = '<svg class="sa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg> اسمع تاني';
     listen.type = 'button';
     listen.style.display = 'none';
@@ -3788,8 +3789,11 @@ const CURRICULUM = [
               hostSection.classList.toggle('listen-step', i === 0);
               /* «اسمع تاني» و«التالي» في شريط واحد تحت — مفيش تراكب */
               try {
-                if (!window.__saRef) window.__saRef = step1.querySelector('.say-again');
-                var saB = window.__saRef;
+                /* v1009: المراجع كان على window — بيفضل من الدرس اللي قبله، فزرار
+                   «اسمع تاني» القديم كان بيرجع يترمي في الشريط ومعاه الجديد (زرارين
+                   فوق بعض) لما الطفل يفتح درس ورا درس. بقى مرجع محلي للدرس ده. */
+                if (!_saRef) _saRef = step1.querySelector('.say-again');
+                var saB = _saRef;
                 var slotB = stepsWrap && stepsWrap.__extra;
                 if (saB && slotB) {
                   if (i === 0) { if (saB.parentNode !== slotB) slotB.appendChild(saB); }
