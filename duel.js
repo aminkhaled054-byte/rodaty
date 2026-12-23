@@ -97,9 +97,11 @@
     var p = player(ST.turn);
     var box = el('div', 'duel-turn');
     box.appendChild(el('div', 'dt-av', p ? p.avatar : '🙂'));
-    box.appendChild(el('div', 'dt-h', 'دور ' + (p ? p.name : '')));
-    box.appendChild(el('div', 'dt-sub', 'الجهاز يروح لـ' + (p ? p.name : '') + ' — واللي بعده ' + (player(ST.turn === 'a' ? 'b' : 'a') || {}).name));
+    /* v1014: لو الاسم فاضي، «دور » و«الجهاز يروح لـ» بيفضلوا معلّقين — نفس نمط app.js:842 */
     var _dn = String((p && p.name) || '').trim();
+    var _nxt = String((((player(ST.turn === 'a' ? 'b' : 'a') || {}).name) || '')).trim();
+    box.appendChild(el('div', 'dt-h', _dn ? ('دور ' + _dn) : 'الدور جاي'));
+    box.appendChild(el('div', 'dt-sub', (_dn ? ('الجهاز يروح لـ' + _dn) : 'الجهاز يمرّر') + (_nxt ? (' — واللي بعده ' + _nxt) : '')));
     var b = el('button', 'btn teal wide', (_dn ? ('ابدأ يا ' + _dn) : 'ابدأ') + ' ▶️');
     b.type = 'button';
     b.onclick = function () { startRound(); };

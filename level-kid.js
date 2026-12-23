@@ -12,7 +12,7 @@
   };
   var VOICE = { pre: 'sagda', kg1: 'tasneem', kg2: 'hamza' };
   var USE_CHARACTER_VOICE = false;   /* لما تسجيلات الأصوات توصل: true */
-  var hideT = null;
+  var hideT = null, hideT2 = null;
 
   function level() {
     /* ١) الدرس المفتوح نفسه هو الأدق (المسار فيه مستوى الدرس) */
@@ -153,10 +153,17 @@
         if (sc && sc.scrollTop !== undefined) sc.scrollTop += over;
       }
     } catch (eSc) {}
-    try { requestAnimationFrame(function () { row.classList.add('is-on'); }); }
-    catch (eR) { row.classList.add('is-on'); }
-    clearTimeout(hideT);
-    hideT = setTimeout(function () { row.classList.remove('is-on'); }, 3000);
+    /* v1014: rAF كان بيعتمد على إن التاب ظاهر — في تاب متعطّل/muted الكلاس
+       مبيتضافش أبدًا فالسطر بيفضل opacity:0 للأبد. بنعمل reflow ونضيفه فورًا. */
+    try { void row.offsetWidth; } catch (eRW) {}
+    row.classList.add('is-on');
+    clearTimeout(hideT); clearTimeout(hideT2);
+    hideT = setTimeout(function () {
+      row.classList.remove('is-on');
+      /* v1014: بعد الـ٣ث كان السطر بيفضل في الـDOM بـopacity:0 (عنصر شبح
+         بيظهر في أي فحص ومش شغال). بنشيله بعد التلاشي. */
+      hideT2 = setTimeout(function () { try { if (row.parentNode) row.parentNode.removeChild(row); } catch (eG) {} }, 320);
+    }, 3000);
   }
 
   function hide() {

@@ -800,8 +800,18 @@
       /* مفيش نجمة هنا: النجمة مصدرها الوحيد awardDone عند نهاية الدرس.
          السطر ده كان بيدي +١ مع الكتابة، فدرس الحرف الكامل كان بيدي +٢. */
       try { if (window.Sound && Sound.sfx && Sound.sfx.win) Sound.sfx.win(); } catch (e3) {}
-      try { if (window.Praise && Praise.show) Praise.show(); } catch (e4) {}
-      try { if (typeof opts.onDone === 'function') opts.onDone(); } catch (e5) {}
+      /* v1014: كان المدح بيتعمل وبعديه فورًا onDone → الكارت بيتخفي والسطر
+         بيتولد جوّه كارت display:none (٠×٠). الطفل مبيشوفش المدح خالص.
+         دلوقتي: المدح الأول، والانتقال بعد ما الكليب يخلص (بسقف ٢.٦ث). */
+      var _advanced = false;
+      var _adv = function () {
+        if (_advanced) return; _advanced = true;
+        try { if (typeof opts.onDone === 'function') opts.onDone(); } catch (e5) {}
+      };
+      try {
+        if (window.Praise && Praise.after) Praise.after(_adv, 2600);
+        else { try { if (window.Praise && Praise.show) Praise.show(); } catch (e4) {} _adv(); }
+      } catch (e4b) { _adv(); }
       head.textContent = isDigit ? 'برافو! كتبت الرقم' : 'برافو! كتبت الحرف';
     }
 
