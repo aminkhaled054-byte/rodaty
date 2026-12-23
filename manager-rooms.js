@@ -102,7 +102,29 @@ window.noTashkeel = noTashkeel;
         list.innerHTML = '';
         if (!classes.length) {
           list.appendChild(h('div', 'm-empty', 'مفيش قاعات لسه — ابدأي بـ«قاعة جديدة».'));
+          /* v988: الشاشة كانت ٧٣٪ فراغ بعد «مفيش قاعات» (٥٧٨px فاضي من ٧٨٨).
+             بدل الفراغ: خطوات أول مرة + زرار كبير. */
           detail.innerHTML = '';
+          var first = h('div', 'm-first');
+          first.appendChild(h('div', 'm-first-t', 'أول قاعة في ٣ خطوات'));
+          var steps = [
+            ['١', 'اعملي قاعة', 'اسمها + المستوى (تمهيدي · KG1 · KG2). القاعة هي اللي بتجمع الأطفال.'],
+            ['٢', 'ضيفي أطفالك', 'كل طفل بياخد كود خاص بيه، وده اللي الأهل بيدخلوا بيه.'],
+            ['٣', 'اكتبي واجب النهاردة', 'الواجب اللي بتكتبيه بيظهر للأهل على نفس الكود — ومن غير أي ورق.']
+          ];
+          steps.forEach(function (st) {
+            var row = h('div', 'm-first-row');
+            row.appendChild(h('span', 'm-first-n', st[0]));
+            var tx = h('div', 'm-first-tx');
+            tx.appendChild(h('b', null, st[1]));
+            tx.appendChild(h('span', null, st[2]));
+            row.appendChild(tx);
+            first.appendChild(row);
+          });
+          var big = btn('+ اعملي أول قاعة', 'teal wide', function () { newClass(); });
+          big.style.marginTop = '10px';
+          first.appendChild(big);
+          detail.appendChild(first);
           return;
         }
         var cur = M.state.classId;

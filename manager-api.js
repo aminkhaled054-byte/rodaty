@@ -188,8 +188,20 @@
     };
 
     /* ---------- القاعات ---------- */
-    db.classes = function () {
-      return call('GET', '/api/classes').then(function (r) { return r.classes || []; });
+    /* v988: تاب القاعات كان بينادي /api/classes ٤ مرات متطابقة في الفتحة الواحدة.
+       كاش ١٥ ثانية + تصفير عند أي كتابة على القاعات. */
+    var _clsCache = null, _clsAt = 0, _clsP = null;
+    function dropClasses() { _clsCache = null; _clsAt = 0; _clsP = null; }
+    db.classes = function (force) {
+      var now = Date.now();
+      if (!force && _clsCache && (now - _clsAt) < 15000) return S(_clsCache.slice());
+      /* النداء الجاري نفسه بيتشارك — ٤ رسمات في نفس اللحظة كانوا بيطلعوا ٤ طلبات */
+      if (!force && _clsP) return _clsP;
+      _clsP = call('GET', '/api/classes').then(function (r) {
+        _clsCache = r.classes || []; _clsAt = Date.now(); _clsP = null;
+        return _clsCache.slice();
+      }, function (e) { _clsP = null; throw e; });
+      return _clsP;
     };
     db.createClass = function (o) {
       var name = String((o && o.name) || '').trim();
@@ -197,6 +209,7 @@
       return call('POST', '/api/classes', { name: name, level: (o && o.level) || 'pre' })
         .then(function (r) {
           var c = r.class;
+          dropClasses();
           return { id: c.id, name: c.name, level: c.level, children_count: 0, teachers_count: 0, teacher: '' };
         });
     };
@@ -205,7 +218,8 @@
       if (name != null) body.name = String(name).trim();
       if (level) body.level = level;
       return call('PATCH', '/api/classes/' + encodeURIComponent(id), body).then(function () {
-        return db.classes().then(function (list) {
+        dropClasses();
+        return db.classes(true).then(function (list) {
           var hit = list.filter(function (c) { return c.id === id; })[0];
           if (!hit) return Promise.reject(fail('not_found'));
           return hit;
@@ -213,7 +227,7 @@
       });
     };
     db.deleteClass = function (id) {
-      return call('DELETE', '/api/classes/' + encodeURIComponent(id)).then(function () { return true; });
+      return call('DELETE', '/api/classes/' + encodeURIComponent(id)).then(function () { dropClasses(); return true; });
     };
 
     /* ---------- المعلمات ---------- */
@@ -261,7 +275,7 @@
       var name = String((o && o.name) || '').trim();
       if (!name) return Promise.reject(fail('bad_name'));
       return call('POST', '/api/children', { class_id: classId, name: name, level: (o && o.level) || undefined })
-        .then(function (r) { return r.child; });
+        .then(function (r) { dropClasses(); return r.child; });
     };
     db.updateChild = function (id, patch) {
       return call('PATCH', '/api/children/' + encodeURIComponent(id), patch || {})
