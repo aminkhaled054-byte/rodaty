@@ -21,7 +21,7 @@ for(let i=from;i<Math.min(to,33);i++){
   const R={i, id:null, letter:null, word:null, page:i+1, step1Audio:null, step2Next:null, step3Next:null, book:null, writeNext:null, praise:null, choice:null, step6Next:null, errs};
   let info=null;
   for(let t=0;t<8;t++){
-    try { info=await page.evaluate(()=>{const lv=(window.CURRICULUM||[]).find(l=>l.id==='kg1'); const bk=lv&&lv.subjects&&lv.subjects[0]&&lv.subjects[0].books&&lv.subjects[0].books[0]; const L=bk&&bk.lessons&&bk.lessons[+location.hash.split('/').pop()]; return L?{id:L.id,title:L.title,letter:L.letter,word:(L.game&&L.game.build&&L.game.build.word)||null}:null;}); } catch(e){ info=null; }
+    try { info=await page.evaluate(()=>{const C=(typeof CURRICULUM!=='undefined')?CURRICULUM:(window.CURRICULUM||[]); const lv=C.find(l=>l.id==='kg1'); const bk=lv&&lv.subjects&&lv.subjects[0]&&lv.subjects[0].books&&lv.subjects[0].books[0]; const L=bk&&bk.lessons&&bk.lessons[+location.hash.split('/').pop()]; return L?{id:L.id,title:L.title,letter:L.letter,word:(L.game&&L.game.build&&L.game.build.word)||null}:null;}); } catch(e){ info=null; }
     if(info) break;
     await sleep(800);
   }
@@ -52,7 +52,7 @@ for(let i=from;i<Math.min(to,33);i++){
   }
   // استنى لحد ما الخطوة تتغيّر فعلًا (الانتقال بعد المدح)
   for(let t=0;t<10;t++){ const h=await head(); if(/شوف الحرف في الكلمات/.test(h||'')) break; await sleep(500); }
-  R.praise=await page.evaluate(()=>{const p=window.__au.filter(x=>/praise/.test(x)); return p.length?p[p.length-1]:null;});
+  R.praise=await page.evaluate(()=>{const p=(window.__au||[]).filter(x=>/praise/.test(x)); return p.length?p[p.length-1]:null;});
   R.writeNext=await nx();
   const h6=await head();
   R.choice=await page.evaluate((word)=>{
