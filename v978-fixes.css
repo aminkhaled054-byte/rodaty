@@ -32,3 +32,14 @@ main{padding-bottom:69px}
 
 /* ١٠) «ارجع للبيت» يبان زرار تاني مش نسخة من «دخول» */
 .btn.ghost{background:#fff;color:#0F6B5C;border:1.5px solid #0F6B5C}
+
+/* v979: خلية «واجب النهاردة» بنفس مكوّن الخلايا الأربعة، بتاخد الصف كله */
+.b2-cells .b2-cell.span-all{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center;gap:8px}
+.b2-cells .b2-cell.span-all .b2-cl{color:inherit;text-decoration:none;font-size:inherit}
+/* v979: بوابة الأهل — القاعدة اللي كانت بتغلّب التمركز (theme.css:2094 بـ!important) */
+.ts-screen{justify-content:flex-start !important}
+
+/* v979: بوابة الأهل — الشاشة نفسها كانت بتوسّط الكارت */
+.screen:has(.gate-box){justify-content:flex-start !important;gap:10px}
+/* لون خلية الواجب زي باقي الخلايا (الرابط كان بياخد أزرق المتصفح) */
+.b2-cells .b2-cell.span-all,.b2-cells .b2-cell.span-all:visited{color:inherit;text-decoration:none}

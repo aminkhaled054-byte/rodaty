@@ -159,28 +159,3 @@
   });
 })();
 
-/* v978: مدخل «واجب النهاردة» ثابت على الرئيسية — قبل كده لو مفيش واجب مخزّن
-   الكارت كان بيغيب خالص، والأهل مايعرفوش إن فيه واجب أصلًا.
-   (من غير إيموجي: أيقونة SVG لو متاحة) */
-(function () {
-  function ensureCell() {
-    try {
-      var cells = document.querySelector('.b2-cells');
-      if (!cells || cells.querySelector('[data-hw-cell]')) return;
-      var a = document.createElement('a');
-      a.className = 'b2-cell c-gold';
-      a.setAttribute('data-hw-cell', '1');
-      a.href = '#/parents';
-      a.innerHTML = '<span>' + (window.SVGI ? SVGI('inbox', 22) : '') + '</span><b>واجب النهاردة</b>';
-      cells.appendChild(a);
-    } catch (e) {}
-  }
-  function hook() {
-    var app = document.getElementById('app');
-    if (!app || !window.MutationObserver) return;
-    new MutationObserver(function () { ensureCell(); }).observe(app, { childList: true, subtree: true });
-    ensureCell();
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
-  else hook();
-})();

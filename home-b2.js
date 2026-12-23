@@ -494,7 +494,10 @@
       /* v973: كانت «#» — بقت معداد */
       { href: '#/num', cls: 'c-blue', t: 'أرقامي', svg: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17"/><path d="M3.5 14.5h17"/><circle cx="8" cy="10" r="1"/><circle cx="14" cy="14.5" r="1"/>' },
       { href: '#/revision/quran', cls: 'c-teal', t: 'قرآن', svg: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M8 7.5h8M8 11h8M8 14.5h5"/>' },
-      { href: '#/hikayat', cls: 'c-gold', t: 'أنشطة', svg: '<rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M7.5 9.5h3M9 8v3M14.5 9.5h3M7.5 15h3M14.5 15h3"/>' }
+      { href: '#/hikayat', cls: 'c-gold', t: 'أنشطة', svg: '<rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M7.5 9.5h3M9 8v3M14.5 9.5h3M7.5 15h3M14.5 15h3"/>' },
+      /* v979: واجب النهاردة — نفس مكوّن الخلية بالحرف (نفس الأيقونة والحشو والحجم)،
+         بس بتاخد الصف كله عشان العنوان طويل. مش تصميم جديد. */
+      { href: '#/parents', cls: 'c-purple span-all', t: 'واجب النهاردة', svg: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>' }
     ].forEach(function (c) {
       var a = el('a', 'b2-cell ' + c.cls);
       a.href = c.href;
