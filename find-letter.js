@@ -80,7 +80,14 @@
     /* v1025: كلمة الدرس أولًا — لو موجودة وفيها الحرف وعندها صورة، هي الإجابة
        والمشتّتين من البنك. قبل كده البنك كان بيغلب كلمة الدرس (ذ · آ). */
     var _lw = String(opts.word || '').trim();
-    var _lwOk = !!(_lw && bare(_lw).indexOf(want) >= 0 && imgFor(_lw));
+    /* v1026: كلمة الدرس هي الإجابة حتى لو ملهاش صورة — بنعرض لها صورة الحرف
+       (مفيش بايبلاين لصور الكلمات، فالقرار: صورة الحرف للكارت الصح). */
+    var _lwOk = !!(_lw && bare(_lw).indexOf(want) >= 0);
+    var _imgOf = function (w) {
+      var v = imgFor(w);
+      if (!v && _lwOk && bare(w) === bare(_lw) && opts.wordPic) v = String(opts.wordPic);
+      return v;
+    };
     if (_lwOk && _bankRow && (_bankRow.distractors || []).length >= 2) {
       var _posL = want.charCodeAt(0) % 3;
       var _wL = [_bankRow.distractors[0], _bankRow.distractors[1]];
@@ -91,12 +98,25 @@
     }
     if (_bankRow && _bankRow.answer && (_bankRow.distractors || []).length >= 2) {
       var _posB = want.charCodeAt(0) % 3;
-      var _w3 = [_bankRow.distractors[0], _bankRow.distractors[1]];
-      _w3.splice(_posB, 0, _bankRow.answer);
+      var _ansB = _lwOk ? _lw : _bankRow.answer;
+      var _dsB = (_bankRow.distractors || []).filter(function (w) { return bare(w) !== bare(_ansB); });
+      var _w3 = [_dsB[0], _dsB[1]];
+      _w3.splice(_posB, 0, _ansB);
       opts = Object.assign({}, opts, { words: _w3 });
-      try { window.__flPick = { answer: _bankRow.answer, distractors: _bankRow.distractors, pos: _posB, from: 'bank' }; } catch (eBk2) {}
+      try { window.__flPick = { answer: _ansB, distractors: _dsB, pos: _posB, from: _lwOk ? 'lesson-word' : 'bank' }; } catch (eBk2) {}
     }
-    var _given = (opts.words || []).filter(function (w) { return w && !!imgFor(w); });
+    /* v1026: كلمة الدرس إجابة حتى لو مفيش صف بنك للحرف (آ · ا) */
+    if (_lwOk && !_bankRow) {
+      var _others = (opts.words || []).filter(function (w) { return bare(w) !== bare(_lw) && !!_imgOf(w) && bare(w).indexOf(want) < 0; });
+      if (_others.length >= 2) {
+        var _posL2 = want.charCodeAt(0) % 3;
+        var _wL2 = [_others[0], _others[1]];
+        _wL2.splice(_posL2, 0, _lw);
+        opts = Object.assign({}, opts, { words: _wL2 });
+        try { window.__flPick = { answer: _lw, distractors: _others.slice(0, 2), pos: _posL2, from: 'lesson-word' }; } catch (eLw3) {}
+      }
+    }
+    var _given = (opts.words || []).filter(function (w) { return w && !!_imgOf(w); });
     var answer = null;
     for (var _gi = 0; _gi < _given.length; _gi++) {
       if (bare(_given[_gi]).indexOf(want) >= 0) { answer = _given[_gi]; break; }
@@ -249,7 +269,7 @@
          مفيش إيموجي ومفيش صورة على كارت واحد بس (ده كان بيفضح الإجابة). */
       /* v865: مكان الصورة محجوز بمقاسه النهائي دايمًا. لو الصورة لسه مش موجودة
          يبان مستطيل فاضي — ممنوع إيموجي أو حرف بديل (قرار المالك). */
-      var _src = imgFor(word);
+      var _src = _imgOf(word);
       var picEl = el('div', 'fl-pic' + (_src ? '' : ' fl-pic-empty'));
       if (_src) {
         var im = document.createElement('img');

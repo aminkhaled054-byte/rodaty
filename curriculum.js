@@ -2646,6 +2646,15 @@ const CURRICULUM = [
       try { var _all = stepsWrap ? stepsWrap.querySelectorAll('.step-card') : []; wi = Array.prototype.indexOf.call(_all, step2); } catch (eI) {}
       if (wi < 0) wi = 2;
       try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(wi); } catch (eW) {}
+      /* v1026: ح · س بيحققوا الفوز من غير ما ينادوا onDone، فالمدح والانتقال
+         مايحصلوش والطفل يفضل واقف. لو لسه واقف بعد ١.٨ث نكمّل إحنا. */
+      setTimeout(function () {
+        try {
+          if (!stepsWrap || !stepsWrap.__cur || stepsWrap.__cur() !== wi) return;
+          var _go = function () { try { goStep(wi + 1); } catch (eG2) {} };
+          if (window.Praise && Praise.after) Praise.after(_go, 2400); else _go();
+        } catch (eFb) {}
+      }, 1800);
     };
     function mountFree() {
       _padWrap.innerHTML = '';
@@ -3867,6 +3876,23 @@ const CURRICULUM = [
               if (_isMicCard0) setTimeout(function () { pinNext(hostSection, 5); }, 80);
           /* خطوة الكتابة: الكانفس لازم يتقاس بعد ما يبقى ظاهر (وإلا ارتفاعه صفر) */
           if (_isWriteCard0) {
+            /* v1026: شبكة أمان عامة — لو الخطوة اكتملت (الزرار مفتوح) والطفل لسه
+               واقف عليها بعد ٢.٦ث، نكمّل. ح · س كانوا بيقفلوا هنا. */
+            (function (card0) {
+              setTimeout(function () {
+                try {
+                  if (!stepsWrap || !card0) return;
+                  /* المقارنة بالكارت نفسه مش بالرقم: رقم onStep مش رقم الكارت في الـDOM */
+                  var vis0 = [].slice.call(stepsWrap.querySelectorAll('.step-card')).filter(function (x) { return x.offsetParent; })[0];
+                  if (vis0 !== card0) return;
+                  var nx0 = stepsWrap.querySelector('.steps-next');
+                  if (!nx0 || nx0.disabled) return;
+                  var domIdx = [].slice.call(stepsWrap.querySelectorAll('.step-card')).indexOf(card0);
+                  var _go2 = function () { try { goStep(domIdx + 1); } catch (eG3) {} };
+                  if (window.Praise && Praise.after) Praise.after(_go2, 2400); else _go2();
+                } catch (eWD) {}
+              }, 2600);
+            })(_nodeNow0);
             var _fit = function () { try { var tp = step2.querySelector('.tp-card'); if (tp && tp.__fit) tp.__fit(); } catch (eFit) {} };
             requestAnimationFrame(_fit); setTimeout(_fit, 120); setTimeout(_fit, 420);
           }
@@ -4029,7 +4055,9 @@ const CURRICULUM = [
                عنده صف للحرف بكلمة تانية (ذ: الدرس «ذُرَة» واللعبة «ذِئْب»). */
             var _lessonWord = null;
             try { _lessonWord = (ls.game && ls.game.build && ls.game.build.word) || null; } catch (eLW) {}
-            if (window.FindLetter) FindLetter.mount(_posCard, { letter: ls.letter, words: _words, word: _lessonWord });
+            var _wordPic = null;
+            try { _wordPic = window.letterImg ? window.letterImg(String(ls.letter || '').trim()) : null; } catch (eWP) {}
+            if (window.FindLetter) FindLetter.mount(_posCard, { letter: ls.letter, words: _words, word: _lessonWord, wordPic: _wordPic });
             try { _posCard.dataset.todo = '٣ كلمات'; } catch (eTd) {}
             /* v847: اللعبة هي محتوى الخطوة — بلوك الحرف الكبير وشريط «كلمة الدرس»
                بيتشالوا من الشاشة دي بس (محتواهم موجود في خطوات الدرس التانية). */
