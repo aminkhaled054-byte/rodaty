@@ -149,8 +149,9 @@ html body.in-lesson #app > .screen.letter-page .step-card.step-pos{ height:360px
 html body.in-lesson #app > .screen.letter-page .step-card.step-pos{
   height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important;
   flex:0 0 auto !important;   /* مش يتقلّص جوّه الحاوية — الكارت على مقاس محتواه */
-  align-self:start !important;          /* الحاوية شبكة/فليكس بتمطّط العنصر لارتفاع الصف */
-  min-height:max-content !important;    /* الارتفاع = المحتوى، مش ارتفاع الصف */
+  /* v1010: align-self:start كان بيخلّي الكارت مابيمدّشش عرضه (٣٧٦ مقابل ٣٩٦
+     لباقي الخطوات على ٤١٢). الارتفاع بقى من max-content، والعرض من الحاوية. */
+  min-height:max-content !important;
 }
 
 /* v1005: لعبة الحرف المصغّرة — دروس وصلت لخطوة «شوف الحرف» من غير أي لعبة */
@@ -167,3 +168,14 @@ html body.in-lesson #app > .screen.letter-page .step-card.step-pos{
 /* v1008: صندوق اللعبة في خطوة «شوف الحرف في الكلمات» كان ٣٤٥px وبيطلع ١٠١px بره الكارت
    (مش مقصوص بصريًا، بس الصندوق أطول من محتواه). خليه على مقاس محتواه. */
 body.in-lesson .step-card.step-pos .fl-game{ height:auto !important; min-height:0 !important; }
+
+/* v1010: الماسكوت في سطر المدح كان بيتعملّه resize بالـCSS العام
+   (`.screen img{max-width:100%; height:auto}` أقوى من `.lk-face{width:56px;height:56px}`)،
+   فالصورة بقت ٣٢٢×٤٢٩ والنص اتزنق في ٣٣px — والسطر طلع برّه الكارت وتحت الشاشة.
+   الماسكوت مقاسه ثابت مهما كان الحاوية. */
+body.in-lesson .lk-praise .lk-face{
+  width:52px !important; height:52px !important; flex:0 0 52px !important;
+  max-width:52px !important; max-height:52px !important; object-fit:cover !important;
+}
+body.in-lesson .lk-praise .lk-say{ flex:1 1 auto !important; min-width:0 !important; }
+body.in-lesson .lk-praise{ max-width:100% !important; box-sizing:border-box !important; }

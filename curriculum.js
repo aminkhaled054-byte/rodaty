@@ -3703,6 +3703,12 @@ const CURRICULUM = [
         if (_paLast.i === i && (now - _paLast.t) < 6000) return;   /* نفس الخطوة اتعاد رسمها */
         var lkey = null;
         try { var _L = lessonLetterOf(ls); lkey = (_L && Voice.letterKey) ? Voice.letterKey(_L) : null; } catch (eL) {}
+        /* v1010: التمهيدي كليب حرفه هو pre-let-N — كان بينطق letter-alef كمان
+           فالسطر كان بيشغّل ٤ أصوات في ثانية (حرف مرتين + كلمة + تعليمات المايك).
+           التمهيدي: pre-let-N · KG1: letter-* — واحد بس، مش الاتنين. */
+        try {
+          if (/^pre-let-\d+$/.test(String(ls.id || '')) && window.Voice && Voice.has && Voice.has(ls.id)) lkey = String(ls.id);
+        } catch (eLk2) {}
         var wkey = null;
         try { if (typeof _mw !== 'undefined' && _mw && _mw.w && Voice.wordKey) wkey = Voice.wordKey(_mw.w); } catch (eW) {}
         var plan = null;

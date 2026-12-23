@@ -98,6 +98,17 @@
     var img = document.createElement('img');
     img.className = 'lk-face'; img.alt = '';
     img.setAttribute('aria-hidden', 'true');
+    /* v1010: قواعد الصور العامة في الشاشة (`.screen img{max-width:100%;height:auto}`)
+       كانت بتكبّر وش الشخصية لـ٣٢٢×٤٢٩ وتزوق سطر المدح برّه الكارت وتحت الشاشة.
+       المقاس هنا inline عشان محدش يتغلّب عليه. */
+    try {
+      img.style.setProperty('width', '52px', 'important');
+      img.style.setProperty('height', '52px', 'important');
+      img.style.setProperty('flex', '0 0 52px', 'important');
+      img.style.setProperty('max-width', '52px', 'important');
+      img.style.setProperty('max-height', '52px', 'important');
+      img.style.setProperty('object-fit', 'cover', 'important');
+    } catch (eLk) {}
     img.src = SPR[lv];
     var sp = document.createElement('span');
     sp.className = 'lk-say';

@@ -32,9 +32,11 @@
       if (!box) {
         box = document.createElement('div');
         box.id = 'err-panel';
-        box.style.cssText = 'position:fixed;inset:auto 0 0 0;max-height:42vh;overflow:auto;z-index:99999;' +
-          'background:#1B1B1B;color:#FFD9D3;font:11px/1.5 monospace;direction:ltr;padding:6px 8px;' +
-          'border-top:2px solid #D97757;white-space:pre-wrap';
+        /* v1010: البانل كان بيمنع دوس «التالي» (ثابت فوق الفوتر) — أداة مراجعة بتمنع
+           الاستخدام أداة غلط. بقى مش بيمسك أي دوسة، وبينفتح بالكامل بالدوس على العنوان. */
+        box.style.cssText = 'position:fixed;inset:auto 0 0 0;max-height:30vh;overflow:auto;z-index:99999;' +
+          'background:rgba(27,27,27,.92);color:#FFD9D3;font:11px/1.5 monospace;direction:ltr;padding:4px 8px;' +
+          'border-top:2px solid #D97757;white-space:pre-wrap;pointer-events:none';
         document.body.appendChild(box);
       }
       box.textContent = 'errors: ' + window.__errCount + '\n' + window.__errs.map(function (r) {
