@@ -152,6 +152,24 @@
       });
       var _stCur = steps[cur] || {};
       var todo = (_stCur.node && _stCur.node.dataset && _stCur.node.dataset.todo) || _stCur.todo || 'خلّص اللي في إيدك الأول';
+      /* v995: خطوة مفيهاش أي حاجة الطفل يعملها = خطوة قراءة، مش تقفل «التالي».
+         كان فيه deadlock: خطوة «شوف الحرف» بتستنى لعبة، واللعبة مش بتتبني لو
+         كلمات الحرف ملهاش صور ⇒ الزرار مقفول للأبد والطفل محبوس (٢٥ حرف من ٣٣). */
+      try {
+        if (!ok && _stCur.node && _stCur.node.querySelector) {
+          var _inter = _stCur.node.querySelector('.fl-game, .gt-canvas, .mic-wrap, .step-game, [data-tap], input, select, textarea');
+          var _btns = Array.prototype.filter.call(_stCur.node.querySelectorAll('button'), function (b) {
+            return !/(steps-next|step-hear|say-again|say-btn|mic-skip)/.test(b.className || '');
+          });
+          if (!_inter && !_btns.length) { ok = true; todo = ''; unlockedOnce[cur] = true; }
+        }
+      } catch (eReadOnly) {}
+      /* الحساب ده بعد ما الزرار اتظبط فوق (سطر next.disabled) — لازم نعيده */
+      try {
+        next.disabled = !ok;
+        next.classList.toggle('is-locked', !ok);
+        next.setAttribute('aria-disabled', ok ? 'false' : 'true');
+      } catch (eRe0) {}
       lock.textContent = ok ? '' : ('فاضل: ' + todo);
       lock.style.display = (ok || window.__lessonDone) ? 'none' : '';
       /* الزرار ميقولش «خلّص الدرس» وهو مقفول — يقول اللي المفروض يتعمل */

@@ -85,6 +85,22 @@
     for (var _gi = 0; _gi < _given.length; _gi++) {
       if (bare(_given[_gi]).indexOf(want) >= 0) { answer = _given[_gi]; break; }
     }
+    /* v995: لو الكلمات اللي جاية من الدرس ملهاش صور، بندوّر في بنك الصور
+       (WORD_PIC) على كلمة فيها الحرف — وإلا الخطوة كانت بتفضل من غير لعبة
+       و«التالي» مقفول للأبد. ٢٥ حرف من ٣٣ كانوا كده. */
+    if (!answer) {
+      try {
+        var _pk = Object.keys(window.WORD_PIC || {});
+        for (var _pi = 0; _pi < _pk.length; _pi++) {
+          var _pw = _pk[_pi];
+          if (!/^[\u0621-\u064A]/.test(_pw)) continue;
+          if (bare(_pw).indexOf(want) < 0) continue;
+          if (!pic(_pw)) continue;
+          answer = _pw;
+          break;
+        }
+      } catch (eAns2) {}
+    }
     if (!answer) return null;
     var _pool = [];
     try { Object.keys(window.WORD_PIC || {}).forEach(function (k) { if (/[\u0621-\u064A]/.test(k)) _pool.push(k); }); } catch (eP1) {}
