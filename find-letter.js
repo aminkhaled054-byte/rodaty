@@ -77,6 +77,18 @@
     try {
       (window.WORD_BANK || []).forEach(function (r) { if (r && bare(r.letter) === want) _bankRow = r; });
     } catch (eBk) {}
+    /* v1025: كلمة الدرس أولًا — لو موجودة وفيها الحرف وعندها صورة، هي الإجابة
+       والمشتّتين من البنك. قبل كده البنك كان بيغلب كلمة الدرس (ذ · آ). */
+    var _lw = String(opts.word || '').trim();
+    var _lwOk = !!(_lw && bare(_lw).indexOf(want) >= 0 && imgFor(_lw));
+    if (_lwOk && _bankRow && (_bankRow.distractors || []).length >= 2) {
+      var _posL = want.charCodeAt(0) % 3;
+      var _wL = [_bankRow.distractors[0], _bankRow.distractors[1]];
+      _wL.splice(_posL, 0, _lw);
+      opts = Object.assign({}, opts, { words: _wL });
+      try { window.__flPick = { answer: _lw, distractors: _bankRow.distractors, pos: _posL, from: 'lesson-word' }; } catch (eLw2) {}
+      _bankRow = null;
+    }
     if (_bankRow && _bankRow.answer && (_bankRow.distractors || []).length >= 2) {
       var _posB = want.charCodeAt(0) % 3;
       var _w3 = [_bankRow.distractors[0], _bankRow.distractors[1]];

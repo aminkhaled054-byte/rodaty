@@ -4025,7 +4025,11 @@ const CURRICULUM = [
                 return String(x).replace(/^في\s*(الأول|الوسط|الآخر)\s*[:：]\s*/, '');
               });
             }
-            if (window.FindLetter) FindLetter.mount(_posCard, { letter: ls.letter, words: _words });
+            /* v1025: كلمة الدرس نفسها لازم تكون الإجابة — كانت بتضيع لو بنك الكلمات
+               عنده صف للحرف بكلمة تانية (ذ: الدرس «ذُرَة» واللعبة «ذِئْب»). */
+            var _lessonWord = null;
+            try { _lessonWord = (ls.game && ls.game.build && ls.game.build.word) || null; } catch (eLW) {}
+            if (window.FindLetter) FindLetter.mount(_posCard, { letter: ls.letter, words: _words, word: _lessonWord });
             try { _posCard.dataset.todo = '٣ كلمات'; } catch (eTd) {}
             /* v847: اللعبة هي محتوى الخطوة — بلوك الحرف الكبير وشريط «كلمة الدرس»
                بيتشالوا من الشاشة دي بس (محتواهم موجود في خطوات الدرس التانية). */
