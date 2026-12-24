@@ -4542,23 +4542,15 @@ const CURRICULUM = [
         mainCard.appendChild(blockEl(b.t === 'verse' ? Object.assign({}, b, { noRef: true }) : b, aud));
       });
       if (mainCard) {
-        /* v1029: خطوة «افهم معناها» كانت بتكدّس كل الآيات في كارت واحد (٨٤٦px في
+        /* v1030: خطوة «افهم معناها» كانت بتكدّس كل الآيات في كارت واحد (٨٤٦px في
            الفاتحة على شاشة ٨٤٤) فآخر آية كانت بتتقص تحت «التالي» ومفيش سكرول.
-           دلوقتي نفس قاعدة السور التانية: آيتين على الأكثر في الكارت، والباقي خطوات. */
-        var _vblks = Array.prototype.slice.call(mainCard.querySelectorAll('.blk-verse'));
+           الحل: الكارت ياخد سقف ارتفاع من الشاشة الحقيقية ويتسكرول جوّاه،
+           من غير ما نغيّر عدد الخطوات ولا ترتيب المقدمة. */
+        var _vblks = mainCard.querySelectorAll('.blk-verse');
         if (_vblks.length > 2) {
-          var _lead = [];
-          Array.prototype.forEach.call(mainCard.children, function (ch) {
-            if (!/\bblk-verse\b/.test(ch.className || '')) _lead.push(ch);
-          });
-          _lead.forEach(function (ch) { try { mainCard.removeChild(ch); } catch (e0) {} });
-          var _cards = [], _curCard = mainCard;
-          _lead.forEach(function (ch) { _curCard.appendChild(ch); });
-          _vblks.forEach(function (vb, vi) {
-            if (vi > 0 && vi % 2 === 0) { _curCard = el('div', 'step-card'); _cards.push(_curCard); }
-            _curCard.appendChild(vb);
-          });
-          _cards.forEach(function (c) { verseSteps.push(c); });
+          mainCard.style.setProperty('max-height', 'calc(100vh - 250px)', 'important');
+          mainCard.style.setProperty('overflow-y', 'auto', 'important');
+          mainCard.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
         }
         stepUnderstand = mainCard;
       }
