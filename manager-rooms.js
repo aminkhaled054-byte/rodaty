@@ -246,8 +246,8 @@ window.noTashkeel = noTashkeel;
               box.appendChild(msg);
               r.parentNode.insertBefore(box, r.nextSibling);
             }));
-            /* reset لرمز المعلمة — المديرة بس */
-            r.appendChild(btn('رمز جديد', 'ghost sm', function () {
+            /* reset لرمز المعلمة — المديرة بس. اللي فوق بيولّد رمز عشوائي، وده اللي بتختاره بنفسها */
+            r.appendChild(btn('رمز من عندي', 'ghost sm', function () {
               var box = h('div', 'm-form m-pin-reset');
               var pin = M.input({ placeholder: 'رمز جديد ٦ أرقام', inputmode: 'numeric' });
               var msg = h('div', 'm-auth-msg');
@@ -292,7 +292,15 @@ window.noTashkeel = noTashkeel;
         tForm.appendChild(pAssign.el);
         tForm.appendChild(btn('ضيفي معلمة', 'teal sm', function () {
           var self = this; if (self && self.disabled) return; if (self) self.disabled = true;
-          db.addTeacher({ class_id: c.id, name: tName.value, phone: tPhone.value, pin: tPin.value || '0000',
+          /* رمز افتراضي '0000' كان بيرجع ٤٠٠ من السيرفر (الرمز ٦ أرقام) — المديرة كانت
+             تشوف خطأ مش فاهماه. دلوقتي بنقول لها تكتب الرمز قبل ما نضيف. */
+          if (!/^\d{6}$/.test(String(tPin.value || '').trim())) {
+            M.toast('اكتبي رمز ٦ أرقام للمعلمة الأول');
+            if (self) self.disabled = false;
+            try { if (window.Warn) Warn.shake(tPin); } catch (eW) {}
+            return;
+          }
+          db.addTeacher({ class_id: c.id, name: tName.value, phone: tPhone.value, pin: String(tPin.value).trim(),
             permissions: { add_lessons: !!pLessons.cb.checked, assign: !!pAssign.cb.checked } })
             .then(function (st) {
               tName.value = tPhone.value = tPin.value = '';

@@ -474,3 +474,27 @@ select.m-input{ padding-inline-end:8px; }
 .m-first-n{ flex:0 0 28px; height:28px; border-radius:50%; background:#0F766E; color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; font-size:14px; }
 .m-first-tx{ display:flex; flex-direction:column; gap:2px; font-size:13px; color:#6B6252; line-height:1.5; }
 .m-first-tx b{ font-size:14px; color:#3B3226; }
+
+/* v1039: تاب «المستخدمين» زوّد تاب سادس على الموبايل — التابات كانت بتتزنق
+   على بعض (النص يركب على النص). الحل: التاب ياخد عرضه الطبيعي والشريط يتزحلق. */
+.m-nav{ overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.m-nav::-webkit-scrollbar{ display:none; }
+.m-tab{ flex:0 0 auto; white-space:nowrap; }
+
+/* جدول الأدوار في شاشة المستخدمين — عمودين نص طويلين، فبيتقروا ككروت على الموبايل */
+.m-roles th, .m-roles td{ vertical-align:top; line-height:1.6; }
+.m-roles td:nth-child(1){ white-space:nowrap; }
+
+/* v1039: الحقول داخل .m-field جوه .m-form كانت بتاخد ١٦٠px ارتفاع —
+   flex-basis في .m-form .m-input بيتحسب على محور رأسي جوه .m-field.
+   الحقل يفضل ٤٦px والعمود ياخد عرضه. */
+.m-form .m-field{ flex:1 1 220px; min-width:160px; margin-bottom:0; }
+.m-form .m-field .m-input{ flex:0 0 auto; height:46px; min-height:46px; width:100%; }
+
+/* v1039: الوضع المحلي = قراءة بس (قرار أمين ٢٤/١٢). الشريط يظهر دايمًا. */
+.m-offline{
+  position:sticky; top:0; z-index:30;
+  background:#B3261E; color:#fff; font-weight:900; font-size:13px;
+  padding:9px 14px; text-align:center; line-height:1.5;
+}
+.m-auth-warn{ font-weight:900; }

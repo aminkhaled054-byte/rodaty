@@ -12,6 +12,7 @@
 
   var TABS = [
     { k: 'rooms', t: 'القاعات', e: '🏫', h: '#/rooms' },
+    { k: 'users', t: 'المستخدمين', e: '👥', h: '#/users' },
     { k: 'plan', t: 'خطة الحضانة', e: '📚', h: '#/plan' },
     { k: 'lessons', t: 'الدروس', e: '📖', h: '#/lessons' },
     { k: 'hw', t: 'الواجبات', e: '📋', h: '#/hw' },
@@ -157,6 +158,13 @@
     head.appendChild(left);
     root.appendChild(head);
 
+    /* قرار أمين ٢٤/١٢: تحذير الوضع المحلي يظهر دايمًا، مش ورا internal=1 */
+    if (M.mode !== 'api') {
+      var off = h('div', 'm-offline', '⚠️ مفيش اتصال بالسيرفر. اللي بتشوفيه قراءة بس، وأي إضافة أو تعديل مقفول.');
+      off.id = 'm-offline';
+      root.appendChild(off);
+    }
+
     var nav = h('nav', 'm-nav');
     nav.id = 'm-nav';
     TABS.forEach(function (t) {
@@ -166,7 +174,7 @@
       a.dataset.tab = t.k;
       a.innerHTML = '<b>' + t.e + '</b><span>' + t.t + '</span>';
       /* D7: الإعدادات مش للمعلمة — التاب نفسه مايظهرش */
-      if (M.session && M.session.role === 'teacher' && t.k === 'settings') { a.style.display = 'none'; return; }
+      if (M.session && M.session.role === 'teacher' && (t.k === 'settings' || t.k === 'users')) { a.style.display = 'none'; return; }
       if (M.session && M.session.role === 'teacher' && t.k === 'plan') a.classList.add('m-tab-off');
       nav.appendChild(a);
     });
@@ -203,7 +211,7 @@
   function render() {
     if (!M.session) { boot(); return; }
     var tab = parseTab();
-    if (M.session.role === 'teacher' && (tab === 'plan' || tab === 'settings')) {
+    if (M.session.role === 'teacher' && (tab === 'plan' || tab === 'settings' || tab === 'users')) {
       toast('ده شغل المديرة');
       location.hash = '#/rooms';
       return;
@@ -259,9 +267,9 @@
     card.appendChild(h('div', 'm-auth-sub', 'لوحة الحضانة — للمديرة والمعلمات'));
     /* تحذير الوضع المحلي: تشخيص داخلي — بيظهر بس مع ?internal=1.
        على شاشة الدخول اللي أمين هيوزّعها مفيش أي رسالة بتقول «التطبيق ناقص». */
-    if (M.mode !== 'api' && /[?&]internal=1(&|$)/.test(location.search || '')) {
+    if (M.mode !== 'api') {
       var warn = h('div', 'm-auth-warn',
-        '⚠️ مفيش اتصال بالسيرفر — ده وضع محلي تجريبي. الكود والرمز هنا غير اللي على السيرفر.');
+        '⚠️ مفيش اتصال بالسيرفر. اللوحة شغالة قراءة بس، ومفيش أي إضافة أو تعديل، والكود والرمز هنا غير اللي على السيرفر.');
       card.appendChild(warn);
     }
 

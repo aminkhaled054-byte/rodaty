@@ -232,6 +232,23 @@
       return S(true);
     };
 
+    /* ---------- شاشة المستخدمين في الوضع المحلي ----------
+       مفيش سيرفر = مفيش مستخدمين حقيقيين. بنعرض المعلمات المحليتين بشكل ستاف
+       وبترفض الإضافة بصراحة بدل ما توهم المديرة إنها اتعملت. */
+    db.staff = function () {
+      var d = load();
+      var s = M.session;
+      var list = d.teachers.slice();
+      if (s && s.role === 'teacher') list = list.filter(function (t) { return t.class_id === s.class_id; });
+      return S(list.map(function (t) {
+        return { id: t.id, role: 'teacher', class_id: t.class_id || null, name: t.name || '',
+          phone: t.phone || null, login_code: null, has_pin: !!t.has_pin, permissions: {} };
+      }));
+    };
+    db.addStaff = function () { return Promise.reject(M.err('api_only', 'إضافة مستخدم محتاجة اتصال بالسيرفر')); };
+    db.removeStaff = db.removeTeacher;
+    db.childrenList = function () { return db.children(); };
+
     /* ---------- الأطفال ---------- */
     /* كود الطفل: كان بيتولّد على السيرفر بس — في الوضع المحلي كان بيظهر «—»
        ومفيش طريقة الطفل يدخل بكود. */
@@ -356,6 +373,27 @@
       return S(true);
     };
     db.reset = function () { write(seed()); return S(true); };
+
+    /* ---------- قرار أمين ٢٤/١٢: الوضع المحلي قراءة بس ----------
+       الحالة اللي بتوجع مش إن اللوحة تقف، ده بيتكشف. اللي بيوجع إنها تبان شغالة
+       وتضيّع شغل المديرة في صمت. فمن هنا: أي كتابة في الوضع المحلي مرفوضة
+       برسالة واحدة واضحة، والقراءة شغالة زي ما هي. */
+    var READ_ONLY_MSG = 'مفيش اتصال بالسيرفر، الكتابة مقفولة، واللي هيتكتب مش هيتحفظ.';
+    [
+      'createClass', 'renameClass', 'deleteClass',
+      'addTeacher', 'removeTeacher', 'addStaff', 'removeStaff',
+      'addChild', 'updateChild', 'deleteChild',
+      'savePlan', 'addLesson', 'updateLesson', 'deleteLesson', 'bulkLessons',
+      'assign', 'deleteAssignment', 'pushResult',
+      'setHomework', 'addExam',
+      'updateNursery', 'changePin', 'setStaffPerms', 'resetStaffPin',
+      'importAll', 'reset'
+    ].forEach(function (k) {
+      if (typeof db[k] !== 'function') return;
+      db[k] = function () { return Promise.reject(M.err('read_only', READ_ONLY_MSG)); };
+    });
+    db.readOnly = true;
+    db.readOnlyMessage = READ_ONLY_MSG;
 
     return db;
   };

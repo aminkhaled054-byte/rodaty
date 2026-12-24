@@ -72,18 +72,37 @@
   }
 
   /* ---------- الجلب ---------- */
-  function fetchSessions() {
-    if (!base() || !key()) return Promise.reject(new Error('no-config'));
-    return fetch(base() + '/rest/v1/rpc/analytics_sessions', {
+  /* v1038: القراءة بقت من سيرفر التطبيق مش من Supabase مباشرة.
+     قبل كده أي حد يعرف الرابط #/stats كان بيقرا الإحصائيات بمفتاح عام من صفحة التطبيق.
+     دلوقتي كل طلب لازم معاه توكن مديرة، والسيرفر هو اللي بيرفض غيرها. */
+  function apiBase() { return (window.HW_API_BASE || (window.KidHW && KidHW.base) || 'https://hamza.mofawadpro.tech'); }
+  function mgrToken() {
+    try {
+      var raw = localStorage.getItem('rodaty.mgr.token');
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.t && (!o.exp || o.exp > Date.now())) return o.t;
+      }
+    } catch (e) {}
+    try { return sessionStorage.getItem('rodaty.mgr.token') || ''; } catch (e) { return ''; }
+  }
+  function apiPost(path, body) {
+    var t = mgrToken();
+    if (!t) return Promise.reject(Object.assign(new Error('no_session'), { code: 'no_session' }));
+    return fetch(apiBase() + path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': key(), 'Authorization': 'Bearer ' + key() },
-      body: JSON.stringify({ p_hours: 24, p_today: true }),
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+      body: JSON.stringify(body || {}),
       cache: 'no-store',
       credentials: 'omit'
     }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { var e0 = new Error('forbidden'); e0.code = 'forbidden'; e0.status = r.status; throw e0; }
       if (!r.ok) { var e = new Error('http ' + r.status); e.status = r.status; throw e; }
       return r.json();
     });
+  }
+  function fetchSessions() {
+    return apiPost('/api/stats/sessions', { hours: 24, today: true });
   }
 
   function build(res) {
@@ -279,16 +298,7 @@
   function statsKey() { try { return sessionStorage.getItem('hamza.stats.key') || ''; } catch (e) { return ''; } }
 
   function fetchStudents() {
-    if (!base() || !key()) return Promise.reject(new Error('no-config'));
-    return fetch(base() + '/rest/v1/rpc/analytics_students', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': key(), 'Authorization': 'Bearer ' + key() },
-      body: JSON.stringify({ p_key: statsKey() }),
-      cache: 'no-store', credentials: 'omit'
-    }).then(function (r) {
-      if (!r.ok) { var e = new Error('http ' + r.status); e.status = r.status; throw e; }
-      return r.json();
-    });
+    return apiPost('/api/stats/students', { key: statsKey() });
   }
 
   function ago(iso) {
@@ -394,6 +404,16 @@
     style();
     stopTimer();
     var s = el('section', 'screen stats-wrap');
+    /* بوابة السيرفر: من غير توكن مديرة على الجهاز ده مفيش أي قراءة أصلًا */
+    if (!mgrToken()) {
+      s.appendChild(el('h1', 'page-title', '🔒 الإحصائيات'));
+      s.appendChild(el('div', 'stats-note', 'الشاشة دي للمديرة بس. سجّلي الدخول من لوحة الحضانة على الجهاز ده الأول، وبعدها افتحي الإحصائيات.'));
+      var backG = el('button', 'btn ghost wide', 'رجوع');
+      backG.type = 'button';
+      backG.onclick = function () { App.go('#/parents'); };
+      s.appendChild(backG);
+      return s;
+    }
     if (!unlocked()) {
       s.appendChild(el('h1', 'page-title', '🔒 الإحصائيات'));
       s.appendChild(el('div', 'stats-note', 'الشاشة مقفولة. اضغط ⚙️ خمس مرات واكتب الباسورد.'));
