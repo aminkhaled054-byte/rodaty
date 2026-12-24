@@ -4549,15 +4549,31 @@ const CURRICULUM = [
         var _vblks = mainCard.querySelectorAll('.blk-verse');
         /* v1031: سورة كاملة في كارت واحد (التمهيدي) — النص نفسه هو اللي بيسكرول،
            فالآيات كلها موجودة والكارت مش بيطلع بره الشاشة. */
+        var _longVerse = false;
         Array.prototype.forEach.call(_vblks, function (vb) {
           var _t = vb.querySelector('.blk-txt');
-          var _marks = (_t ? _t.innerHTML : '').split('ayah-num').length - 1;
-          if (_t && _marks > 2) {
-            _t.style.setProperty('max-height', 'calc(100vh - 330px)', 'important');
-            _t.style.setProperty('overflow-y', 'auto', 'important');
-            _t.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
-          }
+          /* العلامة بتتطلع كنص «۝ + الرقم» مش <span class="ayah-num">، فبنعدّ ۝ نفسه */
+          if (_t && ((_t.textContent || '').split('\u06DD').length - 1) > 2) _longVerse = true;
         });
+        /* الكارت كله هو اللي بيسكرول (المقدمة والآيات والتنبيه) — مش النص لوحده،
+           عشان مقدمة الدرس ما تتدفنش تحت هيدر الخطوة. */
+        if (_longVerse) {
+          /* الحاوية نفسها هي اللي بتسكرول. قبل كده الكارت (٨٤٦px) كان أطول من
+             حاوية الخطوة (٣٠٨px) والتمركز بيقصّ من فوق: هيدر الخطوة والمقدمة
+             كانوا مختفيين. السكرول على الحاوية بيحل الاتجاهين. */
+          var _scrollHost = function () {
+            try {
+              var h = mainCard.parentElement;
+              if (!h) return;
+              h.style.setProperty('overflow-y', 'auto', 'important');
+              /* التمركز الرأسي مع محتوى أطول من الحاوية بيقصّ من فوق ومش بيتسكرول */
+              h.style.setProperty('align-items', 'flex-start', 'important');
+              h.style.setProperty('justify-content', 'flex-start', 'important');
+              h.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
+            } catch (eH) {}
+          };
+          _scrollHost(); setTimeout(_scrollHost, 100); setTimeout(_scrollHost, 600); setTimeout(_scrollHost, 1500);
+        }
         if (_vblks.length > 2) {
           mainCard.style.setProperty('max-height', 'calc(100vh - 250px)', 'important');
           mainCard.style.setProperty('overflow-y', 'auto', 'important');

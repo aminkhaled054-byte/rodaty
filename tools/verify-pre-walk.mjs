@@ -8,14 +8,22 @@ const CHROME='/opt/google/chrome/chrome', PORT=+(process.env.PORT||9381), B='htt
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const from=+(process.argv[2]||0), to=+(process.argv[3]||38);
 const [VW,VH]=(process.argv[4]||'390x844').split('x').map(Number);
-const BOOKS=[['pre-letters',8],['pre-numbers',10],['pre-colors',6],['pre-skills',6],['pre-quran',4]];
-const LIST=[]; BOOKS.forEach(([b,n])=>{for(let i=0;i<n;i++)LIST.push([b,i]);});
+/* القايمة من curriculum.js نفسه — مش مكتوبة بالإيد. أي كتاب/عدد دروس بيتقري
+   من window.CURRICULUM وقت التشغيل، فمستحيل تختلف عن المصدر. */
+let LIST=[];
 const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:'/downloads/rodaty-cron/repo',stdio:'ignore'}); await sleep(900);
 const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--autoplay-policy=no-user-gesture-required']});
 const page=await br.newPage(); await page.setViewport({width:VW,height:VH});
 const boot=async()=>{await page.goto(B+'/index.html?t='+Date.now(),{waitUntil:'domcontentloaded'}); await sleep(2000);
   for(let g=0;g<4;g++){const c=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/كضيف|كمّل|تخطى|من غير/.test((x.textContent||'').trim())&&x.offsetParent); if(b){b.click();return 1;} return 0;}); if(!c)break; await sleep(400);}};
 await boot();
+const BOOKS=await page.evaluate(()=>{
+  const out=[]; const C=(typeof CURRICULUM!=='undefined')?CURRICULUM:(window.CURRICULUM||[]); const lv=C.find(l=>l.id==='pre');
+  if(!lv) return out;
+  (lv.subjects||[]).forEach(sb=>(sb.books||[]).forEach(b=>{ if(Array.isArray(b.lessons)&&b.lessons.length) out.push([b.id,b.lessons.length]); }));
+  return out;});
+BOOKS.forEach(([b,n])=>{for(let i=0;i<n;i++)LIST.push([b,i]);});
+console.log('كتب التمهيدي من CURRICULUM:',BOOKS.map(([b,n])=>b+'('+n+')').join(' · '),'· إجمالي',LIST.length);
 const rows=[];
 for(let k=from;k<Math.min(to,LIST.length);k++){
   const [book,idx]=LIST[k];
