@@ -236,6 +236,19 @@
         d.classList.toggle('is-on', k === i);
         d.classList.toggle('is-done', k < i);
       });
+      /* v1034: ترقيم موحّد لكل كروت الخطوات بترتيب الـDOM. كان كل باني خطوات
+         بيرقّم بطريقته، وأي درس يزيد كروته (زي كروت الآيات) كان بيطلع «undefined)». */
+      try {
+        var _cardsN = wrap.querySelectorAll('.step-card');
+        for (var _ni = 0; _ni < _cardsN.length; _ni++) {
+          var _hh = _cardsN[_ni].querySelector('.step-h');
+          if (!_hh) continue;
+          var _raw = String(_hh.textContent || '');
+          var _body = _raw.replace(/^\s*(?:undefined|[٠-٩0-9]+)\s*\)\s*/, '');
+          var _num = String(_ni + 1).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+          if (_raw !== _num + ') ' + _body) _hh.textContent = _num + ') ' + _body;
+        }
+      } catch (eNum) {}
       next.style.display = window.__lessonDone ? 'none' : '';   /* الدرس خلص؟ مفيش زرار تاني — الشريط هو الفعل */
       refresh();
       /* خطوة مفيهاش مهمة (نص بس) مينفعش تقفل «التالي» — الطفل مش هيعرف يعمل إيه */

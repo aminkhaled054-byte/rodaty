@@ -22,10 +22,21 @@
         ayah_count: nAyah,
         emoji: '📖',
         color: 'teal',
-        blocks: [
-          { t: 'p', x: 'سورة ' + name + ' — ' + (window.ayahWord ? ayahWord(nAyah) : nAyah + ' آيات') + '. اسمع الآية وكرّر ورا الشيخ.' },
-          { t: 'tip', x: 'ابدأ من أول آية، وكل مرة تسمع آية كرّرها بصوت عالي قبل اللي بعدها.' }
-        ],
+        blocks: (function () {
+          var arN = function (k) { return String(k).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+          var ap = null;
+          try { ap = (window.PRE_SURAH_TEXT || []).filter(function (x) { return x.name === name; })[0] || null; } catch (e0) {}
+          var list = ap ? ap.ayahs : ((info.ayahs) || []);
+          var bl = [{ t: 'p', x: 'سورة ' + name + ' — ' + (window.ayahWord ? ayahWord(list.length) : list.length + ' آيات') + '. اسمع الآية وكرّر ورا الشيخ.' }];
+          /* v1034: كروت الآيات جوّه الدرس — الطفل يشوف السورة مش بس يسمعها */
+          if (!(ap && ap.basmalaIsAyah1) && name !== 'الفاتحة' && window.PRE_SURAH_BASMALA) bl.push({ t: 'basmala', x: window.PRE_SURAH_BASMALA });
+          if (list.length) {
+            var verses = list.map(function (a, k) { return a + '\uFD3F' + arN(k + 1) + '\uFD3E'; }).join('\n');
+            bl.push({ t: 'verse', ref: 'سورة ' + name, noRef: true, x: verses });
+          }
+          bl.push({ t: 'tip', x: 'ابدأ من أول آية، وكل مرة تسمع آية كرّرها بصوت عالي قبل اللي بعدها.' });
+          return bl;
+        })(),
         games: [{ key: 'memWords' }, { key: 'pairs' }]
       });
     });

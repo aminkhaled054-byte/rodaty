@@ -395,17 +395,37 @@ const CURRICULUM = [
   /* ---------- صفحة السورة ---------- */
   S.sura = function (n) {
     var s = el('section', 'screen');
+    /* v1034: لو SURAHS لسه ماوصلتش (سباق تحميل أو Service Worker قديم)،
+       الشاشة كانت بتطلع فاضية أو ترجع للرئيسية. بنستنى ونعيد الرسم. */
+    if (!window.SURAHS || !Object.keys(window.SURAHS).length) {
+      var wait = el('div', 'sura-wait', 'بنجهّز السورة…');
+      wait.style.cssText = 'padding:40px 20px;text-align:center;font-weight:700';
+      s.appendChild(wait);
+      try {
+        window.__suraWait = (window.__suraWait || 0) + 1;
+        if (window.__suraWait <= 25) {
+          setTimeout(function () {
+            try { if (String(location.hash).indexOf('/sura/') >= 0) window.dispatchEvent(new Event('hashchange')); } catch (eW) {}
+          }, 220);
+        }
+      } catch (eW2) {}
+      return s;
+    }
     var found = null, name = '';
     var all = window.SURAHS || {};
     Object.keys(all).forEach(function (k) { if (String(all[k].n) === String(n)) { found = all[k]; name = k; } });
     if (!found) return S.home();
+    /* v1034: نفس السورة بنصين في تطبيق واحد غلط. النص المعتمد من المراجع
+       (الإملائي) هو الافتراضي؛ والبسملة سطر لوحدها في غير الفاتحة. */
+    var _approved = null;
+    try { _approved = (window.PRE_SURAH_TEXT || []).filter(function (x) { return x.name === name; })[0] || null; } catch (eAp) {}
     s.appendChild(crumbs([
       { label: 'عالم حمزة', href: '#/home' },
       { label: 'قرآن كريم' }
     ]));
     var head = el('div', 'sura-head');
     head.appendChild(el('div', 'sh-name', 'سورة ' + name));
-    head.appendChild(el('div', 'sh-meta', ayahWord(found.ayahs.length) + ' · سورة رقم ' + arNumTo(found.n)));
+    head.appendChild(el('div', 'sh-meta', ayahWord(_approved ? _approved.ayahs.length : found.ayahs.length) + ' · سورة رقم ' + arNumTo(found.n)));
 
     var repeat = el('button', 'btn sun wide', '🎧 اسمع وكرّر آية آية');
     repeat.type = 'button';
@@ -419,8 +439,14 @@ const CURRICULUM = [
     head.appendChild(nextBtn);
     s.appendChild(head);
 
+    var _ayahs = _approved ? _approved.ayahs : found.ayahs;
+    if (_approved && !_approved.basmalaIsAyah1 && window.PRE_SURAH_BASMALA) {
+      var _bm = el('div', 'blk blk-basmala');
+      _bm.appendChild(el('div', 'blk-txt', window.PRE_SURAH_BASMALA));
+      s.appendChild(_bm);
+    }
     var box = el('div', 'ayahs');
-    found.ayahs.forEach(function (txt, i) {
+    _ayahs.forEach(function (txt, i) {
       var line = el('div', 'ayah');
       line.appendChild(el('span', 'ay-t', txt));
       line.appendChild(el('span', 'ay-n', arNumTo(i + 1)));
@@ -4113,11 +4139,12 @@ const CURRICULUM = [
           stepsWrap.__addStep(_posCard);
           try {
             var _cards = stepsWrap.querySelectorAll('.step-card');
-            var _AR = ['١', '٢', '٣', '٤', '٥', '٦', '٧'];
+            /* v1034: _AR كان ٧ عناصر — أي درس فيه أكتر من ٧ كروت كان عنوانه بيطلع
+               «undefined) اتكلم». الأرقام بتتولّد بدل ما تتكتب في مصفوفة. */
             for (var _ci = 0; _ci < _cards.length; _ci++) {
               var _h = _cards[_ci].querySelector('.step-h'); if (!_h) continue;
               var _t = String(_h.textContent || '').replace(/^\s*[٠-٩0-9]+\s*[\)\.]\s*/, '');
-              _h.textContent = _AR[_ci] + ') ' + _t;
+              _h.textContent = String(_ci + 1).replace(/[0-9]/g, function (dd) { return '٠١٢٣٤٥٦٧٨٩'[+dd]; }) + ') ' + _t;
             }
           } catch (eRn) {}
         }
@@ -4565,6 +4592,17 @@ const CURRICULUM = [
         var _vblks = mainCard.querySelectorAll('.blk-verse');
         /* v1031: سورة كاملة في كارت واحد (التمهيدي) — النص نفسه هو اللي بيسكرول،
            فالآيات كلها موجودة والكارت مش بيطلع بره الشاشة. */
+        /* v1034: كارت الآيات كان ١٥٧px في حاوية ٤٤٦px (فراغ ١٤١/١٤٩). نص الآية
+           بيتكبّر شوية عشان الكارت يمتلي ويبقى أوضح لطفل ٣–٤ سنين. */
+        try {
+          Array.prototype.forEach.call(_vblks, function (vb) {
+            var _t2 = vb.querySelector('.blk-txt');
+            if (_t2 && (_t2.textContent || '').split('\u06DD').length > 1) {
+              _t2.style.setProperty('font-size', '19px', 'important');
+              _t2.style.setProperty('line-height', '2.1', 'important');
+            }
+          });
+        } catch (eFS) {}
         var _longVerse = false;
         Array.prototype.forEach.call(_vblks, function (vb) {
           var _t = vb.querySelector('.blk-txt');
