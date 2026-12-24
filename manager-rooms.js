@@ -395,9 +395,9 @@ window.noTashkeel = noTashkeel;
             };
             tdA.appendChild(mv);
             var ren = btn('✏️', 'm-icon', function () {
-              var n = window.prompt('اسم الطفل', k.name);
-              if (n == null) return;
-              db.updateChild(k.id, { name: n }).then(load).catch(M.errBox);
+              M.prompt('اسم الطفل', k.name, function (n) {
+                db.updateChild(k.id, { name: n }).then(load).catch(M.errBox);
+              });
             }, { title: 'تعديل الاسم', 'aria-label': 'تعديل الاسم' });
             tdA.appendChild(ren);
             var del = btn('🗑', 'm-icon danger', function () {

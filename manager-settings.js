@@ -327,9 +327,9 @@
           r.appendChild(h('div', 'm-row-main',
             '<b>قاعة ' + c.name + '</b><span>' + M.levelName(c.level) + ' · ' + ar(c.children_count) + ' طفل</span>'));
           r.appendChild(btn('✏️', 'm-icon', function () {
-            var n = window.prompt('اسم القاعة', c.name);
-            if (n == null) return;
-            db.renameClass(c.id, n).then(function () { fill(); }).catch(M.errBox);
+            M.prompt('اسم القاعة', c.name, function (n) {
+              db.renameClass(c.id, n).then(function () { fill(); }).catch(M.errBox);
+            });
           }, { title: 'تعديل', 'aria-label': 'تعديل' }));
           r.appendChild(btn('🗑', 'm-icon danger', function () {
             M.confirm('أحذف قاعة «' + c.name + '» وكل أطفالها؟', function () {

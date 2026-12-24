@@ -1,5 +1,13 @@
 /* ---------- واجب النهاردة: لينك + شاشة أهل + شاشة مدير (موديل الاختيار) ----------
    مفيش سيرفر ومفيش تسجيل دخول: الواجب كله متشفّر في اللينك نفسه. */
+
+/* أسماء القاعات من مصدر واحد (data.js) — مفيش نسخة تانية مكتوبة بالإيد هنا */
+function SEED_ROOMS() {
+  try {
+    if (typeof SEED_ROOM_NAMES !== 'undefined' && SEED_ROOM_NAMES && SEED_ROOM_NAMES.length) return SEED_ROOM_NAMES.slice();
+  } catch (eSR) {}
+  return ['تمهيدي أ', 'تمهيدي ب', 'KG1 أ', 'KG1 ب', 'KG2 أ'];
+}
 (function () {
   if (!window.App || !App.Screens) return;
   var el = App.el;
@@ -195,7 +203,7 @@
   /* ---------- إعدادات: أسماء الفصول وأعدادها (قابلة للتعديل) ---------- */
   var SK = 'rodaty.hw.settings', LK = 'rodaty.hw.last';
   function settings() {
-    var d = { classes: ['أ', 'ب', 'ج', 'د', 'هـ'], counts: {}, name: 'حضانة' };
+    var d = { classes: SEED_ROOMS(), counts: {}, name: 'حضانة' };
     try { var s = JSON.parse(localStorage.getItem(SK) || 'null'); if (s && s.classes) return s; } catch (e) {}
     return d;
   }
