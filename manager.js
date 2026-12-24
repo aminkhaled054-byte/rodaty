@@ -76,6 +76,34 @@
   }
   M.confirm = confirmBox;
 
+  /* مودال إدخال بنفس ستايل التطبيق — بديل window.prompt (مش نافذة المتصفح) */
+  function promptBox(title, value, onOk, okLabel) {
+    var ov = h('div', 'm-ov');
+    var box = h('div', 'm-box');
+    box.appendChild(h('div', 'm-box-t', title));
+    var inp = M.input({});
+    try { inp.value = value == null ? '' : String(value); } catch (e0) {}
+    var wrap = h('div', 'm-form');
+    wrap.appendChild(inp);
+    box.appendChild(wrap);
+    var row = h('div', 'm-box-b');
+    function done() {
+      var v = String(inp.value || '').trim();
+      if (!v) { try { inp.focus(); } catch (e1) {} return; }
+      ov.remove();
+      onOk(v);
+    }
+    row.appendChild(btn(okLabel || 'حفظ', 'teal', done));
+    row.appendChild(btn('إلغاء', 'ghost', function () { ov.remove(); }));
+    box.appendChild(row);
+    ov.appendChild(box);
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+    try { inp.focus(); inp.select(); } catch (e2) {}
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); done(); } });
+  }
+  M.prompt = promptBox;
+
   function errBox(e) {
     var msg = (e && e.message) || 'حصلت مشكلة';
     if (e && e.code === 'forbidden') msg = 'مش مسموح لك بالإجراء ده';

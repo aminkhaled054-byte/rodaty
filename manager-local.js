@@ -10,7 +10,10 @@
   function read() {
     try {
       var d = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (d && d.v === 1) return d;
+      if (d && d.v === 1) {
+        if (migrateRoomNames(d)) write(d);
+        return d;
+      }
     } catch (e) {}
     return null;
   }
@@ -19,17 +22,48 @@
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
+  /* أسماء القاعات الافتراضية: من data.js (المصدر الوحيد) */
+  var FALLBACK_NAMES = ['تمهيدي أ', 'تمهيدي ب', 'KG1 أ', 'KG1 ب', 'KG2 أ'];
+  function SEED_NAMES() {
+    try { if (typeof SEED_ROOM_NAMES !== 'undefined' && SEED_ROOM_NAMES && SEED_ROOM_NAMES.length === 5) return SEED_ROOM_NAMES; } catch (eS) {}
+    return FALLBACK_NAMES;
+  }
+
+  /* ---------- ترحيل مرة واحدة: أسماء القاعات الحروف (أ/ب/ج/د/هـ) → أسماء واضحة ----------
+     ضيّق بقصد: بيغيّر الاسم بس لو المتخزّن حرف واحد من الخمسة، وبالترتيب.
+     لو أي اسم مش من الخمسة، السيبتة كلها بتتسيب زي ما هي (مفيش لمس لأي اسم مخصص). */
+  var MIG_KEY = 'rodaty.mgr.roomsRenamed.v1';
+  var OLD_LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ'];
+  function migrateRoomNames(d) {
+    try {
+      if (!d || !d.classes || !d.classes.length) return false;
+      if (localStorage.getItem(MIG_KEY)) return false;
+      var allLetters = d.classes.every(function (c) {
+        return OLD_LETTERS.indexOf(String((c && c.name) || '').trim()) !== -1;
+      });
+      if (!allLetters) { try { localStorage.setItem(MIG_KEY, 'skipped'); } catch (e0) {} return false; }
+      var names = SEED_NAMES();
+      d.classes.forEach(function (c, i) {
+        var idx = OLD_LETTERS.indexOf(String(c.name).trim());
+        var order = idx === -1 ? i : idx;   /* الترتيب هو اللي بيحكم */
+        if (names[order]) c.name = names[order];
+      });
+      try { localStorage.setItem(MIG_KEY, 'done'); } catch (e1) {}
+      return true;
+    } catch (eM) { return false; }
+  }
+
   /* ---------- بيانات البداية: حضانة فيها ٥ قاعات وأطفال ودرجات ---------- */
   function seed() {
     var d = {
       v: 1,
       nursery: { id: 'nur_1', name: 'حضانة عالم حمزة', code: 'HAMZA-2026', pin: '1234' },
       classes: [
-        { id: 'cls_a', name: 'أ', level: 'pre' },
-        { id: 'cls_b', name: 'ب', level: 'pre' },
-        { id: 'cls_c', name: 'ج', level: 'kg1' },
-        { id: 'cls_d', name: 'د', level: 'kg1' },
-        { id: 'cls_e', name: 'هـ', level: 'kg2' }
+        { id: 'cls_a', name: SEED_NAMES()[0], level: 'pre' },
+        { id: 'cls_b', name: SEED_NAMES()[1], level: 'pre' },
+        { id: 'cls_c', name: SEED_NAMES()[2], level: 'kg1' },
+        { id: 'cls_d', name: SEED_NAMES()[3], level: 'kg1' },
+        { id: 'cls_e', name: SEED_NAMES()[4], level: 'kg2' }
       ],
       teachers: [
         { id: 't_1', class_id: 'cls_a', name: 'أ. منى', phone: '01000000001', pin: '1111' },

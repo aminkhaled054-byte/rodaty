@@ -21,7 +21,8 @@ const port = +process.argv[2] || +process.env.PORT || 3050;
   await store.setStaffPin(mgr.id, p.salt + ':' + p.hash);
 
   const levels = ['pre', 'pre', 'kg1', 'kg1', 'kg2'];
-  const names = ['أ', 'ب', 'ج', 'د', 'هـ'];
+  /* نفس أسماء data.js (SEED_ROOM_NAMES) — أي تجربة محلية تبان زي الإنتاج */
+  const names = ['تمهيدي أ', 'تمهيدي ب', 'KG1 أ', 'KG1 ب', 'KG2 أ'];
   const classes = [];
   for (let i = 0; i < 5; i++) classes.push(await store.createClass({ nursery_id: nursery.id, name: names[i], level: levels[i] }));
 

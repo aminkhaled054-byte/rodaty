@@ -156,9 +156,9 @@ window.noTashkeel = noTashkeel;
 
       if (isMgr) {
         head.appendChild(btn('تعديل الاسم', 'ghost sm', function () {
-          var n = window.prompt('اسم القاعة', c.name);
-          if (n == null) return;
-          db.renameClass(c.id, n).then(function () { M.toast('اتغيّر الاسم'); load(); }).catch(M.errBox);
+          M.prompt('اسم القاعة', c.name, function (n) {
+            db.renameClass(c.id, n).then(function () { M.toast('اتغيّر الاسم'); load(); }).catch(M.errBox);
+          });
         }));
         head.appendChild(btn('حذف القاعة', 'danger sm', function () {
           M.confirm('أحذف قاعة «' + c.name + '»؟ هيتشال معاها ' + ar(c.children_count) + ' طفل ودرجاتهم.', function () {
@@ -395,9 +395,9 @@ window.noTashkeel = noTashkeel;
             };
             tdA.appendChild(mv);
             var ren = btn('✏️', 'm-icon', function () {
-              var n = window.prompt('اسم الطفل', k.name);
-              if (n == null) return;
-              db.updateChild(k.id, { name: n }).then(load).catch(M.errBox);
+              M.prompt('اسم الطفل', k.name, function (n) {
+                db.updateChild(k.id, { name: n }).then(load).catch(M.errBox);
+              });
             }, { title: 'تعديل الاسم', 'aria-label': 'تعديل الاسم' });
             tdA.appendChild(ren);
             var del = btn('🗑', 'm-icon danger', function () {

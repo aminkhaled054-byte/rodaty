@@ -1,0 +1,25 @@
+import { spawn } from 'child_process';
+import puppeteer from 'puppeteer-core';
+const CHROME='/opt/google/chrome/chrome', PORT=9462, B='http://127.0.0.1:'+PORT;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const srv=spawn('python3',['-m','http.server',String(PORT)],{cwd:'/downloads/rodaty-cron/repo',stdio:'ignore'}); await sleep(800);
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],headless:'new'});
+const page=await br.newPage(); await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:3});
+await page.goto(B+'/manager.html?t='+Date.now(),{waitUntil:'networkidle2'}); await sleep(1800);
+await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(e=>/مديرة/.test(e.textContent||'')&&e.offsetParent!==null); if(b)b.click();});
+await sleep(400);
+await page.evaluate(()=>{const ins=[...document.querySelectorAll('input')];
+  if(ins[0]){ins[0].value='HAMZA-2026'; ins[0].dispatchEvent(new Event('input',{bubbles:true}));}
+  if(ins[2]){ins[2].value='1234'; ins[2].dispatchEvent(new Event('input',{bubbles:true}));}});
+await sleep(200);
+await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(e=>/دخول/.test(e.textContent||'')&&e.offsetParent!==null); if(b)b.click();});
+await sleep(2500);
+const hint=await page.evaluate(()=>{const e=document.querySelector('.m-hint-first'); return e?e.innerText:null;});
+console.log('نص الشريط من الـDOM:', JSON.stringify(hint));
+const el=await page.$('.m-hint-first');
+if(el) await el.screenshot({path:'/downloads/rooms-hint.png'});
+const rows=await page.evaluate(()=>[...document.querySelectorAll('.m-row, .m-row *')].map(e=>e.innerText).filter(t=>t&&/أ\.|أطفال/.test(t)).slice(0,3));
+console.log('سطور القاعات:', JSON.stringify(rows));
+const det=await page.evaluate(()=>{const e=document.querySelector('.m-detail-ttl'); return e?e.innerText.replace(/\n+/g,' | '):null;});
+console.log('كارت التفاصيل:', JSON.stringify(det));
+await br.close(); srv.kill();

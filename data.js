@@ -8,6 +8,11 @@
      https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026/KG/KG1/Term1/StudentBook/English_KG1_Tr1.pdf
 */
 
+/* أسماء القاعات الافتراضية — المصدر الوحيد. أي مكان بيعرض أو بيزرع قاعات
+   بيقرا من هنا. متكتبهاش بالإيد في ملف تاني. */
+const SEED_ROOM_NAMES = ['تمهيدي أ', 'تمهيدي ب', 'KG1 أ', 'KG1 ب', 'KG2 أ'];
+try { window.SEED_ROOM_NAMES = SEED_ROOM_NAMES; } catch (eSeed) {}
+
 const APP_INFO = {
   name: 'عالم حمزة',
   tagline: 'تعلّم والعب',
