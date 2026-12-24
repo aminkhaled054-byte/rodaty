@@ -188,6 +188,14 @@
           M.toast('مش قادرة أسجّل الدفعة — جرّبي تاني');
         }).then(function () { send.disabled = false; });
       });
+      /* v1037: مفيش عنوان تحويل ⇒ مفيش دفع. الزرار بيتقفل والرسالة بتقول ليه. */
+      if (!PAY.known) {
+        try {
+          send.disabled = true;
+          send.setAttribute('aria-disabled', 'true');
+          send.textContent = 'الدفع مقفول — عنوان التحويل لسه مااتحددش';
+        } catch (ePay) {}
+      }
       var sendRow = h('div', 'm-form');
       sendRow.appendChild(send);
       form.appendChild(sendRow);

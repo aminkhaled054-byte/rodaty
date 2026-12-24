@@ -13,13 +13,16 @@ const authLib = require('./auth');
 const { hashPassword } = authLib;
 
 const PRICES = {
-  launch: +(process.env.PRICE_LAUNCH || 199),
+  /* ٢٥٠ هو رقم أمين نفسه (طلب ١٩/١٢: «اشتراك شهري ٢٥٠ جنيه»). الـ١٩٩ كان
+     «عرض إطلاق» محدش أمر بيه — اتشال مع البانر. */
+  launch: +(process.env.PRICE_LAUNCH || 250),
   standard: +(process.env.PRICE_STANDARD || 250),
   large: +(process.env.PRICE_LARGE || 349),
   family: +(process.env.PRICE_FAMILY || 29)
 };
 const TRIAL_DAYS = +(process.env.TRIAL_DAYS || 14);
-const LAUNCH_SLOTS = +(process.env.LAUNCH_SLOTS || 10);
+/* صفر = مفيش عرض إطلاق، فالبانر «فاضل ٩» بيختفي والسعر ٢٥٠ للكل */
+const LAUNCH_SLOTS = +(process.env.LAUNCH_SLOTS || 0);
 const LOCK_MONTHS = 12;
 const REFERRALS_ENABLED = String(process.env.REFERRALS_ENABLED || 'false') === 'true';
 
