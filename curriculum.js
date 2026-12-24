@@ -4537,9 +4537,31 @@ const CURRICULUM = [
           return;
         }
         if (!mainCard) mainCard = el('div', 'step-card');
-        mainCard.appendChild(blockEl(b, aud));
+        /* v1029: كل كارت آية بياخد «سورة X» فوقه — الاسم ظاهر مرة واحدة في الهيدر.
+           (كان بيتكرر على كل كارت ويحوّل خطوة «افهم معناها» لكارت أطول من الشاشة) */
+        mainCard.appendChild(blockEl(b.t === 'verse' ? Object.assign({}, b, { noRef: true }) : b, aud));
       });
-      if (mainCard) stepUnderstand = mainCard;
+      if (mainCard) {
+        /* v1029: خطوة «افهم معناها» كانت بتكدّس كل الآيات في كارت واحد (٨٤٦px في
+           الفاتحة على شاشة ٨٤٤) فآخر آية كانت بتتقص تحت «التالي» ومفيش سكرول.
+           دلوقتي نفس قاعدة السور التانية: آيتين على الأكثر في الكارت، والباقي خطوات. */
+        var _vblks = Array.prototype.slice.call(mainCard.querySelectorAll('.blk-verse'));
+        if (_vblks.length > 2) {
+          var _lead = [];
+          Array.prototype.forEach.call(mainCard.children, function (ch) {
+            if (!/\bblk-verse\b/.test(ch.className || '')) _lead.push(ch);
+          });
+          _lead.forEach(function (ch) { try { mainCard.removeChild(ch); } catch (e0) {} });
+          var _cards = [], _curCard = mainCard;
+          _lead.forEach(function (ch) { _curCard.appendChild(ch); });
+          _vblks.forEach(function (vb, vi) {
+            if (vi > 0 && vi % 2 === 0) { _curCard = el('div', 'step-card'); _cards.push(_curCard); }
+            _curCard.appendChild(vb);
+          });
+          _cards.forEach(function (c) { verseSteps.push(c); });
+        }
+        stepUnderstand = mainCard;
+      }
     }
 
     /* ٣) اكتب — اللوحة */
