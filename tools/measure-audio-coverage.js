@@ -29,11 +29,14 @@ function get(url) {
 async function load() {
   const dir = arg('dir');
   const base = arg('base');
-  let banksSrc, picsSrc, indexSrc;
+  let banksSrc, picsSrc, indexSrc, tmSrc = null;
   if (dir) {
     banksSrc = fs.readFileSync(path.join(dir, 'test-banks.js'), 'utf8');
     picsSrc = fs.readFileSync(path.join(dir, 'word-pics.js'), 'utf8');
     indexSrc = fs.readFileSync(path.join(dir, 'assets/sounds/index.json'), 'utf8');
+    /* v1036: التطبيق بيشغّل الصوت من text-map.json (tests.js hear) — الأداة كانت
+       بتتجاهله فبتعلّم أسئلة مسموعة إنها صامتة. */
+    try { tmSrc = fs.readFileSync(path.join(dir, 'assets/sounds/text-map.json'), 'utf8'); } catch (e0) {}
   } else if (base) {
     const b = base.replace(/\/$/, '');
     banksSrc = await get(b + '/test-banks.js');
@@ -45,7 +48,7 @@ async function load() {
   global.window = {};
   new Function(banksSrc)();
   new Function(picsSrc)();
-  return { banks: global.window.TEST_BANKS, pics: global.window.WORD_PIC, index: JSON.parse(indexSrc) };
+  return { banks: global.window.TEST_BANKS, pics: global.window.WORD_PIC, index: JSON.parse(indexSrc), tm: tmSrc };
 }
 
 const AR2EN = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
@@ -62,10 +65,13 @@ function numOf(x) {
 }
 
 async function main() {
-  const { banks, pics, index } = await load();
+  const { banks, pics, index, tm } = await load();
   const picKeys = new Set(Object.keys(pics || {}));
   const picNorm = new Set([...picKeys].map(k => strip(k).replace(/^ال/, '').trim()));
   const clipSet = new Set((index || []).map(k => strip(String(k).replace(/^word-/, ''))));
+  let tmMap = {};
+  try { if (tm) tmMap = JSON.parse(tm) || {}; } catch (eTm) {}
+  const tmSet = new Set(Object.keys(tmMap));
 
   const hasPic = o => picKeys.has(o) || picNorm.has(strip(o).replace(/^ال/, '').trim());
   const letterNames = new Set(LETTER_NAMES.map(noHamza));
@@ -88,6 +94,7 @@ async function main() {
      --strict: لازم كليب صوتي فعلي (كلمة/حرف/رقم) — الشكل لوحده مايتحسبش */
   function audible(o) {
     const l = String(o);
+    if (tmSet.has(l.trim())) return true;   /* كليب مربوط بالنص في text-map */
     if (/^[A-Za-z]$/.test(l)) return !STRICT;                           // حرف إنجليزي: شكله هو المحتوى (ومفيش كليب)
     /* كلمة إنجليزية: مش مسموعة إلا لو ليها كليب أو صورة (الصورة بتتحسب قبل كده) */
     if (/^\u0640?[\u0621-\u064A]\u0640?$/.test(l)) return letterClip(l) || !STRICT;   // حرف عربي: له كليب حرف
@@ -99,6 +106,7 @@ async function main() {
 
   function reason(o) {
     const l = String(o);
+    if (tmSet.has(l.trim())) return 'text-map-clip';
     if (clipSet.has(strip(l))) return 'word-clip';
     const n = numOf(l);
     if (n != null && n >= 0 && n <= 20 && numClip(n)) return 'number-clip';
