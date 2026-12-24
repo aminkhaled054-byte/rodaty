@@ -25,11 +25,11 @@
       v: 1,
       nursery: { id: 'nur_1', name: 'حضانة عالم حمزة', code: 'HAMZA-2026', pin: '1234' },
       classes: [
-        { id: 'cls_a', name: 'أ', level: 'pre' },
-        { id: 'cls_b', name: 'ب', level: 'pre' },
-        { id: 'cls_c', name: 'ج', level: 'kg1' },
-        { id: 'cls_d', name: 'د', level: 'kg1' },
-        { id: 'cls_e', name: 'هـ', level: 'kg2' }
+        { id: 'cls_a', name: 'تمهيدي أ', level: 'pre' },
+        { id: 'cls_b', name: 'تمهيدي ب', level: 'pre' },
+        { id: 'cls_c', name: 'KG1 أ', level: 'kg1' },
+        { id: 'cls_d', name: 'KG1 ب', level: 'kg1' },
+        { id: 'cls_e', name: 'KG2 أ', level: 'kg2' }
       ],
       teachers: [
         { id: 't_1', class_id: 'cls_a', name: 'أ. منى', phone: '01000000001', pin: '1111' },
