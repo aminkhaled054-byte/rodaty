@@ -4528,7 +4528,7 @@ const CURRICULUM = [
             aud = { sura: sd.n, ayah: vIdx[sd.n] };
           }
         }
-        if (b.t === 'verse' && /\uFD3F/.test(String(b.x || ''))) {
+        if (b.t === 'verse' && !b.noChunk && /\uFD3F/.test(String(b.x || ''))) {
           ayahChunks(String(b.x), 2).forEach(function (chunk) {
             var card = el('div', 'step-card step-verse');
             card.appendChild(blockEl({ t: 'verse', ref: b.ref, noRef: true, x: chunk }, aud));
@@ -4547,6 +4547,17 @@ const CURRICULUM = [
            الحل: الكارت ياخد سقف ارتفاع من الشاشة الحقيقية ويتسكرول جوّاه،
            من غير ما نغيّر عدد الخطوات ولا ترتيب المقدمة. */
         var _vblks = mainCard.querySelectorAll('.blk-verse');
+        /* v1031: سورة كاملة في كارت واحد (التمهيدي) — النص نفسه هو اللي بيسكرول،
+           فالآيات كلها موجودة والكارت مش بيطلع بره الشاشة. */
+        Array.prototype.forEach.call(_vblks, function (vb) {
+          var _t = vb.querySelector('.blk-txt');
+          var _marks = (_t ? _t.innerHTML : '').split('ayah-num').length - 1;
+          if (_t && _marks > 2) {
+            _t.style.setProperty('max-height', 'calc(100vh - 330px)', 'important');
+            _t.style.setProperty('overflow-y', 'auto', 'important');
+            _t.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
+          }
+        });
         if (_vblks.length > 2) {
           mainCard.style.setProperty('max-height', 'calc(100vh - 250px)', 'important');
           mainCard.style.setProperty('overflow-y', 'auto', 'important');

@@ -111,18 +111,52 @@ const PRE_LESSONS_SKILLS = PRE_SKILLS.map(function (s, i) {
   };
 });
 
-/* سور قصار — النص بيتجاب من SURAHS (نفس المصدر المصحفي)، والدرس بيوريك السورة */
-/* الكوثر والعصر اتنقلوا لـKG1 — التمهيدي سماع وترديد لسور قصار، مش أرقام وترتيب مصحف */
-const PRE_SURAH_NAMES = ['الفاتحة', 'الإخلاص', 'الفلق', 'الناس'];
-const PRE_LESSONS_SURAHS = PRE_SURAH_NAMES.map(function (nm, i) {
-  var data = (window.SURAHS || {})[nm];
-  var lines = data ? data.ayahs : ['(النص مش محمّل)'];
+/* سور قصار — النص المعتمد من المراجع بالرسم الإملائي اللي الخط بيرسمه فعلًا.
+   ممنوع يتغيّر لـSURAHS: الرسم العثماني بيشيل ألف خنجرية في كلمة وبيحطّها كاملة في تانية. */
+const PRE_SURAH_BASMALA = 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ';
+const PRE_SURAH_TEXT = [
+  { name: 'الفاتحة', basmalaIsAyah1: true, ayahs: [
+    'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',
+    'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+    'الرَّحْمَنِ الرَّحِيمِ',
+    'مَالِكِ يَوْمِ الدِّينِ',
+    'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+    'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
+    'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'] },
+  { name: 'الإخلاص', ayahs: [
+    'قُلْ هُوَ اللَّهُ أَحَدٌ',
+    'اللَّهُ الصَّمَدُ',
+    'لَمْ يَلِدْ وَلَمْ يُولَدْ',
+    'وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ'] },
+  { name: 'الفلق', ayahs: [
+    'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ',
+    'مِنْ شَرِّ مَا خَلَقَ',
+    'وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ',
+    'وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ',
+    'وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ'] },
+  { name: 'الناس', ayahs: [
+    'قُلْ أَعُوذُ بِرَبِّ النَّاسِ',
+    'مَلِكِ النَّاسِ',
+    'إِلَهِ النَّاسِ',
+    'مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ',
+    'الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ',
+    'مِنَ الْجِنَّةِ وَالنَّاسِ'] }
+];
+const PRE_SURAH_NAMES = PRE_SURAH_TEXT.map(function (S) { return S.name; });
+/* كل آية بتاخد علامة نهاية الآية ۝ + رقمها بالعربي، فالكارت بيتقسم آيتين آيتين
+   (نفس قاعدة السور التانية) والرقم بيظهر جوّه النص زي المصحف. */
+const PRE_LESSONS_SURAHS = PRE_SURAH_TEXT.map(function (S, i) {
+  var arN = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+  var verses = S.ayahs.map(function (a, k) { return a + '\uFD3F' + arN(k + 1) + '\uFD3E'; }).join('\n');
+  var blocks = [{ t: 'p', x: 'سورة ' + S.name + ' — ' + preAr(S.ayahs.length) + ' آيات' }];
+  /* البسملة آية ١ في الفاتحة بس؛ في الباقي سطر لوحدها من غير رقم */
+  if (!S.basmalaIsAyah1) blocks.push({ t: 'basmala', x: PRE_SURAH_BASMALA });
+  blocks.push({ t: 'verse', ref: 'سورة ' + S.name, noRef: true, noChunk: true, x: verses });
+  blocks.push({ t: 'tip', x: 'اسمعها من حد كبير وكرّر وراه آية آية.' });
   return {
-    id: 'pre-sur-' + i, kind: 'سورة', title: 'سورة ' + nm, emoji: '📖',
-    color: ['teal', 'green', 'teal', 'green', 'teal', 'green'][i % 2],
-    blocks: [{ t: 'p', x: 'سورة ' + nm + ' — ' + preAr(data ? data.ayahs.length : 0) + ' آيات' }]
-      .concat(lines.map(function (a) { return { t: 'verse', ref: 'سورة ' + nm, x: a }; }))
-      .concat([{ t: 'tip', x: 'اسمعها من حد كبير وكرّر وراه آية آية.' }])
+    id: 'pre-sur-' + i, kind: 'سورة', title: 'سورة ' + S.name, emoji: '📖',
+    color: ['teal', 'green', 'teal', 'green'][i % 2],
+    blocks: blocks
   };
 });
 
