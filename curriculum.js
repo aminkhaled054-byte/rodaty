@@ -4572,9 +4572,18 @@ const CURRICULUM = [
           }
         }
         if (b.t === 'verse' && !b.noChunk && /\uFD3F/.test(String(b.x || ''))) {
-          ayahChunks(String(b.x), 2).forEach(function (chunk) {
+          /* دروس السور: ٣ آيات في الكارت بدل ٢ — كارت ٢ آيات كان ١٧٦px في حاوية
+             ٤٤٦px (فراغ ١٣١/١٣٩). باقي الدروس على ٢. */
+          var _per = /quran/.test(String(ls.id || '')) ? 5 : 2;
+          ayahChunks(String(b.x), _per).forEach(function (chunk) {
             var card = el('div', 'step-card step-verse');
             card.appendChild(blockEl({ t: 'verse', ref: b.ref, noRef: true, x: chunk }, aud));
+            /* v1034: نص الآية أكبر — الكارت كان ١٥٧px في حاوية ٤٤٦px (فراغ ١٤١/١٤٩)
+               وده كمان أوضح لطفل ٣–٤ سنين */
+            try {
+              var _vt = card.querySelector('.blk-txt');
+              if (_vt) { _vt.style.setProperty('font-size', '24px', 'important'); _vt.style.setProperty('line-height', '2.2', 'important'); }
+            } catch (eVT) {}
             verseSteps.push(card);
           });
           return;
