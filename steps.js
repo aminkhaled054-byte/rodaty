@@ -257,6 +257,20 @@
         var noAuto = !!(node.dataset && node.dataset.noAuto === '1');
         if (!task && !noAuto) complete(i, true);   /* إتمام تلقائي: مش فعل طفل، ومينفعش ياخد نجمة عليه */
       }, 450);
+      /* موازنة الفراغ: خطوة قصيرة في حاوية طويلة كانت بتسيب فراغ ميت تحت
+         (مقيس ~١٤٠px في درس السورة). بنوسّط المحتوى لو الفراغ > ٦٠px.
+         مش بنلمس align-items لو حد ظابطه inline (خطوة السورة الطويلة بتسكرول). */
+      setTimeout(function () {
+        try {
+          if (cur !== i || !body) return;
+          var node = steps[i] && steps[i].node;
+          if (!node || !node.offsetHeight) return;
+          if (body.style.getPropertyValue('align-items')) return;
+          var gap = body.clientHeight - node.getBoundingClientRect().height;
+          if (gap > 60) body.style.setProperty('justify-content', 'center', 'important');
+          else body.style.removeProperty('justify-content');
+        } catch (eFB) {}
+      }, 230);
       if (opts.onStep) opts.onStep(i);
       /* اللوحة بتترسم وهي مخفية بعرض صفر — نعيد الرسم بعد ما تظهر */
       setTimeout(function () {

@@ -4,7 +4,23 @@
    مفيش حاجة تانية في التطبيق محتاجة تتغير. */
 
 const SERIES = { name: 'تعلم معنا', publisher: 'دار روان' };
-function ayahWord(n){ return App.arNum(n) + ' ' + (n === 1 ? 'آية' : n === 2 ? 'آيتان' : (n >= 3 && n <= 10 ? 'آيات' : 'آية')); }
+/* عدد الآيات بالكلام مش برقم لاتيني وسط نص عربي (قرار المالك v1007: الأصل كلام).
+   والأرقام العربية-هندية بتتكتب بالعربي مش باللاتيني. */
+function arNumTo(n){ return String(n == null ? '' : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function numWord(n){
+  var one = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
+  var teen = ['عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+  var tens = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+  var x = Math.abs(+n || 0);
+  if (x <= 10) return one[x] || '';
+  if (x < 20) return teen[x - 10];
+  if (x > 99) return arNumTo(x);
+  var w = tens[Math.floor(x / 10)], r = x % 10;
+  if (r === 1) w = 'واحد و' + w; else if (r === 2) w = 'اثنان و' + w; else if (r) w = one[r] + ' و' + w;
+  return w;
+}
+function ayahWord(n){ return numWord(n) + ' ' + (n === 1 ? 'آية' : n === 2 ? 'آيتان' : (n >= 3 && n <= 10 ? 'آيات' : 'آية')); }
+window.ayahWord = ayahWord; window.arNumTo = arNumTo;
 
 
 const CURRICULUM = [
@@ -389,7 +405,7 @@ const CURRICULUM = [
     ]));
     var head = el('div', 'sura-head');
     head.appendChild(el('div', 'sh-name', 'سورة ' + name));
-    head.appendChild(el('div', 'sh-meta', ayahWord(found.ayahs.length) + ' · ' + arNum(found.n)));
+    head.appendChild(el('div', 'sh-meta', ayahWord(found.ayahs.length) + ' · سورة رقم ' + arNumTo(found.n)));
 
     var repeat = el('button', 'btn sun wide', '🎧 اسمع وكرّر آية آية');
     repeat.type = 'button';
@@ -407,7 +423,7 @@ const CURRICULUM = [
     found.ayahs.forEach(function (txt, i) {
       var line = el('div', 'ayah');
       line.appendChild(el('span', 'ay-t', txt));
-      line.appendChild(el('span', 'ay-n', arNum(i + 1)));
+      line.appendChild(el('span', 'ay-n', arNumTo(i + 1)));
       box.appendChild(line);
     });
     s.appendChild(box);
