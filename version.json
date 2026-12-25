@@ -1,8 +1,8 @@
 {
-    "commit":  "15b866387a172ab736bfbff7f6c7546eb1ce7732",
-    "version":  "hamza-v1048",
-    "built_at":  "2026-12-25T08:38:58.399Z",
-    "ver":  "hamza-v1048",
-    "built":  "2026-12-25T08:38:58.399Z",
-    "commit_note":  "base test-fixes-2026-12-25 + Items 11, 12, groove lock, Item 14"
+  "version": "hamza-v1049",
+  "ver": "hamza-v1049",
+  "commit": "0d8f653",
+  "commit_note": "v1048 + feat/users-permissions (8edc4a5) + mobile lesson layout lock",
+  "built_at": "2026-12-25T18:10:00.000Z",
+  "built": "2026-12-25T18:10:00.000Z"
 }

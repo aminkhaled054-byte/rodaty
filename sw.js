@@ -2,13 +2,13 @@
    الإستراتيجية: network-first (مع revalidation) للـHTML والكود والـJSON،
    stale-while-revalidate للصور، cache-first للأصول الثابتة، من غير أي تدخل في /api،
    ومع الحفاظ على كاش السور المحمّلة أوفلاين (rodaty-sura-audio). */
-var CACHE = 'hamza-v1048';
+var CACHE = 'hamza-v1049';
 var KEEP_CACHES = ['rodaty-sura-audio'];
 var CORE = [
-  './', './index.html', './manager.html', './style.css', './responsive.css',
+  './', './index.html', './manager.html', './style.css', './responsive.css', './v978-fixes.css',
   './app-ver.js', './selfupdate.js', './audio-bus.js', './audio.js', './voice.js', './praise.js',
   './app.js', './nav-back.js', './steps.js', './curriculum.js', './data.js',
-  './trace-guided.js', './pre-bookpage.js', './suraaudio.js',
+  './trace-guided.js', './pre-bookpage.js', './suraaudio.js', './manager-users.js',
   './assets/img/index.js', './assets/strokes-shater.js', './assets/strokes-extra.js', './kg1-extra-letters.js'
 ];
 

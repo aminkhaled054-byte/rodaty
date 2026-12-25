@@ -1745,14 +1745,28 @@ const CURRICULUM = [
           retry.style.display = '';
           return;
         }
-        if (e2 === 'engine' || e2 === 'network' || e2 === 'not-allowed' || e2 === 'mic-blocked' || e2 === 'no-device' || e2 === 'busy-device') {
+        /* عطل السيرفر أو المايك مش غلطة الطفل. قبل كده الحالة دي كانت بتنزل تحت
+           لـ«مجبتش صوت» فالطفل يتقاله إنه ما اتكلمش والمشكلة في المحرك. */
+        if (e2 === 'engine' || e2 === 'network' || e2 === 'timeout' || e2 === 'busy' ||
+            e2 === 'no_ref' || e2 === 'insecure' || e2 === 'not-allowed' || e2 === 'mic-blocked') {
+          showErr('فيه مشكلة في المايك أو السيرفر، مش في صوتك. قول للمعلمة أو الأهل، ونكمّل من «قلتها ✓».');
+          hint.textContent = 'مشكلة تقنية مش غلطك';
           techFail(true);
+          showSaid();
+          return;
         }
         /* التسجيل نفسه ما فتحش (جهاز/إذن): بنجرّب مسار المتصفح كملاذ أخير — وبيفشل بهدوء لو مش متاح */
         if (SRV_ASR && (e2 === 'no-device' || e2 === 'busy-device' || e2 === 'gum-failed') && !triedFallback && window.Mic) {
           triedFallback = true;
           hint.textContent = 'بنجرّب طريقة تانية…';
           setTimeout(function () { try { mic.click(); } catch (eFb) {} }, 300);
+          return;
+        }
+        if (e2 === 'no-device' || e2 === 'busy-device' || e2 === 'gum-failed') {
+          showErr('المايك مش متاح على الجهاز ده. قول للمعلمة أو الأهل، ونكمّل من «قلتها ✓».');
+          hint.textContent = 'المايك مش متاح';
+          techFail(true);
+          showSaid();
           return;
         }
         if (e2 === 'no-speech' || !heardTxt) {

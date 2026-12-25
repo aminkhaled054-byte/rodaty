@@ -254,6 +254,33 @@
       return call('DELETE', '/api/staff/' + encodeURIComponent(id)).then(function () { return true; });
     };
 
+    /* ---------- المستخدمين (شاشة «المستخدمين والصلاحيات») ---------- */
+    /* قايمة كل ستاف الحضانة — المديرة هي اللي بتشوف أكواد الدخول (السيرفر بيرجعها لها بس) */
+    db.staff = function () {
+      return call('GET', '/api/staff').then(function (r) { return r.staff || []; });
+    };
+    db.addStaff = function (o) {
+      o = o || {};
+      var name = String(o.name || '').trim();
+      var pin = String(o.pin || '').trim();
+      var role = o.role === 'manager' ? 'manager' : 'teacher';
+      if (!name) return Promise.reject(fail('bad_name', 'اكتبي الاسم'));
+      if (!/^\d{6}$/.test(pin)) return Promise.reject(fail('pin_format', 'الرمز لازم ٦ أرقام'));
+      if (role === 'teacher' && !o.class_id) return Promise.reject(fail('bad_class', 'اختاري القاعة'));
+      return call('POST', '/api/staff', {
+        name: name, role: role, class_id: role === 'teacher' ? o.class_id : null, pin: pin,
+        phone: o.phone ? String(o.phone).trim() : null,
+        permissions: (role === 'teacher' && o.permissions) ? o.permissions : {}
+      }).then(function (r) { dropClasses(); return r.staff; });
+    };
+    db.removeStaff = function (id) {
+      return call('DELETE', '/api/staff/' + encodeURIComponent(id)).then(function () { dropClasses(); return true; });
+    };
+    /* كل أطفال الحضانة في نداء واحد — للشاشة اللي بتدير الأكواد */
+    db.childrenList = function () {
+      return call('GET', '/api/children').then(function (r) { return r.children || []; });
+    };
+
     /* ---------- الأطفال ---------- */
     function kidsOfClass(classId) {
       return call('GET', '/api/classes/' + encodeURIComponent(classId))
