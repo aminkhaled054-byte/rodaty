@@ -143,24 +143,42 @@ function makeApp(store) {
     });
   });
 
+  /* كود الطفل ٦ حروف — من غير حد محاولات أي حد يقدر يخمّنه بالتكرار ويشوف واجبات ودرجات طفل مش بتاعه.
+     حدين: ١٠ محاولات على نفس (IP + الكود) في ١٥ دقيقة، و٦٠ محاولة من نفس الـIP في ١٥ دقيقة
+     (عشان حد يجرّب أكواد مختلفة ما يفضلش يلف على الحضانة كلها). */
+  function kidTriesOk(req, code) {
+    const ip = String(req.ip || '');
+    if (!pinAllowed('kidip|' + ip, 60, 15 * 60 * 1000)) return false;
+    return pinAllowed('kid|' + ip + '|' + code, 10, 15 * 60 * 1000);
+  }
+  function kidTriesClear(req, code) {
+    pinClear('kid|' + String(req.ip || '') + '|' + code);
+  }
+
   /* ولي الأمر: يدخل بكود الطفل — مفيش حساب، ومفيش وصول لغير ولاده */
   app.post('/api/parent/login', async (req, res) => {
     const code = String((req.body || {}).code || '').trim().toUpperCase();
+    if (!code) return res.status(400).json({ error: 'bad_code' });
+    if (!kidTriesOk(req, code)) return res.status(429).json({ error: 'too_many_attempts' });
     const child = await store.childByCode(code);
     if (!child) return res.status(401).json({ error: 'bad_code' });
-    return res.json({ token: sign({ sub: child.id, role: 'parent', nursery: child.nursery_id, child: child.id }) });
+    kidTriesClear(req, code);
+    return res.json({ token: sign({ sub: child.id, role: 'parent', kind: 'parent', nursery: child.nursery_id, child: child.id }) });
   });
 
-  /* دخول الطفل بكوده — نفس توكن ولي الأمر (نفس الصلاحيات: بياناته هو بس) */
+  /* دخول الطفل بكوده — نفس توكن ولي الأمر (نفس الصلاحيات: بياناته هو بس)
+     kind بيقول مين اللي دخل (طفل ولا ولي أمر) — الصلاحيات واحدة، والفرق بيبان في الشاشات. */
   app.post('/api/child/login', async (req, res) => {
     const code = String((req.body || {}).code || '').trim().toUpperCase();
     if (!code) return res.status(400).json({ error: 'bad_code' });
+    if (!kidTriesOk(req, code)) return res.status(429).json({ error: 'too_many_attempts' });
     const child = await store.childByCode(code);
     if (!child) return res.status(401).json({ error: 'bad_code' });
+    kidTriesClear(req, code);
     const cls = await store.classes(child.nursery_id);
     const c = (cls || []).filter(x => x.id === child.class_id)[0] || null;
     return res.json({
-      token: sign({ sub: child.id, role: 'parent', nursery: child.nursery_id, child: child.id }),
+      token: sign({ sub: child.id, role: 'parent', kind: 'child', nursery: child.nursery_id, child: child.id }),
       child: { id: child.id, name: child.name, level: child.level, class_id: child.class_id,
         class_name: c ? c.name : '' }
     });
@@ -249,9 +267,13 @@ function makeApp(store) {
         }
       }
     }
+    const isMgr = req.me.role === 'manager';
     return res.json({
       staff: rows.map(s => ({ id: s.id, user_id: s.user_id, role: s.role, class_id: s.class_id || null,
-        name: s.name || '', phone: s.phone || null, login_code: s.login_code || null,
+        name: s.name || '', phone: s.phone || null,
+        /* كود الدخول = كلمة سر المعلمة عمليًا. المديرة بس تشوفه — قبل كده المعلمة كانت
+           تقرا كود زميلتها من الـAPI وتدخل مكانها. */
+        login_code: isMgr ? (s.login_code || null) : null,
         has_pin: !!s.pin_hash, permissions: s.permissions || {} }))
     });
   });
@@ -427,6 +449,21 @@ function makeApp(store) {
     if (!name || String(name).length > 40) return res.status(400).json({ error: 'bad_name' });
     const c = await store.createChild({ nursery_id: req.me.nursery, class_id, name: String(name), level });
     return res.status(201).json({ child: c });
+  });
+
+  /* قايمة أطفال الحضانة مرة واحدة — المديرة: الكل · المعلمة: قاعتها بس.
+     الشاشة اللي بتدير المستخدمين والأكواد بتحتاج القايمة كلها في نداء واحد. */
+  app.get('/api/children', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    let rows = await store.children(req.me.nursery);
+    if (req.me.role === 'teacher') rows = rows.filter(c => c.class_id === req.me.class);
+    if (req.query.class_id) rows = rows.filter(c => c.class_id === req.query.class_id);
+    const cls = await store.classes(req.me.nursery);
+    const byId = {};
+    cls.forEach(c => { byId[c.id] = c; });
+    return res.json({
+      children: rows.map(c => ({ id: c.id, name: c.name, level: c.level, class_id: c.class_id || null,
+        class_name: (byId[c.class_id] || {}).name || '', code: c.code || null }))
+    });
   });
 
   app.get('/api/children/:id', auth, async (req, res) => {
@@ -1021,7 +1058,18 @@ function makeApp(store) {
   });
 
   /* ---------- الامتحانات والمناسبات ---------- */
-  app.get('/api/exams', auth, async (req, res) => res.json({ exams: await store.exams(req.me.nursery) }));
+  app.get('/api/exams', auth, async (req, res) => {
+    let rows = await store.exams(req.me.nursery);
+    /* العزل: المعلمة تشوف امتحانات مستوى قاعتها، وولي الأمر مستوى ولاده — مش امتحانات الحضانة كلها */
+    if (req.me.role === 'teacher') {
+      const sc = await levelScope(req.me);
+      rows = rows.filter(e => !e.level || e.level === sc);
+    } else if (req.me.role === 'parent') {
+      const ch = await store.child(req.me.child);
+      rows = rows.filter(e => !e.level || (ch && e.level === ch.level));
+    }
+    return res.json({ exams: rows });
+  });
   /* قرار أمين: المعلمة تعمل امتحان — لقاعتها بس */
   app.post('/api/exams', auth, requireRole('manager', 'teacher'), async (req, res) => {
     const b = req.body || {};
@@ -1045,7 +1093,17 @@ function makeApp(store) {
     return res.status(201).json({ exam: await store.addExam({ nursery_id: req.me.nursery, day: b.day, subject: b.subject, level: level, note: b.note }) });
   });
 
-  app.get('/api/events', auth, async (req, res) => res.json({ events: await store.events(req.me.nursery) }));
+  app.get('/api/events', auth, async (req, res) => {
+    let rows = await store.events(req.me.nursery);
+    if (req.me.role === 'teacher') {
+      const sc = await levelScope(req.me);
+      rows = rows.filter(e => !e.level || e.level === sc);
+    } else if (req.me.role === 'parent') {
+      const ch = await store.child(req.me.child);
+      rows = rows.filter(e => !e.level || (ch && e.level === ch.level));
+    }
+    return res.json({ events: rows });
+  });
   app.post('/api/events', auth, requireRole('manager'), async (req, res) => {
     const b = req.body || {};
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.day || '')) || !b.title) return res.status(400).json({ error: 'bad_event' });
@@ -1057,6 +1115,8 @@ function makeApp(store) {
   require('./billing').mount(app, { store: store, auth: auth });
   /* تفريغ صوت الطفل (whisper.cpp) — محرّك قابل للتبديل، من غير أي مفاتيح دفع */
   require('./asr').mountAsr(app);
+  /* إحصائيات المالك — مديرة/سوبر أدمن بس، والقراءة من السيرفر مش من المتصفح */
+  require('./stats').mountStats(app, { auth: auth });
 
   app.use((err, req, res, next) => {
     try { console.error('route error ' + req.method + ' ' + req.path + ': ' + ((err && err.stack) || err)); } catch (e) {}
