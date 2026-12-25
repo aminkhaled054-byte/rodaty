@@ -100,8 +100,12 @@ const Praise = (function () {
 
   /* كاش الكليبات: new Audio وقت الحاجة كان بيأخّر المدح ١.٧-٢.٤ث */
   var clipCache = {};
+  var _praiseToken = 0;
+  if (window.AudioBus && AudioBus.onStop) {
+    AudioBus.onStop(function () { _praiseToken++; });
+  }
   function clipEl(key) {
-    var url = 'assets/sounds/' + key + '.mp3';
+    var url = 'assets/sounds/' + key + '.mp3?v=' + (window.ASSET_V || '1');
     if (!clipCache[url]) {
       try { var a = new Audio(url); a.preload = 'auto'; try { a.load(); } catch (eL) {} clipCache[url] = a; } catch (e) { return new Audio(url); }
     }
@@ -109,31 +113,43 @@ const Praise = (function () {
   }
 
   /* بنشغّل الكليب بنفسنا ونستنى «ended» بتاع <audio> — مش تقدير بمؤقت.
-     بيرجع مدة التشغيل الحقيقية بالمللي ثانية، أو -1 لو الملف مش راضي يشتغل. */
-  function playClip(key) {
+     بيرجع مدة التشغيل الحقيقية بالمللي ثانية، أو 'aborted' لو اتقطع بصوت جديد، أو -1 لو الملف فشل. */
+  function playClip(key, myToken) {
     return new Promise(function (res) {
       if (!key) return res(-1);
+      if (myToken !== _praiseToken) return res('aborted');
       var a = clipEl(key);          /* عنصر محمّل مسبقًا — يبدأ فورًا */
       try { a.currentTime = 0; } catch (eCT) {}
       var settled = false;
-      function fin(ms) { if (!settled) { settled = true; res(ms); } }
-      var t0 = 0;
-      a.addEventListener('ended', function () { fin(t0 ? Math.round(performance.now() - t0) : 0); });
-      a.addEventListener('error', function () { fin(-1); });
+      var t0 = 0, guardT = null;
+      function cleanup() {
+        if (guardT) { clearTimeout(guardT); guardT = null; }
+        a.removeEventListener('ended', onEnd);
+        a.removeEventListener('error', onErr);
+      }
+      function fin(val) { if (!settled) { settled = true; cleanup(); res(val); } }
+      function onEnd() { fin(t0 ? Math.round(performance.now() - t0) : 0); }
+      function onErr() { fin(myToken !== _praiseToken ? 'aborted' : -1); }
+      a.addEventListener('ended', onEnd);
+      a.addEventListener('error', onErr);
       t0 = performance.now();
       var pr = a.play();
-      if (pr && pr.catch) pr.catch(function () { fin(-1); });
-      setTimeout(function () { fin(-1); }, 6000);   /* أمان: ملف معلّق */
+      if (pr && pr.catch) {
+        pr.catch(function (err) {
+          var aborted = (myToken !== _praiseToken) || (err && err.name === 'AbortError');
+          fin(aborted ? 'aborted' : -1);
+        });
+      }
+      guardT = setTimeout(function () { fin(myToken !== _praiseToken ? 'aborted' : -1); }, 6000);   /* أمان: ملف معلّق */
     });
   }
   /* الفرصة اللي الطفل بياخدها: الصوت لحد آخره (بحد أدنى ١٥٠٠ms) + ٣٠٠ms، ولمسة تعدّي */
-  function waitForPraise(key, text, i) {
-    return playClip(key).then(function (ms) {
+  function waitForPraise(key, text, i, myToken) {
+    return playClip(key, myToken).then(function (ms) {
+      if (ms === 'aborted' || myToken !== _praiseToken) return;
       if (ms < 0) {
-        /* الملف مش راضي يشتغل: نجرّب صوت الجهاز، وأقل مدة ١٥٠٠ */
-        /* مفيش نطق آلي في المدح: لو الكليب المسجّل مش موجود، نسكت.
-           أمين رافض الأصوات الصناعية وبيسمع الفرق. */
-        if (window.Voice) { try { Voice.play(genericKey(i, !hasRealName())); } catch (e) {} }
+        /* لو الكليب الخاص بالاسم مش موجود (ومش مقاطعة)، نجرّب الكليب العام المسجّل. */
+        if (window.Voice && myToken === _praiseToken) { try { Voice.play(genericKey(i, !hasRealName())); } catch (e) {} }
         ms = 0;
       }
       var wait = Math.max(ms || 0, 1500) + 300;
@@ -179,7 +195,8 @@ const Praise = (function () {
       if (window.LevelKid) LevelKid.show({ n: i + 1, text: text });
     } catch (e) {}
     /* الكليب بيتشغّل من هنا، والانتقال بيستنى نهايته الحقيقية */
-    _lastP = waitForPraise(key, text, i);
+    var myTok = ++_praiseToken;
+    _lastP = waitForPraise(key, text, i, myTok);
     return _lastP;
   }
 

@@ -92,9 +92,14 @@
     for (var b = 0; b < bytes.length; b += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(b, b + 8192));
     return btoa(bin);
   }
-  function refWavFor(ch) {
+  function refWavFor(chOrKey) {
     var key = null;
-    try { key = (window.Voice && Voice.letterKey) ? Voice.letterKey(ch) : null; } catch (e) {}
+    try {
+      var s = String(chOrKey || '').trim();
+      /* v1040: ممكن ييجي مفتاح كليب جاهز («pre-let-0-word») مش اسم حرف. */
+      if (/^(letter|word|dars|pre|kg|en|ar)-/.test(s)) key = s;
+      else if (window.Voice && Voice.letterKey) key = Voice.letterKey(s);
+    } catch (e) {}
     if (!key) return Promise.resolve(null);
     if (REF_CACHE[key] !== undefined) return Promise.resolve(REF_CACHE[key]);
     return fetch('assets/sounds/' + key + '.mp3', { cache: 'force-cache' })
@@ -252,7 +257,7 @@
         .catch(function () { return { ok: false, error: 'network' }; }) : Promise.resolve({ ok: false, error: 'no-server' });
       /* المرجع لازم يكون كليب الكلمة اللي الشاشة طالباها («أَسَد»)،
          مش اسم الحرف (accept[0] = «أ») — كان بيخلي الإجابة الصح تترفض (dist 0.39). */
-      var refP = refWavFor(word || target || accept[0] || '').then(function (ref) {
+      var refP = refWavFor((cb && cb.refKey) || word || target || accept[0] || '').then(function (ref) {
         if (!ref) return { skipped: true };
         if (!apiBase()) return { skipped: true };
         return fetch(apiBase() + '/api/verify', {

@@ -2058,9 +2058,10 @@ body.dars-mode .step-card:has(.mic-skip.is-shown) .cp-msg,
 body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-hint{ display:none !important }
 body.in-lesson .step-card:has(.mic-skip.is-shown) .mic-skip,
 body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-skip{ margin:4px 0 0 !important; min-height:40px !important }
-/* المايك مش متاح = زرار المايك نفسه مش بيعمل حاجة؛ بنخفيه ونخلي «كمّل من غير مايك» مكانه */
-body.in-lesson .step-card:has(.mic-skip.is-shown) .mic-round,
-body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-round{ display:none !important }
+/* v1040: زرار المايك ميتخفيش لما «كمّل من غير مايك» يظهر — ده كان بيقفل الطريق على الطفل
+   فمايقدرش يطلب الإذن ولا يحاول تاني. يختفي بس لو الإذن مرفوض نهائيًا (.is-blocked). */
+body.in-lesson .step-card:has(.mic-skip.is-shown) .mic-wrap.is-blocked .mic-round,
+body.dars-mode .step-card:has(.mic-skip.is-shown) .mic-wrap.is-blocked .mic-round{ display:none !important }
 body.in-lesson .step-card:has(.mic-skip.is-shown) .cp-stage,
 body.dars-mode .step-card:has(.mic-skip.is-shown) .cp-stage{ max-height:16px !important }
 body.in-lesson .step-card:has(.mic-skip.is-shown) .cp-stage svg,

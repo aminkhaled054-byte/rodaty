@@ -1441,8 +1441,18 @@ const CURRICULUM = [
     /* سؤال واحد للسيرفر: عنده تفريغ صوت (whisper) ولا لأ؟ الرد بييجي في الخلفية،
        والقرار وقت الدوس — عشان الصفحة ماتستناش أي حاجة عند التحميل. */
     try { if (window.Asr && Asr.check) Asr.check(); } catch (eAsr0) {}
-    /* v961: سخّن المايك (إذن + جهاز) قبل أول دوسة */
-    try { if (window.Asr && Asr.warm) setTimeout(function () { try { Asr.warm(); } catch (eW) {} }, 600); } catch (eWarm) {}
+    /* v1040: ممنوع نسخّن المايك من غير دوسة. كروم بيرفض طلب getUserMedia من غير إيماءة،
+       والطلب كان بيتزاحم مع طلبين تانيين لنفس الصفحة، والرفض كان بيتحسب «مش مسموح».
+       بنسخّن بس لو الإذن متسجل «مسموح» خلاص. */
+    try {
+      if (window.Asr && Asr.warm) {
+        if (navigator.permissions && navigator.permissions.query) {
+          navigator.permissions.query({ name: 'microphone' }).then(function (st) {
+            if (st && st.state === 'granted') { try { Asr.warm(); } catch (eW) {} }
+          }).catch(function () {});
+        }
+      }
+    } catch (eWarm) {}
     /* مسار السيرفر هو الافتراضي لما يكون فيه AudioRec — حتى لو /api/asr/health لسه ما ردّش
        أو قال false (كان بيرجع لـWeb Speech اللي مش شغال على موبايل أمين وبيعلّق للابد). */
     function srvAsr() { try { return !!(window.Asr && window.AudioRec); } catch (eAsr1) { return false; } }
@@ -1465,6 +1475,59 @@ const CURRICULUM = [
       typed.oninput = function () { setHeard(typed.value); };
       wrap.appendChild(mic); wrap.appendChild(hint); wrap.appendChild(err); wrap.appendChild(heardBox); wrap.appendChild(said); wrap.appendChild(typed); wrap.appendChild(diag);
       return wrap;
+    }
+    /* ===== إذن المايك =====
+       الطلب بيتعمل من دوسة الطفل نفسها (إيماءة)، لأن كروم مابيعرضش نافذة السماح
+       لطلب من غير إيماءة. وبنفرّق بين الحالات: مسموح / مرفوض دائم / النافذة اتقفلت
+       من غير قرار / مفيش مايك / المايك مشغول. كل حالة ليها رسالة وطريق. */
+    function permState() {
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          return navigator.permissions.query({ name: 'microphone' }).then(function (s) { return s && s.state ? s.state : 'unknown'; }).catch(function () { return 'unknown'; });
+        }
+      } catch (e) {}
+      return Promise.resolve('unknown');
+    }
+    function ensureMic() {
+      return permState().then(function (st) {
+        if (st === 'granted') return true;
+        if (st === 'denied') {
+          window.__micDenied = true;
+          showErr('المايك ممنوع للموقع ده. في كروم: دوس علامة القفل (أو أيقونة الشرطة) جنب العنوان ← أذونات الموقع ← الميكروفون ← سماح، وبعدها اعمل تحديث للصفحة. في سفاري على الآيفون: زرار «aA» في الشريط ← إعدادات الموقع ← الميكروفون ← سماح. بعد كده دوس المايك تاني — أو دوس «قلتها ✓» ونكمّل.');
+          hint.textContent = 'محتاجين إذن المايك من إعدادات المتصفح';
+          return false;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { hint.textContent = 'المتصفح ده مابيديش مايك'; return false; }
+        /* prompt / unknown: الطلب من الدوسة نفسها عشان المتصفح يعرض نافذة السماح */
+        return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st2) {
+          try { if (st2 && st2.getTracks) st2.getTracks().forEach(function (t) { t.stop(); }); } catch (e0) {}
+          return true;
+        }).catch(function (err) {
+          var n = (err && err.name) || '';
+          return permState().then(function (after) {
+            if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') {
+              showErr('مفيش مايك في الجهاز ده — دوس «قلتها ✓» ونكمّل.');
+              hint.textContent = 'مفيش مايك';
+              return false;
+            }
+            if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') {
+              showErr('المايك مشغول في تطبيق تاني — اقفله وجرّب تاني.');
+              hint.textContent = 'المايك مشغول';
+              return false;
+            }
+            if (after === 'denied') {
+              window.__micDenied = true;
+              showErr('المايك مقفول للموقع ده من إعدادات المتصفح. من علامة القفل جنب العنوان: المايك ← سماح، وبعدها دوس المايك تاني.');
+              hint.textContent = 'محتاجين إذن المايك من إعدادات المتصفح';
+              return false;
+            }
+            /* النافذة اتقفلت من غير قرار — الزرار شغال، الطفل يدوس تاني ويختار «سماح» */
+            showErr('لسه محتاجين إذن المايك — دوس المايك تاني واختار «سماح».');
+            hint.textContent = 'دوس المايك واسمح';
+            return false;
+          });
+        });
+      });
     }
     mic.onclick = function (e) {
       e.preventDefault();
@@ -1514,7 +1577,18 @@ const CURRICULUM = [
       }, 20000);
       heardVoice = false;
       var listenFn = (SRV_ASR && !triedFallback) ? function (t, o) { return window.Asr.listen(t, o); } : Mic.listen;
-      startListen();
+      /* v1040: الإذن يتطلب من الدوسة الأول — وبعدها التسجيل */
+      ensureMic().then(function (okMic) {
+        if (!okMic) {
+          mic.disabled = false;
+          mic.classList.remove('is-listening');
+          stopLive();
+          try { if (saidTimer) clearTimeout(saidTimer); } catch (eT0) {}
+          showSaid();
+          return;
+        }
+        startListen();
+      });
       /* مؤشر إن المايك اتقفل فعلًا */
       function micClosed(okClosed) {
         try {
@@ -1550,7 +1624,8 @@ const CURRICULUM = [
             _heardLine.style.display = '';
           } catch (eHL) {}
         },
-        onDiag: setDiag
+        onDiag: setDiag,
+        refKey: extra.refKey
       }).then(function (res) {
         closeMic();   /* المايك يقفل قبل ما «برافو» تظهر */
         micClosed(true);
@@ -1597,29 +1672,28 @@ const CURRICULUM = [
           return;
         }
         if (e2 === 'not-allowed' || e2 === 'mic-blocked') {
-          window.__micBlocked = true;
+          /* v1040: ممنوع __micBlocked (كان بيخفي زرار المايك بالـCSS فيقفل الطريق)
+             وممنوع التعدية التلقائية: الطفل هو اللي يختار «قلتها ✓» أو «كمّل». */
           showErr('المايك مقفول. من إعدادات المتصفح اسمح للموقع بالمايك وبعدها دوس المايك تاني — أو دوس «قلتها ✓».');
           showSaid();
-          if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (eP) {} }
           hint.textContent = 'محتاجين إذن المايك';
-          try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e3) {}
+          mic.disabled = false; mic.classList.remove('is-listening'); stopLive();
+          try { retry.style.display = ''; } catch (eRtN) {}
           return;
         }
         if (e2 === 'no-device' || e2 === 'busy-device' || e2 === 'gum-failed') {
-          window.__micBlocked = true;
           showErr('مفيش مايك شغال — دوس «قلتها ✓» ونكمّل.');
           showSaid();
           retry.style.display = 'none';
-          if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (eP) {} }
           hint.textContent = 'المايك مش متاح';
-          try { document.dispatchEvent(new CustomEvent('micblocked')); } catch (e4) {}
+          mic.disabled = false; mic.classList.remove('is-listening'); stopLive();
           return;
         }
         if (e2 === 'network') {
           showErr('التعرّف على الكلام محتاج إنترنت — دوس «قلتها ✓» ونكمّل.');
           showSaid();
-          if (!passed) { passed = true; try { if (onCorrect) onCorrect(); } catch (eP) {} }
           hint.textContent = 'مفيش إنترنت للتعرّف';
+          mic.disabled = false; mic.classList.remove('is-listening'); stopLive();
           return;
         }
         if (e2 === 'unsupported') {
@@ -2385,7 +2459,7 @@ const CURRICULUM = [
           var _pLk = null; try { var _pL = lessonLetterOf(ls); _pLk = (_pL && Voice.letterKey) ? Voice.letterKey(_pL) : null; } catch (ePL) {}
           var _pWk = null; try { if (W && W.w && Voice.wordKey) _pWk = Voice.wordKey(W.w); } catch (ePW2) {}
           var _planP = _pSay ? [_pSay] : [_pLk, _pWk].filter(Boolean);
-          setTimeout(function () {
+          audioLater(function () {
             try {
               if (_planP.length > 1 && Voice.seq) Voice.seq(_planP, {});
               else if (_planP.length) Voice.play(_planP[0], {});
@@ -2690,13 +2764,8 @@ const CURRICULUM = [
       try { if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(wi); } catch (eW) {}
       /* v1026: ح · س بيحققوا الفوز من غير ما ينادوا onDone، فالمدح والانتقال
          مايحصلوش والطفل يفضل واقف. لو لسه واقف بعد ١.٨ث نكمّل إحنا. */
-      setTimeout(function () {
-        try {
-          if (!stepsWrap || !stepsWrap.__cur || stepsWrap.__cur() !== wi) return;
-          var _go = function () { try { goStep(wi + 1); } catch (eG2) {} };
-          if (window.Praise && Praise.after) Praise.after(_go, 2400); else _go();
-        } catch (eFb) {}
-      }, 1800);
+      /* v1041: اتشال — كان بيقدّم كارت الكتابة لوحده بعد ١.٨ث + مدة المدح (≈٣ث)،
+         ويرجع يشتغل تاني بعد «رجوع». التقديم بقى بدوسة الطفل بس. */
     };
     function mountFree() {
       _padWrap.innerHTML = '';
@@ -2726,24 +2795,13 @@ const CURRICULUM = [
       _setTodo(0);
       _padWrap.appendChild(GuidedTrace({ guide: ch, title: 'علّم الحرف بإيدك',
         onStroke: function (si) { _setTodo(si); },
-        onReset: function () { _setTodo(0); try { if (stepsWrap && stepsWrap.__undo) stepsWrap.__undo(2); } catch (eUR) {} },
+        onReset: function () { _setTodo(0); try { if (stepsWrap && stepsWrap.__undo) stepsWrap.__undo(2); } catch (eUR) {} try { if (step2 && step2.__pollReset) step2.__pollReset(); } catch (eUR3) {} try { if (stepsWrap && stepsWrap.__refresh) stepsWrap.__refresh(); } catch (eUR2) {} },
+        onWon: function () { try { if (stepsWrap && stepsWrap.__refresh) stepsWrap.__refresh(); } catch (eW3) {} },
         onDone: function () {
+          /* v1041: الحرف مكتوب = الخطوة خلصت و«التالي» اتفتح. مفيش تقديم تلقائي:
+             أمين شاف الكارت بيتقدّم لوحده بعد ٤-٥ ثواني، وكل مرة يرجع بالـ«رجوع»
+             التايمر بيرجع يشتغل تاني. التقديم بقى بيد الطفل وبس. */
           _setTodo(null); _wonWrite();
-          setTimeout(function () {
-            var wi = -1;
-            try { var _a3 = stepsWrap ? stepsWrap.querySelectorAll('.step-card') : []; wi = Array.prototype.indexOf.call(_a3, step2); } catch (eI3) {}
-            /* الكتابة هي آخر خطوة في التمهيدي: مفيش «خطوة ٤». بنضغط «التالي»
-               عشان onLast يشتغل ويودّي للبطاقة الفاصلة، بدل goStep لخطوة مش موجودة. */
-            try {
-              var _len = (stepsWrap && stepsWrap.__len) ? stepsWrap.__len() : 3;
-              var _want = (wi >= 0 ? wi + 1 : ((stepsWrap && stepsWrap.__cur) ? stepsWrap.__cur() + 1 : 1));
-              if (_want >= _len) {
-                var _nb = stepsWrap ? stepsWrap.querySelector('.steps-next') : null;
-                if (stepsWrap && stepsWrap.__complete) stepsWrap.__complete(_len - 1);
-                if (_nb && !_nb.disabled) { _nb.click(); }
-              } else { goStep(_want); }
-            } catch (e) {}
-          }, 1200);
         } }));
     }
     /* v895: «التالي» مايبقاش زرار ميّت في خطوة الكتابة.
@@ -2752,21 +2810,39 @@ const CURRICULUM = [
     try {
       var _cv895 = step2.querySelector('.tp-canvas, .gt-canvas, canvas');
       var _won895 = false;
+      var _poll895 = null, _pollStart895 = 0;
+      window.__pollLog = window.__pollLog || [];
+      var _plog = function (ev, extra) {
+        try {
+          if (window.__pollLog.length > 500) window.__pollLog.shift();
+          window.__pollLog.push({ t: Date.now(), ev: ev, step: (stepsWrap && stepsWrap.__cur) ? stepsWrap.__cur() : -1, won: _won895, extra: extra == null ? null : extra });
+        } catch (ePl) {}
+      };
       var _pct895 = function () { try { return +(_cv895 && _cv895.getAttribute('data-progress')) || 0; } catch (e) { return 0; } };
       var _fin895 = function () { if (_won895) return; _won895 = true; try { _wonWrite(); } catch (eF) {} };
-      /* v902: الكانفس بيتعمل/بيتبدّل بعد الماونت، فبنستقصي كل ٣٠٠ms بدل الأوبزرفر */
-      var _poll895 = setInterval(function () {
-        try {
-          if (_won895) { clearInterval(_poll895); return; }
-          if (!step2 || !step2.offsetParent || step2.getBoundingClientRect().height < 20) return;
-          var c = step2.querySelector('.tp-canvas, .gt-canvas, canvas');
-          var p = c ? (+c.getAttribute('data-progress') || 0) : 0;
-          if (p >= 40) _fin895();
-        } catch (eP) {}
-      }, 300);
-      setTimeout(function () { try { clearInterval(_poll895); } catch (eP2) {} }, 300000);
+      /* v1047: المؤقت ملك الخطوة — بيتقفل لما نسيبها وبيبدأ من جديد لما نرجع لها،
+         وحالته (_won895) بتتصفّر مع كل دخول. قبل كده كان شغّال على طول وبيضرب
+         كل ٣٠٠ms والطفل في خطوة تانية. */
+      var _stopPoll895 = function (why) {
+        if (_poll895) { clearInterval(_poll895); _poll895 = null; _plog('clear', why); }
+      };
+      var _startPoll895 = function (why) {
+        _stopPoll895('restart');
+        _plog('start', why || null);
+        _pollStart895 = Date.now();
+        _poll895 = setInterval(function () {
+          _plog('tick');
+          try {
+            if (_won895) { _stopPoll895('won'); return; }
+            if (!step2 || !step2.offsetParent || step2.getBoundingClientRect().height < 20) return;
+            var c = step2.querySelector('.tp-canvas, .gt-canvas, canvas');
+            var p = c ? (+c.getAttribute('data-progress') || 0) : 0;
+            if (p >= 95) _fin895();   /* v1041: 40% كانت بتعتبر نص الحرف خلاص — الحرف لازم يتكتب */
+          } catch (eP) {}
+        }, 300);
+      };
       /* الزرار ممكن يتعمل بعد الماونت، فبنسمع على المستند (capture) مش على عنصر بعينه */
-      document.addEventListener('click', function (ev) {
+      var _onDocClick895 = function (ev) {
         try {
           var t = ev.target && ev.target.closest ? ev.target.closest('.steps-foot button, .steps-foot .btn') : null;
           if (!t || _won895) return;
@@ -2777,7 +2853,21 @@ const CURRICULUM = [
             setTimeout(function () { try { if (!t.disabled) t.click(); } catch (eC) {} }, 90);
           }
         } catch (eCl) {}
-      }, true);
+      };
+      document.addEventListener('click', _onDocClick895, true);
+      /* خروج من الخطوة: المؤقت والمستمع بيتشالوا */
+      step2.__dispose = function () {
+        _stopPoll895('step-leave');
+        try { document.removeEventListener('click', _onDocClick895, true); } catch (eD1) {}
+      };
+      /* دخول الخطوة: حالة المؤقت تتصفّر ويبدأ من جديد */
+      step2.__resume = function () {
+        _won895 = false;
+        try { document.addEventListener('click', _onDocClick895, true); } catch (eR0) {}
+        _startPoll895('enter');
+      };
+      /* «ابدأ من جديد»: نفس التصفير */
+      step2.__pollReset = function () { _won895 = false; _startPoll895('reset'); };
     } catch (e895) {}
     var _hasGuided = false;
     try { var _tb = (window.LT_STROKES || (window.LetterTrace && window.LetterTrace.strokes) || {}); var _tk = (window.LetterTrace && LetterTrace.keyOf) ? LetterTrace.keyOf(ch) : ch; _hasGuided = !!_tb[_tk] || !!_tb[ch]; } catch (eHG) {}
@@ -2858,7 +2948,11 @@ const CURRICULUM = [
     } catch (eMW) {}
     var _mLabel = micTargets.length > 1 ? micTargets[1] : 'الحرف';
     var micWrapL = micCard(micTargets, _mLabel, 'قول ' + _mLabel, function () { _doneNode(step3); },
-      { say: function () { try { playLetter(true); } catch (eS0) {} } });
+      { say: function () { try { playLetter(true); } catch (eS0) {} },
+        /* v1040: كليب الكلمة اللي الدرس بيلعبها = مرجع DTW على السيرفر.
+           قبل كده كان المرجع بيتطلب بكلمة فـVoice.letterKey بترجع null،
+           فالحكم السريع (٢٦٠ms) كان مابيتشغّلش خالص وكل محاولة تستنى whisper (١٣–٣٠ ثانية). */
+        refKey: (ls && ls.id) ? (ls.id + '-word') : null });
     step3.appendChild(micWrapL);
     var skipWrapL = micSkipBtn(function () {
       /* «كمّل من غير مايك» بتعدّي خطوة النطق بس — قبل كده كانت بتنهي الدرس
@@ -2905,27 +2999,24 @@ const CURRICULUM = [
       /* العيب: لو المايك مش متاح كان بيقفل الدرس لوحده بعد ١٫٢ ثانية —
          الطفل بيشوف «برافو يا بَطَل» ونجمة من غير ما يعمل حاجة.
          دلوقتي بنعرض «كمّل من غير مايك» والطفل هو اللي يدوس. */
-      var autoOn = function (msg) {
-        skipWrapL.__show(msg);
-      };
+      /* v1040: ممنوع نطلب المايك من غير دوسة الطفل.
+         كروم مابيعرضش نافذة الإذن لطلب من غير إيماءة، بيرفضه فورًا؛ والكود القديم
+         كان بيحسب أي رفض «مش مسموح» ويخفي زرار المايك — فالطفل مايقدرش يطلب الإذن
+         أبدًا والإذن بيفضل «اسأل». دلوقتي: بنقرا حالة الإذن بس. لو «مرفوض» بنقول
+         للطفل يوصل للإعداد؛ لو «اسأل» بنسيب الزرار هو اللي يسأل وقت الدوس. */
       var showSkip = function (msg) { skipWrapL.__show(msg); };
       if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { showSkip('مفيش مايك — كمّل عادي'); return; }
-      var settled = false;
-      var tmo = setTimeout(function () {
-        if (settled) return;
-        settled = true;
-        showSkip('مفيش مايك — كمّل عادي');
-      }, 2000);
       try {
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
-          settled = true; clearTimeout(tmo);
-          try { (st.getTracks ? st.getTracks() : []).forEach(function (t) { t.stop(); }); } catch (e) {}
-        }).catch(function () {
-          if (settled) return;
-          settled = true; clearTimeout(tmo);
-          autoOn('المايك مش مسموح — بنكمّل عادي');
-        });
-      } catch (e) { settled = true; clearTimeout(tmo); autoOn('مش قادر أفتح المايك — بنكمّل عادي'); }
+        if (!(navigator.permissions && navigator.permissions.query)) return;   /* مش معروف: الزرار يسأل بنفسه */
+        navigator.permissions.query({ name: 'microphone' }).then(function (st) {
+          if (!st) return;
+          var onState = function () {
+            if (st.state === 'denied') showSkip('المايك مقفول للموقع ده — اسمح له من إعدادات المتصفح، أو دوس «قلتها»');
+          };
+          onState();
+          try { st.onchange = onState; } catch (e0) {}
+        }).catch(function () {});
+      } catch (e) {}
     })();
     doneBtn.style.display = 'none';    /* النجمة والانتقال بيبدأوا بعد النطق أو «خلّص الدرس» */
     step3.appendChild(doneBtn);
@@ -3724,7 +3815,10 @@ const CURRICULUM = [
         }, true);
         /* المايك ميزة مش بوابة: لو التعرّف اتأخر ٦ ثواني، الخطوة تتفتح فورًا
            (قبل كده كان ٢٥ ثانية والخدمة بتاخد لحد ٢٤ — الطفل كان بيستنى ويقفل التطبيق) */
-        setTimeout(function () { try { clearInterval(_sayWatch); } catch (eSW2) {} _sayUnlock('safety-6s'); }, 6000);
+        /* v1042: ٦ ثواني كانت بتفتح «التالي» قبل ما الطفل ينطق أصلًا (أمين شافها بنفسه).
+           السبب الأصلي إن التعرّف كان بياخد ٢٤ ثانية؛ بعد ما اتوصل الحكم السريع (DTW ≈ ٠.٣ث)
+           مفيش داعي للشبكة دي بدري. بقت ٢٠ ثانية كطريق نجاة بس. */
+        setTimeout(function () { try { clearInterval(_sayWatch); } catch (eSW2) {} _sayUnlock('safety-20s'); }, 20000);
       } catch (eSay) {}
       var stepList = isPre
         ? [
@@ -3841,7 +3935,7 @@ const CURRICULUM = [
               var _asNow = Date.now();
               if (!window.__autoSayAt || (_asNow - window.__autoSayAt) > 2500) {
                 window.__autoSayAt = _asNow;
-                setTimeout(function () { try { playLetter(true); } catch (eAS) {} }, 420);
+                audioLater(function () { try { playLetter(true); } catch (eAS) {} }, 420);
               }
             }
           } catch (eAS0) {}
@@ -3869,7 +3963,7 @@ const CURRICULUM = [
                 var _n3 = Date.now();
                 if (!window.__posAt || (_n3 - window.__posAt) > 3000) {
                   window.__posAt = _n3;
-                  setTimeout(function () { try { if (window.Voice && Voice.play) Voice.play(_pk3, {}); } catch (e32) {} }, 450);
+                  audioLater(function () { try { if (window.Voice && Voice.play) Voice.play(_pk3, {}); } catch (e32) {} }, 450);
                 }
               }
             }
@@ -4248,7 +4342,10 @@ const CURRICULUM = [
       btn.setAttribute('data-word', word);
       btn.onclick = function (ev) {
         try { ev.preventDefault(); } catch (e0) {}
-        if (btn.__clip && window.Voice) { try { Voice.play(btn.__clip, {}); } catch (e1) {} }
+        if (window.Voice) {
+          if (btn.__clip) { try { Voice.play(btn.__clip, {}); } catch (e1) {} }
+          else if (Voice.wordKey) { try { Voice.play(Voice.wordKey(word), { silent: true }); } catch (e1b) {} }
+        }
         btn.classList.remove('is-on');
         void btn.offsetWidth;
         btn.classList.add('is-on');
@@ -4268,6 +4365,7 @@ const CURRICULUM = [
     }
     resolve();
     try { if (window.__SMAP_P && window.__SMAP_P.then) window.__SMAP_P.then(function () { resolve(); }); } catch (e4) {}
+    try { if (window.Voice && Voice.loadIndex) Voice.loadIndex().then(function () { resolve(); }); } catch (e5) {}
     return wrap;
   }
 

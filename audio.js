@@ -147,6 +147,10 @@ const Sound = (function () {
     ensureCtx();
   }
 
+  function stopOscs() {
+    try { for (var i = 0; i < _oscs.length; i++) { try { _oscs[i].stop(); } catch (e0) {} } _oscs.length = 0; } catch (e1) {}
+  }
+
   return {
     say: sayText,
     speak: sayText,
@@ -157,12 +161,13 @@ const Sound = (function () {
     ui: uiPlay,
     uiLoad: uiLoad,
     isEnabled: function () { return enabled; },
+    stopOscs: stopOscs,
     /* وقف كل صوت شغال — قبل أي صوت جديد */
     stopAll: function () {
       try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
       try { if (uiCur) { uiCur.pause(); uiCur.currentTime = 0; uiCur = null; } } catch (e) {}
       try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
-      try { for (var i = 0; i < _oscs.length; i++) { try { _oscs[i].stop(); } catch (e0) {} } _oscs.length = 0; } catch (e1) {}
+      stopOscs();
     }
   };
 })();

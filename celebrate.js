@@ -81,9 +81,13 @@ var Celebrate = (function () {
   function showNext() {
     [].slice.call(document.querySelectorAll('.steps-next[data-celeb-off]')).forEach(function (b) {
       b.style.display = b.dataset.celebDisp || '';
-      b.disabled = false;
       delete b.dataset.celebOff; delete b.dataset.celebDisp;
     });
+    /* v1045: ما نفتحش «التالي» بالقوة — البوّابة بتتسأل من جديد.
+       كان الاحتفال بيرجّع الزرار مفتوح بعد «ابدأ من جديد» فالكارت بيبان محلول. */
+    var w = document.querySelector('.steps');
+    if (w && w.__refresh) { try { w.__refresh(); return; } catch (eRf) {} }
+    [].slice.call(document.querySelectorAll('.steps-next')).forEach(function (b) { b.disabled = false; });
   }
 
   /* صوت «شاطر يا حمزة» — الكليب بالاسم من Praise، وإلا مفيش صوت */

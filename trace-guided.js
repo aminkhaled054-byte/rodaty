@@ -277,7 +277,7 @@
               r.pts.forEach(function (q) { flat2.push({ p: [off + q[0] * kk, off + q[1] * kk], c: ci }); });
             }
           });
-          if (flat2.length > 1) { gPath = flat2; gIdx = 0; gPassed = []; window.__guide = flat2; return flat2; }
+          if (flat2.length > 1) { gPath = flat2; gIdx = 0; gPassed = []; buildStrokeRanges(); publishIdx(); window.__guide = flat2; return flat2; }
         }
       } catch (eSh) {}
       window.__guideSrc = 'font';
@@ -301,13 +301,88 @@
           flat.push({ p: [S / 2 + gm.k * (q[0] - gm.cx), S / 2 - gm.k * (q[1] - gm.cy)], c: ci });
         });
       });
-      gPath = flat; gIdx = 0; gPassed = []; window.__guide = flat;
+      gPath = flat; gIdx = 0; gPassed = []; buildStrokeRanges(); publishIdx(); window.__guide = flat;
       return flat;
     }
-    var _lastGuideP = null;
+    var _lastGuideP = null, _prevGuideP = null;
+    /* ===== v1044: كاتب واحد للـgIdx + v1048: إلزام الكتابة داخل المجرى فقط ===== */
+    var gStrokes = [], curStroke = 0;
+    var _inGroove = false, _outFlashUntil = 0;
+    function isHamzaComp(ci) {
+      return ('\u0623\u0625\u0622'.indexOf(gch) >= 0 && String(ci) === '0');
+    }
+    function grooveHalfW(ci) {
+      var gw0 = Math.max(10, S * 0.085);
+      return (isHamzaComp(ci) ? gw0 * 0.62 : gw0) * 0.5;
+    }
+    function distToStroke(p, st) {
+      if (!p || !st || !gPath || !gPath.length) return 1e9;
+      if (st.from >= st.to) {
+        var q0 = gPath[st.from].p;
+        return Math.hypot(p[0] - q0[0], p[1] - q0[1]);
+      }
+      var bestD = 1e9;
+      for (var k = st.from; k < st.to; k++) {
+        var d = segDistPt(p, gPath[k].p, gPath[k + 1].p);
+        if (d < bestD) bestD = d;
+      }
+      return bestD;
+    }
+    function grooveTol(ci, mult) {
+      return Math.max(9, grooveHalfW(ci) * (mult || 1.15));
+    }
+    function isInsideCurrentGroove(p, mult) {
+      var st = gStrokes[curStroke];
+      if (!st) return false;
+      return distToStroke(p, st) <= grooveTol(st.c, mult || 1.2);
+    }
+    function buildStrokeRanges() {
+      gStrokes = []; curStroke = 0;
+      if (!gPath || !gPath.length) return;
+      var from = 0, cur = gPath[0].c;
+      for (var i = 1; i < gPath.length; i++) {
+        if (gPath[i].c !== cur) { gStrokes.push({ c: cur, from: from, to: i - 1 }); from = i; cur = gPath[i].c; }
+      }
+      gStrokes.push({ c: cur, from: from, to: gPath.length - 1 });
+    }
+    function strokeEnd() { var st = gStrokes[curStroke]; return st ? st.to : (gPath ? gPath.length - 1 : 0); }
+    function publishIdx() {
+      try { window.__gIdx = gIdx; window.__gStroke = curStroke; window.__gLimit = strokeEnd(); window.__gStrokes = gStrokes.length; } catch (eP) {}
+    }
+    function segDistPt(q, a, b) {
+      var vx = b[0] - a[0], vy = b[1] - a[1];
+      var wx = q[0] - a[0], wy = q[1] - a[1];
+      var L2 = vx * vx + vy * vy;
+      var tt = L2 > 0 ? Math.max(0, Math.min(1, (wx * vx + wy * vy) / L2)) : 0;
+      return Math.hypot(q[0] - (a[0] + vx * tt), q[1] - (a[1] + vy * tt));
+    }
+    /* v1044: كاتب واحد للفهرس. بيتقدم بالنقط اللي الإصبع عدّاها فعلًا
+       (على القطعة بين آخر نقطتين) — مش بالنقط اللي بعيدة عنه بمسامحة،
+       وده اللي كان بيخلي الفهرس يسبق الإصبع ويقف مكانه. */
+    function advanceIndex(p, tol, confirmOnly, prevP) {
+      if (!gPath || !gStrokes.length) return false;
+      if (confirmOnly) { publishIdx(); return false; }
+      var moved = false;
+      for (var guard = 0; guard < 400; guard++) {
+        var st = gStrokes[curStroke];
+        if (!st) break;
+        if (gIdx > st.to) {
+          if (curStroke < gStrokes.length - 1) { curStroke++; continue; }
+          break;
+        }
+        var q = gPath[gIdx].p;
+        var hit = Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol;
+        if (!hit && prevP) hit = segDistPt(q, prevP, p) <= tol;
+        if (hit) { gPassed.push(q); gIdx++; moved = true; }
+        else break;
+      }
+      if (gStrokes[curStroke] && gIdx > gStrokes[curStroke].to && curStroke < gStrokes.length - 1) curStroke++;
+      publishIdx();
+      return moved;
+    }
     /* ===== v993: تشابه الشكل — الحبر بيتقارن بالمسار، مش انحراف كل واحد لوحده.
        resample ٣٢ نقطة + تطبيع (مركز/مقياس) + متوسط المسافة. ===== */
-    var _trail = [], _trailDev = 0, _trailChord = 0, _pathDev = 0, _guideFor = null;
+    var _trail = [], _trailDev = 0, _trailChord = 0, _pathDev = 0, _guideFor = null, _guideStroke = -1;
     var _raw = [], _lastAdvPt = null, _rawSi = -1;
     function resample(pts, n) {
       if (!pts || pts.length < 2) return null;
@@ -398,13 +473,17 @@
     function guideStep(p) {
       if (!gPath) buildGuide();
       if (!gPath) return false;
-      /* v990: التقدّم بقى بالتسلسل بس — الصباع لازم يعدّي على النقط بالترتيب.
-         «التقاط أقرب نقطة قدّام» كان بيخلي خط أفقي مستقيم (والألف عمود) يوصّل
-         التقدّم ٧٧٪: النقطة الأقرب قدّامه كانت بعيدة في ترتيب المسار. */
+      /* v1048: إلزام الكتابة داخل عرض المجرى فقط — السماحية بقت على قد المجرى مش ضعفه */
       ensureGuideFor(gch);
-      var tol = Math.max(16, S * 0.095), moved = false;
+      var _stCur = gStrokes[curStroke];
+      var tol = _stCur ? grooveTol(_stCur.c, 1.15) : Math.max(10, S * 0.048);
+      var moved = false;
       var lastGp = _lastGuideP; _lastGuideP = p;
+      var _strokeBefore = curStroke;
       try {
+        /* v1044: مسار الانحراف بيتصفّر مع كل ضربة — كان بيتحسب من أول الحرف كله
+           فحبر الضربة التانية كان بيتقارن بمسارها لوحدها ويفشل، والفهرس يتجمّد */
+        if (_guideStroke !== curStroke) { _guideStroke = curStroke; resetTrail(); _prevGuideP = null; }
         _trail.push(p);
         var a0 = _trail[0];
         _trailChord = Math.hypot(p[0] - a0[0], p[1] - a0[1]);
@@ -414,30 +493,10 @@
           if (_c0) { var _s0 = shapeDist(_trail, _c0); if (_s0 > 0.20) return false; }
         }
       } catch (eDev) {}
-      while (gIdx < gPath.length) {
-        var q = gPath[gIdx].p;
-        if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol) {
-          gPassed.push(q); gIdx++; moved = true;
-        }
-        else break;
-      }
-      /* لو الصباع بعيد عن النقطة الحالية: بنلقط أقرب نقطة قدامه جوه التسامح
-         (الدوسة اللي بتبدأ في نص العمود كانت بتسيب التقدّم صفر) */
-      /* v990: الالتقاط بيقفز على نقطة قدّام بس لو القفزة في حدود حركة الصباع
-         (٢٫٥×). قبل كده كان بيلقط أي نقطة قدّامه جوه التسامح: خط أفقي مستقيم
-         (والألف عمود) وصّل التقدّم ٨٥٪ من غير ما الطفل يرسم الحرف. */
-      if (!moved && gIdx < gPath.length) {
-        var bi = -1, bd = 1e9;
-        for (var gi = gIdx; gi < gPath.length; gi++) {
-          var gp = gPath[gi].p, gd = Math.hypot(gp[0] - p[0], gp[1] - p[1]);
-          if (gd < bd) { bd = gd; bi = gi; }
-        }
-        if (bi > gIdx && bd <= tol) {
-          var mv = lastGp ? Math.hypot(p[0] - lastGp[0], p[1] - lastGp[1]) : 1e9;
-          var jl = Math.hypot(gPath[bi].p[0] - gPath[gIdx].p[0], gPath[bi].p[1] - gPath[gIdx].p[1]);
-          if (jl <= Math.max(12, mv * 2.5)) { gIdx = bi + 1; gPassed.push(gPath[bi].p); moved = true; }
-        }
-      }
+      var _prevP = _prevGuideP; _prevGuideP = p;
+      moved = advanceIndex(p, tol, false, _prevP);
+      /* لو الضربة خلصت وانتقلنا للضربة التالية: نفك الالتصاق عشان الطفل يبدأ الضربة الجديدة من جوه مجراها */
+      if (curStroke !== _strokeBefore) { _inGroove = false; _prevGuideP = null; }
       return moved;
     }            /* نقاط إصبع الطفل بنفس إحداثيات الكانفس */
     var glyphCv = null, glyphMask = null;
@@ -491,33 +550,16 @@
 
     /* تقدّم المقبض: النقطة الجاية بتتعلّم لو الإصبع قرب منها */
     function advance() {
-      try { window.__advN = (window.__advN || 0) + 1; } catch (eAN) {}
       ensureGuideFor(gch);
       if (!gPath) buildGuide();
       if (!gPath) return;
       /* الحبر بيتقاس على الشوط اللي بيتكتب دلوقتي — مش على كل حبر الحرف */
       if (_rawSi !== si) { _raw = []; _rawSi = si; _lastAdvPt = null; }
       try { if (inkBlocks()) return; } catch (eSh) {}
-      var tol = Math.max(14, S * 0.075);
-      /* سقف الحركة للتخبيط بس — سخي عشان ما يوقفش سحب صح */
-      var _cur = _raw.length ? _raw[_raw.length - 1] : null, _cap = 40;
-      if (_cur && _lastAdvPt) {
-        var _d = Math.hypot(_cur[0] - _lastAdvPt[0], _cur[1] - _lastAdvPt[1]);
-        _cap = Math.max(10, Math.round(_d / Math.max(2, S * 0.01)) + 10);
-      }
-      var guard = 0;
-      while (gIdx < gPath.length && guard++ < _cap) {
-        var q = gPath[gIdx].p, hit = false;
-        for (var i = 0; i < inkPts.length; i++) {
-          var a = inkPts[i]; if (!a) continue;
-          if (Math.hypot(a[0] - q[0], a[1] - q[1]) <= tol) { hit = true; break; }
-        }
-        if (!hit) break;
-        gIdx++;
-        try { if (window.Sound && Sound.sfx && Sound.sfx.pop) Sound.sfx.pop(); } catch (eS) {}
-      }
+      /* v1044: الحبر ما يكتبش gIdx خالص — الكاتب الوحيد هو advanceIndex في مسار المؤشر */
+      var _cur = _raw.length ? _raw[_raw.length - 1] : null;
       if (_cur) _lastAdvPt = _cur;
-      window.__gIdx = gIdx;
+      advanceIndex(_cur || [0, 0], 0, true);
     }
 
     function draw() {
@@ -640,10 +682,17 @@
           ctx.save(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
           /* الـpolygon نفسه جوّه المجرى — مفيش كليب */
           /* زي شاطر: مفيش قصّ — خط تخين ملوّن، والنقط اللي الإصبع عدّى جنبها بتتعلّم */
+          /* v1048: عرض الحبر مطابق لعرض مجرى كل جزء (الهمزة أرفع من العمود فالحبر ما يطلعش برّاها) */
           var seg = [];
-          var lwInk = Math.max(8, S * 0.085 * 0.72), hw = lwInk / 2 - 1;   /* جوّه السطح الداخلي ببكسل */
+          var gwBase = Math.max(10, S * 0.085);
+          var hwFor = function (ci) {
+            var cGw = isHamzaComp(ci) ? gwBase * 0.62 : gwBase;
+            return Math.max(3, (cGw * 0.72) / 2 - 0.8);
+          };
+          var hw = hwFor(-1);
           /* الحبر شكل ممتلئ (polygon) بعرض المجرى بالظبط — من غير كاب ولا join */
-          var flush = function () {
+          var flush = function (compId) {
+            var hwc = (compId !== undefined) ? hwFor(compId) : hw;
             if (seg.length > 1) {
               var Lp = [], Rp = [], i, a, b, dx, dy, dl, nx, ny;
               for (i = 0; i < seg.length; i++) {
@@ -659,7 +708,7 @@
                   var cs = (a1 * a2 + b1 * b2) / (l1 * l2);
                   if (cs < 0.5) sc = Math.min(sc, 0.55);
                 }
-                nx = -dy / dl * hw * sc; ny = dx / dl * hw * sc;
+                nx = -dy / dl * hwc * sc; ny = dx / dl * hwc * sc;
                 Lp.push([seg[i][0] + nx, seg[i][1] + ny]);
                 Rp.push([seg[i][0] - nx, seg[i][1] - ny]);
               }
@@ -669,8 +718,8 @@
               ctx.closePath(); ctx.fillStyle = '#3f9d55'; ctx.fill();
               /* أطراف مدوّرة جوّه المجرى (نصف القطر = نصف العرض) */
               var e0 = seg[0], e1 = seg[seg.length - 1];
-              ctx.beginPath(); ctx.arc(e0[0], e0[1], hw, 0, Math.PI * 2); ctx.fill();
-              ctx.beginPath(); ctx.arc(e1[0], e1[1], hw, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(e0[0], e0[1], hwc, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(e1[0], e1[1], hwc, 0, Math.PI * 2); ctx.fill();
               window.__inkPx = (window.__inkPx || 0) + 1;
               window.__trail = (window.__trail || 0) + seg.length;
             }
@@ -680,20 +729,20 @@
           if (gPath && gIdx > 0) {
             var curC = gPath[0].c, seg2 = [];
             for (var gi = 0; gi < gIdx && gi < gPath.length; gi++) {
-              if (gPath[gi].c !== curC) { seg = seg2.slice(); flush(); seg2 = []; curC = gPath[gi].c; }
+              if (gPath[gi].c !== curC) { seg = seg2.slice(); flush(curC); seg2 = []; curC = gPath[gi].c; }
               seg2.push(gPath[gi].p);
             }
             /* الحبر يوصل لمركز المقبض — بس لو نفس الجزء (ممنوع شريط بين جزئين) */
             if (gIdx < gPath.length && seg2.length && gPath[gIdx].c === gPath[gIdx - 1].c) seg2.push(gPath[gIdx].p);
-            seg = seg2.slice(); flush();
+            seg = seg2.slice(); flush(curC);
           }
           /* النقط اللي المسار عدّاها: دايرة حبر في المركز */
           try {
             var dotIdx = {};
-            gPath.forEach(function (o, oi) { if (o.dot && oi < gIdx) dotIdx[oi] = o.p; });
+            gPath.forEach(function (o, oi) { if (o.dot && oi < gIdx) dotIdx[oi] = o; });
             Object.keys(dotIdx).forEach(function (oi) {
-              var dp = dotIdx[oi];
-              ctx.beginPath(); ctx.arc(dp[0], dp[1], hw, 0, Math.PI * 2);
+              var dp = dotIdx[oi].p;
+              ctx.beginPath(); ctx.arc(dp[0], dp[1], hwFor(dotIdx[oi].c), 0, Math.PI * 2);
               ctx.fillStyle = '#3f9d55'; ctx.fill();
             });
           } catch (eDk) {}
@@ -722,6 +771,13 @@
             if (gIdx < gPath.length) {
               var hp = gPath[gIdx].p;
               if (window.__guideSrc === 'shater') {
+                /* حلقة إرشاد ناعمة حوالين السهم لو الطفل لمس برّه المجرى */
+                if (_outFlashUntil > Date.now()) {
+                  ctx.save();
+                  ctx.beginPath(); ctx.arc(hp[0], hp[1], Math.max(14, S * 0.055), 0, Math.PI * 2);
+                  ctx.strokeStyle = 'rgba(31,184,76,0.55)'; ctx.lineWidth = 3; ctx.stroke();
+                  ctx.restore();
+                }
                 var pa = gPath[gIdx > 0 ? gIdx - 1 : 0].p, pb = gPath[gIdx > 0 ? gIdx : Math.min(1, gPath.length - 1)].p;
                 var ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
                 if (!isFinite(ang)) ang = 0;
@@ -755,7 +811,8 @@
           var totalC = Object.keys(lastOf).length;
           /* سحبة واحدة تخلّص: آخر ٨٪ من المسار كفاية */
           var _nearEnd = gIdx >= (gPath.length - Math.max(2, Math.round(gPath.length * 0.08)));
-          if ((doneC >= totalC || _nearEnd) && !won) { try { finishLetter(); } catch (eFl) {} }
+          /* v1041: الحرف ما يخلصش غير لما كل الضربات تخلص (doneC == totalC). */
+          if (doneC >= totalC && _nearEnd && !won) { try { finishLetter(); } catch (eFl) {} }
         }
       } catch (ePc) {}
       try { cv.setAttribute('data-progress', String(pct)); cv.setAttribute('data-stroke', String(si)); } catch (e) {}
@@ -796,6 +853,8 @@
       haptic([25, 40, 25]);
       draw();
       try { wrap.classList.add('gt-won'); } catch (e) {}
+      /* v1046: البوّابة بتتحسب من حالة الكارت فورًا — مش مستنية كليب المدح */
+      try { if (typeof opts.onWon === 'function') opts.onWon(); } catch (eWn) {}
       try { if (window.App && App.confetti) App.confetti(24); } catch (e1) {}
       /* مفيش نجمة هنا: النجمة مصدرها الوحيد awardDone عند نهاية الدرس.
          السطر ده كان بيدي +١ مع الكتابة، فدرس الحرف الكامل كان بيدي +٢. */
@@ -865,13 +924,40 @@
       if (won) return;
       e.preventDefault();
       var p = pos(e);
-      try { inkPts.push(null); inkPts.push([p[0], p[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.down++; window.__touch.pts = inkPts.length; try { draw(); } catch (eDr0) {} } catch (eIP) {}
       downAt = Date.now(); downPt = p; travelled = 0; dotPending = false;
       _lastGuideP = p;
+      _prevGuideP = null;
       ensureGuideFor(gch);
       try { resetTrail(); } catch (eRT) {}
       _raw = [[p[0], p[1]]]; _lastAdvPt = null; _rawSi = si;
       lastDown = [Math.round(p[0]), Math.round(p[1])];
+
+      /* v1048: مسار شاطر — ممنوع البدء برّه المجرى.
+         الإصبع لازم يلمس جوّه المجرى عند السهم الأخضر عشان يبدأ يكتب. */
+      if (window.__guideSrc === 'shater' && gPath && gPath.length) {
+        var _st0 = gStrokes[curStroke];
+        var _hp0 = gPath[Math.min(gIdx, gPath.length - 1)].p;
+        var _dHandle = Math.hypot(p[0] - _hp0[0], p[1] - _hp0[1]);
+        var _startTol = _st0 ? grooveTol(_st0.c, 1.35) : Math.max(12, S * 0.055);
+        var _insideStart = (_dHandle <= _startTol) || (isInsideCurrentGroove(p, 1.15) && _dHandle <= _startTol * 1.45);
+        if (_insideStart) {
+          _inGroove = true;
+          _prevGuideP = p;
+          try { inkPts.push(null); inkPts.push([p[0], p[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.down++; window.__touch.pts = inkPts.length; } catch (eIP0) {}
+          guideStep(p);
+          try { draw(); } catch (eDr0) {}
+        } else {
+          _inGroove = false;
+          _outFlashUntil = Date.now() + 450;
+          try { window.__outOfGrooveCount = (window.__outOfGrooveCount || 0) + 1; } catch (eOG0) {}
+          try { draw(); } catch (eDrOut) {}
+          setTimeout(function () { try { draw(); } catch (eDrOut2) {} }, 470);
+          return;
+        }
+      } else {
+        try { inkPts.push(null); inkPts.push([p[0], p[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.down++; window.__touch.pts = inkPts.length; try { draw(); } catch (eDr0) {} } catch (eIP) {}
+      }
+
       var st = strokes[si];
       /* v993: لو si عدّى آخر شوط، st.pts[idx] بيبقى undefined وده كان بيرمي
          TypeError في الكونسول مع أول دوسة بعد اكتمال الحرف */
@@ -886,28 +972,44 @@
         grab = true; lastPt = p;
         if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
       } else {
-        /* الطفل بيدوس في نص العمود مش على الهمزة: بنلقط أقرب نقطة على المسار
-           (على ١٤٤٠ كانت الدوسة في النص بتسيب التقدّم صفر خالص) */
         var _snapped = false;
-        if (window.__guideSrc === 'shater' && gPath && gPath.length) {
-          var _bt = tolGrab(st) * 1.15, _bi = -1, _bd = 1e9;
-          for (var _gi = Math.max(0, gIdx); _gi < gPath.length; _gi++) {
-            var _gp = gPath[_gi].p, _gd = Math.hypot(_gp[0] - p[0], _gp[1] - p[1]);
-            if (_gd < _bd) { _bd = _gd; _bi = _gi; }
-          }
-          /* الدوسة ما تقفزش على المسار — كانت بتوصل ٩٩٪ من غير سحبة */
-          if (_bi >= 0 && _bd <= _bt) { gIdx = Math.min(_bi, gIdx + 3); _snapped = true; grab = true; lastPt = p; }
+        if (window.__guideSrc === 'shater' && _inGroove && gPath && gPath.length) {
+          _snapped = true; grab = true; lastPt = p;
         }
-        if (!_snapped) sayHint();
+        if (!_snapped && window.__guideSrc !== 'shater') sayHint();
       }
     }
 
     function move(e) {
-      try { var _r0 = pos(e); if (_r0 && _raw.length < 600) _raw.push([_r0[0], _r0[1]]); } catch (eR0) {}
       if (won) return;
-      try { var _mp = pos(e); inkPts.push([_mp[0], _mp[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.move++; window.__touch.pts = inkPts.length;
+      try { var _r0 = pos(e); if (_r0 && _raw.length < 600) _raw.push([_r0[0], _r0[1]]); } catch (eR0) {}
+      /* v1048: في وضع المجرى — ممنوع الكتابة أو التقدّم برّه المجرى نهائيًا */
+      if (window.__guideSrc === 'shater' && gPath && gPath.length) {
+        e.preventDefault();
+        if (!_inGroove) return;
+        var _mp = pos(e);
+        if (!isInsideCurrentGroove(_mp, 1.25)) {
+          _inGroove = false;
+          _prevGuideP = null;
+          grab = false;
+          _outFlashUntil = Date.now() + 450;
+          try { window.__outOfGrooveCount = (window.__outOfGrooveCount || 0) + 1; } catch (eOG1) {}
+          try { draw(); } catch (eDr1) {}
+          setTimeout(function () { try { draw(); } catch (eDr2) {} }, 470);
+          return;
+        }
+        try {
+          inkPts.push([_mp[0], _mp[1]]);
+          window.__touch = window.__touch || {down:0,move:0,up:0,pts:0};
+          window.__touch.move++; window.__touch.pts = inkPts.length;
+          guideStep(_mp);
+          if (Date.now() - moveT > 16) { moveT = Date.now(); try { draw(); } catch (eDr) {} }
+        } catch (eIP2) {}
+        return;
+      }
+      try { var _mp0 = pos(e); inkPts.push([_mp0[0], _mp0[1]]); window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.move++; window.__touch.pts = inkPts.length;
         /* السحب الموجّه: النقطة بتتقدم على مسارها بالترتيب */
-        var _moved = guideStep(_mp);
+        var _moved = guideStep(_mp0);
         if (Date.now() - moveT > 16) { moveT = Date.now(); try { draw(); } catch (eDr) {} }
       } catch (eIP2) {}
       if (dotPending) {
@@ -941,10 +1043,12 @@
 
     function up(e) {
       if (e && e.preventDefault) e.preventDefault();
+      _inGroove = false;
+      _prevGuideP = null;
       try { window.__touch = window.__touch || {down:0,move:0,up:0,pts:0}; window.__touch.up++; } catch (eTU) {}
-      /* الحكم: قناع الحرف اللي الطفل شايفه. ترتيب الضربات مش بوابة. */
+      /* في وضع مسار شاطر: المجرى هو المصدر الوحيد — ممنوع تجاوز المجرى بـscoreMask */
       try {
-        if (window.TraceInk && glyphMask && inkPts.length > 6) {
+        if (window.__guideSrc !== 'shater' && window.TraceInk && glyphMask && inkPts.length > 6) {
           var _v = TraceInk.scoreMask(glyphMask, inkPts);
           window.__inkDbg = Object.assign(window.__inkDbg || {}, { pts: inkPts.length, sample: inkPts.slice(0, 4), v: _v });
           window.__inkVerdict = _v;
@@ -991,7 +1095,16 @@
     cv.addEventListener('pointerup', up, { passive: false });
     cv.addEventListener('pointercancel', up, { passive: false });
 
-    try { if (window.ResizeObserver) { var _ro = new ResizeObserver(fit); _ro.observe(stage); _ro.observe(wrap); } } catch (eR) {}
+    try {
+      if (window.ResizeObserver) {
+        var _roRaf = 0;
+        var _ro = new ResizeObserver(function () {
+          if (_roRaf) return;
+          _roRaf = requestAnimationFrame(function () { _roRaf = 0; fit(); });
+        });
+        _ro.observe(stage); _ro.observe(wrap);
+      }
+    } catch (eR) {}
     /* قياس تاني بعد ما اللّيأوت يستقر — أول قياس بييجي والكارت لسه مش متقاس */
     try { requestAnimationFrame(function () { fit(); requestAnimationFrame(fit); }); } catch (eF) {}
     setTimeout(fit, 30); setTimeout(fit, 200);
@@ -1002,6 +1115,9 @@
     /* «امسح»: بينضّف اللوحة ويرجّع التقدّم لصفر ويقفل «التالي» تاني */
     wrap.__reset = function () {
       try { won = false; grab = false; si = 0; idx = 0; hinted = false; dotPending = false; lastPt = null; } catch (e0) {}
+      /* v1045: حالة مسار شاطر لازم تتصفّر كمان — قبل كده كانت gIdx بتفضل في الآخر،
+         فالكارت بيرجع مرسوم والخطوة بتفتح محلولة بعد «ابدأ من جديد» */
+      try { gIdx = 0; curStroke = 0; gPassed = []; _inGroove = false; _outFlashUntil = 0; _prevGuideP = null; _guideStroke = -1; _lastGuideP = null; inkPts = []; resetTrail(); publishIdx(); } catch (e0b) {}
       try { ctx.clearRect(0, 0, cv.width, cv.height); } catch (e1) {}
       try { wrap.classList.remove('gt-won'); } catch (e2) {}
       try { head.textContent = opts.title || 'علّم الحرف بإيدك'; } catch (e3) {}

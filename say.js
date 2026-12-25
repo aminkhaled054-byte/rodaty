@@ -15,13 +15,17 @@
 
   /* يسكّت كل حاجة شغّالة: النطق الآلي + أي عنصر صوت + أصوات التطبيق */
   function stopAll() {
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e0) {}
-    try {
-      var els = document.querySelectorAll('audio,video');
-      for (var i = 0; i < els.length; i++) { try { els[i].pause(); els[i].currentTime = 0; } catch (e1) {} }
-    } catch (e2) {}
+    if (window.AudioBus && AudioBus.stopAll) {
+      try { AudioBus.stopAll(); } catch (eAB) {}
+    } else {
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e0) {}
+      try {
+        var els = document.querySelectorAll('audio,video');
+        for (var i = 0; i < els.length; i++) { try { els[i].pause(); els[i].currentTime = 0; } catch (e1) {} }
+      } catch (e2) {}
+      try { if (window.Sound && Sound.stopAll) Sound.stopAll(); } catch (e4) {}
+    }
     if (currentEl) { try { currentEl.pause(); currentEl.currentTime = 0; } catch (e3) {} }
-    try { if (window.Sound && Sound.stopAll) Sound.stopAll(); } catch (e4) {}
   }
 
   /* نداء واحد: بنسكّت الأول، وبنرفض أي نداء جاي في خلال ٤٠٠ مللي من غير دوسة */

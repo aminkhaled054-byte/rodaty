@@ -18,10 +18,14 @@
   function stopAll() {
     token++;
     active = null;
-    try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
-    try { if (window.Sound && Sound.stop) Sound.stop(); } catch (e) {}
-    var as = document.querySelectorAll('audio');
-    for (var i = 0; i < as.length; i++) { try { as[i].pause(); as[i].currentTime = 0; } catch (e) {} }
+    if (window.AudioBus && AudioBus.stopAll) {
+      try { AudioBus.stopAll(); } catch (eAB) {}
+    } else {
+      try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
+      try { if (window.Sound && Sound.stop) Sound.stop(); } catch (e) {}
+      var as = document.querySelectorAll('audio');
+      for (var i = 0; i < as.length; i++) { try { as[i].pause(); as[i].currentTime = 0; } catch (e) {} }
+    }
     hideAll();
   }
 

@@ -347,11 +347,17 @@ const Mic = (function () {
 })();
 window.Mic = Mic;
 
-/* تسخين أول ما شاشة الدرس تفتح — مش عند الضغط */
+/* تسخين أول ما شاشة الدرس تفتح — مش عند الضغط.
+   v1040: بس لو الإذن مسموح خلاص. طلب من غير دوسة بيرفضه كروم فورًا،
+   وكان بيتزاحم مع طلبين تانيين فبيخلي الواجهة تقول «مش مسموح» من غير ما تسأل أصلًا. */
 try {
   var warmIfLesson = function () {
     try {
-      if ((location.hash || '').indexOf('#/dars/') === 0 && window.Mic && window.Mic.warm) window.Mic.warm();
+      if ((location.hash || '').indexOf('#/dars/') !== 0 || !window.Mic || !window.Mic.warm) return;
+      if (!(navigator.permissions && navigator.permissions.query)) return;
+      navigator.permissions.query({ name: 'microphone' }).then(function (st) {
+        if (st && st.state === 'granted') { try { window.Mic.warm(); } catch (eW2) {} }
+      }).catch(function () {});
     } catch (eL1) {}
   };
   window.addEventListener('hashchange', warmIfLesson);

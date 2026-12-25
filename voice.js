@@ -11,6 +11,17 @@ const Voice = (function () {
   var index = null;
   var loading = null;
   var current = null;
+  var _playToken = 0;
+  var _seqToken = 0;
+  var _seqTimers = [];
+  function clearSeqTimers() {
+    for (var i = 0; i < _seqTimers.length; i++) { try { clearTimeout(_seqTimers[i]); } catch (e) {} }
+    _seqTimers = [];
+  }
+  function cancelSeq() {
+    _seqToken++;
+    clearSeqTimers();
+  }
   var KEY = {
     'ا': 'alef', 'ب': 'ba', 'ت': 'ta', 'ث': 'tha', 'ج': 'jeem', 'ح': 'hha', 'خ': 'kha',
     'د': 'dal', 'ذ': 'thal', 'ر': 'ra', 'ز': 'zay', 'س': 'seen', 'ش': 'sheen', 'ص': 'sad',
@@ -127,13 +138,19 @@ const Voice = (function () {
         Voice.seq(plan, { onEnd: _fire });
         return;
       }
-      if (Voice.play) { Voice.play('ui-wrong2', { onEnd: _fire }); setTimeout(_fire, 4000); return; }
+      if (Voice.play) {
+        Voice.play('ui-wrong2', { onEnd: _fire });
+        if (window.AudioBus && AudioBus.schedule) AudioBus.schedule(_fire, 4000);
+        else setTimeout(_fire, 4000);
+        return;
+      }
     } catch (e) {}
     return null;
   };
 
   function play(key, opts) {
     opts = opts || {};
+    if (!opts._fromSeq) cancelSeq();
     try {
       if (_lastStart.key === key && _lastStart.audio && !_lastStart.audio.paused &&
           (performance.now() - _lastStart.t) < 500) {
@@ -142,18 +159,26 @@ const Voice = (function () {
       }
     } catch (eD) {}
     if (window.Sound && !Sound.isEnabled()) { if (opts.onEnd) opts.onEnd(); return Promise.resolve(false); }
+    var myPlay = ++_playToken;
     return loadIndex().then(function (ix) {
+      if (myPlay !== _playToken) {
+        if (opts.onEnd && !opts._skipOnAbort) opts.onEnd();
+        return false;
+      }
       if (!ix[key]) { if (!opts.silent) notReady(); if (opts.onEnd) opts.onEnd(); return false; }
       return new Promise(function (res) {
         var done = false;
-        function finish(ok) {
+        function finish(ok, aborted) {
           if (done) return;
           done = true;
-          if (opts.onEnd) opts.onEnd();
+          if (current === a && (aborted || ok !== undefined)) {
+            if (current && current.paused) current = null;
+          }
+          if (opts.onEnd && !(aborted && opts._skipOnAbort)) opts.onEnd();
           res(ok);
         }
         try {
-          stop();
+          stopCurrentOnly();
           /* نفس العنصر يتعاد استخدامه لو الكليب متحمّل قبل كده (warm) */
           var a = warmCache[key] || new Audio(clipURL(key));
           a.preload = 'auto';
@@ -161,16 +186,26 @@ const Voice = (function () {
           current = a;
           try { window.__voiceAudio = a; } catch (e) {}
           a.addEventListener('playing', function () {
+            if (myPlay !== _playToken) { try { a.pause(); a.currentTime = 0; } catch (eP0) {} return; }
             if (window.__avLog) window.__avLog.push({ ev: 'playing', key: key, t: Math.round(performance.now()*10)/10, ct: Math.round(a.currentTime*1000)/1000 });
             if (opts.onStart) { try { opts.onStart(a); } catch (e) {} }
           }, { once: true });
-          a.onended = function () { finish(true); };
-          a.onerror = function () { if (!opts.silent) notReady(); finish(false); };
+          a.onended = function () { finish(true, myPlay !== _playToken); };
+          a.onerror = function () {
+            var ab = (myPlay !== _playToken);
+            if (!ab && !opts.silent) notReady();
+            finish(false, ab);
+          };
           try { _lastStart = { key: key, t: performance.now(), audio: a }; } catch (eLS) {}
           var pr = a.play();
-          /* لو التشغيل اتقطع (AbortError من stop() بتاع كليب تاني) السلسلة تكمّل مش تقف */
-          if (pr && pr.catch) pr.catch(function () { finish(false); });
-        } catch (e) { finish(false); }
+          /* لو التشغيل اتقطع (AbortError من stop() أو كليب جديد) ما يكملش التسلسل القديم فوق الجديد */
+          if (pr && pr.catch) {
+            pr.catch(function (err) {
+              var ab = (myPlay !== _playToken) || (err && err.name === 'AbortError');
+              finish(false, ab);
+            });
+          }
+        } catch (e) { finish(false, myPlay !== _playToken); }
       });
     });
   }
@@ -194,8 +229,23 @@ const Voice = (function () {
     });
   }
 
+  function stopCurrentOnly() {
+    if (current) {
+      var prev = current;
+      current = null;
+      try { prev.onended = null; prev.onerror = null; prev.pause(); prev.currentTime = 0; } catch (e) {}
+    }
+  }
+
   function stop() {
-    if (current) { try { current.pause(); current.currentTime = 0; } catch (e) {} current = null; }
+    _playToken++;
+    cancelSeq();
+    stopCurrentOnly();
+    _lastStart = { key: '', t: 0, audio: null };
+  }
+
+  if (window.AudioBus && AudioBus.onStop) {
+    AudioBus.onStop(stop);
   }
 
   /* زرار 🔊: يختفي لو الكليب مش موجود */
@@ -219,34 +269,52 @@ const Voice = (function () {
 
   /* تشغيل كليب ورا كليب (جملة = كليبين/تلاتة مسجّلين) */
   function seq(keys, opts) {
+    cancelSeq();
+    var mySeq = _seqToken;
     var list = (keys || []).filter(Boolean);
     if (!list.length) { if (opts && opts.onEnd) opts.onEnd(); return; }
     loadIndex().then(function (ix) {
+      if (mySeq !== _seqToken) return;
       var playable = list.filter(function (k) { return ix[k]; });
       if (!playable.length) { if (opts && opts.onEnd) opts.onEnd(); return; }
       var i = 0;
       /* حارس لكل كليب: لو ended ماجاش (فشل تحميل/المتصفح وقف)، نكمّل بعد
-         مدة الكليب الفعلية + ١.٥ ثانية — مش برقم ثابت للتسلسل كله. */
+         مدة الكليب الفعلية + ١.٥ ثانية — وبنلغيه فورًا لو التسلسل اتقطع أو الشاشة اتغيّرت. */
       function next() {
+        if (mySeq !== _seqToken) return;
         if (i >= playable.length) { if (opts && opts.onEnd) opts.onEnd(); return; }
         var key = playable[i++];
         var moved = false;
         var timer = null;
-        var go = function () { if (moved) return; moved = true; if (timer) clearTimeout(timer); next(); };
+        var go = function () {
+          if (moved || mySeq !== _seqToken) return;
+          moved = true;
+          if (timer) clearTimeout(timer);
+          next();
+        };
         /* حارس ابتدائي لو الكليب مبدأش أصلًا (تحميل معلّق): ٨ ثواني وبعدها نكمّل */
         timer = setTimeout(go, 8000);
+        _seqTimers.push(timer);
         var o2 = {
+          _fromSeq: true,
+          _skipOnAbort: true,
           onEnd: go,
           onStart: function (a) {
+            if (mySeq !== _seqToken) return;
             var ms = (a && isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 4000) + 1500;
             if (timer) clearTimeout(timer);
             timer = setTimeout(go, ms);
+            _seqTimers.push(timer);
           }
         };
         /* ٢٢٠ مللي سكوت بين كل كليبين — طفل ٤ سنين محتاج لحظة يهضم فيها */
         var gap = (i > 1) ? 220 : 0;
-        if (gap) setTimeout(function () { if (!moved) play(key, o2); }, gap);
-        else play(key, o2);
+        if (gap) {
+          var gt = setTimeout(function () { if (!moved && mySeq === _seqToken) play(key, o2); }, gap);
+          _seqTimers.push(gt);
+        } else {
+          play(key, o2);
+        }
       }
       next();
     });
@@ -260,8 +328,8 @@ const Voice = (function () {
     return k ? 'letter-' + k : null;
   }
 
-  /* مفتاح كلمة: من غير تشكيل */
-  function wordKey(w) { return 'word-' + String(w || '').replace(/[\u064B-\u0652\u0670]/g, ''); }
+  /* مفتاح كلمة: من غير تشكيل أو تطويل أو مسافات زايدة */
+  function wordKey(w) { return 'word-' + String(w || '').trim().replace(/[\u0640\u064B-\u065F\u0670]/g, ''); }
 
   /* أول مفتاح موجود فعلاً من قايمة مرتّبة (المسجّل القديم الأول، المولّد بعده) */
   function pick(keys) {

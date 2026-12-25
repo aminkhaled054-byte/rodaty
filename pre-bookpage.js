@@ -122,8 +122,35 @@
     tryImg(pic, _list, 0);
     c.appendChild(pic);
 
+    /* الكلمة الحقيقية للدرس: من build.word أو LETTER_WORDS أو بلوك «كلمة الدرس» بدل اسم الحرف */
+    function lessonWord(lesson) {
+      try {
+        if (lesson && lesson.game && lesson.game.build && lesson.game.build.word) {
+          var bw = String(lesson.game.build.word).trim();
+          if (bw) return bw;
+        }
+      } catch (eLW1) {}
+      try {
+        var blks = (lesson && lesson.blocks) || [];
+        for (var bi = 0; bi < blks.length; bi++) {
+          var bm = blks[bi] && blks[bi].t === 'p' ? /كلمة الدرس:\s*(.+)$/.exec(String(blks[bi].x || '')) : null;
+          if (bm && bm[1]) return bm[1].trim();
+        }
+      } catch (eLW2) {}
+      try {
+        var lw = window.LETTER_WORDS || {};
+        if (lesson && lesson.id && Array.isArray(lw[lesson.id]) && lw[lesson.id][0]) return String(lw[lesson.id][0]).trim();
+        var ch = String((lesson && lesson.letter) || '').trim();
+        var bare = ch.replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627');
+        var ent = lw[ch] || lw[bare];
+        if (ent && ent.w) return String(ent.w).trim();
+      } catch (eLW3) {}
+      return pbPlainTitle(lesson && lesson.title).replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
+    }
+
     var word = document.createElement('div');
-    word.textContent = pbPlainTitle(ls.title).replace(/^(حرف|رقم|لون|شكل)\s*/, '');
+    word.className = 'wp-word';
+    word.textContent = lessonWord(ls);
     word.style.cssText = 'font-size:40px;font-weight:900;text-align:center;color:#3B3226;line-height:1.2';
     c.appendChild(word);
 
@@ -132,70 +159,122 @@
     hint.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B;text-align:center;margin-top:4px';
     c.appendChild(hint);
 
-    /* الكارت ده مالوش زرار خالص: الصوت بينطق لوحده والخطوة بتتفتح على نهايته */
-    armWord(c, ls);
+    /* الكارت ده مالوش زرار زيادة: الصوت بينطق لوحده والخطوة بتتفتح على نهايته، ولمسة تعيده */
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', function () { try { if (c.__sayAgain) c.__sayAgain(); } catch (eSA) {} });
+    armWord(c, ls, lessonWord(ls));
     return c;
   }
 
-  /* خطوة ٢ «شوف الكلمة وقولها»: كانت بتتفتح بمؤقت ٤٥٠ms (خطوة مفيهاش زرار)
-     فالطفل كان حاسس إنها مقفولة ومحتاجة دوسة. دلوقتي بننطق الكلمة أول ما الخطوة
-     تبان، والخطوة بتكمّل على نهاية الصوت — وحارس ٨ ثواني لو الصوت وقع أو مفيش
-     كليب، فمافيش خطوة تقفل على الطفل. */
-  function armWord(c, ls) {
+  /* خطوة ٢ «شوف الكلمة وقولها»: كانت بتقع في صمت على كل دروس KG1 لأنها بتدوّر
+     باسم الحرف بدل كلمة الدرس/word_key، ومؤقّتها كان بيكمّل بعد مغادرة الخطوة.
+     دلوقتي بتختار كليب الكلمة الفعلي (word_key / id-word / word-<الكلمة> / letter-*)
+     وبتلتزم بدورة __dispose و __resume زي steps.js (v1047). */
+  function armWord(c, ls, displayWord) {
     var wrap = document.querySelector('.steps');
     if (!wrap || !wrap.__complete || c.__armed) return;
     c.__armed = true;
     try { c.dataset.noAuto = '1'; } catch (eNA) {}   /* مفيش إتمام تلقائي بعد ٤٥٠ms */
-    var fired = false, guard = null, spoke = false;
+    var fired = false, guard = null, noClipT = null, spoke = false, runTok = 0;
     /* تشخيص للقياس من برّه: window.__word — بيقول إيه اللي حصل في الخطوة دي */
-    var _w = window.__word = { armed: 1, spoke: 0, done: 0, why: '', idx: -1, visible: false, voice: !!window.Voice, keys: '' };
-    /* الفهرس جوّه الـwrap بتاع الدرس — مش في الصفحة كلها: لو فيه أكتر من حاوية
-       خطوات، الرقم يطلع برّه المدى و__complete بيرجع من غير ما يفتح حاجة. */
+    var _w = window.__word = { armed: 1, spoke: 0, done: 0, why: '', idx: -1, visible: false, voice: !!window.Voice, keys: '', word: displayWord || '' };
     function idx() { return [].slice.call(wrap.querySelectorAll('.step-card')).indexOf(c); }
-    function finish(why) {
-      if (fired) return;
-      fired = true;
+    function clearTimers() {
       if (guard) { clearTimeout(guard); guard = null; }
+      if (noClipT) { clearTimeout(noClipT); noClipT = null; }
+    }
+    function finish(why, myTok) {
+      if (fired) return;
+      if (myTok != null && myTok !== runTok) return;
+      fired = true;
+      clearTimers();
       var i = idx();
       _w.done = 1; _w.why = why; _w.idx = i;
       try { if (i >= 0 && wrap.__complete) wrap.__complete(i, true); } catch (e) {}
       try { console.log('word_done', ls.id, why); } catch (e2) {}
     }
     function keys() {
-      var w = pbPlainTitle(ls.title).replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
+      var titleBare = pbPlainTitle(ls.title).replace(/^(حرف|رقم|لون|شكل)\s*/, '').trim();
+      var w = String(displayWord || titleBare || '').trim();
       var AR = '٠١٢٣٤٥٦٧٨٩', n = -1;
-      if (w.length === 1 && AR.indexOf(w) >= 0) n = AR.indexOf(w);
+      if (titleBare.length === 1 && AR.indexOf(titleBare) >= 0) n = AR.indexOf(titleBare);
       var out = [];
+      /* ١) كليب الكلمة المخصص في المنهج (ar-kg1-w01..28 أو pre-*-word) */
+      try { if (ls.game && ls.game.build && ls.game.build.word_key) out.push(ls.game.build.word_key); } catch (eWK1) {}
+      out.push(ls.id + '-word', 'dars-' + ls.id + '-word');
+      /* ٢) الأرقام */
       if (n > 0 && window.numKey) out.push(window.numKey(n));
-      if (window.Voice) out.push(Voice.wordKey(w));
-      out.push(ls.id + '-word', 'dars-' + ls.id + '-word', ls.id);
-      return out.filter(Boolean);
+      if (n > 0) out.push('ar-num-l' + ('0' + n).slice(-2));
+      /* ٣) كليب الكلمة من فهرس الصوت (word-أسد، word-بطة...) */
+      if (window.Voice && Voice.wordKey) {
+        if (w) out.push(Voice.wordKey(w));
+        if (titleBare && titleBare !== w) out.push(Voice.wordKey(titleBare));
+      }
+      /* ٤) كليب الدرس العام أو الحرف (للحروف الإضافية ٣٠–٣٣ اللي مالهاش word-* منفصل) */
+      out.push(ls.id);
+      try { if (ls.letter && window.Voice && Voice.letterKey) out.push(Voice.letterKey(ls.letter)); } catch (eLK) {}
+      return out.filter(function (x, i, arr) { return x && arr.indexOf(x) === i; });
     }
-    function playWord(onEnd) {
-      var end = function () { try { onEnd && onEnd(); } catch (e) {} };
+    function playWord(myTok, onEnd) {
+      var end = function () { if (myTok === runTok) { try { onEnd && onEnd(); } catch (e) {} } };
       if (!window.Voice) { end(); return; }
-      Voice.loadIndex().then(function () { return Voice.pick(keys()); }).then(function (k) {
+      Voice.loadIndex().then(function () {
+        if (myTok !== runTok) return null;
+        return Voice.pick(keys());
+      }).then(function (k) {
+        if (myTok !== runTok) return;
         try { _w.keys = String(k || 'none'); } catch (eK) {}
-        if (!k) { setTimeout(end, 2400); return; }   /* مفيش كليب: وقت يتفرّج على الصورة */
-        var p = Voice.play(k, { onEnd: end });
-        if (p && p.catch) p.catch(end);
-      }).catch(end);
+        if (!k) {
+          noClipT = setTimeout(end, 2400);
+          return;
+        }
+        var p = Voice.play(k, { _skipOnAbort: true, onEnd: end });
+        if (p && p.catch) p.catch(function () {});
+      }).catch(function () {});
     }
-    function speak() {
-      _w.spoke = 1; _w.visible = true;
+    function speak(fromResume) {
       if (spoke || fired) return;
+      if (!document.body.contains(c)) return;
+      if (!fromResume && c.offsetParent === null) return;
       spoke = true;
-      if (!guard) guard = setTimeout(function () { finish('guard-8s'); }, 8000);
-      playWord(function () { finish('ended'); });
+      _w.spoke = 1; _w.visible = true;
+      var myTok = ++runTok;
+      clearTimers();
+      guard = setTimeout(function () { finish('guard-8s', myTok); }, 8000);
+      playWord(myTok, function () { finish('ended', myTok); });
     }
-    c.__sayAgain = function () { if (!fired) playWord(null); };
-    /* الكارت بيتفتح بزرار «التالي» جوّه steps.js (مش عن طريق __show)، فبنراقب
-       ظهوره: أول ما يبان بننطق الكلمة مرة واحدة. */
+    c.__sayAgain = function () {
+      var myTok = ++runTok;
+      clearTimers();
+      playWord(myTok, function () { if (!fired) finish('ended', myTok); });
+    };
+    c.__dispose = function () {
+      runTok++;
+      clearTimers();
+      if (watch) { clearInterval(watch); watch = null; }
+      if (!fired) spoke = false;
+    };
+    c.__resume = function () {
+      if (watch) { clearInterval(watch); watch = null; }
+      var stepDone = false;
+      try { var i = idx(); stepDone = !!(i >= 0 && wrap.__done && wrap.__done(i)); } catch (eDn) {}
+      if (!stepDone) { fired = false; spoke = false; _w.done = 0; }
+      if (!fired) speak(true);
+    };
+    /* مراقبة أول ظهور (لو الخطوة اتعرضت قبل __resume) وتتقفل فورًا مع مغادرة الصفحة */
     var ticks = 0;
     var watch = setInterval(function () {
-      if (fired || spoke || ++ticks > 1500) { clearInterval(watch); return; }
-      try { if (c.offsetParent !== null) { clearInterval(watch); speak(); } } catch (e) {}
+      if (!document.body.contains(c) || fired || spoke || ++ticks > 200) {
+        clearInterval(watch); watch = null; return;
+      }
+      try { if (c.offsetParent !== null) { clearInterval(watch); watch = null; speak(); } } catch (e) {}
     }, 120);
+    window.addEventListener('hashchange', function onHash() {
+      if (!document.body.contains(c)) {
+        window.removeEventListener('hashchange', onHash);
+        c.__dispose();
+      }
+    });
   }
 
   /* نجوم لكل خطوة + خطوة أخيرة فيها النجوم وزر الدرس الجاي */

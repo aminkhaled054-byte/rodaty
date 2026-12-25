@@ -41,8 +41,10 @@
     } catch (e) {}
   }
   function onFirst(e) {
-    /* أول تفاعل: نشغّل الترحيب، والدوسة نفسها على الشاشة بتعدّيها فورًا */
-    if (!audio) playWelcome();
+    /* أول تفاعل: لو الدوسة على شاشة البداية نفسها (ومش على زرار/درس تحتها ومفيش صوت تاني شغال) نشغّل الترحيب */
+    var onSplash = !!(e && e.target && el.contains && el.contains(e.target));
+    var otherPlaying = !!(window.AudioBus && AudioBus.playingCount && AudioBus.playingCount() > 0);
+    if (!done && onSplash && !audio && !otherPlaying) playWelcome();
     finish();
   }
   /* المدة من أول تحميل الصفحة، مش من لحظة تشغيل السكربت */

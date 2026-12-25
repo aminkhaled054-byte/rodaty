@@ -1498,8 +1498,10 @@ var App = (function () {
   function stopAllAudio() {
     /* مؤقتات الصوت المجدولة (زي guard الـ6 ثواني في playLetter) لازم تتلغي
        عند أي تنقّل — وإلا بترجع تشغّل كليب الدرس القديم على شاشة تانية. */
+    try { if (window.AudioBus && AudioBus.stopAll) AudioBus.stopAll(); } catch (eAB) {}
     try { if (window.clearAudioTimers) window.clearAudioTimers(); } catch (eT) {}
     try { if (window.HeroVoice && HeroVoice.stop) HeroVoice.stop(); } catch (e) {}
+    try { if (window.SuraAudio && SuraAudio.stop) SuraAudio.stop(); } catch (eSA) {}
     try { if (window.Voice && Voice.stop) Voice.stop(); } catch (e) {}
     try { if (window.Sound && Sound.stop) Sound.stop(); } catch (e) {}
     try {
@@ -1508,6 +1510,7 @@ var App = (function () {
     } catch (e) {}
   }
   window.__playingAudio = function () {
+    if (window.AudioBus && AudioBus.playingCount) return AudioBus.playingCount();
     var as = document.querySelectorAll('audio'), n = 0;
     for (var i = 0; i < as.length; i++) if (!as[i].paused && as[i].currentTime > 0) n++;
     return n;
@@ -1693,21 +1696,11 @@ var App = (function () {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol === 'file:') return;
     window.addEventListener('load', function () {
-      /* updateViaCache:'none' = المتصفح يسأل عن sw.js نفسه دايمًا، والإصلاح يوصل من أول فتحة */
+      /* updateViaCache:'none' = المتصفح يسأل عن sw.js نفسه دايمًا، والريلود منسّق من selfupdate.js فقط */
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
         try { reg.update(); } catch (e) {}
       }).catch(function () {});
     });
-    /* لو نسخة جديدة من الـ SW مسكت الصفحة وأحنا لسه في أول ثواني التحميل:
-       نعمل refresh واحد عشان المستخدم يشوف النسخة الجديدة من أول فتحة */
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (window.__rodatyReloaded) return;
-        if (performance.now() > 12000) return;
-        window.__rodatyReloaded = true;
-        location.reload();
-      });
-    }
   }
 
   function init() {
@@ -1836,81 +1829,5 @@ window.confetti = function (n) { App.confetti(n); };
 window.praise = window.praise || function () { return 'أحسنت!'; };
 
 document.addEventListener('DOMContentLoaded', App.init);
-
-/* ===== تحديث ذاتي: الجهاز ما يفضلش على نسخة قديمة =====
-   skipWaiting/clients.claim موجودين في sw.js؛ هنا الجزء اللي في الصفحة:
-   نتحقق كل دقيقة، ولما الـcontroller يتغيّر نعمل ريلود مرة واحدة —
-   بشرط ما نقطعش درس أو لعبة شغالة. */
-(function () {
-  if (!('serviceWorker' in navigator)) return;
-  var FLAG = 'hamza.sw.reloaded';
-  function busy() {
-    try {
-      var h = location.hash || '';
-      if (/^#\/dars\//.test(h)) return true;
-      if (document.querySelector('.cel-overlay')) return true;
-      if (document.querySelector('.mic-round.is-listening')) return true;
-      if (document.querySelector('.cel-fly')) return true;
-    } catch (e) {}
-    return false;
-  }
-  var AT = 'hamza.sw.reloadedAt';
-  function reloadOnce() {
-    if (busy()) { setTimeout(reloadOnce, 15000); return; }
-    try {
-      /* علامة زمنية مشتركة مع selfupdate.js: ريلود واحد كل ٣٠ ثانية بالكتير.
-         كان بيحصل ريلودين ورا بعض لأن visibilitychange بيمسح FLAG فالعلم بيرجع
-         يتفعّل تاني على نفس الـcontrollerchange. */
-      var last = +(sessionStorage.getItem(AT) || 0);
-      if (Date.now() - last < 30000) return;
-      sessionStorage.setItem(AT, String(Date.now()));
-      if (sessionStorage.getItem(FLAG) === '1') return;
-      sessionStorage.setItem(FLAG, '1');
-    } catch (e) {}
-    try { location.reload(); } catch (e2) {}
-  }
-  try { navigator.serviceWorker.addEventListener('controllerchange', reloadOnce); } catch (e3) {}
-  var reg = null;
-  try {
-    navigator.serviceWorker.ready.then(function (r) { reg = r; try { r.update(); } catch (e4) {} });
-  } catch (e5) {}
-  setInterval(function () { try { if (reg) reg.update(); } catch (e6) {} }, 60000);
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible') return;
-    try { if (reg) reg.update(); } catch (e7) {}
-    try { sessionStorage.removeItem(FLAG); } catch (e8) {}
-  });
-})();
-
-/* ---------- تحديث ذاتي ----------
-   الجهاز اللي عليه نسخة قديمة (اتشاف: آيفون لسه بيقول v732) بيلحق نفسه:
-   بنقارن النسخة اللي في الصفحة بـversion.json (no-store) — لو السيرفر أحدث،
-   نمسح الكاش القديم ونعيد التحميل مرة واحدة للنسخة دي. الحارس في localStorage
-   بيمنع أي لفّ لا نهائي لو السيرفر رجّع نفس الرقم تاني. */
-(function () {
-  try {
-    var meta = document.querySelector('meta[name="app-ver"]');
-    var mine = meta ? String(meta.content || '') : '';
-    if (!mine) return;
-    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        var srv = String((j && j.version) || '');
-        if (!srv || srv === mine) return;
-        var key = 'rodaty_selfheal_for', last = '';
-        try { last = localStorage.getItem(key) || ''; } catch (e) {}
-        if (last === srv) return;
-        try { localStorage.setItem(key, srv); } catch (e) {}
-        var done = function () { try { location.reload(); } catch (e) {} };
-        try {
-          if (window.caches && caches.keys) {
-            caches.keys().then(function (ks) {
-              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
-            }).then(done, done);
-            return;
-          }
-        } catch (e) {}
-        done();
-      }).catch(function () {});
-  } catch (e) {}
-})();
+/* التحديث الذاتي ومراقبة controllerchange موحّدين في selfupdate.js (v1048) —
+   ممنوع وجود مستمعين متكررين هنا أو مسح كاش السور الأوفلاين (rodaty-sura-audio). */

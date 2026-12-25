@@ -57,6 +57,14 @@
     restart.onclick = function (e) {
       e.preventDefault();
       try { if (window.Sound && Sound.sfx && Sound.sfx.tap) Sound.sfx.tap(); } catch (e1) {}
+      /* v1045: «ابدأ من جديد» لازم يصفّر كروت الخطوات كمان — كانت بطاقة الكتابة
+         بترجع مرسومة والخطوة مفتوحة، فالطفل بيكمل من غير ما يكتب */
+      try {
+        var _cards = document.querySelectorAll('.gt-card');
+        for (var _ci = 0; _ci < _cards.length; _ci++) { if (_cards[_ci].__reset) _cards[_ci].__reset(); }
+      } catch (eR1) {}
+      /* «ابدأ من جديد» = البوّابات تقفل تاني. النجوم المحفوظة برّه الحالة دي. */
+      try { for (var _di = 0; _di < done.length; _di++) done[_di] = false; unlockedOnce = []; } catch (eR2) {}
       show(0);            /* النجوم المحفوظة مش بتتمسح — هي للطفل مش للجلسة */
       try { window.scrollTo({ top: 0 }); } catch (e2) {}
     };
@@ -109,10 +117,38 @@
     /* القفل أحادي الاتجاه: أي خطوة اتفتحت مرة مابتتقفلش تاني في نفس الجولة.
        (كان الصوت اللي يفشل بعد الفتح بيرجّع «التالي» مقفول والطفل يتحبس.) */
     var unlockedOnce = [];
-    /* «التالي» مقفول فعليًا (disabled) لحد ما شرط الخطوة يتحقق */
+    /* v1046: حالة «التالي» دالة على حالة الكارت، مش تبديل بيتغلب فيه اللي بيجري أخيرًا.
+       خطوة الكتابة مفتوحة فقط لو الحرف اتكتب فعلًا في المحاولة الحالية:
+       data-progress = 100 والكارت شايل gt-won. أي حدث (احتفال متأخر، إعادة رسم،
+       restart) بينادي refresh، وrefresh بيسأل الحالة — فترتيب الأحداث مابقاش مهم. */
+    function cardGate(node) {
+      try {
+        if (!node || !node.querySelector) return null;
+        var cv = node.querySelector('.gt-canvas, .tp-canvas');
+        if (!cv) return null;
+        var card = node.querySelector('.gt-card') || cv;
+        var prog = +(cv.getAttribute('data-progress') || 0) || 0;
+        var won = false;
+        try { won = !!(card.classList && card.classList.contains('gt-won')); } catch (eW1) {}
+        return { prog: prog, won: won, ok: prog >= 100 && won };
+      } catch (eCg) { return null; }
+    }
+    function computeOk(i) {
+      var st = steps[i] || null;
+      var g = st ? cardGate(st.node) : null;
+      if (g) return g.ok;
+      var _isGame = !!(st && st.node && st.node.querySelector && st.node.querySelector('.fl-game'));
+      if (_isGame) { try { return !!document.querySelector('.fl-card.is-solved'); } catch (eG2) {} }
+      return !!(done[i] || unlockedOnce[i]);
+    }
+    window.__gateLog = window.__gateLog || [];
     function refresh() {
       if (done[cur]) unlockedOnce[cur] = true;
-      var ok = !!(done[cur] || unlockedOnce[cur]);
+      var ok = computeOk(cur);
+      try {
+        var _g = cardGate(steps[cur] && steps[cur].node);
+        if (window.__gateLog.length < 300) window.__gateLog.push({ t: Date.now(), i: cur, prog: _g ? _g.prog : null, won: _g ? _g.won : null, ok: ok, reason: _g ? 'card' : 'done' });
+      } catch (eGl) {}
       /* v942: خطوة اللعبة (آخر خطوة) مقفولة إلا لو اللعبة محلولة فعلاً في الجلسة دي.
          القفل بيتحسب وقت الرسم من حالة الـDOM — مش من علم قديم ولا من مسار سابق.
          كان الزرار بيفتح قبل الإجابة في مسار دخول مباشر/reload. */
@@ -204,12 +240,23 @@
       /* حصر الرقم: أي مناداة برقم أكبر من عدد الخطوات كانت بتخفي كل الكروت
          وتقفل «التالي» → شاشة فاضية والدرس بيقف (عيب على v640). */
       i = Math.max(0, Math.min(steps.length - 1, +i || 0));
+      /* v1047: أي خطوة بنسيبها بتقفل مؤقتاتها، واللي بندخلها بتصفّر حالتها.
+         كان مؤقت الكتابة (٣٠٠ms) شغّال والطفل في خطوة تانية. */
+      try {
+        var _leave = steps[cur];
+        if (_leave && _leave.node && _leave.node !== (steps[i] && steps[i].node) && _leave.node.__dispose) _leave.node.__dispose();
+      } catch (eLv) {}
+
       /* قناة صوت واحدة: أي صوت من الخطوة اللي فاتت بيتوقف قبل ما الجديدة تبدأ.
          بس مش لما نعيد رسم نفس الخطوة: الـre-render بعد ١٢٥٠ms كان بيقتل
          كليب الدرس وهو شغّال (مقيس: ٠٫٦٨ث من ٢٫٨٩ث = ٢٤٪). */
       var _sameStep = (i === cur);
       if (!_sameStep) { try { if (window.AudioBus) AudioBus.stopAll(); } catch (eAB) {} }
       cur = i;
+      try {
+        var _enter = steps[cur];
+        if (_enter && _enter.node && _enter.node.__resume) _enter.node.__resume();
+      } catch (eEn) {}
       unlockedOnce = [];   /* إعادة الضبط عند تغيير الخطوة بس */
       /* الخطوة اللي مش نشطة: تتشال من الشجرة الوظيفية — مش بس display:none.
          كل زرار/إنبت جوّاها بيتقفل (disabled + tabindex -1 + inert) عشان
@@ -310,10 +357,10 @@
         if (unlockedOnce[cur] || _solvedGame) { try { complete(cur); } catch (eU9) {} }
         else { refresh(); return; }
       }
-      /* صوت الانتقال — كان ساكت تمامًا */
-      try { if (window.Voice && Voice.has && Voice.has('ui-next')) Voice.play('ui-next'); } catch (eNX) {}
       try { wrap.__touched = true; } catch (eT) {}
       if (cur < steps.length - 1) { show(cur + 1); return; }
+      /* صوت الانتقال في نهاية الدرس بس — بين الخطوات كان بيتسابق مع صوت الخطوة الجديدة */
+      try { if (window.Voice && Voice.has && Voice.has('ui-next')) Voice.play('ui-next'); } catch (eNX) {}
       if (opts.onLast) opts.onLast();               /* آخر خطوة: الطفل هو اللي بيخلّص بنفسه */
     };
 
