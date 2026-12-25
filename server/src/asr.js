@@ -279,6 +279,21 @@ function remember(row) {
   } catch (e) {}
 }
 
+/* أعطال المحرك (وقوع/مهلة/انشغال) — عدّاد للساعة الأخيرة، عشان صاحب التطبيق
+   يعرف إن فيه مشكلة على السيرفر بدل ما الأطفال تفضل تعيد ومحدش حاسس. */
+const TECH_FAILS = [];
+function noteTechFail(kind) {
+  try {
+    TECH_FAILS.push({ at: Date.now(), kind: String(kind || 'engine') });
+    while (TECH_FAILS.length > 200) TECH_FAILS.shift();
+  } catch (e) {}
+}
+function techFails() {
+  const cut = Date.now() - 60 * 60 * 1000;
+  const list = TECH_FAILS.filter(f => f.at >= cut);
+  return { count: list.length, last: list.length ? list[list.length - 1] : null };
+}
+
 /* ---------- الـroute ---------- */
 function mountAsr(app) {
   const TIMEOUT = +(process.env.ASR_TIMEOUT_MS || 6000);
@@ -289,7 +304,9 @@ function mountAsr(app) {
   /* صحة المحرّك — الواجهة بتسأل مرة واحدة وتقرر: سيرفر ولا Web Speech */
   app.get('/api/asr/health', (req, res) => {
     const e = engine();
-    res.json({ enabled: e.enabled, engine: e.enabled ? 'whisper' : null });
+    const f = techFails();
+    res.json({ enabled: e.enabled, engine: e.enabled ? 'whisper' : null,
+      tech_fails_1h: f.count, tech_fail_last: f.last });
   });
 
   /* تشخيص: اللي whisper سمعه فعلاً — من غير أي صوت محفوظ */
@@ -374,7 +391,7 @@ function mountAsr(app) {
     if (!buf || buf.length < 800) { _log(400, { error: 'empty' }); return res.status(400).json({ ok: false, error: 'empty' }); }
     if (buf.length > MAX_BYTES) return res.status(413).json({ ok: false, error: 'too_long' });
     if (!isWav(buf)) { _log(415, { error: 'bad_audio' }); return res.status(415).json({ ok: false, error: 'bad_audio', why: 'wav only' }); }
-    if (!engine().enabled) { _log(200, { error: 'engine' }); return res.json({ ok: false, error: 'engine' }); }
+    if (!engine().enabled) { noteTechFail('engine_off'); _log(200, { error: 'engine' }); return res.json({ ok: false, error: 'engine' }); }
 
     /* ASR_PROMPT_V1: a silent / very quiet clip is "I can't hear you", not a wrong answer. */
     let pcmRms = 0, pcmZcr = 0, pcmPeak = 0, pcmOk = false;
@@ -437,7 +454,7 @@ function mountAsr(app) {
     const accept = Array.isArray(body.accept) ? body.accept.filter(x => typeof x === 'string') : [];
     const p = tmpFile('.wav');
     const t0 = Date.now();
-    try { fs.writeFileSync(p, buf); } catch (e1) { return res.json({ ok: false, error: 'engine' }); }
+    try { fs.writeFileSync(p, buf); } catch (e1) { noteTechFail('write'); return res.json({ ok: false, error: 'engine' }); }
     let out;
     const asrPrompt = (function () {
       const t = String(target || '').trim();
@@ -451,7 +468,19 @@ function mountAsr(app) {
       if (out && out.error === 'timeout') out = await runWhisperQueued(p, TIMEOUT, asrPrompt);
     } finally { try { fs.unlinkSync(p); } catch (e2) {} }
     const ms = Date.now() - t0;
-    if (out.error) { _log(200, { error: 'retry', why: out.error, ms: ms }); return res.json({ ok: false, error: 'retry', why: out.error, ms }); }
+    if (out.error) {
+      /* عطل المحرك مش إجابة غلط: قبل كده كان بيرجع retry، والطفل كان بيسمع
+         «قولها تاني بصوت أوضح» والمشكلة في السيرفر. دلوقتي الأعطال بتطلع
+         بكودها (engine/timeout/busy) عشان الشاشة تقول الحقيقة. */
+      const tech = (out.error === 'engine' || out.error === 'timeout' || out.error === 'busy');
+      if (tech) {
+        noteTechFail(out.error);
+        _log(200, { error: out.error, ms: ms });
+        return res.json({ ok: false, error: out.error, ms: ms });
+      }
+      _log(200, { error: 'retry', why: out.error, ms: ms });
+      return res.json({ ok: false, error: 'retry', why: out.error, ms });
+    }
     if (isHallucination(out.text || '')) {
       _log(200, { error: 'retry', why: 'hallucination', heard: String(out.text || '').slice(0, 60), ms: ms });
       return res.json({ ok: false, error: 'retry', why: 'hallucination', ms });
@@ -475,7 +504,10 @@ function mountAsr(app) {
         text = rest;
       }
     }
-    if (!text) { _log(200, { error: 'retry', why: 'empty', ms: ms }); return res.json({ ok: false, error: 'retry', why: 'empty', text: '', ms }); }
+    /* المحرك ردّ ومفيش نص: الطفل ما قالش حاجة (أو صوت بعيد). ده «مسمعتش»، مش «غلط»،
+       ومش «قولها تاني بصوت أوضح». no-speech بتخلي الشاشة تعيد المحاولة لوحدها بلطف
+       بعد ٧٠٠ms بدل ما تطلب من الطفل يدوس المايك تاني. */
+    if (!text) { _log(200, { error: 'no-speech', why: 'empty', ms: ms }); return res.json({ ok: false, error: 'no-speech', why: 'empty', text: '', ms }); }
     /* التكرار من البَفر: خد أول جزء بس */
     try { const d = dedupeRepeat(text); if (d.repeated) { text = d.text; } } catch (eDd) {}
     /* شك في التفريغ → retry، مش غلط */

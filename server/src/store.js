@@ -112,6 +112,9 @@ function memoryStore() {
       return true;
     },
     async childrenOfClass(classId) { return db.children.filter(c => c.class_id === classId); },
+    /* كل أطفال حضانة واحدة — كان بيتنادى في كود الإشعارات ومكانش موجود،
+       فالـtry/catch كان بيبلعه وإشعارات الواجب عمرها ما اتبعتت. */
+    async children(nurseryId) { return db.children.filter(c => c.nursery_id === nurseryId); },
     async child(id) { return db.children.find(c => c.id === id) || null; },
     async childByCode(code) { return db.children.find(c => c.code === code) || null; },
     /* ---------- اشتراكات إشعارات الواجب ---------- */
@@ -316,6 +319,7 @@ function pgStore(pool) {
         patch.level === undefined ? null : patch.level]).then(r => r[0] || null),
     deleteChild: (id) => q('delete from children where id=$1 returning id', [id]).then(r => r.length > 0),
     childrenOfClass: (classId) => q('select * from children where class_id=$1 order by name', [classId]),
+    children: (nurseryId) => q('select * from children where nursery_id=$1 order by name', [nurseryId]),
     child: (id) => q('select * from children where id=$1', [id]).then(r => r[0] || null),
     childByCode: (code) => q('select * from children where code=$1', [code]).then(r => r[0] || null),
     createChild: (row) => q('insert into children(nursery_id,class_id,name,level,code) values($1,$2,$3,$4,$5) returning *',

@@ -404,7 +404,24 @@ function mount(app, ctx) {
     });
   });
 
+  /* حد التسجيل: التسجيل بيفتح حساب + حضانة + اشتراك في طلب واحد، فمن غير حد أي سكربت
+     يقدر يعمل مئات الحضانات الوهمية. ٢٠ في الساعة من نفس الـIP (SIGNUP_MAX_PER_HOUR). */
+  const SIGNUP_TRIES = new Map();
+  const SIGNUP_MAX = +(process.env.SIGNUP_MAX_PER_HOUR || 20);
+  const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
+  function signupAllowed(ip) {
+    const now = Date.now();
+    const row = SIGNUP_TRIES.get(ip);
+    if (!row || now > row.until) { SIGNUP_TRIES.set(ip, { n: 1, until: now + SIGNUP_WINDOW_MS }); return true; }
+    if (row.n >= SIGNUP_MAX) return false;
+    row.n += 1;
+    return true;
+  }
+
   app.post('/api/signup', async (req, res) => {
+    if (!signupAllowed(String(req.ip || ''))) {
+      return res.status(429).json({ error: 'too_many_attempts', message: 'محاولات تسجيل كتير من الشبكة دي — استني شوية وجرّب تاني' });
+    }
     const b = req.body || {};
     const nurseryName = String(b.nursery || '').trim().slice(0, 80);
     const managerName = String(b.manager || '').trim().slice(0, 60);
