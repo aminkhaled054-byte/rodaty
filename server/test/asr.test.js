@@ -21,6 +21,25 @@ function wavBytes(n) {
   return Buffer.concat([h, data]);
 }
 
+/* موجة صوت حقيقية (٤٤٠ هرتز): بتعدّي بوابات السكوت في السيرفر.
+   قبل كده الاختبارات كانت بتبعت wav صامت، والسيرفر كان بيقف عند بوابة
+   السكوت ويرجّع silent قبل ما يوصل للمحرك أصلًا — يعني الاختبار كان
+   بيقول «بنغطي المحرك» وهو مش بيغطيه. */
+function toneWav(seconds) {
+  const n = Math.round(16000 * (seconds || 1));
+  const data = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i++) {
+    const v = Math.round(Math.sin(2 * Math.PI * 440 * i / 16000) * 0.5 * 32767);
+    data.writeInt16LE(v, i * 2);
+  }
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + data.length, 4); h.write('WAVE', 8);
+  h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(16000, 24); h.writeUInt32LE(32000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+  h.write('data', 36); h.writeUInt32LE(data.length, 40);
+  return Buffer.concat([h, data]);
+}
+
 /* محرّك مزيّف: سكربت بيطبع اللي في FAKE_WHISPER_OUT أو بيفشل أو بينام */
 function fakeEngine(body) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'asr-eng-'));
@@ -95,19 +114,19 @@ test('اسم الحرف لوحده مقبول — بس الاسم (مش أي ك�
 
 test('درس الحرف: الكلمة هي الهدف والحرف مقبول — «أسد» على هدف «أسد» + accept «أ»', async () => {
   const ctx = await boot('echo "أسد"');
-  const r = await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد', accept: ['أ'] });
+  const r = await ctx.post({ audio: toneWav().toString('base64'), target: 'أسد', accept: ['أ'] });
   assert.equal(r.json.ok, true);
   const ctx2 = await boot('echo "ألف"');
-  const r2 = await ctx2.post({ audio: wavBytes().toString('base64'), target: 'أسد', accept: ['أ'] });
+  const r2 = await ctx2.post({ audio: toneWav().toString('base64'), target: 'أسد', accept: ['أ'] });
   assert.equal(r2.json.ok, true);
   const ctx3 = await boot('echo "موز"');
-  const r3 = await ctx3.post({ audio: wavBytes().toString('base64'), target: 'أسد', accept: ['أ'] });
+  const r3 = await ctx3.post({ audio: toneWav().toString('base64'), target: 'أسد', accept: ['أ'] });
   assert.equal(r3.json.ok, false);
 });
 
 test('محرّك شغال: «أسد» → ok:true والنص والزمن بيرجعوا', async () => {
   const ctx = await boot('echo "أسد"');
-  const r = await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد' });
+  const r = await ctx.post({ audio: toneWav().toString('base64'), target: 'أسد' });
   assert.equal(r.status, 200);
   assert.equal(r.json.ok, true);
   assert.equal(r.json.text, 'أسد');
@@ -116,21 +135,21 @@ test('محرّك شغال: «أسد» → ok:true والنص والزمن بير
 
 test('محرّك قال كلمة تانية → ok:false (مفيش نجاح كدب)', async () => {
   const ctx = await boot('echo "موز"');
-  const r = await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد' });
+  const r = await ctx.post({ audio: toneWav().toString('base64'), target: 'أسد' });
   assert.equal(r.json.ok, false);
   assert.equal(r.json.text, 'موز');
 });
 
 test('محرّك ما سمعش → no-speech مش نجاح', async () => {
   const ctx = await boot('echo "[BLANK_AUDIO]"');
-  const r = await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد' });
+  const r = await ctx.post({ audio: toneWav().toString('base64'), target: 'أسد' });
   assert.equal(r.json.ok, false);
   assert.equal(r.json.error, 'no-speech');
 });
 
 test('محرّك بيفشل → engine، والـroute بيرجع 200 بعذر واضح', async () => {
   const ctx = await boot('exit 3');
-  const r = await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد' });
+  const r = await ctx.post({ audio: toneWav().toString('base64'), target: 'أسد' });
   assert.equal(r.status, 200);
   assert.equal(r.json.ok, false);
   assert.equal(r.json.error, 'engine');
@@ -139,7 +158,7 @@ test('محرّك بيفشل → engine، والـroute بيرجع 200 بعذر �
 test('محرّك بطيء → timeout (السقف ٢٠ ثانية، ومقيس هنا بـ٣٠٠ms)', async () => {
   process.env.ASR_TIMEOUT_MS = '300';
   const ctx = await boot('sleep 5');
-  const r = await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد' });
+  const r = await ctx.post({ audio: toneWav().toString('base64'), target: 'أسد' });
   delete process.env.ASR_TIMEOUT_MS;
   assert.equal(r.json.ok, false);
   assert.equal(r.json.error, 'timeout');
@@ -161,7 +180,7 @@ test('health بيقول المحرّك جاهز ولا لأ', async () => {
 
 test('آخر ٢٠ محاولة في الذاكرة: بترجع من /api/asr/recent ومن غير صوت', async () => {
   const ctx = await boot('echo "أسد"');
-  for (let i = 0; i < 3; i++) await ctx.post({ audio: wavBytes().toString('base64'), target: 'أسد', voicedMs: 640 });
+  for (let i = 0; i < 3; i++) await ctx.post({ audio: toneWav().toString('base64'), target: 'أسد', voicedMs: 640 });
   const r = await ctx.get('/api/asr/recent');
   assert.equal(r.status, 200);
   assert.ok(r.json.count >= 3);

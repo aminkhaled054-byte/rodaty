@@ -107,7 +107,9 @@ test('السعر من الإعداد مش من الـHTML', async () => {
   const r = await ctx.call('GET', '/api/public/price');
   console.log('CHECK 8 السعر [' + r.json.price + ' / ' + r.json.plan + ' / تجربة ' + r.json.trial_days + ' يوم]');
   assert.strictEqual(r.status, 200);
-  assert.strictEqual(r.json.price, 199);
-  assert.strictEqual(r.json.plan, 'launch');
+  /* v1037: أمين قرر السعر ٢٥٠ وشال عرض الإطلاق (LAUNCH_SLOTS=0)، فالبانر بيختفي
+     والسعر ٢٥٠ للكل. الاختبار كان لسه مستني ١٩٩/launch. */
+  assert.strictEqual(r.json.price, 250);
+  assert.strictEqual(r.json.plan, 'standard');
   assert.strictEqual(r.json.trial_days, 14);
 });
