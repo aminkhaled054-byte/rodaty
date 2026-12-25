@@ -2,9 +2,9 @@ import { spawn } from 'child_process';
 import puppeteer from 'puppeteer-core';
 const CHROME='/opt/google/chrome/chrome', PORT=+process.argv[2]||9470;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const srv=spawn('node',['tools/serve-gz.mjs',String(PORT)],{cwd:'/downloads/rodaty-cron/repo',stdio:'ignore'});
+const srv=spawn('node',['tools/serve-h2.mjs',String(PORT)],{cwd:'/downloads/rodaty-cron/repo',stdio:'ignore'});
 await sleep(900);
-const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],headless:'new'});
+const br=await puppeteer.launch({executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],headless:'new',acceptInsecureCerts:true});
 const page=await br.newPage();
 await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
 const cdp=await page.createCDPSession();
@@ -14,7 +14,7 @@ try{
   await page.emulateNetworkConditions({offline:false,download:1.6*1024*1024/8,upload:750*1024/8,latency:150});
 }catch(e){ console.log('THROTTLE_ERR',e.message.slice(0,80)); }
 const t0=Date.now();
-await page.goto('http://172.20.99.233:'+PORT+'/index.html',{waitUntil:'load',timeout:45000}).catch(e=>console.log('NAV',e.message));
+await page.goto('https://172.20.99.233:'+PORT+'/index.html',{waitUntil:'load',timeout:45000}).catch(e=>console.log('NAV',e.message));
 await sleep(5000);
 /* TTI: السبلاش ظهر وبعدين مشي + فيه زرار بيستقبل اللمسة */
 const tti=await page.evaluate(()=>new Promise(res=>{
