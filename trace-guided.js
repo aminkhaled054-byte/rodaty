@@ -488,7 +488,11 @@
         var a0 = _trail[0];
         _trailChord = Math.hypot(p[0] - a0[0], p[1] - a0[1]);
         if (_trail.length > 3) _trailDev = chordDev(_trail);
-        if (_trail.length >= 5 && _trailChord >= Math.max(45, S * 0.28)) {
+        /* v1050: في وضع المجرى (shater)، البوابة الهندسية الصارمة (isInsideCurrentGroove +
+           advanceIndex المتسلسل نقطة بنقطة) تمنع أي خروج عن المجرى أو شخبطة.
+           مقارنة جزء من الشوط (_trail) بالشوط الكامل (_c0) كانت تجمّد الحروف المنحنية
+           (ب، ت، د، س، ن...) في منتصف الكتابة حتى لو الطفل يمشي بالملّي وسط المجرى. */
+        if (window.__guideSrc !== 'shater' && _trail.length >= 5 && _trailChord >= Math.max(45, S * 0.28)) {
           var _c0 = strokePath();
           if (_c0) { var _s0 = shapeDist(_trail, _c0); if (_s0 > 0.20) return false; }
         }

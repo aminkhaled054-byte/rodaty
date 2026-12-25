@@ -233,7 +233,7 @@
     inp.maxLength = 24;
     inp.value = cur.name || '';
     inp.placeholder = 'اكتب اسمك';
-    inp.style.cssText = 'width:100%;min-height:52px;border-radius:16px;border:3px solid #E9D3AE;background:#FFFDF8;font-size:19px;font-family:inherit;padding:8px 14px;text-align:right;direction:rtl;color:#3E3226';
+    inp.style.cssText = 'box-sizing:border-box;width:100%;min-height:52px;border-radius:16px;border:3px solid #E9D3AE;background:#FFFDF8;font-size:19px;font-family:inherit;padding:8px 14px;text-align:right;direction:rtl;color:#3E3226';
     nameBox.appendChild(lbl); nameBox.appendChild(inp);
     if (edit) wrap.appendChild(nameBox);
 

@@ -1,8 +1,8 @@
 {
-  "version": "hamza-v1049",
-  "ver": "hamza-v1049",
-  "commit": "0d8f653",
-  "commit_note": "v1048 + feat/users-permissions (8edc4a5) + mobile lesson layout lock",
-  "built_at": "2026-12-25T18:10:00.000Z",
-  "built": "2026-12-25T18:10:00.000Z"
+  "version": "hamza-v1050",
+  "ver": "hamza-v1050",
+  "commit": "5a40347a8749a11eca73aefdd787650bccacda6b",
+  "commit_note": "commit = آخر كوميت قبل كوميت الرفع (tools/versions.mjs convention)",
+  "built_at": "2026-12-25T18:45:00.000Z",
+  "built": "2026-12-25T18:45:00.000Z"
 }
