@@ -4,9 +4,12 @@
 #hz-splash.is-out{ opacity:0 }
 #hz-splash .hz-sp-img{ position:absolute; inset:0; width:100%; height:100%;
   background:url('splash-1.png') center/cover no-repeat;
+  /* v1039: WebP أولًا (٦٧ ك.ب بدل ٧٠٤) — والـPNG بديل للمتصفحات القديمة */
+  background-image:image-set(url('splash-1.webp') type('image/webp'), url('splash-1.png') type('image/png'));
   transform:translateY(28px); opacity:0; animation:hzRise .4s ease-out forwards }
 @media (min-aspect-ratio: 9/17.5){
-  #hz-splash .hz-sp-img{ background-image:url('splash-1-1080x2340.png') }
+  #hz-splash .hz-sp-img{ background-image:url('splash-1-1080x2340.png');
+    background-image:image-set(url('splash-1-1080x2340.webp') type('image/webp'), url('splash-1-1080x2340.png') type('image/png')) }
 }
 @keyframes hzRise{ to{ transform:translateY(0); opacity:1 } }
 #hz-splash .hz-sp-sun{ position:absolute; top:8%; right:10%; width:22vmin; height:22vmin; border-radius:50%;

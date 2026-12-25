@@ -220,11 +220,24 @@ window.VAPID_PUBLIC = "BJYHyBVWblTbQ2oSsZAlSaMi3QjZ5n7crXlAN2YnKOSFBc5oHDu4NSerC
 <script defer src="feedback.js?v=a4344852"></script>
 <script defer src="voicemeter.js?v=7206981d"></script>
 <script defer src="mascot.js?v=063b1b1e"></script>
-<script defer src="vendor/three.min.js?v=feb0cddf"></script>
-<script defer src="hamza-model.js?v=7da436d4"></script>
+<script>
+/* v1039: three.js + الموديل + المسرح بيتحمّلوا بعد أول رسم */
+(function () {
+  function load(src) { return new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  function boot() {
+    load('vendor/three.min.js?v=feb0cddf')
+      .then(function () { return load('hamza-model.js?v=7da436d4'); })
+      .then(function () { return load('hero-stage.js?v=190aa966'); })
+      .then(function () { try { if (window.HeroStage && HeroStage.autoMount) HeroStage.autoMount(); } catch (e) {} })
+      .catch(function () {});
+  }
+  var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1200); };
+  if (document.readyState === 'complete') idle(boot);
+  else window.addEventListener('load', function () { idle(boot); });
+})();
+</script>
 <script defer src="puppet.js?v=109f8c8a"></script>
 <script defer src="tap-voice.js?v=028daa34"></script>
-<script defer src="hero-stage.js?v=190aa966"></script>
 <script defer src="hero-voice.js?v=caa6f710"></script>
 <script defer src="games.js?v=a3a60314"></script>
 <script defer src="adab-quiz.js?v=79714042"></script>
@@ -293,7 +306,15 @@ window.__verText = function () {
 <script defer src="homework.js?v=49e650f5"></script>
 <script defer src="exam-pack.js?v=60007694"></script>
 <script defer src="revision.js?v=81678c98"></script>
-<script defer src="test-banks.js?v=1effe260"></script>
+<script>
+/* v1039: بنك الأسئلة (٥١٦ ك.ب) بعد أول رسم */
+(function () {
+  function boot() { var s = document.createElement('script'); s.src = 'test-banks.js?v=1effe260'; s.async = false; s.onload = function () { try { window.dispatchEvent(new Event('testbanks:ready')); } catch (e) {} }; document.head.appendChild(s); }
+  var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
+  if (document.readyState === 'complete') idle(boot);
+  else window.addEventListener('load', function () { idle(boot); });
+})();
+</script>
 <script defer src="word-pics.js?v=082ac541"></script>
 <script defer src="letter-words.js?v=edc04c35"></script>
 <script defer src="word-bank.js?v=209670ad"></script>
