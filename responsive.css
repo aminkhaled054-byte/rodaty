@@ -263,6 +263,14 @@ body.dars-mode .steps{
   display: flex !important;
   flex-direction: column !important;
 }
+/* v1052: كارت أطول من الحاوية كان بيتوسّط رأسيًا فبيتقص عنوانه تحت شريط التقدّم
+   (صفحة الكتاب: كارت ٤٦٦px في حاوية ٣٣٢px ⇒ ٧٠px فوق الحد). auto-margins بتوسّط
+   لما فيه مساحة، وبتلزق الكارت في الأول لما مايكونش فيه — فالعنوان مايتقصّش أبدًا. */
+body.in-lesson .steps-body,
+body.dars-mode .steps-body{ justify-content: flex-start !important }
+body.in-lesson .steps-body > .step-card,
+body.dars-mode .steps-body > .step-card{
+  margin-top: auto !important; margin-bottom: auto !important; }
 body.in-lesson .steps-body,
 body.dars-mode .steps-body{
   flex: 1 1 auto !important;

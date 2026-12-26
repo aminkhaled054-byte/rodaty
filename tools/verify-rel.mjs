@@ -32,12 +32,14 @@ async function loadPage(throttle){
 /* B: شبكة بطيئة 3G + هل المسرح 3D بيركب */
 {
   const {p,errs,fails,stats}=await loadPage(true);
-  let mounted=false, ms=null; const t0=Date.now();
+  let mounted=false, ms=null, last=null; const t0=Date.now();
   for(let i=0;i<40;i++){ await sleep(1000);
-    const m=await p.evaluate(()=>{ try{ const c=document.querySelector('.hero-stage canvas, #hero-stage canvas, canvas'); return !!c; }catch(e){ return false; } });
-    if(m){ mounted=true; ms=Date.now()-t0; break; } }
+    const m=await p.evaluate(()=>{ try{ const hosts=[...document.querySelectorAll('[data-hero3d]')];
+      const withCanvas=hosts.filter(h=>h.querySelector('canvas')).length;
+      return {hosts:hosts.length, withCanvas, hs1:hosts.filter(h=>h.getAttribute('data-hs')==='1').length}; }catch(e){ return {hosts:0,withCanvas:0,hs1:0}; } });
+    if(m&&m.withCanvas){ mounted=true; ms=Date.now()-t0; last=m; break; } else { last=m; } }
   const st=await p.evaluate(()=>({three:!!window.THREE, hs:!!window.HeroStage, auto:!!(window.HeroStage&&HeroStage.autoMount)}));
-  console.log('B '+JSON.stringify({mounted, ms, ...st, errs:errs.slice(0,3), fails:fails.slice(0,3), ...stats()}));
+  console.log('B '+JSON.stringify({mounted, ms, hosts:last&&last.hosts, hs1:last&&last.hs1, ...st, errs:errs.slice(0,3), fails:fails.slice(0,3), ...stats()}));
   await p.close();
 }
 /* C: لفة الدروس */
