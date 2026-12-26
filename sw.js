@@ -2,7 +2,7 @@
    الإستراتيجية: network-first (مع revalidation) للـHTML والكود والـJSON،
    stale-while-revalidate للصور، cache-first للأصول الثابتة، من غير أي تدخل في /api،
    ومع الحفاظ على كاش السور المحمّلة أوفلاين (rodaty-sura-audio). */
-var CACHE = 'hamza-v1052';
+var CACHE = 'hamza-v1053';
 var KEEP_CACHES = ['rodaty-sura-audio'];
 var CORE = [
   './app.bundle.js', './app.bundle.css',
