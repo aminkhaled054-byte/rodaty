@@ -21,8 +21,12 @@
 
   /* فهرس أسئلة كل درس من بنك الأسئلة */
   var idx = null;
+  /* v1039: بنك الأسئلة بقى بيتحمّل بعد أول رسم — لو الفهرس اتحسب قبل ما يوصل،
+     مايتخزّنش فاضي (كان هيقفل المراجعة للجلسة كلها). وبيتصفّر أول ما البنك يوصل. */
+  try { window.addEventListener('testbanks:ready', function () { idx = null; }); } catch (eBR) {}
   function index() {
     if (idx) return idx;
+    if (!window.TEST_BANKS) return {};
     idx = {};
     try {
       var banks = window.TEST_BANKS || {};

@@ -50,7 +50,8 @@
     c.setAttribute('data-book-page', ls.id);
     var h = document.createElement('div');
     h.className = 'step-h';
-    h.textContent = ar(num) + ') صفحة الكتاب';
+    /* v1051: الرقم بيتحسب في steps.js بترتيب الـDOM — الكارت مايكتبش رقم بنفسه */
+    h.textContent = 'صفحة الكتاب';
     c.appendChild(h);
 
     var word = document.createElement('div');
