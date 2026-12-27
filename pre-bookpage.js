@@ -79,8 +79,11 @@
       pic.style.setProperty('min-height','0','important');
       pic.style.setProperty('align-self','center','important');
     } catch (eImp) {}
-    tryImg(pic, ['assets/img/book/' + ls.id + '.webp', 'assets/img/kg1/' + ls.id + '.webp'], 0);
+    var _bookList = [];
+    if (!window.BOOK_IMG_IDS || window.BOOK_IMG_IDS[ls.id]) _bookList.push('assets/img/book/' + ls.id + '.webp');
+    if (!window.IMG_IDS || window.IMG_IDS[ls.id]) _bookList.push('assets/img/kg1/' + ls.id + '.webp');
     c.appendChild(pic);
+    tryImg(pic, _bookList, 0);
 
     /* v1018: قرار أمين — صفحة الكتاب بطل الخطوة. سطر التتبّع اتشال من هنا:
        التتبّع له خطوته («اكتب»)، ووجود حرف كبير + سطر متقطع هنا كان بيكرّر
@@ -119,9 +122,10 @@
        وإلا صفحة الكتاب، وإلا صورة الحرف من assets/img/kg1 */
     var _list = [];
     try { var _li = window.letterImg ? window.letterImg(String(ls.letter || '').trim()) : null; if (_li) _list.push(_li); } catch (eLI) {}
-    _list.push('assets/img/kg1/' + ls.id + '.webp', 'assets/img/book/' + ls.id + '.webp');
-    tryImg(pic, _list, 0);
+    if (!window.IMG_IDS || window.IMG_IDS[ls.id]) _list.push('assets/img/kg1/' + ls.id + '.webp');
+    if (!window.BOOK_IMG_IDS || window.BOOK_IMG_IDS[ls.id]) _list.push('assets/img/book/' + ls.id + '.webp');
     c.appendChild(pic);
+    tryImg(pic, _list, 0);
 
     /* الكلمة الحقيقية للدرس: من build.word أو LETTER_WORDS أو بلوك «كلمة الدرس» بدل اسم الحرف */
     function lessonWord(lesson) {

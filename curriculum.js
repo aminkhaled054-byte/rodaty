@@ -642,10 +642,13 @@ const CURRICULUM = [
       try {
         var _pic = (window.IMG_IDS && IMG_IDS[ls.id]) ? ('assets/img/kg1/' + ls.id + '.webp') : '';
         if (!_pic && ls.letter) {
-          var _cp = String(ls.letter).charCodeAt(0).toString(16);
-          _pic = 'assets/letters/glyph/' + _cp + '.png';
+          var _cpNum = String(ls.letter).charCodeAt(0);
+          if (_cpNum >= 0x0621 && _cpNum <= 0x064a) {
+            _pic = 'assets/letters/glyph/' + _cpNum.toString(16) + '.png';
+          }
         }
         if (_pic) _dcIcon = '<img class="dc-img' + (/_glyph|letters\/glyph/.test(_pic) ? ' dc-glyph' : '') + '" src="' + _pic + '" alt="" loading="lazy">';
+        else if (ls.letter) _dcIcon = '<span class="dc-glyph-txt" style="font-weight:900;font-size:22px;line-height:1;color:#114B3A">' + String(ls.letter) + '</span>';
       } catch (eDC) {}
       if (!_dcIcon) _dcIcon = (window.SVGI ? SVGI('book', 24) : '');
       a.innerHTML = '<span class="dc-e">' + _dcIcon + '</span>' +
@@ -2657,28 +2660,32 @@ const CURRICULUM = [
        طبقة حرف نصية كبيرة جنب الصورة، بنفس الحرف وبخط عربي واضح. */
     var _hasBigLetter = false;
     try {
-      if (!/^pre-/.test(String(ls.id || '')) && ch) {
+      if (!/^pre-/.test(String(ls.id || '')) && ch && !sayAlong.classList.contains('sa-letteronly')) {
         /* v961: الحرف الكبير بقى صورة PNG — مش عقدة نص.
            السبب: مقاييس الخط مختلفة على كل جهاز، والحبر كان بيتقص على كروم أندرويد. */
         var _ch = String(ch || '');
-        var _hex = [];
-        try { for (var _ci = 0; _ci < _ch.length; _ci++) { _hex.push(_ch.codePointAt(_ci).toString(16)); } } catch (eHex) {}
-        var _gimg = el('img', 'sa-bigletter sa-bigletter-img');
-        _gimg.alt = _ch;
-        _gimg.setAttribute('decoding', 'sync');
-        _gimg.src = 'assets/letters/glyph/' + _hex.join('-') + '.png';
-        _gimg.onerror = function () {
-          try {
-            var _d = el('div', 'sa-bigletter', _ch);
-            if (_gimg.parentNode) _gimg.parentNode.replaceChild(_d, _gimg);
-          } catch (eGf) {}
-        };
+        var _cp0 = _ch.codePointAt(0);
+        var _hasGlyphPng = (_ch.length === 1 && _cp0 >= 0x0621 && _cp0 <= 0x064a);
+        if (_hasGlyphPng) {
+          var _gimg = el('img', 'sa-bigletter sa-bigletter-img');
+          _gimg.alt = _ch;
+          _gimg.setAttribute('decoding', 'sync');
+          _gimg.src = 'assets/letters/glyph/' + _cp0.toString(16) + '.png';
+          _gimg.onerror = function () {
+            try {
+              var _d = el('div', 'sa-bigletter', _ch);
+              if (_gimg.parentNode) _gimg.parentNode.replaceChild(_d, _gimg);
+            } catch (eGf) {}
+          };
+          sayAlong.appendChild(_gimg);
+        } else {
+          sayAlong.appendChild(el('div', 'sa-bigletter', _ch));
+        }
         /* v965: حرف واحد بس — لو الحرف الكبير اتعمل، نشيل كارت الحرف الصغير */
         try {
           var _lc = sayAlong.querySelector('.sa-letter-card');
           if (_lc && _lc.parentNode) _lc.parentNode.removeChild(_lc);
         } catch (eLC) {}
-        sayAlong.appendChild(_gimg);
         _hasBigLetter = true;
       }
     } catch (eBL) {}

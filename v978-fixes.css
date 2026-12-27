@@ -294,3 +294,159 @@ html body.dars-mode #app > .screen.dars-num .steps-body{
 }
 /* هدف اللمس على زر التبديل في الرئيسية >= 44px */
 .b2-switch{ min-height: 44px !important }
+
+/* v1054: إصلاح الحروف الإنجليزية (sa-letteronly) وعرض الشاشة بالعرض (مثل 740×360) */
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along.sa-letteronly{
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 6px !important;
+  box-sizing: border-box !important;
+}
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along.sa-letteronly .sa-txt{
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along.sa-letteronly .sa-ch{
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+/* الوضع الأفقي / الشاشات القصيرة (740×360 وغيرها): منع تداخل «١) اسمع» مع البطاقة
+   وتخصيص مساحة واضحة للصورة والحرف الكبير مع تمرير رأسي سلس عند الحاجة */
+@media (max-height: 500px){
+  html body.in-lesson #app > .screen.letter-page,
+  html body.in-lesson #app > .screen.letter-page.listen-step{
+    padding: 2px 10px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 2px !important;
+  }
+  html body.in-lesson .screen.letter-page > nav.crumbs{
+    margin: 0 2px !important;
+    font-size: 10px !important;
+    max-height: 13px !important;
+  }
+  html body.in-lesson .screen.letter-page > .pre-goal,
+  html body.in-lesson .screen.letter-page > .kg1-goal,
+  html body.in-lesson .screen.letter-page > .goal-pill,
+  html body.in-lesson .screen.letter-page > div:not(.steps){
+    display: none !important;
+  }
+  html body.in-lesson #app > .screen.letter-page .steps-dots{
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 4px !important;
+    min-height: 28px !important;
+  }
+  html body.in-lesson #app > .screen.letter-page .steps-dots button,
+  html body.in-lesson #app > .screen.letter-page .steps-dots .sd-chip,
+  html body.in-lesson #app > .screen.letter-page .steps-dots .steps-restart{
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 2px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.1 !important;
+  }
+  html body.in-lesson #app > .screen.letter-page .steps-dots .sd-lbl,
+  html body.in-lesson #app > .screen.letter-page .steps-dots .steps-lbl{
+    display: none !important;
+  }
+  html body.in-lesson #app > .screen.letter-page .steps-body,
+  html body.in-lesson #app > .screen.letter-page.listen-step .steps-body{
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 0 !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card{
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 4px 10px 6px !important;
+    gap: 2px !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-h{
+    position: static !important;
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along{
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 16px !important;
+    padding: 0 !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-pic{
+    flex: 0 0 auto !important;
+    width: 160px !important;
+    max-width: 50% !important;
+    height: 120px !important;
+    max-height: 120px !important;
+    aspect-ratio: 4 / 3 !important;
+    margin: 0 !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-letter-card,
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along.is-merged .sa-letter-card:has(img.sa-letter-img),
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along img.sa-bigletter,
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-bigletter{
+    flex: 0 0 auto !important;
+    width: 120px !important;
+    max-width: 36% !important;
+    height: 120px !important;
+    min-height: 0 !important;
+    max-height: 120px !important;
+    margin: 0 !important;
+    align-self: center !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along .sa-letter-card img.sa-letter-img{
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 112px !important;
+    margin: 0 auto !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .step-card .say-along.sa-letteronly .sa-ch{
+    min-height: 116px !important;
+    font-size: 84px !important;
+    padding: 4px 24px !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .steps-foot{
+    margin-top: 2px !important;
+    height: 44px !important;
+  }
+  html body.in-lesson #app > .screen.letter-page.listen-step .steps-next,
+  html body.in-lesson #app > .screen.letter-page.listen-step .say-again{
+    min-height: 44px !important;
+    height: 44px !important;
+    max-height: 44px !important;
+    padding: 0 12px !important;
+    font-size: 16px !important;
+  }
+}

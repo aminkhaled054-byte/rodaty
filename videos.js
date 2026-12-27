@@ -170,14 +170,13 @@
       v.preload = 'metadata';
       v.setAttribute('controlsList', 'nodownload noplaybackrate');
       v.setAttribute('disablepictureinpicture', '');
-      /* البوستر: صورتنا لو موجودة، وإلا صورة الحلقة من يوتيوب — صورة بس، مفيش مشغّل */
-      var localPoster = 'img/thumbs/' + item.id + '.jpg?v=' + (window.ASSET_V || '1');
-      v.setAttribute('poster', localPoster);
-      (function () {
-        var probe = new Image();
-        probe.onerror = function () { v.setAttribute('poster', 'https://i.ytimg.com/vi/' + item.id + '/mqdefault.jpg'); };
-        probe.src = localPoster;
-      })();
+      /* البوستر: صورتنا لو موجودة محلياً، وإلا صورة الحلقة من يوتيوب — بدون طلب محلي 404 */
+      var LOCAL_THUMBS = { 'AMmmepA_-kQ':1,'A7geN-PlzAQ':1,'kGKqwc9hcXs':1,'lW4gpS8AuWU':1,'mEpvM7h_thA':1,'n49J2Y29rgA':1,'Xgo6uZ7Mg_8':1,'YUlqucVuWyg':1 };
+      if (LOCAL_THUMBS[item.id]) {
+        v.setAttribute('poster', 'img/thumbs/' + item.id + '.jpg?v=' + (window.ASSET_V || '1'));
+      } else if (navigator.onLine) {
+        v.setAttribute('poster', 'https://i.ytimg.com/vi/' + item.id + '/mqdefault.jpg');
+      }
       v.src = item.file;
       v.addEventListener('ended', function () { markWatched(item.id); });
       v.addEventListener('error', function () {
@@ -271,13 +270,23 @@
         img.referrerPolicy = 'no-referrer';
         img.loading = 'lazy';
         img.decoding = 'async';
-        img.addEventListener('error', function () { img.remove(); }, {once:true});
-        /* صورة موحّدة لكل الحلقات: نفس القص ونفس المقاس — ولو مش موجودة نرجع لصورة يوتيوب */
-        img.src = 'img/thumbs/' + item.id + '.jpg?v=' + (window.ASSET_V || '1');
-        img.addEventListener('error', function () {
+        var LOCAL_THUMBS2 = { 'AMmmepA_-kQ':1,'A7geN-PlzAQ':1,'kGKqwc9hcXs':1,'lW4gpS8AuWU':1,'mEpvM7h_thA':1,'n49J2Y29rgA':1,'Xgo6uZ7Mg_8':1,'YUlqucVuWyg':1 };
+        if (LOCAL_THUMBS2[item.id]) {
+          img.addEventListener('error', function () {
+            if (navigator.onLine) {
+              img.addEventListener('error', function () { img.remove(); }, {once: true});
+              img.src = 'https://i.ytimg.com/vi/' + item.id + '/mqdefault.jpg';
+            } else {
+              img.remove();
+            }
+          }, {once: true});
+          img.src = 'img/thumbs/' + item.id + '.jpg?v=' + (window.ASSET_V || '1');
+          art.appendChild(img);
+        } else if (navigator.onLine) {
+          img.addEventListener('error', function () { img.remove(); }, {once: true});
           img.src = 'https://i.ytimg.com/vi/' + item.id + '/mqdefault.jpg';
-        }, {once: true});
-        art.appendChild(img);
+          art.appendChild(img);
+        }
         /* شعارنا في ركن واحد لكل الكروت، وشارة الحالة في الركن التاني */
         art.appendChild(text('span', 'va-logo', 'عالم حمزة'));
         var st = text('span', 'va-state ' + (seen ? 'is-seen' : 'is-new'), seen ? '✔ اتفرجت' : 'جديد');
