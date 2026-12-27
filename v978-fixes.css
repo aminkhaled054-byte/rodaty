@@ -255,5 +255,42 @@ html body.in-lesson #app > .screen.letter-page .steps-foot{
   margin: 6px 0 0 !important;
   padding: 0 !important;
 }
+html body.in-lesson #app > .screen.dars-num .steps-dots,
+html body.dars-mode #app > .screen.dars-num .steps-dots{
+  flex: 0 0 auto !important;
+  flex-wrap: wrap !important;
+  row-gap: 4px !important;
+  column-gap: 6px !important;
+  justify-content: center !important;
+  align-items: center !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 2px 0 4px !important;
+  margin: 0 0 4px !important;
+}
+@media (max-height: 780px){
+  html body.in-lesson #app > .screen.dars-num > .pre-ill,
+  html body.dars-mode #app > .screen.dars-num > .pre-ill{
+    max-height: 92px !important;
+    margin: 0 auto 4px !important;
+  }
+  html body.in-lesson #app > .screen.dars-num > .pre-ill img,
+  html body.dars-mode #app > .screen.dars-num > .pre-ill img{
+    max-height: 92px !important;
+  }
+  html body.in-lesson #app > .screen.dars-num > .dars-head,
+  html body.dars-mode #app > .screen.dars-num > .dars-head{
+    padding: 6px 12px !important;
+    margin-bottom: 4px !important;
+  }
+  html body.in-lesson #app > .screen.dars-num .steps-body img,
+  html body.dars-mode #app > .screen.dars-num .steps-body img{
+    max-height: 126px !important;
+  }
+}
+html body.in-lesson #app > .screen.dars-num .steps-body,
+html body.dars-mode #app > .screen.dars-num .steps-body{
+  justify-content: flex-start !important;
+}
 /* هدف اللمس على زر التبديل في الرئيسية >= 44px */
 .b2-switch{ min-height: 44px !important }
