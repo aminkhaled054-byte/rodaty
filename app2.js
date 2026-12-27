@@ -483,7 +483,7 @@
       Unlock.setAllOpen(v);
       sw5.classList.toggle('on', v);
       Sound.sfx.tap();
-      App.toast(v ? 'كل الدروس والألعاب مفتوحة 🔓' : 'رجعنا للترتيب 🔒');
+      App.toast(v ? 'كل الدروس والألعاب مفتوحة' : 'رجعنا للترتيب');
     };
     r5.appendChild(m5);
     r5.appendChild(sw5);

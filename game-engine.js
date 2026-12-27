@@ -288,7 +288,7 @@
     function startCard() {
       var card = el('div', 'eng-card');
       card.style.cssText = 'position:absolute;inset:0;background:rgba(255,253,248,.97);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;z-index:5';
-      card.appendChild(el('div', null, '🎈')).style.fontSize = '54px';
+      card.appendChild(el('div', null, Ic('sparkles'))).style.fontSize = '54px';
       var h = el('h2', null, 'اسمع والمس البالونة');
       h.style.cssText = 'font-size:24px;font-weight:900;color:#3E3226;margin:0';
       card.appendChild(h);

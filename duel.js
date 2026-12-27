@@ -61,7 +61,7 @@
     });
     s.appendChild(grid);
 
-    var go = el('button', 'btn coral wide', 'يلا نبدأ 🎈');
+    var go = el('button', 'btn coral wide', 'يلا نبدأ');
     go.type = 'button';
     go.onclick = function () {
       if (ST.a === ST.b) { if (App.toast) App.toast('اختار طفلين مختلفين'); return; }
@@ -75,7 +75,7 @@
 
   function pickCard(slot, p, l) {
     var w = el('div', 'duel-pick');
-    w.appendChild(el('div', 'dp-av', p ? p.avatar : '🙂'));
+    w.appendChild(el('div', 'dp-av', p ? p.avatar : Ic('smile')));
     w.appendChild(el('div', 'dp-nm', p ? p.name : 'اختار'));
     var sel = document.createElement('select');
     sel.className = 'dp-sel';
@@ -96,7 +96,7 @@
   function turnScreen(s) {
     var p = player(ST.turn);
     var box = el('div', 'duel-turn');
-    box.appendChild(el('div', 'dt-av', p ? p.avatar : '🙂'));
+    box.appendChild(el('div', 'dt-av', p ? p.avatar : Ic('smile')));
     /* v1014: لو الاسم فاضي، «دور » و«الجهاز يروح لـ» بيفضلوا معلّقين — نفس نمط app.js:842 */
     var _dn = String((p && p.name) || '').trim();
     var _nxt = String((((player(ST.turn === 'a' ? 'b' : 'a') || {}).name) || '')).trim();
@@ -178,7 +178,7 @@
     var rows = el('div', 'dr-rows');
     [['a', A, sa], ['b', B, sb]].forEach(function (r) {
       var row = el('div', 'dr-row' + ((sa === sb || (sa > sb ? r[0] === 'a' : r[0] === 'b')) ? ' win' : ''));
-      row.appendChild(el('span', 'dr-av', r[1].avatar || '🙂'));
+      row.appendChild(el('span', 'dr-av', r[1].avatar || Ic('smile')));
       row.appendChild(el('span', 'dr-nm', r[1].name));
       row.appendChild(el('span', 'dr-sc', ar(r[2]) + ' ⭐'));
       rows.appendChild(row);

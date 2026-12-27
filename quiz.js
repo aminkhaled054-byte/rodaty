@@ -116,7 +116,7 @@
       var p = player(k);
       var sc = ST.scores[k];
       var card = el('div', 'qs-card' + (ST.turn === k ? ' on' : '') + (ST.turn === k ? ' ' + (p && p.color || 'coral') : ''));
-      card.innerHTML = '<span class="qs-av">' + ((p && p.avatar) || '🙂') + '</span>' +
+      card.innerHTML = '<span class="qs-av">' + ((p && p.avatar) || Ic('smile')) + '</span>' +
         '<span class="qs-name">' + ((p && p.name) || '') + '</span>' +
         '<span class="qs-nums"><span class="qs-ok">صح ' + ar(sc.ok) + '</span>' +
         '<span class="qs-bad">غلط ' + ar(sc.bad) + '</span></span>';
@@ -141,7 +141,7 @@
     ['a', 'b'].forEach(function (slot, idx) {
       var p = byId(slot === 'a' ? ST.a : ST.b);
       var w = el('div', 'duel-pick');
-      w.appendChild(el('div', 'dp-av', p ? p.avatar : '🙂'));
+      w.appendChild(el('div', 'dp-av', p ? p.avatar : Ic('smile')));
       w.appendChild(el('div', 'dp-nm', p ? p.name : 'اختار'));
       var sel = document.createElement('select');
       sel.className = 'dp-sel';
@@ -188,7 +188,7 @@
 
     var box = el('div', 'quiz-card');
     var who = el('div', 'qc-who' + ' ' + ((p && p.color) || 'coral'));
-    who.innerHTML = '<span class="qc-av">' + ((p && p.avatar) || '🙂') + '</span>' +
+    who.innerHTML = '<span class="qc-av">' + ((p && p.avatar) || Ic('smile')) + '</span>' +
       '<span class="qc-name">دور ' + ((p && p.name) || '') + '</span>' +
       '<span class="qc-n">سؤال ' + ar((ST.turn === 'a' ? ST.scores.a.ok + ST.scores.a.bad : ST.scores.b.ok + ST.scores.b.bad) + 1) +
       ' من ' + ar(TOTAL_EACH) + '</span>';
@@ -273,7 +273,7 @@
       var sc = ST.scores[k];
       var win = (sa === sb) || (sa > sb ? k === 'a' : k === 'b');
       var r = el('div', 'dr-row' + (win ? ' win' : ''));
-      r.innerHTML = '<span class="dr-av">' + ((p && p.avatar) || '🙂') + '</span>' +
+      r.innerHTML = '<span class="dr-av">' + ((p && p.avatar) || Ic('smile')) + '</span>' +
         '<span class="dr-name">' + ((p && p.name) || '') + '</span>' +
         '<span class="dr-sc">صح ' + ar(sc.ok) + ' · غلط ' + ar(sc.bad) + '</span>';
       rows.appendChild(r);

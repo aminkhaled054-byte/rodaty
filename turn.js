@@ -30,8 +30,8 @@
     card.className = 'turn-card';
     card.appendChild(App.el('div', 'turn-top', 'خلصت يا ' + (from || 'بطل') + ' 🎉'));
     card.appendChild(App.el('div', 'turn-mid', 'دور ' + next.name));
-    card.appendChild(App.el('div', 'turn-av', next.avatar || '🙂'));
-    var go = App.el('button', 'btn coral wide', 'يلا يا ' + next.name + ' 🎈');
+    card.appendChild(App.el('div', 'turn-av', next.avatar || Ic('smile')));
+    var go = App.el('button', 'btn coral wide', 'يلا يا ' + next.name);
     go.type = 'button';
     go.onclick = function () {
       if (window.Sound && Sound.sfx) Sound.sfx.pop();

@@ -237,7 +237,7 @@
     s.appendChild(rep);
 
     var actions = el('div', 'rep-actions');
-    var print = el('button', null, '🖨️ اطبع أو احفظ PDF');
+    var print = el('button', null, 'اطبع أو احفظ PDF');
     print.type = 'button';
     print.onclick = function () { try { window.print(); } catch (e) {} };
     var again = el('button', 'rep-ghost', 'رجوع للأهل');
@@ -255,7 +255,7 @@
     App.Screens.parents = function () {
       var s = origParents.apply(App.Screens, arguments);
       try {
-        var b = el('button', 'btn teal wide', '📄 تقرير تقدّم الطفل (PDF)');
+        var b = el('button', 'btn teal wide', 'تقرير تقدّم الطفل (PDF)');
         b.type = 'button';
         b.style.marginTop = '12px';
         b.onclick = function () { App.go('#/report'); };

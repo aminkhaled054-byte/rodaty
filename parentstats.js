@@ -137,7 +137,7 @@
     s.appendChild(c);
 
     /* ---- الخصوصية والشروط ---- */
-    s.appendChild(el('h2', 'section-title', '📄 القانوني'));
+    s.appendChild(el('h2', 'section-title', 'القانوني'));
     var cl = el('div', 'list-card');
     [['privacy', '🔒', 'سياسة الخصوصية', 'مفيش حساب ومفيش جمع بيانات'],
      ['terms', '📄', 'شروط الاستخدام', 'استخدام عائلي مجاني']].forEach(function (it) {

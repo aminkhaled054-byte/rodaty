@@ -92,7 +92,7 @@
                 box.appendChild(h('div', 'm-box-t', 'مين خلّص — تسليم ' + fmtDay(a.due_date)));
                 (r.children || []).forEach(function (k) {
                   var kr = h('div', 'm-row');
-                  var mark = k.done ? '✅ خلّص' : '⏳ لسه';
+                  var mark = k.done ? 'خلّص' : 'لسه';
                   var score = (k.done && k.score != null && k.total) ? (' · ' + ar(k.score) + '/' + ar(k.total)) : '';
                   kr.appendChild(h('div', 'm-row-main', '<b>' + k.name + '</b><span>' + mark + score + '</span>'));
                   box.appendChild(kr);

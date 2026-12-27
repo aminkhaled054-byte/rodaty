@@ -87,7 +87,7 @@
     var u = p.usage || null;
     var card = el('div', 'adm-card');
     card.innerHTML =
-      '<div class="adm-head"><span class="adm-av">' + (p.avatar || '🙂') + '</span>' +
+      '<div class="adm-head"><span class="adm-av">' + (p.avatar || Ic('smile')) + '</span>' +
         '<span class="adm-name">' + (p.name || 'بَطَل') + (isCurrent ? ' <i>(بيلعب دلوقتي)</i>' : '') + '</span>' +
         '<span class="adm-grade">🎓 ' + gradeLabel(p.grade) + '</span></div>' +
       '<div class="adm-sub">اتضاف: ' + (p.created ? p.created : 'مش متسجل') + '</div>';

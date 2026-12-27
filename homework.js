@@ -477,7 +477,7 @@ function SEED_ROOMS() {
   function mgrLogin() {
     var s = el('section', 'screen hw-screen');
     var head = el('div', 'hw-top');
-    head.appendChild(el('b', null, '🔒 لوحة الحضانة'));
+    head.appendChild(el('b', null, 'لوحة الحضانة'));
     head.appendChild(el('span', null, 'كود الحضانة ورمز المديرة — للأهل مفيش دخول هنا'));
     s.appendChild(head);
     var code = document.createElement('input');

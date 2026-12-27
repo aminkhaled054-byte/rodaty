@@ -406,7 +406,7 @@
     var s = el('section', 'screen stats-wrap');
     /* بوابة السيرفر: من غير توكن مديرة على الجهاز ده مفيش أي قراءة أصلًا */
     if (!mgrToken()) {
-      s.appendChild(el('h1', 'page-title', '🔒 الإحصائيات'));
+      s.appendChild(el('h1', 'page-title', 'الإحصائيات'));
       s.appendChild(el('div', 'stats-note', 'الشاشة دي للمديرة بس. سجّلي الدخول من لوحة الحضانة على الجهاز ده الأول، وبعدها افتحي الإحصائيات.'));
       var backG = el('button', 'btn ghost wide', 'رجوع');
       backG.type = 'button';
@@ -415,7 +415,7 @@
       return s;
     }
     if (!unlocked()) {
-      s.appendChild(el('h1', 'page-title', '🔒 الإحصائيات'));
+      s.appendChild(el('h1', 'page-title', 'الإحصائيات'));
       s.appendChild(el('div', 'stats-note', 'الشاشة مقفولة. اضغط ⚙️ خمس مرات واكتب الباسورد.'));
       setTimeout(openGate, 60);
       var back0 = el('button', 'btn ghost wide', 'رجوع');
@@ -572,7 +572,7 @@
     var ov = el('div', 'stats-gate');
     ov.id = 'stats-gate';
     var box = el('div', 'sg-box');
-    box.appendChild(el('div', 'sg-t', '🔒 الإحصائيات'));
+    box.appendChild(el('div', 'sg-t', 'الإحصائيات'));
     box.appendChild(el('div', 'sg-s', 'اكتب الباسورد عشان تفتح'));
     var inp = el('input', 'sg-in');
     inp.type = 'password';

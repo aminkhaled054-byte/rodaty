@@ -203,7 +203,7 @@
     card.className = 'pg-card';
     var t = document.createElement('div');
     t.className = 'pg-t';
-    t.textContent = '🔒 للأهل بس';
+    t.textContent = 'للأهل بس';
     card.appendChild(t);
     var sub = document.createElement('div');
     sub.className = 'sub small';
@@ -244,7 +244,7 @@
         else if (window.App && App.go) App.go('#/games');
       }
     } catch (e) {}
-    if (window.App && App.toast) App.toast('اللعب مفتوح تاني 🎈');
+    if (window.App && App.toast) App.toast('اللعب مفتوح تاني');
   }
 
   function tick() {

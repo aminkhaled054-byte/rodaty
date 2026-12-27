@@ -145,7 +145,7 @@
       var box = el('div', null, '');
       box.style.cssText = 'text-align:center;padding:14px;border-radius:16px;background:#FFFDF8;border:1.5px solid #E8C15A';
       box.appendChild(el('div', null, 'نتيجتك: ' + ar(score) + ' من ' + ar(qs.length))).style.cssText = 'font-size:20px;font-weight:900;color:#3B3226';
-      var next = el('div', null, r.stage >= GAPS.length ? 'خلصت مراجعة الدرس ده 👏' : 'المراجعة الجاية: ' + r.due);
+      var next = el('div', null, r.stage >= GAPS.length ? 'خلصت مراجعة الدرس ده' : 'المراجعة الجاية: ' + r.due);
       next.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B;margin:6px 0 10px';
       box.appendChild(next);
       var b = el('button', 'btn teal wide', 'رجوع للرئيسية');

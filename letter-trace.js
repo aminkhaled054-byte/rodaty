@@ -362,7 +362,7 @@
       if (window.Sound && Sound.sfx && Sound.sfx.win) { try { Sound.sfx.win(); } catch (e) {} }
       /* مفيش نجمة هنا: الكتابة خطوة، والنجمة عند نهاية الدرس (awardDone من زرار النهاية). */
       logResult(true);
-      say('شاطر! كتبت «' + ch + '» 💚');
+      say('شاطر! كتبت «' + ch + '»');
       fb.className = 'write-fb show ok';
       var go = el('button', 'btn teal wide', 'كمّل ▶');
       go.type = 'button';

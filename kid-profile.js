@@ -81,7 +81,7 @@
     var upBtn = el('button', 'kid-upbtn');
     upBtn.type = 'button';
     upBtn.style.cssText = 'width:100%;min-height:96px;border-radius:20px;border:4px dashed #E9C97A;background:#FFFDF3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:10px';
-    upBtn.appendChild(el('span', null, '📷')).style.fontSize = '30px';
+    upBtn.appendChild(el('span', null, Ic('images'))).style.fontSize = '30px';
     var upT = el('span', null, cur.who === 'custom' ? 'غيّر صورتك' : 'ارفع صورتك وتتحول كرتونة');
     upT.style.cssText = 'font-size:16px;font-weight:900;color:#4A3427';
     upBtn.appendChild(upT);

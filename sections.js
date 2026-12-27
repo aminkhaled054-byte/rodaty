@@ -148,7 +148,7 @@
       var open = (firstOpen < 0) || (i <= firstOpen);
       var ch = String(e.lesson.title || '').replace(/^(حرف|رقم)\s*/, '').split('·')[0].trim();
       h += '<a class="les-row' + (open ? '' : ' locked') + (i === firstOpen ? ' now' : '') + '" href="#/dars/' + e.book + '/' + e.idx + '">' +
-        '<span class="lr-lock" aria-hidden="true">' + (open ? '›' : '🔒') + '</span>' +
+        '<span class="lr-lock" aria-hidden="true">' + (open ? '›' : Ic('lock2')) + '</span>' +
         '<span class="lr-mid"><span class="lr-k">الدرس ' + ar(i + 1) + '</span>' +
         '<span class="lr-t">' + (e.lesson.title || '') + '</span>' +
         '<span class="lr-g">' + gamesLabel(g.length) + '</span>' +

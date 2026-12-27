@@ -55,7 +55,7 @@
     if (kid && kid.who === 'custom' && kid.img && p && p.id === curId) {
       return '<img class="' + cls + '-img" src="' + kid.img + '" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #FFD34E;display:inline-block;vertical-align:middle">';
     }
-    return '<span class="' + cls + '">' + ((p && p.avatar) || '🙂') + '</span>';
+    return '<span class="' + cls + '">' + ((p && p.avatar) || Ic('smile')) + '</span>';
   }
   function nameOf(p) {
     var kid = null;

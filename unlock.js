@@ -143,7 +143,7 @@
         var lk = document.createElement('span');
         lk.className = 'g-lock';
         /* قفل SVG بدل الإيموجي — الإيموجي بيطلع مربع فاضي على جهاز مفيهوش خط إيموجي */
-        if (window.SVGI) lk.innerHTML = SVGI('lock', 14); else lk.textContent = '🔒';
+        if (window.SVGI) lk.innerHTML = SVGI('lock', 14); else lk.textContent = 'قفل';
         name.appendChild(lk);
       }
     });
