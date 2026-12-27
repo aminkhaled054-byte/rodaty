@@ -35,6 +35,42 @@
     return '<svg class="ic' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
   };
 
+
+  /* v1061: إيموجي الواجهة اللي كانت لسه بتطلع كإيموجي نظام (تصنيف: chrome وبس،
+     كلها محتوى=٠ — يعني ماب تظهرش جوه نص درس). نفس عائلة Lucide، نفس الوزن. */
+  IC['file']      = '<path d="M6 2.8h8l4 4V21.2H6z"/><path d="M14 2.8v4h4"/><path d="M8.6 12h6.8"/><path d="M8.6 15.6h6.8"/>';
+  IC['clipboard'] = '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="M8.5 9.5h7M8.5 13.5h7M8.5 17h4"/>';
+  IC['printer']   = '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 16.5h10V21H7z"/>';
+  IC['monitor']   = '<rect x="3" y="4.5" width="18" height="11.5" rx="2"/><path d="M9 20h6"/><path d="M12 16v4"/>';
+  IC['link']      = '<path d="M10 13.8a3.6 3.6 0 0 0 5.1 0l2.6-2.6a3.6 3.6 0 0 0-5.1-5.1L11 7.7"/><path d="M14 10.2a3.6 3.6 0 0 0-5.1 0L6.3 12.8a3.6 3.6 0 0 0 5.1 5.1l1.5-1.5"/>';
+  IC['unlock']    = '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.6-1.6"/><circle cx="12" cy="15.5" r="1.2"/>';
+
+  var MORE = {
+    '\uD83C\uDFA7': 'volume-2',      /* 🎧 */
+    '\uD83D\uDCC4': 'file',          /* 📄 */
+    '\uD83D\uDDFA': 'globe',         /* 🗺 */
+    '\uD83D\uDDFA\uFE0F': 'globe',
+    '\uD83D\uDCD8': 'book-open', '\uD83D\uDCD9': 'book-open', '\uD83D\uDCD2': 'book-open',
+    '\uD83D\uDCD3': 'book-open', '\uD83D\uDCD5': 'book-open', '\uD83D\uDCD7': 'book-open',
+    '\uD83D\uDC4F': 'sparkles',      /* 👏 */
+    '\uD83D\uDCF7': 'images', '\uD83D\uDCF8': 'images',
+    '\uD83D\uDDC2': 'library', '\uD83D\uDDC2\uFE0F': 'library',
+    '\uD83C\uDF96': 'award', '\uD83C\uDF96\uFE0F': 'award',
+    '\uD83D\uDD13': 'unlock',        /* 🔓 */
+    '\uD83D\uDCCA': 'trending-up',   /* 📊 */
+    '\uD83D\uDC65': 'users',         /* 👥 */
+    '\uD83E\uDD47': 'award', '\uD83E\uDD48': 'award', '\uD83E\uDD49': 'award',
+    '\uD83C\uDFAC': 'film',          /* 🎬 */
+    '\u27B0': 'rotate-ccw',          /* ➰ */
+    '\u2733': 'sparkles', '\u2733\uFE0F': 'sparkles',
+    '\uD83C\uDFA3': 'target',        /* 🎣 */
+    '\uD83D\uDCCB': 'clipboard',     /* 📋 */
+    '\uD83D\uDDA8': 'printer', '\uD83D\uDDA8\uFE0F': 'printer',
+    '\uD83D\uDCBB': 'monitor',       /* 💻 */
+    '\uD83D\uDD17': 'link'           /* 🔗 */
+  };
+  Object.keys(MORE).forEach(function (k) { MAP[k] = _svgi(MORE[k]); });
+
   var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
   var RE = new RegExp('(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'g');
 
