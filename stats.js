@@ -34,7 +34,7 @@
     return ar(h) + ' س' + (r ? ' ' + ar(r) + ' د' : '');
   }
   function devLabel(d) {
-    return d === 'mobile' ? '📱 موبايل' : (d === 'tablet' ? '📲 تابلت' : (d === 'desktop' ? '💻 كمبيوتر' : '❓ مش معروف'));
+    return d === 'mobile' ? 'موبايل' : (d === 'tablet' ? 'تابلت' : (d === 'desktop' ? 'كمبيوتر' : '❓ مش معروف'));
   }
 
   /* أسماء الشاشات بالعربي — اللي مش معروف بيتكتب زي ما هو */
@@ -213,7 +213,7 @@
     if (s.live) top.appendChild(el('span', 'stats-live', '● داخل الآن'));
     r.appendChild(top);
     var meta = el('div', 'stats-meta');
-    meta.appendChild(el('span', null, '🖼 ' + ar(s.distinct_screens || s.screens || 0) + ' شاشة'));
+    meta.appendChild(el('span', null, 'الصور: ' + ar(s.distinct_screens || s.screens || 0) + ' شاشة'));
     meta.appendChild(el('span', null, '⏱ ' + mins(s.active_s)));
     if (s.src) meta.appendChild(el('span', null, '🔗 ' + s.src));
     r.appendChild(meta);
@@ -317,7 +317,7 @@
     r.type = 'button';
     var av = el('div', 'st-av');
     if (st.avatar_url) { var im = el('img'); im.src = st.avatar_url; im.alt = ''; av.appendChild(im); }
-    else av.textContent = '👤';
+    else av.textContent = '';
     r.appendChild(av);
     var mid = el('div', 'st-mid');
     mid.appendChild(el('div', 'st-name', st.name || 'طالب'));

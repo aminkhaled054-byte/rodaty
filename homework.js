@@ -324,7 +324,7 @@ function SEED_ROOMS() {
     s.appendChild(head);
 
     if (!list.length) {
-      s.appendChild(el('div', 'hw-empty-ok', 'مفيش واجب النهاردة — يوم جميل 🌿'));
+      s.appendChild(el('div', 'hw-empty-ok', 'مفيش واجب النهاردة — يوم جميل'));
       var b0 = el('button', 'btn primary wide', 'ارجع للبيت');
       b0.onclick = function () { App.go('#/home'); };
       s.appendChild(b0);

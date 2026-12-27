@@ -130,7 +130,7 @@
         if (i === st.ok) { d.style.boxShadow = '0 0 0 4px rgba(255,211,78,.45)'; }
         dots.appendChild(d);
       }
-      var chest = el('span', 'eng-chest', '🧰');
+      var chest = el('span', 'eng-chest', Ic('gift'));
       chest.style.cssText = 'font-size:22px;line-height:1;' + (st.ok >= rounds.length ? '' : 'opacity:.55');
       dots.appendChild(chest);
       stars.innerHTML = '⭐ ' + arNum(st.ok);
@@ -468,7 +468,7 @@
     wrap.appendChild(grid);
 
     function round() {
-      bar.textContent = '🧮 عُدّ واضغط الرقم · ' + arNum(Math.min(st.i + 1, rounds.length)) + '/' + arNum(rounds.length);
+      bar.textContent = Ic('abacus') + ' عُدّ واضغط الرقم · ' + arNum(Math.min(st.i + 1, rounds.length)) + '/' + arNum(rounds.length);
       if (st.i >= rounds.length) return finish();
       var target = rounds[st.i];
       box.textContent = new Array(target.n + 1).join(target.emoji + ' ');

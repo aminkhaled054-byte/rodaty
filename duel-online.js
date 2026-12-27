@@ -259,7 +259,7 @@
     style();
     var a = el('a', 'duelo-card');
     a.href = '#/duel-online';
-    a.innerHTML = '<span class="dc-em">🤝</span><span><span class="dc-t">تحدي صاحب</span><span class="dc-s">العب مع صاحبك ٥ أسئلة</span></span><span class="dc-go">يلا</span>';
+    a.innerHTML = '<span class="dc-em">'+Ic('users')+'</span><span><span class="dc-t">تحدي صاحب</span><span class="dc-s">العب مع صاحبك ٥ أسئلة</span></span><span class="dc-go">يلا</span>';
     return a;
   }
 
@@ -269,7 +269,7 @@
   function codeScreen() {
     style(); stop();
     var s = el('section', 'screen');
-    s.appendChild(el('h1', 'page-title', '🤝 تحدي صاحب'));
+    s.appendChild(el('h1', 'page-title', 'تحدي صاحب'));
     s.appendChild(el('p', 'sub', 'الاتنين يفتحوا التطبيق. واحد يعمل كود ويبعته لصاحبه.'));
     var hostBtn = el('button', 'btn coral wide', 'اعمل كود لصاحبي');
     hostBtn.type = 'button';
@@ -457,7 +457,7 @@
     var s = el('section', 'screen');
     var win = ST.my > ST.opp, tie = ST.my === ST.opp;
     var box = el('div', 'duelo-win');
-    box.innerHTML = '<div class="dw-c">' + (win ? '🏆' : tie ? '🤝' : '💪') + '</div>' +
+    box.innerHTML = '<div class="dw-c">' + (win ? Ic('trophy') : tie ? Ic('users') : Ic('sparkles')) + '</div>' +
       '<div class="dw-t">' + (win ? 'كسبت يا بطل!' : tie ? 'تعادل!' : 'خيرها في غيرها') + '</div>' +
       '<div class="dw-s">' + ar(ST.my) + ' مقابل ' + ar(ST.opp) + (ST.friend ? ' — ' + ST.friend.name + ' كان قريب' : '') + '</div>';
     s.appendChild(box);

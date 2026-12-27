@@ -139,8 +139,8 @@
     /* ---- الخصوصية والشروط ---- */
     s.appendChild(el('h2', 'section-title', 'القانوني'));
     var cl = el('div', 'list-card');
-    [['privacy', '🔒', 'سياسة الخصوصية', 'مفيش حساب ومفيش جمع بيانات'],
-     ['terms', '📄', 'شروط الاستخدام', 'استخدام عائلي مجاني']].forEach(function (it) {
+    [['privacy', Ic('lock2'), 'سياسة الخصوصية', 'مفيش حساب ومفيش جمع بيانات'],
+     ['terms', Ic('file'), 'شروط الاستخدام', 'استخدام عائلي مجاني']].forEach(function (it) {
       var a = el('a', 'row');
       a.href = '#/' + it[0];
       a.style.cssText = 'text-decoration:none;color:inherit';

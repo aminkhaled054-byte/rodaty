@@ -86,7 +86,7 @@
       row.className = 'row';
       row.id = 'mgr-link-row';
       row.innerHTML =
-        '<div class="r-emoji">🏫</div>' +
+        '<div class="r-emoji">'+Ic('school')+'</div>' +
         '<div class="r-main"><div class="r-title">لوحة الحضانة</div>' +
         '<div class="r-sub">القاعات وخطة الدروس وامتحانات كل قاعة</div></div>' +
         '<a class="btn sm teal" href="manager.html">افتح</a>';

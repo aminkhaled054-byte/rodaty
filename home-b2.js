@@ -451,7 +451,7 @@
       var nxtLv = at2 >= 0 ? lvAll[at2 + 1] : null;
       if (nxtLv) {
         var lockCard = el('div', 'b2-next-lock');
-        lockCard.appendChild(el('div', 'b2-nl-t', '🔒 ' + stageName(nxtLv)));
+        lockCard.appendChild(el('div', 'b2-nl-t', Ic('lock2') + ' ' + stageName(nxtLv)));
         lockCard.appendChild(el('div', 'b2-nl-s', 'يفتح لما تخلّص ' + stageName(gLv)));
         lockCard.setAttribute('role', 'button');
         lockCard.setAttribute('tabindex', '0');

@@ -265,7 +265,7 @@
     var A = player('a'), B = player('b');
     var sa = ST.scores.a.ok, sb = ST.scores.b.ok;
     var box = el('div', 'duel-result');
-    box.appendChild(el('div', 'dr-trophy', sa === sb ? '🤝' : '🏆'));
+    box.appendChild(el('div', 'dr-trophy', sa === sb ? Ic('users') : Ic('trophy')));
     box.appendChild(el('div', 'dr-h', sa === sb ? 'تعادل!' : ('مبروك يا ' + (sa > sb ? A.name : B.name) + '!')));
     var rows = el('div', 'dr-rows');
     [['a', A], ['b', B]].forEach(function (pair) {

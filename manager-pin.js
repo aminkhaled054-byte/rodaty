@@ -10,7 +10,7 @@
   M.screens.pin = function (main) {
     var wrap = h('div', 'm-screen m-pin');
     var bar = h('div', 'm-bar');
-    bar.appendChild(h('h1', 'm-h1', '🔑 تغيير الرمز'));
+    bar.appendChild(h('h1', 'm-h1', 'تغيير الرمز'));
     bar.appendChild(h('div', 'm-bar-sp'));
     bar.appendChild(btn('رجوع', 'ghost sm', function () { M.go(M.state.tab === 'pin' ? 'rooms' : (M.state.tab || 'rooms')); }));
     wrap.appendChild(bar);
