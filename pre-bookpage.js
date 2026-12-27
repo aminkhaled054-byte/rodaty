@@ -438,7 +438,7 @@
   }
 
   function run() {
-    var m = /^#\/dars\/((?:pre|kg1|kg2)-[a-z0-9-]+)\/(\d+)$/.exec(location.hash || '');
+    var m = /^#\/dars\/((?:pre|kg1|kg2)-[a-z0-9-]+)\/(\d+)/.exec(location.hash || '');
     if (!m) return;
     var ls = lessonAt(m[1], m[2]);
     if (!ls) return;
