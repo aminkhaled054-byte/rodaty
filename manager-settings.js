@@ -12,12 +12,12 @@
     var wrap = h('div', 'm-screen m-narrow');
 
     var bar = h('div', 'm-bar');
-    bar.appendChild(h('h1', 'm-h1', '⚙️ الإعدادات'));
+    bar.appendChild(h('h1', 'm-h1', 'الإعدادات'));
     wrap.appendChild(bar);
 
     /* ---- اسم الحضانة + الكود ---- */
     var c1 = h('section', 'm-card');
-    c1.appendChild(h('h2', 'm-h2', '🏠 الحضانة'));
+    c1.appendChild(h('h2', 'm-h2', 'الحضانة'));
     var name = M.input({ placeholder: 'اسم الحضانة' });
     var code = M.input({ placeholder: 'كود الحضانة', inputmode: 'text' });
     var fName = M.field('اسم الحضانة', name);
@@ -26,7 +26,7 @@
     var row1 = h('div', 'm-form');
     row1.appendChild(btn('حفظ', 'teal', function () {
       db.updateNursery({ name: name.value, code: code.value }).then(function (n) {
-        M.toast('اتحفظ ✓');
+        M.toast('اتحفظ ');
         M.render();
       }).catch(M.errBox);
     }));
@@ -39,7 +39,7 @@
     /* ---- لوجو الحضانة: بيظهر كعلامة مائية ورا الأطفال في بانر الرئيسية ---- */
     var cl = h('section', 'm-card');
     var clHead = h('div', 'm-card-head');
-    clHead.appendChild(h('h2', 'm-h2', '🖼️ لوجو الحضانة'));
+    clHead.appendChild(h('h2', 'm-h2', 'لوجو الحضانة'));
     cl.appendChild(clHead);
     cl.appendChild(h('p', 'm-sub', 'بيظهر ورا الأطفال في بانر الرئيسية. صورة شفافة — ولو مفيش، بترجع علامة عالم حمزة.'));
     var MAXB = 2 * 1024 * 1024;      /* ٢ ميجا قبل التصغير */
@@ -71,7 +71,7 @@
     /* منطقة السحب */
     var drop = h('div');
     drop.style.cssText = 'border:2px dashed #D9CBB0;border-radius:16px;padding:18px 12px;text-align:center;background:#FFFDF8;cursor:pointer';
-    var dropIcon = h('div', null, '⬆️');
+    var dropIcon = h('div', null, '');
     dropIcon.style.cssText = 'font-size:24px;margin-bottom:6px';
     var dropT = h('div', null, 'اسحب اللوجو هنا أو اضغط للاختيار');
     dropT.style.cssText = 'font-size:14px;font-weight:900;color:#3B3226';
@@ -154,7 +154,7 @@
     lRow.appendChild(bReplace); lRow.appendChild(bDel);
     cl.appendChild(lRow);
 
-    var okLine = h('div', null, '✓ هيظهر فورًا في بانر الرئيسية لكل أطفال الحضانة');
+    var okLine = h('div', null, 'هيظهر فورًا في بانر الرئيسية لكل أطفال الحضانة');
     okLine.style.cssText = 'font-size:12.5px;font-weight:800;color:#0F7A5E;margin-top:10px;text-align:right';
     cl.appendChild(okLine);
     cl.appendChild(logoMsg);
@@ -162,7 +162,7 @@
     var bSave = btn('حفظ', 'teal', function () {
       if (!pending) { logoMsg.textContent = 'اختاري صورة الأول'; return; }
       db.updateNursery({ logo_url: pending }).then(function () {
-        M.toast('اللوجو اتحفظ ✓'); pending = null; logoMsg.textContent = 'اتحفظ';
+        M.toast('اللوجو اتحفظ '); pending = null; logoMsg.textContent = 'اتحفظ';
       }).catch(function (e) { logoMsg.textContent = (e && e.message) || 'مش قادر أحفظ اللوجو'; });
     });
     bSave.style.cssText += ';width:100%;margin-top:10px';
@@ -175,7 +175,7 @@
     /* ---- وضع الإجازة: فترة + شارة + السماح بالمستوى الأعلى ---- */
     var cv = h('section', 'm-card');
     var cvh = h('div', 'm-card-head');
-    cvh.appendChild(h('h2', 'm-h2', '🌴 وضع الإجازة'));
+    cvh.appendChild(h('h2', 'm-h2', 'وضع الإجازة'));
     var vBadge = h('span', 'm-badge vac', 'إجازة');
     vBadge.style.cssText = 'display:none;background:#FFF1C9;color:#8A6D1B;border:1px solid #E8CF8A;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800';
     cvh.appendChild(vBadge);
@@ -214,7 +214,7 @@
     /* ---- أسماء القاعات ---- */
     var c2 = h('section', 'm-card');
     var c2h = h('div', 'm-card-head');
-    c2h.appendChild(h('h2', 'm-h2', '🏫 أسماء القاعات'));
+    c2h.appendChild(h('h2', 'm-h2', 'أسماء القاعات'));
     c2h.appendChild(btn('إدارة القاعات', 'ghost sm', function () { M.go('rooms'); }));
     c2.appendChild(c2h);
     var clsList = h('div', 'm-rows');
@@ -232,7 +232,7 @@
 
     /* ---- الخطة ---- */
     var c3 = h('section', 'm-card');
-    c3.appendChild(h('h2', 'm-h2', '📚 خطة الحضانة'));
+    c3.appendChild(h('h2', 'm-h2', 'خطة الحضانة'));
     c3.appendChild(h('p', 'm-sub', 'الخطة هي اللي الواجب والاختبارات بيقروا منها — أي درس مش في الخطة مش بيتدرّس.'));
     var c3f = h('div', 'm-form');
     c3f.appendChild(btn('افتحي خطة الحضانة', 'teal', function () { M.go('plan'); }));
@@ -241,7 +241,7 @@
 
     /* ---- البيانات ---- */
     var c4 = h('section', 'm-card');
-    c4.appendChild(h('h2', 'm-h2', '💾 البيانات'));
+    c4.appendChild(h('h2', 'm-h2', 'البيانات'));
     c4.appendChild(h('div', 'm-kv',
       '<div><span>التخزين</span><b>' + M.modeLabel() + '</b></div>' +
       (M.mode === 'local' ? '<div><span>المكان</span><b>المتصفح ده بس — مسح بيانات الموقع بيمسحها</b></div>' +
@@ -286,7 +286,7 @@
             (cnt ? ' — ' + ar(cnt) + ' طفل' : '') + '. البيانات الحالية هتتمسح. متأكدة؟', function () {
             db.importAll(data).then(function () {
               M.state.classId = null; M.state.examClass = null;
-              M.toast('اتقرأ الملف ✓');
+              M.toast('اتقرأ الملف ');
               setTimeout(function () { location.reload(); }, 500);
             }).catch(M.errBox);
           });
@@ -317,6 +317,7 @@
             vBadge.style.display = n.on_vacation ? '' : 'none';
           }
         } catch (e) {}
+        if (!n) return;
         name.value = n.name; code.value = n.code;
       }).catch(M.errBox);
       db.classes().then(function (cs) {
@@ -326,12 +327,12 @@
           var r = h('div', 'm-row');
           r.appendChild(h('div', 'm-row-main',
             '<b>قاعة ' + c.name + '</b><span>' + M.levelName(c.level) + ' · ' + ar(c.children_count) + ' طفل</span>'));
-          r.appendChild(btn('✏️', 'm-icon', function () {
+          r.appendChild(btn(M.icon('pencil', 18), 'm-icon', function () {
             M.prompt('اسم القاعة', c.name, function (n) {
               db.renameClass(c.id, n).then(function () { fill(); }).catch(M.errBox);
             });
           }, { title: 'تعديل', 'aria-label': 'تعديل' }));
-          r.appendChild(btn('🗑', 'm-icon danger', function () {
+          r.appendChild(btn(M.icon('trash', 18), 'm-icon danger', function () {
             M.confirm('أحذف قاعة «' + c.name + '» وكل أطفالها؟', function () {
               db.deleteClass(c.id).then(fill).catch(M.errBox);
             });

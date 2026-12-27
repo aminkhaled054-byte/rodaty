@@ -39,7 +39,7 @@ window.noTashkeel = noTashkeel;
 
     /* ---- الهيدر ---- */
     var bar = h('div', 'm-bar');
-    bar.appendChild(h('h1', 'm-h1', '🏫 القاعات'));
+    bar.appendChild(h('h1', 'm-h1', 'القاعات'));
     var count = h('span', 'm-count', '');
     bar.appendChild(count);
     if (isMgr) {
@@ -174,7 +174,7 @@ window.noTashkeel = noTashkeel;
 
       /* ---- المعلمات ---- */
       var tCard = h('section', 'm-card');
-      tCard.appendChild(h('h2', 'm-h2', '👩‍🏫 معلمات القاعة'));
+      tCard.appendChild(h('h2', 'm-h2', ' معلمات القاعة'));
       var tList = h('div', 'm-rows');
       tCard.appendChild(tList);
       db.teachers(c.id).then(function (ts) {
@@ -317,7 +317,7 @@ window.noTashkeel = noTashkeel;
       var kCard = h('section', 'm-card');
       kCard.id = 'm-kids-card';
       var kHead = h('div', 'm-card-head');
-      kHead.appendChild(h('h2', 'm-h2', '🧒 أطفال القاعة'));
+      kHead.appendChild(h('h2', 'm-h2', 'أطفال القاعة'));
       var kCount = h('span', 'm-count', '');
       kHead.appendChild(kCount);
       kCard.appendChild(kHead);
@@ -402,13 +402,13 @@ window.noTashkeel = noTashkeel;
               db.updateChild(k.id, { class_id: mv.value }).then(function () { M.toast('اتنقل'); load(); }).catch(M.errBox);
             };
             tdA.appendChild(mv);
-            var ren = btn('✏️', 'm-icon', function () {
+            var ren = btn(M.icon('pencil', 18), 'm-icon', function () {
               M.prompt('اسم الطفل', k.name, function (n) {
                 db.updateChild(k.id, { name: n }).then(load).catch(M.errBox);
               });
             }, { title: 'تعديل الاسم', 'aria-label': 'تعديل الاسم' });
             tdA.appendChild(ren);
-            var del = btn('🗑', 'm-icon danger', function () {
+            var del = btn(M.icon('trash', 18), 'm-icon danger', function () {
               M.confirm('أحذف «' + k.name + '» من القاعة؟', function () {
                 db.deleteChild(k.id).then(function () {
                   /* D17: الصف يختفي فورًا — مش بعد ريفريش */

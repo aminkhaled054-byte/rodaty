@@ -18,14 +18,14 @@
   var PAY = { instapay: null, whatsapp: null, note: null, known: false };
 
   var STATUS = {
-    none:       { t: 'مفيش اشتراك مسجّل', e: '⚪️', c: 'grey',  d: 'لسه مفيش اشتراك على الحضانة دي.' },
+    none:       { t: 'مفيش اشتراك مسجّل', e: '', c: 'grey',  d: 'لسه مفيش اشتراك على الحضانة دي.' },
     pending:    { t: 'مستنية تفعيل',      e: '⏳', c: 'sun',   d: 'الحساب اتسجل وبانتظار تفعيل الإدارة.' },
-    trial:      { t: 'تجربة مجانية',      e: '🎁', c: 'teal',  d: 'بتجربي كل حاجة مجانًا.' },
-    active:     { t: 'اشتراك مدفوع',      e: '✅', c: 'green', d: 'الاشتراك شغّال.' },
-    overdue:    { t: 'الاشتراك متأخر',    e: '⚠️', c: 'coral', d: 'الدفعة الأخيرة عدّت — حوّلي وابعتيلنا الإيصال.' },
-    readonly:   { t: 'التجربة خلصت',      e: '🔒', c: 'coral', d: 'التجربة انتهت — الاشتراك بيفتح كل حاجة تاني.' },
-    suspended:  { t: 'موقوف',             e: '⛔️', c: 'coral', d: 'الاشتراك موقوف — كلّمي الإدارة.' },
-    cancelled:  { t: 'ملغي',              e: '🚫', c: 'grey',  d: 'الاشتراك ملغي.' }
+    trial:      { t: 'تجربة مجانية',      e: '', c: 'teal',  d: 'بتجربي كل حاجة مجانًا.' },
+    active:     { t: 'اشتراك مدفوع',      e: '', c: 'green', d: 'الاشتراك شغّال.' },
+    overdue:    { t: 'الاشتراك متأخر',    e: '', c: 'coral', d: 'الدفعة الأخيرة عدّت — حوّلي وابعتيلنا الإيصال.' },
+    readonly:   { t: 'التجربة خلصت',      e: '', c: 'coral', d: 'التجربة انتهت — الاشتراك بيفتح كل حاجة تاني.' },
+    suspended:  { t: 'موقوف',             e: '', c: 'coral', d: 'الاشتراك موقوف — كلّمي الإدارة.' },
+    cancelled:  { t: 'ملغي',              e: '', c: 'grey',  d: 'الاشتراك ملغي.' }
   };
 
   /* الأيام بالكلام — مش رقم لاتيني صغير (قاعدة أمين) */
@@ -81,7 +81,7 @@
   M.screens.sub = function (main) {
     var wrap = h('div', 'm-screen m-narrow');
     var bar = h('div', 'm-bar');
-    bar.appendChild(h('h1', 'm-h1', '💳 الاشتراك'));
+    bar.appendChild(h('h1', 'm-h1', 'الاشتراك'));
     wrap.appendChild(bar);
     main.appendChild(wrap);
 
@@ -120,7 +120,7 @@
           mine.sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); });
           var p0 = mine[0];
           var line = h('div', 'm-sub-pay');
-          line.appendChild(h('b', null, p0.status === 'approved' ? '✅ آخر دفعة اتقبلت' : '⏳ آخر دفعة بانتظار التفعيل'));
+          line.appendChild(h('b', null, p0.status === 'approved' ? 'آخر دفعة اتقبلت' : '⏳ آخر دفعة بانتظار التفعيل'));
           line.appendChild(h('span', null, ' · ' + ar(p0.amount || 0) + ' جنيه · ' + dateAr(p0.created_at)));
           /* المرجع ما يتقسمش على سطرين — «IP-9931» لو اتقطع بيتقري غلط */
           if (p0.ref) line.appendChild(h('span', 'm-sub-ref', ' · مرجع: ' + p0.ref));
@@ -181,7 +181,7 @@
           months: Math.max(1, +String(fMonths.value || '1').replace(/[^\d]/g, '') || 1),
           ref: ref, note: note
         }).then(function () {
-          M.toast('اتسجلت ✓ — بانتظار التفعيل');
+          M.toast('اتسجلت — بانتظار التفعيل');
           M.subLoad().then(function (s) { paintStatus(s); });
           fRef.value = ''; fNote.value = '';
         }).catch(function (e) {

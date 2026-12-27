@@ -16,7 +16,7 @@
     var classes = [], kids = [], results = [];
 
     var bar = h('div', 'm-bar');
-    bar.appendChild(h('h1', 'm-h1', '📊 الامتحانات'));
+    bar.appendChild(h('h1', 'm-h1', 'الامتحانات'));
     var clsSel = M.select([], '', { 'aria-label': 'القاعة' });
     clsSel.className = 'm-input m-input-sm m-cls-sel';
     bar.appendChild(clsSel);
@@ -129,7 +129,7 @@
       card.style.display = (anyData || !list.length) ? '' : 'none';
       if (!anyData && list.length) {
         emptyBox.style.display = '';
-        emptyBox.innerHTML = '<div class="ico">📊</div>' +
+        emptyBox.innerHTML = '<div class="ico"></div>' +
           '<b>مفيش نتائج مسجّلة في «' + clsName + '» لسه</b>' +
           '<span>الدرجات بتتسجل لما الأطفال يخلصوا الاختبارات في التطبيق. أول ما تيجي أول نتيجة، الجدول بيظهر هنا لوحده.</span>';
       } else {
@@ -199,7 +199,7 @@
 
     /* ---- امتحان مجدول: تاريخ + مادة + مستوى ---- */
     var exCard = h('section', 'm-card');
-    exCard.appendChild(h('h2', 'm-h2', '📅 امتحان جديد'));
+    exCard.appendChild(h('h2', 'm-h2', 'امتحان جديد'));
     var eDay = M.input({});
     eDay.type = 'date';
     eDay.lang = 'ar-EG'; eDay.dir = 'rtl';

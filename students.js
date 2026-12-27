@@ -124,7 +124,7 @@
     var ov = document.createElement('div');
     ov.className = 'stu-ov'; ov.id = 'stu-ov';
     var box = document.createElement('div'); box.className = 'stu-box';
-    var h = document.createElement('div'); h.className = 'stu-t'; h.textContent = 'أهلاً 👋';
+    var h = document.createElement('div'); h.className = 'stu-t'; h.textContent = 'أهلاً ';
     var s = document.createElement('div'); s.className = 'stu-s'; s.textContent = 'اكتب اسمك عشان نعرف مين بيلعب. رقم الموبايل اختياري — لو حبيت نتواصل معاك.';
     box.appendChild(h); box.appendChild(s);
 
@@ -150,7 +150,7 @@
       set(ASKED_KEY, '1');
       close();
       touch();
-      if (window.App && App.toast) App.toast('أهلاً يا ' + v.split(' ')[0] + ' 👋');
+      if (window.App && App.toast) App.toast('أهلاً يا ' + v.split(' ')[0] + ' ');
     };
     /* «كمّل كضيف» كان بيقفل النافذة وبس — مفيش بروفايل، فالتطبيق بيرجع لشاشة
        «مين بيلعب؟» مع أي مسار (شل فاضي). دلوقتي الضيف بيبقى طفل حقيقي. */

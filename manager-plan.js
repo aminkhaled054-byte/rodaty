@@ -21,7 +21,7 @@
     var planMap = {};      /* كل الخطط: 'level|subject|book#idx' → true */
 
     var bar = h('div', 'm-bar');
-    bar.appendChild(h('h1', 'm-h1', '📚 خطة الحضانة'));
+    bar.appendChild(h('h1', 'm-h1', 'خطة الحضانة'));
     var summary = h('span', 'm-count', '');
     bar.appendChild(summary);
     bar.appendChild(h('div', 'm-bar-sp'));
@@ -165,7 +165,7 @@
         return db.savePlan(o.level, o.subject, items);
       }).then(function () {
         planMap[o.level + '|' + o.subject + '|' + o.book + '#' + o.idx] = !!checked;
-        M.toast(checked ? 'اتضاف للخطة ✓' : 'اتشال من الخطة');
+        M.toast(checked ? 'اتضاف للخطة ' : 'اتشال من الخطة');
         paint();
       }).catch(M.errBox);
     }
@@ -257,11 +257,11 @@
           var t = plan[i + 1]; plan[i + 1] = plan[i]; plan[i] = t;
           markDirty(); paint();
         }, { title: 'تحت', 'aria-label': 'تحت' }));
-        acts.appendChild(btn(p.hidden ? '🚫' : '👁', 'm-icon' + (p.hidden ? ' danger' : ''), function () {
+        acts.appendChild(btn(p.hidden ? '' : '', 'm-icon' + (p.hidden ? ' danger' : ''), function () {
           p.hidden = !p.hidden;
           markDirty(); paint();
         }, { title: p.hidden ? 'ظهّري الدرس' : 'خبّي الدرس', 'aria-label': 'إظهار/إخفاء' }));
-        acts.appendChild(btn('✕', 'm-icon danger', function () {
+        acts.appendChild(btn('', 'm-icon danger', function () {
           plan = plan.filter(function (x) { return x !== p; });
           markDirty(); paint();
         }, { title: 'شيل من الخطة', 'aria-label': 'شيل من الخطة' }));
@@ -275,7 +275,7 @@
       db.savePlan(level, subject, plan).then(function () {
         dirty = false;
         saveBtn.disabled = true; undoBtn.disabled = true;
-        footMsg.textContent = 'اتحفظت ✓ ' + ar(plan.length) + ' درس';
+        footMsg.textContent = 'اتحفظت ' + ar(plan.length) + ' درس';
         footMsg.className = 'm-foot-msg ok';
         M.toast('الخطة اتحفظت');
       }).catch(M.errBox);

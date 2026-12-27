@@ -16,16 +16,16 @@
 
   M.VERSION = '1';
   M.LEVELS = [
-    { id: 'pre', name: 'تمهيدي', short: 'تمهيدي', emoji: '🍼' },
-    { id: 'kg1', name: 'KG1', short: 'KG1', emoji: '🎒' },
-    { id: 'kg2', name: 'KG2', short: 'KG2', emoji: '🎒' }
+    { id: 'pre', name: 'تمهيدي', short: 'تمهيدي', emoji: '' },
+    { id: 'kg1', name: 'KG1', short: 'KG1', emoji: '' },
+    { id: 'kg2', name: 'KG2', short: 'KG2', emoji: '' }
   ];
   /* مواد الامتحانات: نفس مفاتيح بنك الأسئلة في التطبيق (tests.js) */
   M.EXAM_SUBJECTS = [
-    { id: 'ar', name: 'عربي', emoji: '📖', color: 'coral' },
-    { id: 'ma', name: 'حساب', emoji: '🔢', color: 'sun' },
-    { id: 'en', name: 'إنجليزي', emoji: '🔤', color: 'purple' },
-    { id: 're', name: 'دين', emoji: '🕌', color: 'teal' }
+    { id: 'ar', name: 'عربي', emoji: '', color: 'coral' },
+    { id: 'ma', name: 'حساب', emoji: '', color: 'sun' },
+    { id: 'en', name: 'إنجليزي', emoji: '', color: 'purple' },
+    { id: 're', name: 'دين', emoji: '', color: 'teal' }
   ];
 
   /* أرقام عربية-هندية زي باقي التطبيق */
@@ -67,7 +67,7 @@
     curriculum().forEach(function (lv) {
       if (levelId && lv.id !== levelId) return;
       (lv.subjects || []).forEach(function (su) {
-        if (su.books && su.books.length) out.push({ id: su.id, name: su.name, emoji: su.emoji || '📘', color: su.color || 'teal', level: lv.id });
+        if (su.books && su.books.length) out.push({ id: su.id, name: su.name, emoji: su.emoji || '', color: su.color || 'teal', level: lv.id });
       });
     });
     return out;
@@ -86,7 +86,7 @@
               level: lv.id, levelName: lv.short || lv.name,
               subject: su.id, subjectName: su.name,
               book: bk.id, bookName: bk.name, idx: i,
-              title: ls.title, emoji: ls.emoji || bk.emoji || '📘'
+              title: ls.title, emoji: ls.emoji || bk.emoji || ''
             });
           });
         });
