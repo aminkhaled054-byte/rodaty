@@ -642,3 +642,38 @@ test('إشعارات الواجب: مفيش مسح اشتراك من غير كو
   assert.equal(okCode.status, 200);
   ctx.srv.close();
 });
+
+test('دخول الإيميل: قفل المحاولات من الـIP (مش قفل الحساب) — ١٠ غلط ⇒ ٤٢٩ · IP تاني بيدخل · وبعد نافذة ١٥د يرجع', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const login = async (email, password, ip) => {
+    const res = await fetch(ctx.base + '/api/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
+      body: JSON.stringify({ email, password })
+    });
+    let json = null; try { json = await res.json(); } catch (e) {}
+    return { status: res.status, json };
+  };
+  /* ١٠ محاولات غلط من نفس الـIP ⇒ ٤٠١ */
+  for (let i = 0; i < 10; i++) {
+    const r = await login('boss@x.com', 'wrong' + i, '10.9.9.9');
+    assert.equal(r.status, 401, 'المحاولة ' + (i + 1));
+  }
+  /* الـ١١ ⇒ ٤٢٩ */
+  const blocked = await login('boss@x.com', 'pw123456', '10.9.9.9');
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.json.error, 'too_many_attempts');
+  /* الحساب نفسه مش مقفول: نفس الباسورد الصح من IP تاني ⇒ ٢٠٠ */
+  const other = await login('boss@x.com', 'pw123456', '10.9.9.10');
+  assert.equal(other.status, 200, 'القفل لازم يكون على الـIP مش على الحساب');
+  /* ونفس الـIP بإيميل تاني لسه شغال (الحد لكل IP+إيميل) */
+  const otherEmail = await login('t1@x.com', 'pw123456', '10.9.9.9');
+  assert.equal(otherEmail.status, 200);
+  /* بعد ما النافذة تعدّي (بنقدّم وقت الصف) ⇒ مسموح تاني */
+  const tries = ctx.app.locals.pinTries;
+  for (const [k, v] of tries) { if (k.indexOf('10.9.9.9') >= 0) v.until = Date.now() - 1000; }
+  const after = await login('boss@x.com', 'pw123456', '10.9.9.9');
+  assert.equal(after.status, 200);
+  ctx.srv.close();
+});

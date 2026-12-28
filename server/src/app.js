@@ -135,8 +135,18 @@ function makeApp(store) {
 
   app.post('/api/login', async (req, res) => {
     const { email, password } = req.body || {};
-    const u = await store.findUserByEmail(String(email || '').toLowerCase());
+    const em = String(email || '').toLowerCase();
+    /* حد محاولات على دخول الإيميل+الباسورد — بنقفل المحاولات من الـIP ده، مش الحساب نفسه:
+       لو قفلنا الحساب، أي حد يعرف إيميل المديرة يقفلها بره لوحتها. المفتاح فيه الـIP عشان كده
+       المديرة تدخل من شبكتها عادي حتى لو حد تاني بيرشّ من مكان تاني.
+       ١٠ محاولات/١٥د لكل IP+إيميل · ٦٠ محاولة/١٥د لكل IP (نفس نمط staff/login). */
+    const ip = String(req.ip || '');
+    const W = 15 * 60 * 1000;
+    if (!pinAllowed('loginip|' + ip, 60, W)) return res.status(429).json({ error: 'too_many_attempts' });
+    if (!pinAllowed('login|' + ip + '|' + em, 10, W)) return res.status(429).json({ error: 'too_many_attempts' });
+    const u = await store.findUserByEmail(em);
     if (!u || !checkPassword(password || '', u.salt, u.hash)) return res.status(401).json({ error: 'bad_credentials' });
+    pinClear('login|' + ip + '|' + em);
     const staff = await store.staffOf(u.id);
     const s = staff[0];
     if (!s) return forbidden(res, 'no_staff');
