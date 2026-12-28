@@ -3008,7 +3008,12 @@ const CURRICULUM = [
     /* المايك اتقفل أو مش موجود: الزرار يتفتح تلقائيًا بدل ما الطفل يقف مكانه */
     document.addEventListener('micblocked', function () {
       /* المايك مقفول: نفتح «كمّل» بس — مش ننهي الدرس. */
-      try { window.__micSkipShow && window.__micSkipShow(); } catch (eMB) {}
+      /* __micSkipShow بتشيل is-locked بس، والكلاس التاني (mic-skip-sm) بيسيب
+         الزرار ٠×٠ — فبننادي __show اللي بيشيل الاتنين وبيظهر الزرار فعلًا. */
+      try {
+        if (skipWrapL && typeof skipWrapL.__show === 'function') skipWrapL.__show('مفيش مايك — كمّل عادي');
+        else if (window.__micSkipShow) window.__micSkipShow();
+      } catch (eMB) {}
     });
     /* R5: إذن المايك — بنطلبه مرة واحدة. مرفوض = بنكمّل تلقائي،
        ولو المتصفح ما ردّش خلال ٢ ثانية بنظهر «كمّل من غير مايك» عشان مفيش طريق مسدود. */
