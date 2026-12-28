@@ -1511,6 +1511,8 @@ const CURRICULUM = [
             if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') {
               showErr('مفيش مايك في الجهاز ده — دوس «قلتها ✓» ونكمّل.');
               hint.textContent = 'مفيش مايك';
+              /* مفيش مايك: لازم يبقى فيه طريق يعدّي — بنبلّغ الشاشة تفتح «كمّل من غير مايك» */
+              try { document.dispatchEvent(new Event('micblocked')); } catch (eMB1) {}
               return false;
             }
             if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') {
@@ -1522,6 +1524,8 @@ const CURRICULUM = [
               window.__micDenied = true;
               showErr('المايك مقفول للموقع ده من إعدادات المتصفح. من علامة القفل جنب العنوان: المايك ← سماح، وبعدها دوس المايك تاني.');
               hint.textContent = 'محتاجين إذن المايك من إعدادات المتصفح';
+              /* إذن مرفوض: نفس المخرج — الطفل مايقفش مكانه */
+              try { document.dispatchEvent(new Event('micblocked')); } catch (eMB2) {}
               return false;
             }
             /* النافذة اتقفلت من غير قرار — الزرار شغال، الطفل يدوس تاني ويختار «سماح» */
