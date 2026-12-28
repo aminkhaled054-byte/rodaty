@@ -810,7 +810,7 @@ function makeApp(store) {
     }) });
   });
 
-  app.delete('/api/assignments/:id', auth, requireRole('manager', 'teacher'), async (req, res) => {
+  app.delete('/api/assignments/:id', auth, requireRole('manager', 'teacher'), requirePerm('assign'), async (req, res) => {
     const a = await store.assignment(req.params.id);
     if (!a || a.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
     if (req.me.role === 'teacher' && a.class_id !== req.me.class) return forbidden(res, 'other_class');

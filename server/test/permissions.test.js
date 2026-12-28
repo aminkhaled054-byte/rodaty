@@ -506,6 +506,11 @@ test('الواجبات: المديرة تعيّن لأي قاعة، والمعل
   const noPerm = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-26' }, tRevoked.json.token);
   assert.equal(noPerm.status, 403);
   assert.equal(noPerm.json.why, 'perm:assign');
+  /* شيل الواجب كمان محتاج assign: معلمة مسحوبة صلاحيتها → 403، والمديرة → 200 */
+  const delNoPerm = await ctx.call('DELETE', '/api/assignments/' + ok.json.assignment.id, null, tRevoked.json.token);
+  assert.equal(delNoPerm.status, 403);
+  const delMgr = await ctx.call('DELETE', '/api/assignments/' + ok.json.assignment.id, null, m.json.token);
+  assert.equal(delMgr.status, 200);
   /* المديرة ترجّعها */
   const grant = await ctx.call('PATCH', '/api/staff/' + teacherRow.id + '/permissions', { assign: true }, m.json.token);
   assert.equal(grant.status, 200);
