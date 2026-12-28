@@ -627,3 +627,18 @@ test('تغيير الرمز بيتحفظ: أدخل بالجديد بعد الت�
   assert.equal(neu.status, 200, 'الرمز الجديد لازم يدخل');
   ctx.srv.close();
 });
+
+test('إشعارات الواجب: مفيش مسح اشتراك من غير كود الطفل الصح', async () => {
+  const ctx = await boot();
+  const s = await seed(ctx);
+  const ep = 'https://push.example/' + Math.random().toString(36).slice(2);
+  const sub = await ctx.call('POST', '/api/push/subscribe', { kid: s.ch.code, sub: { endpoint: ep, keys: { p256dh: 'k', auth: 'a' } } });
+  assert.equal(sub.status, 200);
+  const noCode = await ctx.call('POST', '/api/push/unsubscribe', { endpoint: ep });
+  assert.equal(noCode.status, 400);
+  const badCode = await ctx.call('POST', '/api/push/unsubscribe', { kid: 'ZZZZZZ', endpoint: ep });
+  assert.equal(badCode.status, 401);
+  const okCode = await ctx.call('POST', '/api/push/unsubscribe', { kid: s.ch.code, endpoint: ep });
+  assert.equal(okCode.status, 200);
+  ctx.srv.close();
+});

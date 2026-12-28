@@ -1028,8 +1028,14 @@ function makeApp(store) {
 
   app.post('/api/push/unsubscribe', async (req, res) => {
     const b = req.body || {};
+    const code = String(b.kid || '').trim().toUpperCase();
     const ep = String(b.endpoint || '').trim();
-    if (!ep) return res.status(400).json({ error: 'bad_request' });
+    if (!code || !ep) return res.status(400).json({ error: 'bad_request' });
+    const child = await store.childByCode(code);
+    if (!child) return res.status(401).json({ error: 'bad_code' });
+    /* مينفعش تمسح اشتراك مش بتاع الطفل اللي معاه كوده */
+    const mine = (await store.pushSubs(child.id)).some(s => s.endpoint === ep);
+    if (!mine) return forbidden(res, 'not_yours');
     await store.pushSubDel(ep);
     return res.json({ ok: true });
   });
