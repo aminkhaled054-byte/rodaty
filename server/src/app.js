@@ -208,8 +208,8 @@ function makeApp(store) {
       }
       await store.staffOk(byCode.id);
       return res.json({
-        token: sign({ sub: byCode.user_id, role: byCode.role, nursery: byCode.nursery_id, staff: byCode.id, class: byCode.class_id || null, name: byCode.name || '' }),
-        role: byCode.role, name: byCode.name || '', staff_id: byCode.id, class_id: byCode.class_id || null, nursery: byCode.nursery_id
+        token: sign({ sub: byCode.user_id, role: byCode.role, nursery: byCode.nursery_id, staff: byCode.id, class: byCode.class_id || null, name: byCode.name || '', perms: byCode.permissions || {} }),
+        role: byCode.role, name: byCode.name || '', staff_id: byCode.id, class_id: byCode.class_id || null, nursery: byCode.nursery_id, perms: byCode.permissions || {}
       });
     }
 
@@ -249,8 +249,8 @@ function makeApp(store) {
     if (!hit) { nurFail(nkey); return res.status(401).json({ error: 'bad_credentials', why: 'bad_pin' }); }
     if (isManager) pinClear(nkey);
     return res.json({
-      token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, staff: hit.id, class: hit.class_id || null, name: hit.name || '' }),
-      role: hit.role, name: hit.name || '', staff_id: hit.id, class_id: hit.class_id || null, nursery: hit.nursery_id
+      token: sign({ sub: hit.user_id, role: hit.role, nursery: hit.nursery_id, staff: hit.id, class: hit.class_id || null, name: hit.name || '', perms: hit.permissions || {} }),
+      role: hit.role, name: hit.name || '', staff_id: hit.id, class_id: hit.class_id || null, nursery: hit.nursery_id, perms: hit.permissions || {}
     });
   });
 
@@ -962,7 +962,7 @@ function makeApp(store) {
     return res.json({ day, items: await store.homework(req.me.nursery, day, req.query.class_id || null) });
   });
 
-  app.put('/api/homework', auth, requireRole('manager', 'teacher'), async (req, res) => {
+  app.put('/api/homework', auth, requireRole('manager', 'teacher'), requirePerm('assign'), async (req, res) => {
     const b = req.body || {};
     const day = String(b.day || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return res.status(400).json({ error: 'bad_day' });

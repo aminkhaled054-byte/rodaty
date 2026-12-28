@@ -109,10 +109,19 @@ test('من غير توكن → 401', async () => {
   ctx.srv.close();
 });
 
-test('الواجب: المديرة تكتب لكل قاعة، والمعلمة لقاعتها بس', async () => {
+test('الواجب: المديرة تكتب لكل قاعة، والمعلمة لقاعتها وبصلاحية assign بس', async () => {
   const ctx = await boot(); const s = await seed(ctx);
   const m = (await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' })).json;
+  /* المعلمة من غير صلاحية assign: ممنوعة — دي الثغرة اللي اتقفلت */
+  const t0 = (await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' })).json;
+  const noPerm = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'ma', body: 'x' }, t0.token);
+  assert.equal(noPerm.status, 403);
+  /* المديرة تمنحها assign، وبعدها التوكن الجديد بيشيل الصلاحية */
+  const rows = await ctx.store.staffOfNursery(s.n.id);
+  const tRow = rows.find(x => x.user_id === s.uT.id);
+  await ctx.call('PATCH', '/api/staff/' + tRow.id + '/permissions', { assign: true }, m.token);
   const t = (await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' })).json;
+  assert.equal((t.perms || {}).assign, true);
   const okM = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'ar', body: 'مواضع الحروف في الكراسة', book: 'كراسة التدريبات' }, m.token);
   const badT = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c2.id, subject: 'ar', body: 'x' }, t.token);
   const okT = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'ma', body: '+ في الكتاب' }, t.token);
