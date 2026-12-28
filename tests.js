@@ -370,7 +370,7 @@
     /* الكليب المسجّل الأول — النص الحرفي هو اللي بيتكلم */
     try {
       var rec = window.__SMAP && window.__SMAP[t];
-      if (rec && window.Voice) { Voice.play(rec); return true; }
+      if (rec && window.Voice && (!Voice.has || Voice.has(rec))) { Voice.play(rec); return true; }
       /* الخريطة لسه بتحمّل: نستنى وندوس على الكليب المسجّل */
       if (!window.__SMAP && window.__SMAP_P) {
         window.__SMAP_P.then(function (m) {

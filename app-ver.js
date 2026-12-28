@@ -1,4 +1,4 @@
 /* مولّد من tools/versions.mjs — متزامن مع CACHE في sw.js */
-window.APP_VER = 'hamza-v1068';
-window.ASSET_V = 'hamza-v1068';
+window.APP_VER = 'hamza-v1069';
+window.ASSET_V = 'hamza-v1069';
 try { console.log('APP_VER', window.APP_VER); } catch (e) {}
