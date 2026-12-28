@@ -670,6 +670,8 @@
       var c = measure();
       /* success() نفسها بتقفل بـ won — فماينفعش نحط won هنا قبلها وإلا ترجع فورًا */
       if (c >= THRESH && !fired) { fired = true; try { success(); } catch (eS) {} }
+      /* محاولة ناقصة = الطفل رفع إيده قبل ما يكمّل المسار (مفيش نجاح) */
+      try { if (!won && !fired) tpIncomplete(); } catch (eInc) {}
     }
 
     cv.addEventListener('touchstart', begin, { passive: false });
@@ -695,6 +697,36 @@
     setTimeout(function () { if (!path.length) setup(); }, 220);
     setTimeout(function () { if (!path.length) setup(); }, 700);
     window.addEventListener('resize', function () { setTimeout(setup, 60); });
+
+    /* مخرج للطفل اللي مش قادر يرسم: بعد ٣ محاولات ناقصة يظهر «كمّل من غير رسم».
+       نفس منطق «قلتها ✓» في خطوة النطق: المخرج موجود، بس مش بديل عن النجاح —
+       من غيره مفيش نجمة، والرسم الكامل هو اللي بيديها. */
+    var tpTries = 0;
+    var tpSkip = el('button', 'btn ghost sm tp-skip', 'كمّل من غير رسم ←');
+    tpSkip.type = 'button';
+    tpSkip.id = 'tpSkipBtn';
+    tpSkip.setAttribute('data-testid', 'tpSkipBtn');
+    tpSkip.style.display = 'none';
+    tpSkip.onclick = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      tpSkip.style.display = 'none';
+      try { cv.setAttribute('data-skipped', '1'); } catch (eSk1) {}
+      try { cv.setAttribute('data-progress', '100'); } catch (eSk1b) {}
+      try { var _sw2 = document.querySelector('.steps'); if (_sw2 && _sw2.__refresh) _sw2.__refresh(); } catch (eRf2) {}
+      try { cv.setAttribute('data-traced', '0'); } catch (eSk2) {}
+      try { window.__writeSkipped = { lesson: opts.guide || 'free', tries: tpTries }; } catch (eSk3) {}
+      if (typeof opts.onSkip === 'function') { try { opts.onSkip(); } catch (eSk4) {} }
+      /* التقدّم من غير success(): مفيش نجمة ومفيش «برافو كتبتها» */
+      if (opts.onDone) setTimeout(function () { try { opts.onDone(); } catch (eSk5) {} }, 0);
+    };
+    wrap.appendChild(tpSkip);
+    function tpIncomplete() {
+      if (won) return;
+      tpTries++;
+      try { wrap.setAttribute('data-tries', String(tpTries)); } catch (eTr) {}
+      if (tpTries >= 3) tpSkip.style.display = '';
+    }
+    wrap.__tpSkip = tpSkip;
     return wrap;
   }
 

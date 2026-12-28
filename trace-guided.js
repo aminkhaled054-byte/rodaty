@@ -1066,6 +1066,8 @@
       }
       grab = false; draw();
       armHint();
+      /* محاولة ناقصة = الطفل رفع إيده قبل ما يكمّل الحرف (مفيش نجاح) */
+      try { if (!won) gtIncomplete(); } catch (eInc) {}
     }
 
     /* تشخيص للـQA: حالة المسار الحالية */
@@ -1142,6 +1144,37 @@
     };
     wrap.__count = function () { return strokes.length; };
     wrap.__mark = function (k) { var st = strokes[k]; return !!(st && (st.dot || st.mark || st.len < 22)); };
+
+    /* مخرج للطفل اللي مش قادر يرسم: بعد ٣ محاولات ناقصة يظهر «كمّل من غير رسم».
+       نفس منطق «قلتها ✓» في خطوة النطق: المخرج موجود، بس مش بديل عن النجاح —
+       النجمة والمدح للرسم الكامل بس. */
+    var gtTries = 0;
+    var gtSkip = el('button', 'btn ghost sm gt-skip', 'كمّل من غير رسم ←');
+    gtSkip.type = 'button';
+    gtSkip.id = 'gtSkipBtn';
+    gtSkip.setAttribute('data-testid', 'gtSkipBtn');
+    gtSkip.style.display = 'none';
+    gtSkip.onclick = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      gtSkip.style.display = 'none';
+      try { cv.setAttribute('data-skipped', '1'); } catch (e1) {}
+      try { cv.setAttribute('data-progress', '100'); } catch (e1b) {}
+      try { wrap.classList.add('gt-won'); } catch (e1c) {}
+      try { var _sw = document.querySelector('.steps'); if (_sw && _sw.__refresh) _sw.__refresh(); } catch (eRf) {}
+      try { cv.setAttribute('data-traced', '0'); } catch (e2) {}
+      try { window.__writeSkipped = { lesson: opts.guide || 'free', tries: gtTries, comp: 'guided' }; } catch (e3) {}
+      if (typeof opts.onSkip === 'function') { try { opts.onSkip(); } catch (e4) {} }
+      /* التقدّم من غير finishLetter(): مفيش نجمة ومفيش «برافو كتبت الحرف» */
+      if (opts.onDone) setTimeout(function () { try { opts.onDone(); } catch (e5) {} }, 0);
+    };
+    wrap.appendChild(gtSkip);
+    function gtIncomplete() {
+      if (won) return;
+      gtTries++;
+      try { wrap.setAttribute('data-tries', String(gtTries)); } catch (e6) {}
+      if (gtTries >= 3) gtSkip.style.display = '';
+    }
+    wrap.__gtSkip = gtSkip;
     armHint();
     return wrap;
   }
