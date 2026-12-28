@@ -25,7 +25,7 @@
     /* الصلاحية جوه التوكن (perms) — السيرفر بيرفض PUT /api/homework وDELETE /api/assignments
        من غير assign، فالواجهة لازم تخفي الأفعال دي بدل ما الطفل/المعلمة ياخدوا ٤٠٣. */
     var perms = (M.session && M.session.perms) || {};
-    var canAssign = isMgr || perms.assign === true;
+    var canAssign = isMgr || perms.assign !== false;
     var wrap = h('div', 'm-screen');
     var bar = h('div', 'm-bar');
     bar.appendChild(h('h1', 'm-h1', '📋 الواجبات'));

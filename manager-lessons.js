@@ -64,7 +64,7 @@
     var isManager = M.session && M.session.role === 'manager';
     var perms = (M.session && M.session.perms) || {};
     var canAdd = isManager || perms.add_lessons === true;
-    var canAssign = isManager || perms.assign === true;
+    var canAssign = isManager || perms.assign !== false;
     var state = { level: M.state.lessonLevel || '', q: '', list: [], busy: false, editId: null, addOpen: false, draft: null };
 
     var wrap = h('div', 'm-screen');
