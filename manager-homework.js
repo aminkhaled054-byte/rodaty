@@ -22,6 +22,10 @@
   M.screens.hw = function (main) {
     var db = M.db;
     var isMgr = M.session && M.session.role === 'manager';
+    /* الصلاحية جوه التوكن (perms) — السيرفر بيرفض PUT /api/homework وDELETE /api/assignments
+       من غير assign، فالواجهة لازم تخفي الأفعال دي بدل ما الطفل/المعلمة ياخدوا ٤٠٣. */
+    var perms = (M.session && M.session.perms) || {};
+    var canAssign = isMgr || perms.assign === true;
     var wrap = h('div', 'm-screen');
     var bar = h('div', 'm-bar');
     bar.appendChild(h('h1', 'm-h1', '📋 الواجبات'));
@@ -98,7 +102,7 @@
                 card.appendChild(box);
               }).catch(function (e) { msg.textContent = (e && e.message) || 'مش قادر أجيب'; });
             }));
-            row.appendChild(btn('شيل الواجب', 'ghost sm', function () {
+            if (canAssign) row.appendChild(btn('شيل الواجب', 'ghost sm', function () {
               Promise.resolve(db.deleteAssignment(a.id)).then(function () { M.toast('اتشال'); load(); })
                 .catch(function (e) { msg.textContent = (e && e.message) || 'مش قادر أشيل'; });
             }));
@@ -138,7 +142,7 @@
     });
     var dMsg = h('div', 'm-auth-msg');
     var dAct = h('div', 'm-row');
-    dAct.appendChild(btn('احفظ واجب اليوم', 'teal', function () {
+    if (canAssign) dAct.appendChild(btn('احفظ واجب اليوم', 'teal', function () {
       var cls = dCls.value;
       dMsg.style.color = '';
       if (!cls) { dMsg.textContent = 'اختاري القاعة'; return; }
@@ -149,6 +153,7 @@
       })).then(function () { M.toast('اتحفظ واجب اليوم'); dMsg.style.color = '#0F766E'; dMsg.textContent = 'اتحفظ ✓'; })
         .catch(function (e) { dMsg.style.color = ''; dMsg.textContent = (e && e.message) || 'مش قادر أحفظ'; });
     }));
+    if (!canAssign) dAct.appendChild(h('p', 'm-sub', 'مش مسموح لك تكتب واجب — كلّمي المديرة.'));
     dAct.appendChild(btn('رسالة الأهل', 'ghost', function () {
       Promise.resolve(db.homeworkMessage(dDay.value, dCls.value || null)).then(function (txt) {
         msgBox.textContent = txt;
