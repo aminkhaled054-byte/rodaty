@@ -112,7 +112,10 @@ const STEPS = [
   'alter table if exists staff add column if not exists login_code text',
   'alter table if exists staff add column if not exists fail_count int not null default 0',
   'alter table if exists staff add column if not exists locked_until timestamptz',
-  'create unique index if not exists staff_login_code_idx on staff(nursery_id, lower(login_code))'
+  'create unique index if not exists staff_login_code_idx on staff(nursery_id, lower(login_code))',
+  /* v1074: الواجب بقى محتاج صلاحية assign — المعلمات الموجودين قبل كده معندهومش المفتاح،
+     فبنمنحهم إياه مرة واحدة (idempotent: بس اللي المفتاح ناقص عنده). */
+  "update staff set permissions = coalesce(permissions, '{}'::jsonb) || jsonb_build_object('assign', true) where role = 'teacher' and (permissions is null or not (permissions ? 'assign'))"
 ];
 
 /* بنقرا schema.sql لو موجود — هو المصدر الكامل. تحته fallback. */

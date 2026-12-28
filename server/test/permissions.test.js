@@ -112,13 +112,20 @@ test('من غير توكن → 401', async () => {
 test('الواجب: المديرة تكتب لكل قاعة، والمعلمة لقاعتها وبصلاحية assign بس', async () => {
   const ctx = await boot(); const s = await seed(ctx);
   const m = (await ctx.call('POST', '/api/login', { email: 'boss@x.com', password: 'pw123456' })).json;
-  /* المعلمة من غير صلاحية assign: ممنوعة — دي الثغرة اللي اتقفلت */
-  const t0 = (await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' })).json;
-  const noPerm = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'ma', body: 'x' }, t0.token);
-  assert.equal(noPerm.status, 403);
-  /* المديرة تمنحها assign، وبعدها التوكن الجديد بيشيل الصلاحية */
   const rows = await ctx.store.staffOfNursery(s.n.id);
   const tRow = rows.find(x => x.user_id === s.uT.id);
+  /* ١) معلمة قديمة (permissions فاضي زي ما كانت قبل التحقق) ⇒ مسموحة — التوافق الخلفي */
+  await ctx.store.setStaffPerms(tRow.id, {});
+  const tLegacy = (await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' })).json;
+  const legacyOk = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'en', body: 'y' }, tLegacy.token);
+  assert.equal(legacyOk.status, 200);
+  /* ٢) المديرة تسحب الصلاحية صريحة ⇒ ٤٠٣ — الثغرة اتقفلت */
+  await ctx.call('PATCH', '/api/staff/' + tRow.id + '/permissions', { assign: false }, m.token);
+  const t0 = (await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' })).json;
+  assert.equal((t0.perms || {}).assign, false);
+  const noPerm = await ctx.call('PUT', '/api/homework', { day: '2026-12-20', class_id: s.c1.id, subject: 'ma', body: 'x' }, t0.token);
+  assert.equal(noPerm.status, 403);
+  /* ٣) المديرة ترجّع الصلاحية ⇒ ٢٠٠ */
   await ctx.call('PATCH', '/api/staff/' + tRow.id + '/permissions', { assign: true }, m.token);
   const t = (await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' })).json;
   assert.equal((t.perms || {}).assign, true);
@@ -491,13 +498,15 @@ test('الواجبات: المديرة تعيّن لأي قاعة، والمعل
   const lessonId = les.json.lesson.id;
   const ok = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-25' }, m.json.token);
   assert.equal(ok.status, 201);
-  /* المعلمة من غير صلاحية «تعيّن واجب» → 403 */
-  const noPerm = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-26' }, t.json.token);
-  assert.equal(noPerm.status, 403);
-  assert.equal(noPerm.json.why, 'perm:assign');
-  /* المديرة تدّيها الصلاحية */
+  /* المديرة تسحب صلاحية «تعيّن واجب» صريحة → 403 */
   const staffList = await ctx.call('GET', '/api/staff', null, m.json.token);
   const teacherRow = staffList.json.staff.find(x => x.role === 'teacher');
+  await ctx.call('PATCH', '/api/staff/' + teacherRow.id + '/permissions', { assign: false }, m.json.token);
+  const tRevoked = await ctx.call('POST', '/api/login', { email: 't1@x.com', password: 'pw123456' });
+  const noPerm = await ctx.call('POST', '/api/assignments', { lesson_id: lessonId, class_id: s.c1.id, due_date: '2026-12-26' }, tRevoked.json.token);
+  assert.equal(noPerm.status, 403);
+  assert.equal(noPerm.json.why, 'perm:assign');
+  /* المديرة ترجّعها */
   const grant = await ctx.call('PATCH', '/api/staff/' + teacherRow.id + '/permissions', { assign: true }, m.json.token);
   assert.equal(grant.status, 200);
   const t2 = await ctx.call('POST', '/api/staff/login', { code: 'NOUR1', pin: '1111' }).catch(() => null);

@@ -22,7 +22,7 @@ function memoryStore() {
     async nursery(id) { return db.nurseries.find(n => n.id === id) || null; },
     async createNursery({ name, code }) { const n = { id: uid(), name, code }; db.nurseries.push(n); return n; },
     async staffOf(userId) { return db.staff.filter(s => s.user_id === userId); },
-    async addStaff(row) { const r = Object.assign({ id: uid() }, row); db.staff.push(r); return r; },
+    async addStaff(row) { const r = Object.assign({ id: uid() }, row); if (r.role === 'teacher' && !r.permissions) r.permissions = { assign: true }; db.staff.push(r); return r; },
     async nurseryByCode(code) { return db.nurseries.find(n => n.code === code) || null; },
     async staffOfNursery(nurseryId) { return db.staff.filter(s => s.nursery_id === nurseryId); },
     async staffById(id) { return db.staff.find(s => s.id === id) || null; },
@@ -258,6 +258,8 @@ function pgStore(pool) {
     staffOf: (userId) => q('select * from staff where user_id=$1', [userId]),
     addStaff: async (row) => {
       const base = { user_id: row.user_id, nursery_id: row.nursery_id, role: row.role, class_id: row.class_id || null, name: row.name || '' };
+      /* معلمة جديدة: assign مفتوحة افتراضيًا — نفس سلوك ما قبل التحقق، والمديرة تسحبها لو عايزة */
+      if (row.role === 'teacher') base.permissions = row.permissions || { assign: true };
       const extra = {};
       if (row.phone) extra.phone = row.phone;
       if (row.login_code) extra.login_code = String(row.login_code).toUpperCase();

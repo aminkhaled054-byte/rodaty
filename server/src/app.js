@@ -123,6 +123,10 @@ function makeApp(store) {
     if (me.role === 'manager') return true;
     if (me.role !== 'teacher') return false;
     var p = me.perms || {};
+    /* «assign» مفتاح جديد: معلمة موجودة قبل نظام الصلاحيات معندهاش المفتاح خالص —
+       بنعتبرها مسموحة (زي سلوكها القديم) لحد ما المديرة تحددها صريحة true/false.
+       باقي الصلاحيات زي ما هي: مش موجودة = ممنوعة. */
+    if (perm === 'assign' && !Object.prototype.hasOwnProperty.call(p, 'assign')) return true;
     return p[perm] === true;
   }
   function requirePerm(perm) {
@@ -323,12 +327,13 @@ function makeApp(store) {
       if (!loginCode) loginCode = newLoginCode() + crypto.randomInt(10);
     }
     const row = await store.addStaff({ user_id: user.id, nursery_id: req.me.nursery, role, class_id: classId, name, phone, login_code: loginCode });
-    const perms = {};
-    if (b.permissions && typeof b.permissions === 'object') {
-      if (b.permissions.add_lessons === true) perms.add_lessons = true;
-      if (b.permissions.assign === true) perms.assign = true;
+    /* لو المديرة بعتت صلاحيات مع الإنشاء، بنخزّن القيم صريحة (true/false) */
+    if (b.permissions && typeof b.permissions === 'object' && role === 'teacher') {
+      await store.setStaffPerms(row.id, {
+        add_lessons: b.permissions.add_lessons === true,
+        assign: b.permissions.assign === true
+      });
     }
-    if (role === 'teacher' && Object.keys(perms).length) await store.setStaffPerms(row.id, perms);
     const p = hashPassword(pin);
     await store.setStaffPin(row.id, p.salt + ':' + p.hash);
     return res.status(201).json({ staff: { id: row.id, role: row.role, class_id: row.class_id || null, name: row.name || '', phone: row.phone || null, login_code: row.login_code || null, has_pin: true } });
@@ -340,9 +345,11 @@ function makeApp(store) {
     if (!row || row.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
     if (row.role !== 'teacher') return res.status(400).json({ error: 'not_teacher' });
     const b = req.body || {};
+    /* بنخزّن القيمة صريحة (true/false) — لو خزّنا المفاتيح الـtrue بس، سحب الصلاحية
+       بيبقى {} والـbackfill بيرجّعها تاني، فالمديرة ماتقدرش تمنع حد. */
     const perms = {};
-    if (b.add_lessons === true) perms.add_lessons = true;
-    if (b.assign === true) perms.assign = true;
+    perms.add_lessons = b.add_lessons === true;
+    perms.assign = b.assign === true;
     const out = await store.setStaffPerms(row.id, perms);
     return res.json({ staff: { id: out.id, permissions: out.permissions || {} } });
   });
