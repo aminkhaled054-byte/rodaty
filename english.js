@@ -91,6 +91,10 @@ const EN_LESSONS_KG1 = EN_ALPHABET.map(function (L) { return enLetterLesson(L, 0
 const EN_LESSONS_KG2 = EN_ALPHABET.map(function (L) { return enLetterLesson(L, 1, 'kg2'); });
 
 /* أرقام إنجليزي: ١–١٠ للمستوى الأول، ١١–٢٠ للمستوى التاني */
+/* قاعدة المالك (٢٩/١٢): رقم في نص عربي = عربي-هندي · رقم في نص إنجليزي = لاتيني.
+   العنوان «Number 1» إنجليزي ⇒ لاتيني. الجُمل العربية جواها أرقام عربية-هندية. */
+function arD(x) { return String(x == null ? '' : x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+
 function enNumberLesson(n, level) {
   var w = EN_NUM_WORDS[n - 1];
   return {
@@ -101,9 +105,9 @@ function enNumberLesson(n, level) {
     image: 'عدد ' + n + ' عنصر كرتوني بوش ودود من نفس النوع على خلفية كريمي.',
     color: ['sun', 'blue', 'teal', 'coral'][n % 4],
     blocks: [
-      { t: 'p', x: 'الرقم ' + n + ' بالإنجليزي: ' + w },
+      { t: 'p', x: 'الرقم ' + arD(n) + ' بالإنجليزي: ' + w },
       { t: 'words', title: 'عُدّ معايا', items: [new Array(n + 1).join('• '), w] },
-      { t: 'tip', x: 'عُدّ ' + n + ' حاجة حواليك وقول ' + w + '.' }
+      { t: 'tip', x: 'عُدّ ' + arD(n) + ' حاجة حواليك وقول ' + w + '.' }
     ]
   };
 }
