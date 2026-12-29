@@ -29,6 +29,11 @@
     'ه': 'assets/letters/let-haa-final-1200.webp',
     'و': 'assets/letters/let-waw-1200.webp',
     'ي': 'assets/letters/let-yaa-1200.webp',
+    'ا': 'assets/letters/let-alef-bare-1200.webp',
+    'ء': 'assets/letters/let-hamza-1200.webp',
+    'ؤ': 'assets/letters/let-waw-hamza-1200.webp',
+    'ئ': 'assets/letters/let-yaa-hamza-1200.webp',
+    'آ': 'assets/letters/let-alef-madda-1200.webp',
   };
 
   /* مشاهد نضيفة بدون حرف مدفون (٨ مشاهد التمهيدي) — الحرف بيظهر في كارت لوحده */
