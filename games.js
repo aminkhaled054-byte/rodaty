@@ -70,7 +70,8 @@ var Game = (function () {
     var left = el('div', 'round');
     left.appendChild(el('span', 'rn', g.name));
     /* صيغة واحدة لكل الجولات: «جولة ٢ من ٥» — قبل كده كانت «واحدة» بعدها «اتنين» */
-    var _rn = String(round), _tn = String(TOTAL);
+    var _arN = (window.App && App.arNum) ? App.arNum : function (x) { return String(x); };
+    var _rn = _arN(round), _tn = _arN(TOTAL);
     left.appendChild(el('span', 'gd-lbl', ' · جولة ' + _rn + ' من ' + _tn));
     var dots = el('div', 'dots');
     for (var i = 0; i < TOTAL; i++) { var d = el('i'); if (i < ok) d.className = 'on'; dots.appendChild(d); }
