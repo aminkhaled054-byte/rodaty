@@ -202,7 +202,7 @@
       a.dataset.tab = t.k;
       a.innerHTML = '<b>' + t.e + '</b><span>' + t.t + '</span>';
       /* D7: الإعدادات مش للمعلمة — التاب نفسه مايظهرش */
-      if (M.session && M.session.role === 'teacher' && (t.k === 'settings' || t.k === 'users')) { a.style.display = 'none'; return; }
+      if (M.session && M.session.role === 'teacher' && (t.k === 'settings' || t.k === 'users' || t.k === 'sub')) { a.style.display = 'none'; return; }
       if (M.session && M.session.role === 'teacher' && t.k === 'plan') a.classList.add('m-tab-off');
       nav.appendChild(a);
     });
@@ -239,7 +239,7 @@
   function render() {
     if (!M.session) { boot(); return; }
     var tab = parseTab();
-    if (M.session.role === 'teacher' && (tab === 'plan' || tab === 'settings' || tab === 'users')) {
+    if (M.session.role === 'teacher' && (tab === 'plan' || tab === 'settings' || tab === 'users' || tab === 'sub')) {
       toast('ده شغل المديرة');
       location.hash = '#/rooms';
       return;
