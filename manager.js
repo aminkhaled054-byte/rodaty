@@ -11,14 +11,14 @@
   var ar = M.ar;
 
   var TABS = [
-    { k: 'rooms', t: 'القاعات', e: '🏫', h: '#/rooms' },
-    { k: 'users', t: 'المستخدمين', e: '👥', h: '#/users' },
-    { k: 'plan', t: 'خطة الحضانة', e: '📚', h: '#/plan' },
+    { k: 'rooms', t: 'قاعات', e: '🏫', h: '#/rooms' },
+    { k: 'users', t: 'مستخدمين', e: '👥', h: '#/users' },
+    { k: 'plan', t: 'الخطة', e: '📚', h: '#/plan' },
     { k: 'lessons', t: 'الدروس', e: '📖', h: '#/lessons' },
-    { k: 'hw', t: 'الواجبات', e: '📋', h: '#/hw' },
-    { k: 'exams', t: 'الامتحانات', e: '📊', h: '#/exams' },
-    { k: 'sub', t: 'الاشتراك', e: '💳', h: '#/sub' },
-    { k: 'settings', t: 'الإعدادات', e: '⚙️', h: '#/settings' },
+    { k: 'hw', t: 'واجبات', e: '📋', h: '#/hw' },
+    { k: 'exams', t: 'امتحانات', e: '📊', h: '#/exams' },
+    { k: 'sub', t: 'اشتراك', e: '💳', h: '#/sub' },
+    { k: 'settings', t: 'إعدادات', e: '⚙️', h: '#/settings' },
     { k: 'pin', t: 'الرمز', e: '🔑', h: '#/pin', noNav: true }
   ];
   M.TABS = TABS;
