@@ -717,7 +717,11 @@
         return String(id || '');
       }
       try {
-        var ck = (window.KidSwitch && KidSwitch.current) ? KidSwitch.current() : '';
+        /* الكود من إعدادات الطفل (نفس مصدر child-hw) — مش من قايمة الأجهزة بس،
+           لأن الطفل ممكن يكون داخل بكوده قبل ما يتضاف للقايمة. */
+        var ck = '';
+        try { var cf = JSON.parse(localStorage.getItem('rodaty.srv.cfg') || 'null'); ck = (cf && cf.kid) ? String(cf.kid).toUpperCase() : ''; } catch (eC) { ck = ''; }
+        if (!ck && window.KidSwitch && KidSwitch.current) ck = KidSwitch.current();
         var tk = '';
         try { tk = (JSON.parse(localStorage.getItem('rodaty.srv.tok.' + ck) || '{}') || {}).t || ''; } catch (e2) { tk = ''; }
         if (!ck || !tk) { body.textContent = 'سجّل كود الحضانة عشان تشوف تقدّمك هنا'; return; }
@@ -726,14 +730,17 @@
           .then(function (pr) {
             body.textContent = '';
             body.style.cssText = 'font-size:14px;font-weight:800;color:#0F766E;margin-bottom:6px';
-            body.textContent = pr.lessons_recorded ? ('★ ' + App.starsAr(pr.stars) + ' نجمة') : 'لسه مفيش دروس متسجلة';
+            body.textContent = pr.lessons_recorded ? ('★ ' + App.starsAr(pr.stars)) : 'لسه مفيش دروس متسجلة';
             (pr.lessons || []).forEach(function (ls) {
               var ln = el('div', null, titleOf(ls.lesson_id));
               ln.style.cssText = 'font-size:13px;font-weight:700;color:#3B3226;margin:2px 0';
               box.appendChild(ln);
             });
             var aw = pr.assignments || { total: 0, done: 0 };
-            var awl = el('div', null, 'الواجبات: ' + App.lettersAr(aw.done) + ' من ' + App.lettersAr(aw.total));
+            var awTxt = (!aw.total) ? 'مفيش واجبات متعيّنة لسه'
+              : (aw.done ? ('الواجبات: خلّص ' + App.lettersAr(aw.done) + ' من ' + App.lettersAr(aw.total))
+                         : ('الواجبات: ' + App.lettersAr(aw.total) + ' مستنية'));
+            var awl = el('div', null, awTxt);
             awl.style.cssText = 'font-size:13px;font-weight:800;color:#3B3226;margin-top:6px';
             box.appendChild(awl);
           })
