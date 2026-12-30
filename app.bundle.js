@@ -14898,6 +14898,22 @@ function segLine(pts, x, y) {
             var awl = el('div', null, awTxt);
             awl.style.cssText = 'font-size:13px;font-weight:800;color:#3B3226;margin-top:6px';
             box.appendChild(awl);
+            /* دروس مستنية النت: بتظهر بعد ٥ محاولات فاشلة — مش في كل مرة */
+            try {
+              if (window.KidQueue && KidQueue.count(ck) > 0) {
+                var trs = KidQueue.tries(ck) || {};
+                var maxT = 0;
+                Object.keys(trs).forEach(function (k2) { maxT = Math.max(maxT, +trs[k2] || 0); });
+                if (maxT >= 5) {
+                  var nq = KidQueue.count(ck);
+                  var qTxt = (nq === 1) ? 'فيه درس واحد مستني النت'
+                    : ('فيه ' + ((App.arNum ? App.arNum(nq) : nq)) + ' دروس مستنية النت');
+                  var wl = el('div', null, qTxt);
+                  wl.style.cssText = 'font-size:13px;font-weight:800;color:#B3261E;margin-top:6px';
+                  box.appendChild(wl);
+                }
+              }
+            } catch (eQ2) {}
           })
           .catch(function () { body.textContent = 'مش قادر أجيب تقدّمك دلوقتي'; });
       } catch (e3) { body.textContent = ''; }
@@ -33369,21 +33385,67 @@ window.WORD_IMG_OK={"اسد":1,"موز":1,"بطة":1,"قرا":1,"تفاح":1,"ث
   function tokenOf(code) {
     try { return (JSON.parse(localStorage.getItem('rodaty.srv.tok.' + String(code).toUpperCase()) || '{}') || {}).t || ''; } catch (e) { return ''; }
   }
-  function send(code, lid) {
+  /* عدّاد محاولات لكل درس — عشان ٤٠١ مايتجرّبش في كل لوب */
+  function tkey(code) { return 'rodaty.srv.pending.tries.' + String(code || '').toUpperCase(); }
+  function tries(code) { try { return JSON.parse(localStorage.getItem(tkey(code)) || '{}') || {}; } catch (e) { return {}; } }
+  function bumpTry(code, lid) {
+    try {
+      var t = tries(code); t[lid] = (+t[lid] || 0) + 1;
+      localStorage.setItem(tkey(code), JSON.stringify(t));
+      return t[lid];
+    } catch (e) { return 0; }
+  }
+  function clearTry(code, lid) {
+    try { var t = tries(code); delete t[lid]; localStorage.setItem(tkey(code), JSON.stringify(t)); } catch (e) {}
+  }
+  /* محاولة تجديد توكن الطفل مرة واحدة (دخول بالكود) */
+  function refreshToken(code) {
+    return fetch('/api/child/login', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.token) return false;
+        try { localStorage.setItem('rodaty.srv.tok.' + String(code).toUpperCase(), JSON.stringify({ t: j.token })); } catch (e) {}
+        return true;
+      }).catch(function () { return false; });
+  }
+  function post(code, lid) {
     var tk = tokenOf(code);
     var hd = { 'content-type': 'application/json' };
     if (tk) hd.authorization = 'Bearer ' + tk;
     return fetch('/api/kid/lesson-done', {
       method: 'POST', headers: hd,
       body: JSON.stringify({ code: code, lesson_id: String(lid) })
-    }).then(function (r) {
-      /* ٤٠١/٤٠٤ مش هيتصلحوا بإعادة المحاولة — بس ٢٠٠/٤٠٩ وبعده نشيله من الطابور */
-      if (r && (r.ok || r.status === 409)) {
-        write(code, read(code).filter(function (x) { return x !== String(lid); }));
-      }
-      return r;
     });
   }
+  function send(code, lid, retried) {
+    /* الدرس مايتشالش من الطابور غير بإرسال ناجح (٢٠٠/٤٠٩). أي فشل = يفضل. */
+    return post(code, lid).then(function (r) {
+      if (r && (r.ok || r.status === 409)) {
+        write(code, read(code).filter(function (x) { return x !== String(lid); }));
+        clearTry(code, lid);
+        return r;
+      }
+      if (r && r.status === 401 && !retried) {
+        /* ٤٠١: جرّب تجديد التوكن مرة واحدة وبعدها ابعت تاني */
+        return refreshToken(code).then(function (ok) {
+          if (ok) return send(code, lid, true);
+          bumpTry(code, lid);
+          return r;
+        });
+      }
+      if (r && r.status === 401) {
+        /* فشل التجديد: الصف يفضل في الطابور، ومحاولة تانية في الفتح الجاي بس */
+        bumpTry(code, lid);
+        paused[lid] = true;
+        return r;
+      }
+      bumpTry(code, lid);
+      return r;
+    }).catch(function (e) { bumpTry(code, lid); throw e; });
+  }
+  var paused = {};
   var Q = {
     add: function (code, lid) {
       if (!code || !lid) return;
@@ -33395,9 +33457,15 @@ window.WORD_IMG_OK={"اسد":1,"موز":1,"بطة":1,"قرا":1,"تفاح":1,"ث
     flush: function (code) {
       if (!code) return;
       if (window.navigator && navigator.onLine === false) return;
-      read(code).forEach(function (lid) { send(code, lid).catch(function () {}); });
+      read(code).forEach(function (lid) {
+        /* اللي فشل توكنه في الفتح ده مايتجرّبش تاني لحد الفتح الجاي */
+        if (paused[lid]) return;
+        send(code, lid).catch(function () {});
+      });
     },
-    count: function (code) { return read(code).length; }
+    count: function (code) { return read(code).length; },
+    tries: function (code) { return tries(code); },
+    waiting: function (code) { return read(code).length; }
   };
   window.KidQueue = Q;
   window.addEventListener('online', function () {

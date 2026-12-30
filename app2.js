@@ -751,6 +751,22 @@
             var awl = el('div', null, awTxt);
             awl.style.cssText = 'font-size:13px;font-weight:800;color:#3B3226;margin-top:6px';
             box.appendChild(awl);
+            /* دروس مستنية النت: بتظهر بعد ٥ محاولات فاشلة — مش في كل مرة */
+            try {
+              if (window.KidQueue && KidQueue.count(ck) > 0) {
+                var trs = KidQueue.tries(ck) || {};
+                var maxT = 0;
+                Object.keys(trs).forEach(function (k2) { maxT = Math.max(maxT, +trs[k2] || 0); });
+                if (maxT >= 5) {
+                  var nq = KidQueue.count(ck);
+                  var qTxt = (nq === 1) ? 'فيه درس واحد مستني النت'
+                    : ('فيه ' + ((App.arNum ? App.arNum(nq) : nq)) + ' دروس مستنية النت');
+                  var wl = el('div', null, qTxt);
+                  wl.style.cssText = 'font-size:13px;font-weight:800;color:#B3261E;margin-top:6px';
+                  box.appendChild(wl);
+                }
+              }
+            } catch (eQ2) {}
           })
           .catch(function () { body.textContent = 'مش قادر أجيب تقدّمك دلوقتي'; });
       } catch (e3) { body.textContent = ''; }
