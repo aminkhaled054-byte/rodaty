@@ -723,19 +723,14 @@ var App = (function () {
     } catch (eD1) {}
     if (_gKey) { try { localStorage.setItem(_gKey, '1'); } catch (eG1) {} }
     try {
-      var code = (window.KidSwitch && KidSwitch.current) ? KidSwitch.current() : '';
-      if (code && window.fetch) {
-        /* التوكن لازم يتبعت — الـendpoint محمي، ومن غير الهيدر كان بيرجع ٤٠١ في الصامت
-           فمافيش درس بيتسجل على السيرفر والنجوم تضيع لو الطفل غيّر الجهاز. */
-        var tk = '';
-        try { tk = (JSON.parse(localStorage.getItem('rodaty.srv.tok.' + code) || '{}') || {}).t || ''; } catch (eTk) { tk = ''; }
-        var hd = { 'content-type': 'application/json' };
-        if (tk) hd.authorization = 'Bearer ' + tk;
-        fetch('/api/kid/lesson-done', {
-          method: 'POST', headers: hd,
-          body: JSON.stringify({ code: code, lesson_id: String(lessonId) })
-        }).catch(function () {});
-      }
+      /* التسجيل على السيرفر بيمر من الطابور (window.KidQueue):
+         أوفلاين أو نت واقع مش بيضيّعوا الدرس — بيتسجل محليًا ويتفضّى لما النت يرجع. */
+      try {
+        var code = '';
+        try { var cf = JSON.parse(localStorage.getItem('rodaty.srv.cfg') || 'null'); code = (cf && cf.kid) ? String(cf.kid).toUpperCase() : ''; } catch (eCfg) { code = ''; }
+        if (!code && window.KidSwitch && KidSwitch.current) code = KidSwitch.current();
+        if (code && window.KidQueue) window.KidQueue.add(code, lessonId);
+      } catch (eQ) {}
     } catch (e2) {}
     return { stars: state.stars, done: true, already: false };
   }
@@ -1838,3 +1833,61 @@ window.praise = window.praise || function () { return 'أحسنت!'; };
 document.addEventListener('DOMContentLoaded', App.init);
 /* التحديث الذاتي ومراقبة controllerchange موحّدين في selfupdate.js (v1048) —
    ممنوع وجود مستمعين متكررين هنا أو مسح كاش السور الأوفلاين (rodaty-sura-audio). */
+
+/* ==== طابور تسجيل الدروس (أوفلاين-فيرست) ====
+   الدرس بيتحفظ في طابور محلي أول ما الطفل يخلّصه، وبيتبعت للسيرفر لما النت يبقى موجود.
+   قبل كده كان نداء واحد بـ.catch فاضي: لو النت وقع، الدرس يضيع من السيرفر للأبد. */
+(function () {
+  if (!window.fetch) return;
+  function key(code) { return 'rodaty.srv.pending.' + String(code || '').toUpperCase(); }
+  function read(code) { try { return JSON.parse(localStorage.getItem(key(code)) || '[]') || []; } catch (e) { return []; } }
+  function write(code, arr) { try { localStorage.setItem(key(code), JSON.stringify(arr.slice(-300))); } catch (e) {} }
+  function tokenOf(code) {
+    try { return (JSON.parse(localStorage.getItem('rodaty.srv.tok.' + String(code).toUpperCase()) || '{}') || {}).t || ''; } catch (e) { return ''; }
+  }
+  function send(code, lid) {
+    var tk = tokenOf(code);
+    var hd = { 'content-type': 'application/json' };
+    if (tk) hd.authorization = 'Bearer ' + tk;
+    return fetch('/api/kid/lesson-done', {
+      method: 'POST', headers: hd,
+      body: JSON.stringify({ code: code, lesson_id: String(lid) })
+    }).then(function (r) {
+      /* ٤٠١/٤٠٤ مش هيتصلحوا بإعادة المحاولة — بس ٢٠٠/٤٠٩ وبعده نشيله من الطابور */
+      if (r && (r.ok || r.status === 409)) {
+        write(code, read(code).filter(function (x) { return x !== String(lid); }));
+      }
+      return r;
+    });
+  }
+  var Q = {
+    add: function (code, lid) {
+      if (!code || !lid) return;
+      var arr = read(code);
+      if (arr.indexOf(String(lid)) < 0) arr.push(String(lid));
+      write(code, arr);
+      send(code, lid).catch(function () {});
+    },
+    flush: function (code) {
+      if (!code) return;
+      if (window.navigator && navigator.onLine === false) return;
+      read(code).forEach(function (lid) { send(code, lid).catch(function () {}); });
+    },
+    count: function (code) { return read(code).length; }
+  };
+  window.KidQueue = Q;
+  window.addEventListener('online', function () {
+    try {
+      var cf = JSON.parse(localStorage.getItem('rodaty.srv.cfg') || 'null');
+      if (cf && cf.kid) Q.flush(String(cf.kid).toUpperCase());
+    } catch (e) {}
+  });
+  /* عند فتح التطبيق: تفضية أي دروس اتسجلت أوفلاين */
+  setTimeout(function () {
+    try {
+      var cf = JSON.parse(localStorage.getItem('rodaty.srv.cfg') || 'null');
+      if (cf && cf.kid) Q.flush(String(cf.kid).toUpperCase());
+    } catch (e) {}
+  }, 2500);
+})();
+

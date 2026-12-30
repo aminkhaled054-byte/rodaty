@@ -688,7 +688,8 @@
       ? (known > 0 ? 'خلّص ' + App.lettersAr(known) + ' وجمع ' + App.starsAr(_stN)
                    : 'جمع ' + App.starsAr(_stN) + ' في اللعب والتعلم')
       : 'لسه في أول الطريق — أول درس يبدأ الحكاية';
-    cert.appendChild(el('div', null, line));
+    var lineEl = el('div', null, line);
+    cert.appendChild(lineEl);
     /* v970: دايرة «—» كانت بتبان عطل — سطر النجوم بالكلام، ولو صفر مايتكتبش خالص */
     if (_stN > 0) cert.appendChild(el('div', 'stars', '★ ' + App.starsAr(_stN)));
     cert.appendChild(el('div', 'meta', 'التاريخ: ' + dateStr));
@@ -731,6 +732,13 @@
             body.textContent = '';
             body.style.cssText = 'font-size:14px;font-weight:800;color:#0F766E;margin-bottom:6px';
             body.textContent = pr.lessons_recorded ? ('★ ' + App.starsAr(pr.stars)) : 'لسه مفيش دروس متسجلة';
+            /* ممنوع رقمين متضاربين على نفس الشاشة: لو رقم السيرفر مختلف عن المحلي،
+               سطر الشهادة ياخد رقم السيرفر ويقول مصدره صريح. */
+            try {
+              if (pr.lessons_recorded && +pr.stars !== +_stN && lineEl) {
+                lineEl.textContent = 'جمع ' + App.starsAr(pr.stars) + ' على حساب الحضانة';
+              }
+            } catch (eSync) {}
             (pr.lessons || []).forEach(function (ls) {
               var ln = el('div', null, titleOf(ls.lesson_id));
               ln.style.cssText = 'font-size:13px;font-weight:700;color:#3B3226;margin:2px 0';
