@@ -2320,7 +2320,7 @@ const CURRICULUM = [
       add('✍️ اتتبّع ' + g.trace, 'teal', function () { location.hash = '#/trace/' + encodeURIComponent(g.trace); });
     }
     if (g.traceNum) {
-      add('✍️ اتتبّع ' + g.traceNum, 'teal', function () { location.hash = '#/trace/num/' + g.traceNum; });
+      add('✍️ اتتبّع ' + (window.App && App.arNum ? App.arNum(g.traceNum) : g.traceNum), 'teal', function () { location.hash = '#/trace/num/' + g.traceNum; });
     }
     if (g.find && g.find.answer && (g.find.choices || []).length) {
       add((window.SVGI ? SVGI('sound', 17) : '') + ' اسمع واختار', 'sun', function () {

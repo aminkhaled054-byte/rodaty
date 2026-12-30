@@ -7,7 +7,8 @@
   var el = App.el;
   var state = App.state || {};
   var arNum = App.arNum || function (n) { return String(n); };
-  function txt(n) { return String(Number(n) || 0); }   /* أرقام لاتينية — ٥ العربي بيترسم دايرة */
+  /* أرقام عربية-هندية (قرار المالك ٢٩/١٢): «0 من 8» بقت «٠ من ٨» */
+  function txt(n) { return (App.arNum ? App.arNum(Number(n) || 0) : String(Number(n) || 0)); }
 
   /* ---------- الحالة ---------- */
   function levelList() {
