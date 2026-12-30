@@ -694,6 +694,52 @@
     cert.appendChild(el('div', 'meta', 'التاريخ: ' + dateStr));
     s.appendChild(cert);
 
+
+    /* تقدّمي على حساب الحضانة — قراءة بس من السيرفر.
+       لو مفيش تسجيل، بنقول «لسه مفيش دروس متسجلة» مش صفر. */
+    (function kidProgressCard() {
+      var box = el('div', 'card');
+      box.style.cssText = 'margin-top:14px;padding:14px;border-radius:16px;background:#FFFDF8;border:1.5px solid #EFE6D6';
+      var t = el('div', null, 'تقدّمي على حساب الحضانة');
+      t.style.cssText = 'font-size:16px;font-weight:900;color:#3B3226;margin-bottom:8px';
+      box.appendChild(t);
+      var body = el('div', null, 'بنجيب تقدّمك…');
+      body.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B';
+      box.appendChild(body);
+      s.appendChild(box);
+      function titleOf(id) {
+        try {
+          var p = String(id || '').split('/');
+          var idx = parseInt(p[1], 10);
+          var src = window.AR_LESSONS_KG1 || [];
+          if (p[0] === 'kg1-ar-letters' && src[idx]) return src[idx].title || id;
+        } catch (e) {}
+        return String(id || '');
+      }
+      try {
+        var ck = (window.KidSwitch && KidSwitch.current) ? KidSwitch.current() : '';
+        var tk = '';
+        try { tk = (JSON.parse(localStorage.getItem('rodaty.srv.tok.' + ck) || '{}') || {}).t || ''; } catch (e2) { tk = ''; }
+        if (!ck || !tk) { body.textContent = 'سجّل كود الحضانة عشان تشوف تقدّمك هنا'; return; }
+        fetch('/api/kid/progress', { headers: { authorization: 'Bearer ' + tk } })
+          .then(function (r) { return r.json(); })
+          .then(function (pr) {
+            body.textContent = '';
+            body.style.cssText = 'font-size:14px;font-weight:800;color:#0F766E;margin-bottom:6px';
+            body.textContent = pr.lessons_recorded ? ('★ ' + App.starsAr(pr.stars) + ' نجمة') : 'لسه مفيش دروس متسجلة';
+            (pr.lessons || []).forEach(function (ls) {
+              var ln = el('div', null, titleOf(ls.lesson_id));
+              ln.style.cssText = 'font-size:13px;font-weight:700;color:#3B3226;margin:2px 0';
+              box.appendChild(ln);
+            });
+            var aw = pr.assignments || { total: 0, done: 0 };
+            var awl = el('div', null, 'الواجبات: ' + App.lettersAr(aw.done) + ' من ' + App.lettersAr(aw.total));
+            awl.style.cssText = 'font-size:13px;font-weight:800;color:#3B3226;margin-top:6px';
+            box.appendChild(awl);
+          })
+          .catch(function () { body.textContent = 'مش قادر أجيب تقدّمك دلوقتي'; });
+      } catch (e3) { body.textContent = ''; }
+    })();
     var actions = el('div', 'actions');
     var dl = el('button', 'btn sun', '⬇️ حمّل الشهادة');
     dl.type = 'button';

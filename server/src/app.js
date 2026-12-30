@@ -858,6 +858,26 @@ function makeApp(store) {
     return res.json({ done: true, already: !!out.already, stars: all.length });
   });
 
+  /* تقدّم الطفل لصاحبه — نفس بيانات /api/children/:id/progress بس من غير id:
+     الطفل داخل بتوكنه، فبنستخدم req.me.child. */
+  app.get('/api/kid/progress', auth, requireRole('parent'), async (req, res) => {
+    const c = await store.child(req.me.child);
+    if (!c) return res.status(404).json({ error: 'not_found' });
+    const done = (await store.lessonsDone(c.id)) || [];
+    const results = (await store.results({ child_id: c.id })) || [];
+    const asg = (await store.assignments(req.me.nursery, { class_id: c.class_id })) || [];
+    const doneRows = asg.length ? ((await store.doneOf(asg.map(a => a.id))) || []) : [];
+    const mine = doneRows.filter(d => d.child_id === c.id);
+    return res.json({
+      child: { id: c.id, name: c.name, level: c.level },
+      stars: done.length,
+      lessons_recorded: done.length > 0,
+      lessons: done.slice(0, 5).map(d => ({ lesson_id: d.lesson_id, done_at: d.done_at })),
+      results: results.slice(0, 5).map(r => ({ subject: r.subject, kind: r.kind, score: r.score, total: r.total, at: r.at })),
+      assignments: { total: asg.length, done: mine.length }
+    });
+  });
+
   app.get('/api/kid/home', auth, requireRole('parent'), async (req, res) => {
     const ch = await store.child(req.me.child);
     if (!ch) return res.status(404).json({ error: 'not_found' });
