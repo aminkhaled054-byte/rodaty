@@ -420,6 +420,57 @@ window.noTashkeel = noTashkeel;
             }, { title: 'حذف', 'aria-label': 'حذف' });
             tdA.appendChild(del);
           }
+          /* تقدّم الطفل — قراءة بس، للمعلمة (قاعتها) والمديرة (أي طفل) */
+          var PROG_SUBJ = { ar: 'عربي', ma: 'حساب', en: 'إنجليزي', re: 'دين' };
+          function dayShort(iso) {
+            try {
+              var d = new Date(iso);
+              if (isNaN(d.getTime())) return '';
+              var mon = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+              return d.getDate() + ' ' + mon[d.getMonth()];
+            } catch (e) { return ''; }
+          }
+          function bookName(b) {
+            var m = { 'kg1-ar-letters': 'حروفي', 'kg1-en': 'إنجليزي', 'kg1-ma': 'أرقامي', 'kg1-re': 'قرآن' };
+            return m[b] || b || '';
+          }
+          function line(txt, css) {
+            var d = h('div', null, txt);
+            d.style.cssText = css || 'font-size:13px;font-weight:700;color:#3B3226;margin:2px 0';
+            return d;
+          }
+          var progBtn = btn('تقدّم', 'ghost sm', function () {
+            var nx = tr.nextSibling;
+            if (nx && nx.classList && nx.classList.contains('m-prog-box')) { nx.parentNode.removeChild(nx); return; }
+            var box = h('div', 'm-form m-prog-box');
+            var ttl = h('div', 'm-box-t', 'تقدّم ' + noTashkeel(k.name));
+            box.appendChild(ttl);
+            var body = h('div', null, 'بنجيب التقدّم…');
+            body.style.cssText = 'font-size:13px;font-weight:700;color:#8A7F6B;margin:4px 0';
+            box.appendChild(body);
+            tr.parentNode.insertBefore(box, tr.nextSibling);
+            db.childProgress(k.id).then(function (pr) {
+              body.parentNode && body.parentNode.removeChild(body);
+              var stars = h('div', null, pr.lessons_recorded ? ('★ ' + ar(pr.stars) + ' نجمة') : 'لسه مفيش دروس متسجلة');
+              stars.style.cssText = 'font-size:15px;font-weight:900;color:#0F766E;margin:2px 0 8px';
+              box.appendChild(stars);
+              (pr.lessons || []).slice(0, 5).forEach(function (ls) {
+                var parts = String(ls.lesson_id || '').split('/');
+                var idx = parseInt(parts[1], 10);
+                box.appendChild(line('درس ' + ar(isNaN(idx) ? 1 : idx + 1) + ' · ' + bookName(parts[0]) + (ls.done_at ? ' · ' + dayShort(ls.done_at) : '')));
+              });
+              if (!(pr.results || []).length) box.appendChild(line('مفيش نتايج امتحانات لسه', 'font-size:13px;font-weight:700;color:#8A7F6B;margin:6px 0 2px'));
+              (pr.results || []).slice(0, 4).forEach(function (r) {
+                box.appendChild(line((PROG_SUBJ[r.subject] || r.subject) + ' · ' + (r.kind === 'exam' ? 'امتحان' : r.kind === 'homework' ? 'واجب' : 'درس') + ' · ' + ar(r.score) + ' من ' + ar(r.total) + (r.at ? ' · ' + dayShort(r.at) : '')));
+              });
+              var aw = pr.assignments || { total: 0, done: 0 };
+              box.appendChild(line('الواجبات: ' + ar(aw.done) + ' من ' + ar(aw.total) + ' خلصهم', 'font-size:13px;font-weight:800;color:#3B3226;margin-top:8px'));
+            }).catch(function (e) { body.textContent = (e && e.message) || 'مش قادر أجيب التقدّم'; });
+          }, { title: 'تقدّم الطفل', 'aria-label': 'تقدّم الطفل' });
+          /* مقاس مقصود: الزرار مايتكسرش على سطرين وسط أزرار الصف */
+          progBtn.style.cssText = 'white-space:nowrap;min-width:66px;height:34px;padding:0 10px;font-size:13px;font-weight:800';
+          tdA.appendChild(progBtn);
+
           tr.appendChild(tdN); tr.appendChild(tdB); tr.appendChild(tdL); tr.appendChild(tdC); tr.appendChild(tdA);
           tbody.appendChild(tr);
         });

@@ -491,6 +491,30 @@ function makeApp(store) {
     return res.json({ child: c, results: await store.results({ child_id: c.id }) });
   });
 
+  /* تقدّم الطفل: الدروس اللي خلّصها + النجوم + النتايج + نسبة الواجبات.
+     قراءة بس — المديرة أي طفل في حضانتها، المعلمة أطفال قاعتها، الأهل ولادهم. */
+  app.get('/api/children/:id/progress', auth, async (req, res) => {
+    const c = await store.child(req.params.id);
+    if (!c || c.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });
+    if (req.me.role === 'teacher' && c.class_id !== req.me.class) return forbidden(res, 'other_class');
+    if (req.me.role === 'parent' && c.id !== req.me.child) return forbidden(res, 'other_child');
+    const done = (await store.lessonsDone(c.id)) || [];
+    const results = (await store.results({ child_id: c.id })) || [];
+    const asg = (await store.assignments(req.me.nursery, { class_id: c.class_id })) || [];
+    const doneRows = asg.length ? ((await store.doneOf(asg.map(a => a.id))) || []) : [];
+    const mine = doneRows.filter(d => d.child_id === c.id);
+    const cls = (await store.classes(req.me.nursery)).find(x => x.id === c.class_id);
+    return res.json({
+      child: { id: c.id, name: c.name, level: c.level, class_id: c.class_id, class_name: cls ? cls.name : '' },
+      stars: done.length,
+      /* صفر هنا معناه «لسه مفيش تسجيل على السيرفر» — مش «الطفل ما اتعلمش» */
+      lessons_recorded: done.length > 0,
+      lessons: done.slice(0, 10).map(d => ({ lesson_id: d.lesson_id, done_at: d.done_at })),
+      results: results.slice(0, 8).map(r => ({ subject: r.subject, kind: r.kind, score: r.score, total: r.total, at: r.at })),
+      assignments: { total: asg.length, done: mine.length }
+    });
+  });
+
   app.patch('/api/children/:id', auth, requireRole('manager', 'teacher'), async (req, res) => {
     const c = await store.child(req.params.id);
     if (!c || c.nursery_id !== req.me.nursery) return res.status(404).json({ error: 'not_found' });

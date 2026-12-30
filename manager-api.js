@@ -288,6 +288,10 @@
       return call('GET', '/api/classes/' + encodeURIComponent(classId))
         .then(function (r) { return r.children || []; });
     }
+    /* تقدّم الطفل — قراءة بس (دروس + نجوم + نتايج + واجبات) */
+    db.childProgress = function (id) {
+      return call('GET', '/api/children/' + encodeURIComponent(id) + '/progress');
+    };
     db.children = function (classId) {
       if (classId) return kidsOfClass(classId);
       return db.classes().then(function (list) {
