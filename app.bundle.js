@@ -10533,8 +10533,14 @@ var App = (function () {
     try {
       var code = (window.KidSwitch && KidSwitch.current) ? KidSwitch.current() : '';
       if (code && window.fetch) {
+        /* التوكن لازم يتبعت — الـendpoint محمي، ومن غير الهيدر كان بيرجع ٤٠١ في الصامت
+           فمافيش درس بيتسجل على السيرفر والنجوم تضيع لو الطفل غيّر الجهاز. */
+        var tk = '';
+        try { tk = (JSON.parse(localStorage.getItem('rodaty.srv.tok.' + code) || '{}') || {}).t || ''; } catch (eTk) { tk = ''; }
+        var hd = { 'content-type': 'application/json' };
+        if (tk) hd.authorization = 'Bearer ' + tk;
         fetch('/api/kid/lesson-done', {
-          method: 'POST', headers: { 'content-type': 'application/json' },
+          method: 'POST', headers: hd,
           body: JSON.stringify({ code: code, lesson_id: String(lessonId) })
         }).catch(function () {});
       }

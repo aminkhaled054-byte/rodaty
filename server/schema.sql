@@ -159,6 +159,16 @@ create table if not exists assignments (
 );
 create index if not exists assignments_class_idx on assignments(class_id, due_date);
 
+-- الدروس اللي الطفل خلّصها (النجوم). كانت في مخزن الذاكرة بس:
+-- السيرفر الحقيقي (pgStore) مكانش عنده الجدول ولا الدوال، والطفل يخلّص والنجمة تضيع.
+create table if not exists lesson_done (
+  child_id uuid not null references children(id) on delete cascade,
+  lesson_id text not null,
+  done_at timestamptz not null default now(),
+  primary key (child_id, lesson_id)
+);
+create index if not exists lesson_done_child_idx on lesson_done(child_id, done_at desc);
+
 -- خلص/لسه: صف لكل (واجب، طفل)
 create table if not exists assignment_done (
   assignment_id uuid not null references assignments(id) on delete cascade,

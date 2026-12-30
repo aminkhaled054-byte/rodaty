@@ -85,6 +85,11 @@ const STEPS = [
     class_id uuid not null references classes(id) on delete cascade,
     due_date date not null, created_by uuid, activity text not null default 'read',
     created_at timestamptz not null default now(), unique (lesson_id, class_id, due_date))`,
+  `create table if not exists lesson_done (
+    child_id uuid not null references children(id) on delete cascade,
+    lesson_id text not null, done_at timestamptz not null default now(),
+    primary key (child_id, lesson_id))`,
+  'create index if not exists lesson_done_child_idx on lesson_done(child_id, done_at desc)',
   `create table if not exists assignment_done (
     assignment_id uuid not null references assignments(id) on delete cascade,
     child_id uuid not null references children(id) on delete cascade,

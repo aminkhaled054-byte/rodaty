@@ -360,6 +360,16 @@ function pgStore(pool) {
       on conflict (assignment_id,child_id) do update set score=coalesce(excluded.score, assignment_done.score), total=coalesce(excluded.total, assignment_done.total) returning *`,
       [assignmentId, childId, score == null ? null : +score, total == null ? null : +total]).then(r => r[0]),
     doneOf: (ids) => q('select * from assignment_done where assignment_id = any($1::uuid[])', [ids]),
+    /* الدروس المخلّصة: كانت في مخزن الذاكرة بس — pgStore مكانش فيه الدوال
+       فالسيرفر الحقيقي كان بيرمي ٥٠٠ على /api/kid/lesson-done والتقدّم يضيع. */
+    markLessonDone: (childId, lessonId) => q(`insert into lesson_done(child_id,lesson_id) values($1,$2)
+      on conflict (child_id,lesson_id) do nothing returning *`, [childId, String(lessonId)])
+      .then(async (r) => {
+        if (r.length) return { row: r[0], already: false };
+        const ex = await q('select * from lesson_done where child_id=$1 and lesson_id=$2', [childId, String(lessonId)]);
+        return { row: ex[0] || null, already: true };
+      }),
+    lessonsDone: (childId) => q('select * from lesson_done where child_id=$1 order by done_at desc', [childId]),
     lessons: (nurseryId, f) => q(`select * from lessons where (nursery_id is null or nursery_id=$1)
       and ($2::text is null or level=$2) and ($3::text is null or subject=$3) and ($4::text is null or book=$4)
       order by level, subject, book, idx`, [nurseryId, f.level || null, f.subject || null, f.book || null]),
