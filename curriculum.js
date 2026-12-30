@@ -4922,7 +4922,25 @@ const CURRICULUM = [
     if (verseSteps.length && s.classList) s.classList.add('has-verse');
     if (hasAudio) plan.push([_lbl('اسمع'), stepListen]);
     verseSteps.forEach(function (vc) { plan.push([_lbl('افهم'), vc]); });
-    if (stepUnderstand) plan.push([_lbl('افهم'), stepUnderstand]);
+    if (stepUnderstand) {
+      /* opt-in لكل درس (الدرس بيقول splitBlocks: true): صفحة لكل فكرة بدل ما كل البلوكات في كارت واح.
+         السلوك العام ما تتغيرش: من غير العلم بيفضل زي ما كان. */
+      var _splitKids = null;
+      if (ls.splitBlocks) {
+        _splitKids = [].slice.call(stepUnderstand.children).filter(function (n) { return n.classList && n.classList.contains('blk'); });
+      }
+      if (_splitKids && _splitKids.length > 1) {
+        var _leftover = [].slice.call(stepUnderstand.children).filter(function (n) { return !(n.classList && n.classList.contains('blk')); });
+        _splitKids.forEach(function (k, i) {
+          var c = el('div', 'step-card step-page');
+          c.appendChild(k);
+          if (i === _splitKids.length - 1) _leftover.forEach(function (x) { try { c.appendChild(x); } catch (eLX) {} });
+          plan.push([_lbl('افهم'), c]);
+        });
+      } else {
+        plan.push([_lbl('افهم'), stepUnderstand]);
+      }
+    }
     if (stepWrite) plan.push([_lbl('اكتب'), stepWrite]);
     /* خطوتين لعب لدروس التمهيدي — من نفس محرك الألعاب المسجّل (startGame) */
     var preGames = [];
