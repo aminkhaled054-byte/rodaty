@@ -38,7 +38,9 @@
   function buildLesson(n) {
     var d = AR[n];
     return {
-      id: 'arqami2-act-' + pad(n),
+      /* id بنمط دروس الأرقام (kg2-ar-num-NN) عشان لعبة «عُدّ واضغط الرقم»
+         تتركّب على الدرس، ونطاق اللعبة بياخده من رقم الـid (11–20). */
+      id: 'kg2-ar-num-' + pad(n),
       kind: 'نشاط',
       num: n,
       digit: d,
@@ -46,6 +48,8 @@
          فخطوة «اتكلم» بتطلب من الطفل يقول اسم الرقم بالكلام. */
       title: 'رقم ' + d + ' · ' + NAME[n],
       color: COLOR[n % COLOR.length],
+      /* عنصر العدّ في لعبة «عُدّ واضغط» — كلمة واحدة، والشكل مرسوم في game-engine */
+      thing: 'تُفَّاحَة',
       /* صفحة لكل فكرة (opt-in) — البلوكات السبعة بتتقسم على ٧ صفحات */
       splitBlocks: true,
       blocks: [

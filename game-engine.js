@@ -430,20 +430,47 @@
     var out = [];
     try {
       CURRICULUM.forEach(function (lv) { (lv.subjects || []).forEach(function (su) { (su.books || []).forEach(function (bk) {
-        if (bk.id !== 'kg1-ar-numbers') return;
+        if (bk.id !== 'kg1-ar-numbers' && bk.id !== 'arqami2') return;
         (bk.lessons || []).forEach(function (ls) {
           if (!ls || !ls.num) return;
-          out.push({ id: ls.id, n: ls.num, digit: ls.digit, emoji: ls.emoji || '⭐', name: (ls.title || '').split('·')[1] || '' });
+          out.push({ id: ls.id, n: ls.num, digit: ls.digit, emoji: ls.emoji || '', thing: ls.thing || '', name: (ls.title || '').split('·')[1] || '' });
         });
       }); }); });
     } catch (e) {}
     return out;
+  }
+  /* عنصر العدّ مرسوم — مش إيموجي (قرار أمين: صفر إيموجي في الواجهة).
+     تفاحة بسيطة بألوان التطبيق، نفس الشكل لكل الأرقام. */
+  function countItem() {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('width', '26');
+    s.setAttribute('height', '26');
+    s.setAttribute('aria-hidden', 'true');
+    var body = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    body.setAttribute('d', 'M12 7.2c2.6-2 6.4-.6 6.9 2.6.4 2.6-.6 5.3-2.2 7.2-1.1 1.3-2.6 2.3-4.7 2.3s-3.6-1-4.7-2.3C5.7 15.1 4.7 12.4 5.1 9.8 5.6 6.6 9.4 5.2 12 7.2z');
+    body.setAttribute('fill', '#E2694A');
+    var leaf = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    leaf.setAttribute('d', 'M12 7.2c.2-1.8 1.4-3.1 3.2-3.4-.1 1.9-1.3 3.2-3.2 3.4z');
+    leaf.setAttribute('fill', '#12A08A');
+    var stem = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    stem.setAttribute('d', 'M12 7.2V4.6');
+    stem.setAttribute('stroke', '#8A5A2B');
+    stem.setAttribute('stroke-width', '1.4');
+    stem.setAttribute('stroke-linecap', 'round');
+    s.appendChild(body); s.appendChild(leaf); s.appendChild(stem);
+    return s;
   }
   function countTap(host, onDone) {
     var all = numbersWithItems();
     if (!all.length) { host.innerHTML = ''; host.appendChild(el('p', 'sub', 'مفيش أرقام محمّلة.')); return; }
     var LG = window.__lessonGame || {};
     var startId = (LG.data && LG.data.start) || null;
+    /* نطاق اللعبة = نطاق الدرس: درس ١١–٢٠ يلعب في ١١–٢٠، ودرس ١–١٠ في ١–١٠ */
+    var _mR = /(\d\d)$/.exec(String(startId || ''));
+    var _ln = _mR ? +_mR[1] : 0;
+    var _lo = 1, _hi = 10;
+    if (_ln > 10) { _lo = 11; _hi = 20; all = all.filter(function (x) { return x.n >= 11 && x.n <= 20; }); }
     var ROUNDS = 5;
     var order = all.slice();
     if (startId) {
@@ -468,13 +495,24 @@
     wrap.appendChild(grid);
 
     function round() {
-      bar.textContent = Ic('abacus') + ' عُدّ واضغط الرقم · ' + arNum(Math.min(st.i + 1, rounds.length)) + '/' + arNum(rounds.length);
+      /* Ic() بترجّع ماركب SVG كنص — textContent كان بيطبع الماركب نفسه على الشاشة.
+         بنحط الأيقونة كـHTML والنص كعقدة نصية. */
+      bar.innerHTML = '';
+      try { bar.insertAdjacentHTML('beforeend', Ic('abacus')); } catch (eBI) {}
+      bar.appendChild(document.createTextNode(' عُدّ واضغط الرقم · ' + arNum(Math.min(st.i + 1, rounds.length)) + '/' + arNum(rounds.length)));
       if (st.i >= rounds.length) return finish();
       var target = rounds[st.i];
-      box.textContent = new Array(target.n + 1).join(target.emoji + ' ');
+      box.innerHTML = '';
+      box.style.display = 'flex';
+      box.style.flexWrap = 'wrap';
+      box.style.justifyContent = 'center';
+      box.style.alignItems = 'center';
+      box.style.gap = '6px';
+      box.style.letterSpacing = '0';
+      for (var _ci = 0; _ci < target.n; _ci++) box.appendChild(countItem());
       grid.innerHTML = '';
       var cands = [target.n];
-      while (cands.length < 3) { var v = 1 + Math.floor(Math.random() * 10); if (cands.indexOf(v) < 0) cands.push(v); }
+      while (cands.length < 3) { var v = _lo + Math.floor(Math.random() * (_hi - _lo + 1)); if (cands.indexOf(v) < 0) cands.push(v); }
       shuffle(cands).forEach(function (v) {
         var b = el('button', 'ge-num', arNum(v));
         b.type = 'button';
