@@ -310,7 +310,21 @@
       return src.map(function (ls, i) {
         return { id: 'local-' + (ls.id || i), level: level || 'kg1', subject: 'ar', book: 'kg1-ar-letters',
                  idx: (ls.order || i + 1) - 1, title: ls.title || ls.id, questions: (ls.game && ls.game.quiz) ? 1 : 0,
-                 mine: false, local: true };
+                 mine: false, local: true, src: ls };
+      });
+    }
+
+    /* نسخة على السيرفر من درس أساسي: الواجب محتاج صف في جدول lessons
+       (assignments.lesson_id عليه FK)، والدروس الأساسية بتاعة الطفل من الملف المحلي. */
+    function copyLocal(l) {
+      if (l.copyId) return Promise.resolve(l.copyId);
+      return db.addLesson({
+        level: l.level, subject: l.subject, book: l.book, idx: l.idx,
+        title: l.title || '', body: { questions: [] }, activity: 'read'
+      }).then(function (row) {
+        l.copyId = row && row.id;
+        if (l.copyId) l.id = l.copyId;
+        return l.copyId;
       });
     }
 
@@ -425,7 +439,9 @@
             if (!/^\d{4}-\d{2}-\d{2}$/.test(due.value)) { msg2.textContent = 'اختاري تاريخ التسليم'; return; }
             /* v986: ممنوع تعيين درس مستوى تاني لقاعة — كان بيختفي من الطفل في صمت */
             if (!checkLevel()) { msg2.textContent = lvlNote.textContent; return; }
-            db.assign({ lesson_id: l.id, class_id: clsSel.value, due_date: due.value, activity: act.value })
+            (l.local ? copyLocal(l) : Promise.resolve(l.id)).then(function (lid) {
+              return db.assign({ lesson_id: lid, class_id: clsSel.value, due_date: due.value, activity: act.value });
+            })
               .then(function () {
                 M.toast('اتعيّن الواجب');
                 if (box.parentNode) box.parentNode.removeChild(box);
@@ -435,6 +451,14 @@
           c.appendChild(box);
         }));
         c.appendChild(arow);
+      }
+      if (canAdd && l.local) {
+        var crow = h('div', 'm-row');
+        crow.appendChild(btn('اعملي نسخة', 'ghost sm', function () {
+          copyLocal(l).then(function () { M.toast('اتعملت نسخة — تقدري تعيّنيها واجب'); load(); })
+            .catch(function (e) { msg.textContent = (e && e.message) || 'مش قادر أعمل نسخة'; });
+        }));
+        c.appendChild(crow);
       }
       if (canAdd && l.mine) {
         var row = h('div', 'm-row');
