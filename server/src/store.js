@@ -209,6 +209,30 @@ function memoryStore() {
       if (!db.lesson_done) db.lesson_done = [];
       return db.lesson_done.filter(d => d.child_id === childId);
     },
+    async attendanceDay(classId, day) {
+      if (!db.attendance) db.attendance = [];
+      const kids = db.children.filter(c => c.class_id === classId).map(c => c.id);
+      return db.attendance.filter(a => a.day === day && kids.indexOf(a.child_id) >= 0);
+    },
+    async setAttendance(rows, day, by) {
+      if (!db.attendance) db.attendance = [];
+      const out = [];
+      for (const r of (rows || [])) {
+        const ex = db.attendance.find(a => a.child_id === r.child_id && a.day === day);
+        if (ex) { ex.state = r.state; ex.by_staff = by || null; ex.at = new Date().toISOString(); out.push(ex); }
+        else {
+          const row = { child_id: r.child_id, day, state: r.state, by_staff: by || null, at: new Date().toISOString() };
+          db.attendance.push(row); out.push(row);
+        }
+      }
+      return out;
+    },
+    async attendanceMonth(classId, from, to) {
+      if (!db.attendance) db.attendance = [];
+      const kids = db.children.filter(c => c.class_id === classId).map(c => c.id);
+      return db.attendance.filter(a => kids.indexOf(a.child_id) >= 0 && a.day >= from && a.day <= to)
+        .sort((a, b) => (a.day < b.day ? -1 : 1));
+    },
 
     /* ---------- الدروس (المرحلة أ) ---------- */
     async lessons(nurseryId, f) {
@@ -370,6 +394,15 @@ function pgStore(pool) {
         return { row: ex[0] || null, already: true };
       }),
     lessonsDone: (childId) => q('select * from lesson_done where child_id=$1 order by done_at desc', [childId]),
+    /* الحضور: صف لكل (طفل، يوم). مفيش صف = اليوم مش مسجّل — مش غياب. */
+    attendanceDay: (classId, day) => q(`select a.child_id, a.state, a.at from attendance a
+      join children c on c.id = a.child_id where c.class_id=$1 and a.day=$2`, [classId, day]),
+    setAttendance: (rows, day, by) => Promise.all((rows || []).map(r => q(`insert into attendance(child_id,day,state,by_staff)
+      values($1,$2,$3,$4) on conflict (child_id,day) do update set state=excluded.state, by_staff=excluded.by_staff, at=now()
+      returning *`, [r.child_id, day, r.state, by || null]).then(x => x[0]))),
+    attendanceMonth: (classId, from, to) => q(`select a.child_id, a.day, a.state from attendance a
+      join children c on c.id = a.child_id where c.class_id=$1 and a.day >= $2 and a.day <= $3
+      order by a.day`, [classId, from, to]),
     lessons: (nurseryId, f) => q(`select * from lessons where (nursery_id is null or nursery_id=$1)
       and ($2::text is null or level=$2) and ($3::text is null or subject=$3) and ($4::text is null or book=$4)
       order by level, subject, book, idx`, [nurseryId, f.level || null, f.subject || null, f.book || null]),

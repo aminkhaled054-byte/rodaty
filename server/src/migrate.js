@@ -90,6 +90,12 @@ const STEPS = [
     lesson_id text not null, done_at timestamptz not null default now(),
     primary key (child_id, lesson_id))`,
   'create index if not exists lesson_done_child_idx on lesson_done(child_id, done_at desc)',
+  `create table if not exists attendance (
+    child_id uuid not null references children(id) on delete cascade,
+    day date not null, state text not null check (state in ('present','absent','late')),
+    by_staff uuid, at timestamptz not null default now(),
+    primary key (child_id, day))`,
+  'create index if not exists attendance_day_idx on attendance(day, child_id)',
   `create table if not exists assignment_done (
     assignment_id uuid not null references assignments(id) on delete cascade,
     child_id uuid not null references children(id) on delete cascade,

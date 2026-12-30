@@ -860,6 +860,84 @@ function makeApp(store) {
 
   /* تقدّم الطفل لصاحبه — نفس بيانات /api/children/:id/progress بس من غير id:
      الطفل داخل بتوكنه، فبنستخدم req.me.child. */
+  /* ---------- الحضور اليومي ----------
+     «مفيش صف» = اليوم مش مسجّل — بيتعرض «—» مش غياب. الحفظ بزرار واحد بس.
+     المعلمة تعدّل النهاردة بس (بتوقيت القاهرة) وقاعتها بس؛ المديرة أي يوم وأي قاعة. */
+  const cairoDay = (d) => new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(d || new Date());
+  const ATT_STATES = ['present', 'absent', 'late'];
+
+  async function attClass(req, res) {
+    const classId = String(req.query.class_id || (req.me.role === 'teacher' ? req.me.class : '') || '');
+    const cls = (await store.classes(req.me.nursery)).find(c => c.id === classId);
+    if (!cls) { res.status(400).json({ error: 'bad_class' }); return null; }
+    if (req.me.role === 'teacher' && cls.id !== req.me.class) { forbidden(res, 'other_class'); return null; }
+    return cls;
+  }
+
+  app.get('/api/attendance', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const cls = await attClass(req, res);
+    if (!cls) return;
+    const today = cairoDay();
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.day || '')) ? String(req.query.day) : today;
+    const kids = (await store.children(req.me.nursery)).filter(c => c.class_id === cls.id);
+    const rows = (await store.attendanceDay(cls.id, day)) || [];
+    const by = {};
+    rows.forEach(r => { by[r.child_id] = r.state; });
+    return res.json({
+      day, today, class_id: cls.id, class_name: cls.name,
+      /* المعلمة تعدّل النهاردة بس — الواجهة تستخدم دي بدل ما تخمّن */
+      editable: (req.me.role === 'manager') || (day === today),
+      children: kids.map(c => ({ id: c.id, name: c.name, code: c.code, level: c.level, state: by[c.id] || null }))
+    });
+  });
+
+  app.put('/api/attendance', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const b = req.body || {};
+    const cls = (await store.classes(req.me.nursery)).find(c => c.id === String(b.class_id || ''));
+    if (!cls) return res.status(400).json({ error: 'bad_class' });
+    if (req.me.role === 'teacher' && cls.id !== req.me.class) return forbidden(res, 'other_class');
+    const today = cairoDay();
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(b.day || '')) ? String(b.day) : today;
+    if (req.me.role === 'teacher' && day !== today) return forbidden(res, 'att_day_closed');
+    const items = Array.isArray(b.items) ? b.items : [];
+    const kids = (await store.children(req.me.nursery)).filter(c => c.class_id === cls.id).map(c => c.id);
+    const clean = [];
+    for (const it of items) {
+      if (!it || kids.indexOf(String(it.child_id)) < 0) return res.status(400).json({ error: 'bad_child' });
+      if (ATT_STATES.indexOf(String(it.state)) < 0) return res.status(400).json({ error: 'bad_state' });
+      clean.push({ child_id: String(it.child_id), state: String(it.state) });
+    }
+    if (!clean.length) return res.status(400).json({ error: 'empty' });
+    const saved = await store.setAttendance(clean, day, req.me.staff || null);
+    return res.json({ ok: true, day, saved: (saved || []).length });
+  });
+
+  app.get('/api/attendance/month', auth, requireRole('manager', 'teacher'), async (req, res) => {
+    const cls = await attClass(req, res);
+    if (!cls) return;
+    const m = /^(\d{4})-(\d{2})$/.exec(String(req.query.month || ''));
+    const month = m ? (m[1] + '-' + m[2]) : cairoDay().slice(0, 7);
+    const from = month + '-01';
+    const last = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).getUTCDate();
+    const to = month + '-' + String(last).padStart(2, '0');
+    const rows = (await store.attendanceMonth(cls.id, from, to)) || [];
+    const kids = (await store.children(req.me.nursery)).filter(c => c.class_id === cls.id);
+    const tally = {};
+    kids.forEach(k => { tally[k.id] = { present: 0, absent: 0, late: 0 }; });
+    rows.forEach(r => { if (tally[r.child_id] && tally[r.child_id][r.state] != null) tally[r.child_id][r.state]++; });
+    return res.json({
+      month, from, to, class_id: cls.id, class_name: cls.name,
+      children: kids.map(k => ({
+        id: k.id, name: k.name,
+        present: tally[k.id].present, absent: tally[k.id].absent, late: tally[k.id].late,
+        /* الأيام اللي محدش سجّلها = «—» مش غياب */
+        recorded: tally[k.id].present + tally[k.id].absent + tally[k.id].late
+      }))
+    });
+  });
+
   app.get('/api/kid/progress', auth, requireRole('parent'), async (req, res) => {
     const c = await store.child(req.me.child);
     if (!c) return res.status(404).json({ error: 'not_found' });
