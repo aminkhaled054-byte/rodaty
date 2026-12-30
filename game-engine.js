@@ -461,6 +461,11 @@
     s.appendChild(body); s.appendChild(leaf); s.appendChild(stem);
     return s;
   }
+  /* أرقام عربية-هندية في مكان العرض نفسه: على الفرع الحالي App.arNum بيرجّع لاتيني
+     (الإصلاح لسه على fix/ar-numerals)، والدالة دي آمنة بعد الدمج لأنها مش بتلمس غير 0-9. */
+  function arDigits(x) {
+    return String(x == null ? '' : x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
   function countTap(host, onDone) {
     var all = numbersWithItems();
     if (!all.length) { host.innerHTML = ''; host.appendChild(el('p', 'sub', 'مفيش أرقام محمّلة.')); return; }
@@ -499,7 +504,7 @@
          بنحط الأيقونة كـHTML والنص كعقدة نصية. */
       bar.innerHTML = '';
       try { bar.insertAdjacentHTML('beforeend', Ic('abacus')); } catch (eBI) {}
-      bar.appendChild(document.createTextNode(' عُدّ واضغط الرقم · ' + arNum(Math.min(st.i + 1, rounds.length)) + '/' + arNum(rounds.length)));
+      bar.appendChild(document.createTextNode(' عُدّ واضغط الرقم · ' + arDigits(Math.min(st.i + 1, rounds.length)) + '/' + arDigits(rounds.length)));
       if (st.i >= rounds.length) return finish();
       var target = rounds[st.i];
       box.innerHTML = '';
@@ -514,7 +519,7 @@
       var cands = [target.n];
       while (cands.length < 3) { var v = _lo + Math.floor(Math.random() * (_hi - _lo + 1)); if (cands.indexOf(v) < 0) cands.push(v); }
       shuffle(cands).forEach(function (v) {
-        var b = el('button', 'ge-num', arNum(v));
+        var b = el('button', 'ge-num', arDigits(v));
         b.type = 'button';
         b.style.cssText = 'min-height:76px;font-size:34px;font-weight:900;border:3px solid #E9D3AE;border-radius:18px;background:#fff;color:#3E3226;cursor:pointer';
         b.onclick = function () {
