@@ -108,6 +108,10 @@
     M.db.classes().then(function (cs) {
       if (!cs || !cs.length) return;
       if (document.getElementById('pre-check')) return;
+      /* الكارت ده بتاع تاب القاعات بس — كان بيتحط بعد أول .m-card في أي شاشة،
+       فظهر جوّه قايمة أطفال الحضور بين طفل وطفل. */
+      var tab = (window.Mgr && Mgr.state && Mgr.state.tab) || '';
+      if (tab && tab !== 'rooms') return;
       var host = document.querySelector('.m-grid') || document.querySelector('main') || document.body;
       var firstCard = host.querySelector('.m-card');
       var c = internal ? card() : simpleCard();
@@ -125,4 +129,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 1200); });
   else setTimeout(tick, 1200);
+  /* رجوع لتاب القاعات بعد ما الكارت مكانش موجود = يتحط تاني */
+  window.addEventListener('hashchange', function () { setTimeout(place, 400); });
 })();
