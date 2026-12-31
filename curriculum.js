@@ -3250,10 +3250,18 @@ const CURRICULUM = [
                 goN.type = 'button';
                 goN.onclick = function (ev) {
                   ev.preventDefault();
-                  /* الدرس اللي بعده من الراوت نفسه: #/dars/<book>/<idx> → idx+1.
-                     قبل كده كان بيدوس زر «التالي» اللي بيودّي #/done. */
+                  /* الدرس اللي بعده من الراوت: #/dars/<book>/<idx> → idx+1.
+                     آخر درس في المستوى مفيش بعده — كان بيرجع لقايمة الكتاب في صمت. */
                   var m = /^#\/dars\/([^\/]+)\/(\d+)/.exec(location.hash || '');
-                  if (m && window.App && App.go) { App.go('#/dars/' + m[1] + '/' + (parseInt(m[2], 10) + 1)); return; }
+                  if (m && window.App && App.go) {
+                    var _bId = m[1], _bIdx = parseInt(m[2], 10);
+                    var _fb = null;
+                    try { _fb = (window.__findBook ? window.__findBook(_bId) : null); } catch (eFb) { _fb = null; }
+                    var _total = (_fb && _fb.book && _fb.book.lessons) ? _fb.book.lessons.length : 0;
+                    if (_total && _bIdx + 1 >= _total) { window.__levelDone(host, _bId, _tot); return; }
+                    App.go('#/dars/' + _bId + '/' + (_bIdx + 1));
+                    return;
+                  }
                   try { var _nx = document.querySelector('.steps-foot .steps-next'); if (_nx) _nx.click(); } catch (eNx) {}
                 };
                 sm.appendChild(goN);
@@ -5860,4 +5868,68 @@ const CURRICULUM = [
     if (host0) mo.observe(host0, { childList: true, subtree: false });
   } catch (e) {}
   try { setTimeout(once, 900); } catch (e) {}
+})();
+
+/* ==== شاشة «خلصت المستوى» ====
+   آخر درس في الكتاب ما بيودّيش على idx+1 (اللي مش موجود) — بيعرض الشاشة دي.
+   الزرار الأول بيروح للكتاب اللي بعده في نفس المستوى، ومعطّل لو مفيش. */
+(function () {
+  'use strict';
+  function mk(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function arNum(n) {
+    try { return window.App && App.arNum ? App.arNum(n) : String(n); } catch (e) { return String(n); }
+  }
+  window.__levelDone = function (host, bookId, stars) {
+    if (!host) host = document.querySelector('.screen') || document.body;
+    var fb = null;
+    try { fb = window.__findBook ? window.__findBook(bookId) : null; } catch (e) { fb = null; }
+    var book = (fb && fb.book) || null;
+    var title = (book && (book.title || book.name)) || 'الكتاب';
+    var next = null;
+    try {
+      var lv = fb && fb.level;
+      var all = [];
+      (lv.subjects || []).forEach(function (su) { (su.books || []).forEach(function (b) { all.push(b); }); });
+      var i = all.findIndex(function (b) { return b.id === bookId; });
+      if (i >= 0 && i + 1 < all.length) next = all[i + 1];
+    } catch (e2) { next = null; }
+
+    host.innerHTML = '';
+    var card = mk('div', 'lesson-sum level-done');
+    card.style.cssText = 'text-align:center;padding:18px 14px';
+    var star = mk('div', 'sum-letter', '★');
+    star.style.cssText = 'font-size:56px;line-height:1.1;color:#E8A33D';
+    card.appendChild(star);
+    var t = mk('div', 'sum-t', 'خلّصت ' + title);
+    t.style.cssText = 'font-size:20px;font-weight:900;color:#3B3226;margin:6px 0 4px';
+    card.appendChild(t);
+    var sub = mk('div', 'sum-stars', 'المستوى كامل — نجومك: ' + arNum(stars || 0));
+    sub.style.cssText = 'font-size:14px;font-weight:800;color:#8A7F6B;margin-bottom:14px';
+    card.appendChild(sub);
+
+    var b1 = mk('button', 'btn sun wide sum-go', next ? 'المستوى اللي بعده' : 'المستوى اللي بعده — لسه مش مفتوح');
+    b1.type = 'button';
+    b1.style.cssText = 'width:100%;margin-bottom:8px;min-height:44px;font-weight:900';
+    if (next) {
+      b1.onclick = function () { try { window.App.go('#/book/' + next.id); } catch (e) { location.hash = '#/book/' + next.id; } };
+    } else {
+      b1.disabled = true;
+      b1.style.opacity = '.55';
+    }
+    card.appendChild(b1);
+
+    var b2 = mk('button', 'btn ghost wide', 'ارجع للكتاب');
+    b2.type = 'button';
+    b2.style.cssText = 'width:100%;min-height:44px;font-weight:900';
+    b2.onclick = function () { try { window.App.go('#/book/' + bookId); } catch (e) { location.hash = '#/book/' + bookId; } };
+    card.appendChild(b2);
+
+    host.appendChild(card);
+    try { if (window.Celebrate && Celebrate.win) {} } catch (e3) {}
+  };
 })();
