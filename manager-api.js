@@ -288,6 +288,15 @@
       return call('GET', '/api/classes/' + encodeURIComponent(classId))
         .then(function (r) { return r.children || []; });
     }
+    /* الحضور اليومي */
+    db.attendance = function (classId, day) {
+      var q = '?class_id=' + encodeURIComponent(classId || '') + (day ? '&day=' + encodeURIComponent(day) : '');
+      return call('GET', '/api/attendance' + q);
+    };
+    db.saveAttendance = function (o) { return call('PUT', '/api/attendance', o || {}); };
+    db.attendanceMonth = function (classId, month) {
+      return call('GET', '/api/attendance/month?class_id=' + encodeURIComponent(classId || '') + '&month=' + encodeURIComponent(month || ''));
+    };
     db.children = function (classId) {
       if (classId) return kidsOfClass(classId);
       return db.classes().then(function (list) {

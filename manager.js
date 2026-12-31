@@ -17,6 +17,7 @@
     { k: 'lessons', t: 'الدروس', e: 'lessons', h: '#/lessons' },
     { k: 'hw', t: 'واجبات', e: 'hw', h: '#/hw' },
     { k: 'exams', t: 'امتحانات', e: 'exams', h: '#/exams' },
+    { k: 'att', t: 'حضور', e: 'check', h: '#/att' },
     { k: 'sub', t: 'اشتراك', e: 'sub', h: '#/sub' },
     { k: 'settings', t: 'إعدادات', e: 'settings', h: '#/settings' },
     { k: 'pin', t: 'الرمز', e: 'key', h: '#/pin', noNav: true }
@@ -43,6 +44,7 @@
     lessons: '<path d="M4 6.5c3-1.2 5.5-1.2 8 0 2.5-1.2 5-1.2 8 0V18c-3-1.2-5.5-1.2-8 0-2.5-1.2-5-1.2-8 0z"/><path d="M12 6.6V18"/>',
     hw: '<rect x="5" y="5" width="14" height="15" rx="2.5"/><path d="M9 4.2h6v2.6H9z"/><path d="M8.6 11h6.8"/><path d="M8.6 15h4.4"/>',
     exams: '<path d="M4 20h16"/><rect x="6" y="12" width="3" height="6"/><rect x="11" y="8.5" width="3" height="9.5"/><rect x="16" y="5.5" width="3" height="12.5"/>',
+    check: '<rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.5 12.2l2.6 2.6 4.6-5"/>',
     sub: '<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10.5h17"/><path d="M7 14.6h3"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/>',
     key: '<circle cx="8" cy="12" r="3.2"/><path d="M11.2 12H20"/><path d="M17 12v3"/><path d="M14 12v2.2"/>',
